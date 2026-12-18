@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <title>Ecos de Prontera · Survivors</title>
+  <link rel="icon" href="assets/pack.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="equipment.css">
+  <link rel="stylesheet" href="skills.css">
+  <script defer src="assets/frames.js"></script>
+  <link rel="stylesheet" href="journey.css">
+  <script defer src="assets/advanced.js"></script>
+  <script defer src="assets/terrain.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="elements.js"></script>
+  <script defer src="terrain.js"></script>
+  <script defer src="adventure.js"></script>
+  <script defer src="equipment.js"></script>
+  <script defer src="skills.js"></script>
+  <script defer src="enemies.js"></script>
+  <script defer src="menus.js"></script>
+  <script defer src="inventory.js"></script>
+  <script defer src="progression.js"></script>
+  <script defer src="town.js"></script>
+  <script defer src="world.js"></script>
+  <link rel="stylesheet" href="sprint.css">
+  <script defer src="playlist.js"></script>
+  <script defer src="music.js"></script>
+  <script defer src="effects.js"></script>
+  <script defer src="drops.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main id="game" class="town">
+    <canvas id="scene" aria-label="Plaza de Prontera"></canvas>
+    <div class="light"></div>
+    <section id="status" class="panel" aria-label="Personaje">
+      <div id="portrait"><canvas id="face" width="70" height="70"></canvas></div>
+      <div class="stats">
+        <div class="name"><b id="job">Novice</b> <span id="level">Job 1</span></div>
+        <div class="stat"><label>HP</label><div class="track"><i id="hp"></i><strong id="hpText">100 / 100</strong></div></div>
+        <div class="stat"><label>SP</label><div class="track"><i id="sp"></i><strong id="spText"></strong></div></div>
+        <div class="stat"><label id="baseLabel">Base 1</label><div class="track"><i id="xp"></i><strong id="xpText"></strong></div></div>
+        <div class="stat"><label id="jobLabel">Job 1</label><div class="track"><i id="jobXp"></i><strong id="jobText"></strong></div></div>
+      </div>
+    </section>
+    <div id="location" class="townOnly">
+      <div class="banner"><span>Prontera</span></div>
+      <div class="subtitle">Plaza central</div>
+    </div>
+    <div id="clock" class="fieldOnly">
+      <div class="timer"><time id="time">00:00</time><span class="divider"></span><canvas id="mobIcon" width="36" height="36"></canvas><b id="kills">0</b></div>
+      <div id="goal"></div><div id="areaName"></div>
+      <div id="bossBar" hidden><i></i></div>
+      <div id="boostTimers" hidden></div>
+    </div>
+    <section id="deck" aria-label="Reproductor de música">
+      <button id="options" title="Opciones de sonido (O)" aria-label="Opciones de juego y música">
+        <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="lcd"><small>NOW PLAYING <span id="position">00:00</span></small><span id="song"></span></span>
+      </button>
+      <button id="prevSong" aria-label="Canción anterior" title="Anterior">▏◀</button>
+      <button id="playSong" aria-label="Reproducir o pausar" title="Reproducir o pausar (B)">▶</button>
+      <button id="nextSong" aria-label="Siguiente canción" title="Siguiente canción (N)">▶▕</button>
+    </section>
+    <aside>
+      <div class="tools">
+        <button id="music" class="square" aria-label="Opciones" title="Opciones de sonido (O)">⚙</button>
+        <button id="sound" class="square" aria-label="Silenciar" title="Silenciar (M)"><span class="speaker"></span></button>
+        <button id="guide" class="square townOnly" title="Guía de Kafra (E)" aria-label="Guía de Kafra"><img src="assets/guide.png" alt=""></button>
+        <button id="pause" class="square fieldOnly" title="Pausa (Esc)" aria-label="Pausa"><span class="bars"></span></button>
+      </div>
+      <div class="panel map"><canvas id="map" width="208" height="208" aria-label="Minimapa"></canvas><span>N</span></div>
+    </aside>
+    <nav id="shortcuts" aria-label="Personaje y oficio">
+      <button id="statsButton" title="Atributos (C)"><img src="assets/stats.png" alt="">Atributos<b id="statPoints" hidden></b></button>
+      <button id="skillsButton" title="Habilidades (K)"><img src="assets/skills.png" alt="">Habilidades</button>
+      <button id="bagButton" title="Inventario (I o Alt + E)"><img src="assets/pack.png" alt="">Mochila</button>
+      <button id="forgeButton" class="townOnly" title="Herrero (H)"><img src="assets/anvil.png" alt="">Forja</button>
+      <button id="guildButton" class="townOnly" title="Misiones de oficio (J)" aria-label="Misiones de oficio (J)"><img src="assets/skills.png" alt="">Gremio<b id="questBadge" hidden>!</b></button>
+    </nav>
+    <div id="departure" class="townOnly">
+      <span id="saveWarning" role="alert" hidden>Guardado local bloqueado. El progreso durará hasta cerrar la pestaña.</span>
+      <button id="rosterButton" class="secondary" title="Personajes (P)"><img src="assets/soul.png" alt="">Personajes <span><b id="townSouls">0</b> almas</span></button>
+      <div class="departureActions">
+        <button id="start" class="primary"><img src="assets/bow.png" alt="">Elegir aventura <kbd>Enter</kbd></button>
+        <button id="departureBag" class="secondary" title="Mochila (I)" aria-label="Abrir mochila"><img src="assets/pack.png" alt=""></button>
+      </div>
+      <div class="hint keys"><kbd>WASD</kbd> o <kbd>↑ ← ↓ →</kbd> para moverte</div>
+      <div class="hint touch">Arrastra para moverte</div>
+    </div>
+    <section id="skills" class="fieldOnly" aria-label="Habilidades"></section>
+    <div id="loot" class="fieldOnly" aria-label="Botín de la aventura">
+      <img src="assets/soul.png" alt="Almas"><b id="soulCount">0</b>
+      <img src="assets/iron.png" alt="Hierro"><b id="ironCount">0</b>
+      <img src="assets/ore.png" alt="Oridecon"><b id="oreCount">0</b>
+    </div>
+    <span id="toast" hidden></span>
+    <div id="overlay" hidden>
+      <section id="dialog" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section>
+    </div>
+    <div id="loading">Preparando Prontera…</div>
+  </main>
+</body>
+</html>
