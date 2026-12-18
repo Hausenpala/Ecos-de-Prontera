@@ -1,0 +1,63 @@
+'use strict';
+
+// Pre-Renewal, defensa nivel 1. Las absorciones se limitan a inmunidad.
+// https://ratemyserver.net/index.php?page=misc_table_attr
+const elements={
+  neutral:'Neutral',water:'Agua',earth:'Tierra',fire:'Fuego',wind:'Viento',
+  poison:'Veneno',holy:'Sagrado',shadow:'Sombra',ghost:'Fantasma',undead:'Muerto viviente'
+};
+const elementChart={
+  neutral:[100,100,100,100,100,100,100,100, 25,100],
+  water:  [100, 25,100,150, 50,100, 75,100,100,100],
+  earth:  [100,100,100, 50,150,100, 75,100,100,100],
+  fire:   [100, 50,150, 25,100,100, 75,100,100,125],
+  wind:   [100,175, 50,100, 25,100, 75,100,100,100],
+  poison: [100,100,125,125,125,  0, 75, 50,100,  0],
+  holy:   [100,100,100,100,100,100,  0,125,100,150],
+  shadow: [100,100,100,100,100, 50,125,  0,100,  0],
+  ghost:  [ 25,100,100,100,100,100, 75, 75,125,100],
+  undead: [100,100,100,100,100, 50,100,  0,100,  0]
+};
+const elementIndex=Object.fromEntries(Object.keys(elements).map((id,i)=>[id,i]));
+function elementRate(attack='neutral',defense='neutral'){
+  return elementChart[attack][elementIndex[defense]]/100;
+}
+const mobElements={
+  poring:'water',fabre:'earth',lunatic:'neutral',hornet:'wind',mimic:'neutral',
+  rocker:'earth',creamy:'wind',roda_frog:'water',vocal:'earth',
+  spore:'water',wilow:'earth',poporing:'poison',wolf:'earth',
+  yoyo:'earth',smokie:'earth',zombie:'undead',vagabond_wolf:'earth',
+  mastering:'water',eclipse:'neutral',angeling:'holy',king:'water',
+  poison_spore:'poison',elder_wilow:'fire',bigfoot:'earth',eddga:'fire'
+};
+const skillElements={
+  mg_firebolt:'fire',mg_fireball:'fire',mg_firewall:'fire',wz_meteorstorm:'fire',buster:'fire',
+  mg_lightningbolt:'wind',mg_thunderstorm:'wind',wz_jupitel:'wind',wz_vermilion:'wind',
+  mg_coldbolt:'water',wz_stormgust:'water',nova:'water',mg_napalmbeat:'ghost',hw_napalmvulcan:'ghost',
+  hw_gravitation:'neutral',al_holylight:'holy',sm_magnum:'fire',
+  ht_landmine:'earth',ht_claymoretrap:'fire',ht_freezingtrap:'water',
+  tf_invenom:'poison',as_venomdust:'poison',as_venomknife:'poison',tf_throwstone:'neutral'
+};
+const enemyElements={
+  roots:'earth',earth:'earth',ghost:'ghost',bolt:'fire',flame:'fire',oil:'fire',fire:'fire',
+  magnum:'fire',crossfire:'fire',water:'water',holy:'holy',venom:'poison',poison:'poison',mist:'poison',
+  'Water Attack':'water','Wind Attack':'wind','Earth Attack':'earth','Poison Attack':'poison','Dark Attack':'shadow'
+};
+// Solo estas cartas cambian la afinidad del arma o de la armadura principal.
+// Una infusión permanente de veneno o sagrado podría impedir derrotar a un jefe.
+const weaponCards=new Set(['poring','fabre','hornet','elder_wilow','creamy','roda_frog']);
+const armorCards=new Set([...weaponCards,'zombie','angeling','poison_spore']);
+function pieceElement(item){
+  if(!item)return 'neutral';
+  const model=equipment[item.id];
+  if(model.place==='weapon' && weaponCards.has(item.card))return mobElements[item.card];
+  if(model.place==='body' && armorCards.has(item.card))return mobElements[item.card];
+  return model.element||'neutral';
+}
+function elementSummary(defense){
+  const pairs=Object.keys(elements).map(id=>[id,elementRate(id,defense)]);
+  const list=items=>items.map(([id,rate])=>elements[id]+' '+Math.round(rate*100)+' %').join(', ');
+  const weak=list(pairs.filter(([,rate])=>rate>1));
+  const resist=list(pairs.filter(([,rate])=>rate<1));
+  return [elements[defense],weak&&'Débil a '+weak,resist&&'Resiste '+resist].filter(Boolean).join(' · ');
+}
