@@ -1,0 +1,467 @@
+'use strict';
+
+const bagTabs = {
+  all:'Todo', gear:'Equipo', misc:'Varios', cards:'Cartas', storage:'Kafra'
+};
+let bagTab = 'all';
+let selectedSlot = 0;
+let bagSorted = false;
+let smithUid = '';
+const zenyLabel = amount => amount.toLocaleString('es-CL')+' z';
+
+function cardEffect(id){
+  const place=weaponCards.has(id)?'arma o armadura':armorCards.has(id)?'armadura':'';
+  return cardTable[id].text+(place?' · En '+place+' cambia el elemento a '+elements[mobElements[id]]:'');
+}
+function cardName(id) {
+  return monsters[id].name+' · '+cardEffect(id);
+}
+function gearSlotsInBag(stored=false) {
+  const selected = Object.values(outfit(profile,hero.job));
+  return Object.entries(profile.gear)
+    .filter(([,item])=>item && !!item.stored===stored && Object.hasOwn(equipment,item.id))
+    .map(([id,item])=>({
+      id,kind:stored?'storedGear':'gear',count:'+'+item.plus,icon:gearIcon(item),name:itemLabel(id),active:selected.includes(id),
+      compatible:fitsJob(equipment[item.id],planJob(equipment[item.id]))&&(!item.owner||item.owner===jobs[hero.job].family)
+    }))
+    .sort((a,b)=>Number(b.compatible)-Number(a.compatible));
+}
+function inventorySlots(tab) {
+  const slots = [];
+  if (tab==='all' || tab==='misc' || tab==='storage') {
+    const stock = tab==='storage' ? profile.storage : profile;
+    for (const id of Object.keys(supplies)) {
+      const count=stock[id]||0;
+      if(count>0)slots.push({id,kind:'supply',name:supplies[id].name,icon:id,count});
+    }
+  }
+  if (tab==='all' || tab==='gear' || tab==='storage') slots.push(...gearSlotsInBag(tab==='storage'));
+  if (tab==='all' || tab==='cards') {
+    for (const [id,mob] of Object.entries(monsters)) {
+      const used = Object.values(profile.gear).filter(item=>item?.card===id).length;
+      const count = (profile.cards[id]||0)+used;
+      if (count) slots.push({id,kind:'card',icon:'card',name:'Carta de '+mob.name,count,used});
+    }
+  }
+  if (bagSorted) slots.sort((a,b)=>a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name,'es',{numeric:true}));
+  return slots;
+}
+function gearButton(op,label,uid='',extra='',disabled=false) {
+  return `<button data-gear-action="${op}" data-uid="${uid}" ${extra} ${disabled?'disabled':''}>${label}</button>`;
+}
+function supplyButton(op,label,quantity,disabled=false) {
+  return `<button data-supply="${op}" data-count="${quantity}" ${disabled?'disabled':''}>${label}</button>`;
+}
+function bagGrid(slots,selected,smith=false) {
+  const grid = Array.from({length:Math.max(24,slots.length)},(_,i)=>{
+    const slot = slots[i];
+    if (!slot) return '<span class="emptySlot"></span>';
+    const gear = slot.kind==='gear';
+    const badge = gear ? '+'+profile.gear[slot.id].plus : slot.count;
+    const drag = gear ? `draggable="true" data-uid="${slot.id}"` : '';
+    const attrs = smith ? 'data-gear-action="smith"' : `data-slot="${i}"`;
+    const active = slot.active ? '<i>E</i>' : '';
+    const title = slot.name+(slot.active?' · En tu conjunto':'')+(gear?' · '+gearJobs(profile.gear[slot.id].id):'');
+    return `<button title="${title}" aria-label="${title}" ${attrs} ${drag} aria-pressed="${i===selected}"
+      class="${slot.compatible===false && !smith?'otherJob':''}">${icon(slot.icon)}${active}<b>${badge}</b></button>`;
+  }).join('');
+  return `<div class="slots" data-drop="bag" aria-label="Objetos">${grid}</div>`;
+}
+function gearBonuses(bonus) {
+  const values = {attack:'ATQ',hp:'HP',def:'DEF',mdef:'MDEF'};
+  const labels = [];
+  for (const [key,name] of Object.entries(values)) if (bonus[key]) labels.push('+'+bonus[key]+' '+name);
+  for (const [key,n] of Object.entries(bonus.stats)) if (n) labels.push('+'+n+' '+attributes[key].name);
+  return labels.join(' · ') || 'Sin bonificaciones';
+}
+function pieceType(info) {
+  if (!info.weapon) return info.place==='ring' ? 'Accesorio' : gearSlots[info.place];
+  return 'Arma Nv. '+info.weapon+' · '+(twoHanded(info)?'2 manos':'1 mano');
+}
+function placeFor(uid) {
+  const info = gearInfo(profile,uid), set = outfit(profile,hero.job);
+  if (info.place==='ring' && set.ring && set.ring!==uid) return 'ring2';
+  return info.place;
+}
+function planJob(info){
+  return info.job && jobs[info.job].from && jobs[info.job].family===hero.job ? info.job : hero.job;
+}
+function equipBlock(uid) {
+  const info = gearInfo(profile,uid), set = outfit(profile,hero.job);
+  if(zone!=='town')return 'Prepara el equipo en Prontera.';
+  if (!fitsJob(info,planJob(info))) return 'Tu oficio no puede usar esta pieza.';
+  const owner=profile.gear[uid].owner;
+  if(owner && owner!==hero.job)return 'Para transferir, retírala primero con '+jobs[owner].name+'.';
+  if(!profile.unlocked.includes(planJob(info)))return 'Falta el sello de '+jobs[planJob(info)].name+'.';
+  if (info.place==='shield' && twoHanded(gearInfo(profile,set.weapon))) return 'Primero retira el arma de dos manos.';
+  return '';
+}
+function pieceDetails(uid,selling) {
+  const item = profile.gear[uid], info = equipment[item.id];
+  const set = outfit(profile,hero.job);
+  const selected = Object.values(profile.loadouts[planJob(info)]||{}).includes(uid);
+  const owners = Object.keys(profile.loadouts).filter(job=>job!==hero.job && profile.unlocked.includes(job) &&
+    Object.values(profile.loadouts[job]).includes(uid)).map(job=>jobs[job].name);
+  const blocked = equipBlock(uid);
+  const pending = info.min>gearLevel(profile,hero.job);
+  const price = gearPrice(profile,uid);
+  const socket = item.card ? 'Carta de '+cardName(item.card) : item.slot ? 'Ranura libre' : 'Sin ranura';
+  const controls = [];
+  let note = '';
+  if (selling && price) {
+    note = '¿Vender esta pieza y sus mejoras por '+zenyLabel(price)+'?';
+    controls.push(gearButton('sell','Confirmar venta',uid),gearButton('inspect','Cancelar',uid));
+  } else {
+    if (zone!=='town') note='El conjunto queda fijo hasta volver a Prontera.';
+    else if (selected) {
+      controls.push(gearButton('remove',pending?'Cancelar reserva':'Desequipar',uid));
+      if (pending) note = 'Disponible desde CL '+info.min+' al comenzar una aventura.';
+    } else if (blocked) note = blocked;
+    else {
+      const label = planJob(info)!==hero.job?'Reservar para '+jobs[planJob(info)].name:pending ? 'Reservar para CL '+info.min : 'Equipar';
+      if (info.place==='ring' && set.ring && set.ring2) {
+        for (const place of ['ring','ring2']) controls.push(gearButton('equip',label+' '+(place==='ring'?'I':'II'),uid,`data-place="${place}"`));
+      } else controls.push(gearButton('equip',label,uid));
+      if (twoHanded(info) && set.shield) note = 'Al equiparla se retira el escudo.';
+    }
+    if (zone==='town') {
+      controls.push(gearButton('smith','Ir a la forja',uid));
+      if (price) controls.push(gearButton('askSale','Vender · '+zenyLabel(price),uid));
+    }
+    if (owners.length) note += ' En uso por '+owners.join(', ')+'.';
+  }
+  return `<p>${pieceType(info)}${['weapon','body'].includes(info.place)?' · '+elements[pieceElement(item)]:''} · CL ${info.min} · ${gearJobs(item.id)}</p>
+    <p class="gearBonus">${gearBonuses(pieceStats(item))}</p><p>${socket}</p>
+    ${note?`<p class="gearNote">${note}</p>`:''}<div class="itemActions">${controls.join('')}</div>`;
+}
+function slotDetails(slot,selling=false) {
+  const town = zone==='town';
+  if (!slot) {
+    const messages = {
+      cards:'Cada monstruo puede dejar su carta. El herrero las engarza en tu equipo.',
+      storage:'Aquí puedes retirar lo guardado en Kafra.',
+      misc:'Reúne minerales para el herrero o vende materiales en la plaza.'
+    };
+    return `<p>${messages[bagTab]||'Los objetos que recojas durante la aventura aparecerán aquí.'}</p>`;
+  }
+  const title = `<div class="slotTitle">${icon(slot.icon)}<b>${slot.name}</b></div>`;
+  if (slot.kind==='storedGear') return title+(town?supplyButton('retrieve','Retirar de Kafra',1):'<p>Retira tu equipo en la ciudad.</p>');
+  if (slot.kind==='gear') return title+pieceDetails(slot.id,selling);
+  if (slot.kind==='card') {
+    const detail = cardName(slot.id)+' · '+(slot.count-slot.used)+' disponibles · '+slot.used+' en uso';
+    return title+`<p>${detail}</p><p>En la forja puedes engarzar y retirar cartas gratis.</p>`;
+  }
+  const {id,count} = slot;
+  const item = supplies[id];
+  const stored = bagTab==='storage';
+  const stock = stored ? profile.storage : profile;
+  const origin = Object.keys(rewards).filter(k=>rewards[k].misc===id);
+  const source = origin.length ? origin.map(k=>monsters[k].name).join(', ') : 'Material de forja';
+  let controls = '';
+  if (town && stored) {
+    controls = supplyButton('withdraw','Retirar todo ×'+count,count);
+  } else if (town) {
+    controls = supplyButton('sell','Vender 1 · '+zenyLabel(item.price),1);
+    if (count>1) controls += supplyButton('sell','Vender '+count+' · '+zenyLabel(item.price*count),count);
+    controls += supplyButton('deposit','Guardar en Kafra ×'+count,count);
+  }
+  return title+`<p>${source}</p>
+    <p>${stock[id]} en total</p>
+    <div class="itemActions">${controls||'Gestiona tus objetos en Prontera.'}</div>`;
+}
+function mannequin(slot) {
+  const set = outfit(profile,hero.job);
+  const selected = slot?.kind==='gear' && gearInfo(profile,slot.id);
+  const cells = Object.entries(gearSlots).map(([place,title])=>{
+    const uid = set[place], item = profile.gear[uid];
+    const locked = place==='shield' && twoHanded(gearInfo(profile,set.weapon));
+    const pending = item && equipment[item.id].min>gearLevel(profile,hero.job);
+    const accepts = selected && matchesPlace(selected,place) && !equipBlock(slot.id);
+    const hint = locked ? 'Arma de dos manos' : item ? itemLabel(uid) : 'Vacío';
+    const drag = item ? `draggable="true" data-uid="${uid}"` : '';
+    return `<button data-drop="${place}" data-gear-action="place" data-place="${place}" ${drag}
+      title="${title} · ${hint}" aria-label="${title} · ${hint}" class="${accepts?'accepts':''} ${pending?'planned':''}">
+      <span>${title}</span>${item ? icon(gearIcon(item)) : `<strong>${locked?'2 manos':'+'}</strong>`}
+      ${item?`<b>${pending?'CL'+equipment[item.id].min:'+'+item.plus}</b>`:''}</button>`;
+  }).join('');
+  const bonus = gearModifiers(profile,hero.job,hero.level);
+  const base = activeGear(profile,hero.job,hero.level);
+  const fallback = Object.entries(base).filter(([place,id])=>set[place]!==id).map(([,id])=>itemLabel(id));
+  return `<section class="equipWindow">
+    <h2>Equipo · ${jobs[hero.job].name}<span>CL ${gearLevel(profile,hero.job)}</span></h2>
+    <div class="paperDoll"><div class="gearAvatar" data-drop="auto"><canvas width="130" height="166"></canvas></div>${cells}</div>
+    <div class="gearSummary"><b>Bonificación activa</b>
+      <p>${gearBonuses(bonus)}</p>
+      ${fallback.length?`<p>En uso hasta alcanzar el nivel requerido · ${fallback.join(', ')}</p>`:''}</div>
+    <p class="gearHelp">${zone==='town'?'Arrastra una pieza o pulsa Equipar. Las reservas se activan cuando cumples los requisitos de nivel y oficio.':'Puedes cambiar tu equipo cuando vuelvas a Prontera.'}</p>
+    </section>`;
+}
+function bagTitle(image,title) {
+  return `<div class="bagTitle">${icon(image)}<h1 id="heading">${title}</h1>
+    <button data-action="close" aria-label="Cerrar">×</button></div>
+    <div class="capacity"><b>Mochila sin límite</b><b>${zenyLabel(profile.zeny)} · Zeny</b></div>`;
+}
+function renderInventory(mode,html,selected) {
+  const reuse = dialog===mode;
+  const old = $('dialog');
+  const scroll = reuse ? old.scrollTop : 0;
+  const gridScroll = reuse ? old.querySelector('.slots')?.scrollTop : 0;
+  showDialog(mode,`<div class="gearWindow">${html}</div>`,true);
+  const grid = old.querySelector('.slots');
+  grid.scrollTop = gridScroll || 0;
+  old.scrollTop = scroll;
+  const button = grid.querySelector('[aria-pressed=true]');
+  if (button) {
+    button.focus({preventScroll:true});
+    if (selected===0) grid.scrollTop = 0;
+    else {
+      const rect = button.getBoundingClientRect(), bounds = grid.getBoundingClientRect();
+      if (rect.top<bounds.top || rect.bottom>bounds.bottom) grid.scrollTop += rect.top-bounds.top-6;
+    }
+  }
+  bindGearDrag(old.querySelector('.gearWindow'));
+}
+function openBag(tab='all',index=0,message='',selling=false) {
+  bagTab = tab;
+  const slots = inventorySlots(tab);
+  selectedSlot = Math.max(0,Math.min(index,slots.length-1));
+  const buttons = Object.entries(bagTabs).map(([id,label])=>
+    `<button data-tab="${id}" aria-pressed="${id===tab}">${label}</button>`).join('');
+  let quick = supplyButton('sort',bagSorted?'Orden original':'Ordenar',1);
+  if (zone==='town') quick += tab==='storage'
+    ? supplyButton('retrieveAll','Retirar todo',1,!slots.length)
+    : supplyButton('misc','Varios a Kafra',1)+supplyButton('duplicates','Duplicados a Kafra',1);
+  const help='Kafra guarda equipo duplicado sin refinar, sin ranura y fuera de tus conjuntos.';
+  renderInventory('bag',`
+    ${bagTitle('pack','Mochila y equipo')}
+    <div class="inventoryPanes">
+      <section class="gearBag">
+        <div class="bagTabs">${buttons}</div>
+        <div class="itemActions">${quick}</div>${bagGrid(slots,selectedSlot)}
+        <section class="itemInfo">${slotDetails(slots[selectedSlot],selling)}</section>
+      </section>
+      ${mannequin(slots[selectedSlot])}
+    </div>
+    <p class="record" role="status">${message||help}</p>
+    <div class="actions">${zone==='town'?action('forge',icon('anvil')+' Herrero'):''}
+    ${action('close',zone==='town'?'Volver':'Continuar',true)}</div>`,selectedSlot);
+  const ctx = $('dialog').querySelector('.gearAvatar canvas').getContext('2d');
+  sprite(ctx,hero.job,'idle7',0,65,141,1.48);
+}
+function moveKafraBatch(p,op) {
+  let moved = 0;
+  if (op==='duplicates') {
+    const seen = new Set();
+    // Conserva una copia por modelo y calidad. Cuenta primero las protegidas.
+    const spare = [];
+    for (const [uid,item] of Object.entries(p.gear)) {
+      if (!item || item.stored) continue;
+      const key = item.id+':'+item.grade;
+      if (item.owner || item.plus || item.slot || !gearPrice(p,uid)) seen.add(key);
+      else spare.push([key,item]);
+    }
+    for (const [key,item] of spare) {
+      if (seen.has(key)) { item.stored=true; moved++; }
+      else seen.add(key);
+    }
+  } else if (op==='misc' || op==='retrieveAll') {
+    const withdraw = op==='retrieveAll';
+    for (const id of Object.keys(supplies)) {
+      const count = (withdraw?p.storage:p)[id];
+      if (count>0 && manageSupply(p,id,withdraw?'withdraw':'deposit',count,true)) moved+=count;
+    }
+    if (withdraw) for (const item of Object.values(p.gear)) {
+      if (item?.stored) { delete item.stored; moved++; }
+    }
+  }
+  return moved;
+}
+function inventoryAction(data) {
+  if (data.tab) return openBag(data.tab);
+  if (data.slot!==undefined) return openBag(bagTab,Number(data.slot));
+  const slot = inventorySlots(bagTab)[selectedSlot];
+  const op = data.supply;
+  if (op==='sort') {
+    bagSorted=!bagSorted;
+    const index=inventorySlots(bagTab).findIndex(s=>s.kind===slot?.kind && s.id===slot.id);
+    return openBag(bagTab,index,bagSorted?'Ordenado por tipo y nombre.':'Orden original.');
+  }
+  if (zone==='town' && ['misc','duplicates','retrieveAll','retrieve'].includes(op)) {
+    let moved;
+    if (op==='retrieve') {
+      if (slot?.kind!=='storedGear') return;
+      delete profile.gear[slot.id].stored;
+      moved=1;
+    } else moved=moveKafraBatch(profile,op);
+    if (moved) { saveInventory(); updateHUD(); }
+    const label=op==='misc'||op==='duplicates'?'Enviado a Kafra':'Retirado de Kafra';
+    return openBag(bagTab,selectedSlot,moved?label+' ×'+moved:'Sin objetos para mover.');
+  }
+  if (slot?.kind!=='supply') return;
+  const count = Number(data.count);
+  const prior = profile[slot.id] || 0;
+  if (!manageSupply(profile,slot.id,data.supply,count,zone==='town')) {
+    openBag(bagTab,selectedSlot,'Comprueba la cantidad disponible.');
+    return;
+  }
+  const messages = {
+    sell:'Venta de '+count+' × '+slot.name+' · +'+zenyLabel(count*supplies[slot.id].price),
+    deposit:'Kafra recibió '+count+' × '+slot.name,
+    withdraw:'Retiraste '+(profile[slot.id]-prior)+' × '+slot.name,
+  };
+  saveInventory();
+  updateHUD();
+  openBag(bagTab,selectedSlot,messages[data.supply]);
+}
+
+function saveGear() {
+  saveInventory();
+  recalculate();
+  updateCharacter();
+  updateHUD();
+}
+function inspectPiece(uid,message='',selling=false) {
+  const tab = ['all','gear'].includes(bagTab)?bagTab:'gear';
+  const i = inventorySlots(tab).findIndex(slot=>slot.kind==='gear' && slot.id===uid);
+  openBag(tab,Math.max(0,i),message,selling);
+}
+function modifyEquipment(uid,place,remove=false) {
+  if (dialog!=='bag'||zone!=='town'||!gearInfo(profile,uid)) return;
+  const job=planJob(gearInfo(profile,uid)),set=profile.loadouts[job];
+  if(!set)return;
+  if (remove) {
+    const current = Object.keys(set).find(k=>set[k]===uid);
+    if (!current) return;
+    delete set[current];
+    refreshOwners(profile);
+  } else {
+    const blocked = equipBlock(uid);
+    if (blocked) return inspectPiece(uid,blocked);
+    if (!equipGear(profile,job,gearLevel(profile,job),uid,place||placeFor(uid),zone==='town'))
+      return inspectPiece(uid,'Esta pieza va en otra casilla.');
+  }
+  saveGear();
+  inspectPiece(uid,remove?'Pieza retirada.':gearInfo(profile,uid).min>gearLevel(profile,job)||job!==hero.job?
+    'Reserva guardada para las próximas aventuras.':'Equipo actualizado.');
+}
+function bindGearDrag(root) {
+  let dragging = '';
+  root.addEventListener('dragstart',event=>{
+    const source = event.target.closest('button[draggable]');
+    if (!source) return event.preventDefault();
+    dragging = source.dataset.uid;
+    event.dataTransfer.setData('text/plain',dragging);
+    event.dataTransfer.effectAllowed='move';
+  });
+  root.addEventListener('dragover',event=>{
+    if (dragging && event.target.closest('[data-drop]')) event.preventDefault();
+  });
+  root.addEventListener('drop',event=>{
+    if (!dragging) return;
+    event.preventDefault();
+    const uid = dragging, place = event.target.closest('[data-drop]')?.dataset.drop;
+    dragging = '';
+    if (!place) return;
+    if (dialog==='smith') return smithMenu(place==='anvil'?uid:'');
+    modifyEquipment(uid,place==='auto'?null:place,place==='bag');
+  });
+  root.addEventListener('dragend',()=>{dragging='';});
+}
+function forgePrice(cost) {
+  return Object.entries(cost).map(([key,n])=>{
+    const text = key==='zeny'?zenyLabel(n):icon(key)+supplies[key].name+' '+(profile[key]||0)+'/'+n;
+    return `<span class="${profile[key]>=n?'':'shortfall'}">${text}</span>`;
+  }).join(' + ');
+}
+function forgeDetails(uid) {
+  if (!uid) return `<div class="forgeTarget empty" data-drop="anvil">${icon('anvil')}
+    <b>Coloca una pieza aquí</b><small>Arrástrala o selecciónala en la mochila.</small></div>`;
+  const item=profile.gear[uid], info=equipment[item.id];
+  const cost=smithCost(item), slot=smithCost(item,'slot'), chance=refineChance(item);
+  const rule=refineRules[info.weapon||0];
+  const cards = Object.keys(monsters).filter(k=>profile.cards[k]>0);
+  return `<div class="forgeTarget" data-drop="anvil">${icon(gearIcon(item))}
+    <b>${itemLabel(uid)}</b><small>${pieceType(info)} · Para equipar desde CL ${info.min}</small>
+    <small>${gearBonuses(pieceStats(item))}</small></div>
+    ${cost?`<div class="quote">
+      <b>Refinar a +${item.plus+1} · Éxito ${chance} %</b>
+      <p>${gearBonuses(pieceStats({...item,plus:item.plus+1}))}</p>
+      <div class="price">${forgePrice(cost)}</div>
+      <p>${chance===100?'Refinado seguro hasta +'+rule.safe+'.':'Si falla, baja a +'+(item.plus-1)+'.'+(info.weapon?' En el '+weaponBreakRate*100+' % de los fallos el arma se rompe ('+Number(((100-chance)*weaponBreakRate).toFixed(2))+' % por intento). Recuperas la carta.'+(Object.values(starterWeapons).includes(uid)?' Se repone el arma inicial sin mejoras.':''):' Conservas la pieza y su carta.')}</p>
+      <div class="itemActions">${gearButton('upgrade',chance===100?'Refinar':'Intentar refinado · '+chance+' %',uid,'',!canPay(profile,cost))}</div></div>`
+      :'<p>'+(info.place==='ring'?'Los accesorios no admiten refinado.':'Refinado máximo +10.')+'</p>'}
+    <div class="quote">
+    ${slot?`<b>Abrir una ranura</b><div class="price">${forgePrice(slot)}</div><div class="itemActions">${gearButton('slot','Crear ranura',uid,'',!canPay(profile,slot))}</div>`:
+      item.card?`<b>${cardName(item.card)}</b><div class="itemActions">${gearButton('freeCard','Retirar carta',uid)}</div>`:
+      '<b>Ranura libre</b><div class="itemActions">'+(cards.map(k=>gearButton('insert',icon('card')+cardName(k),uid,'data-card="'+k+'"')).join('')||'Sin cartas disponibles.')+'</div>'}
+    </div>`;
+}
+function smithMenu(uid='',message='') {
+  if (zone!=='town') return;
+  smithUid = typeof uid==='string' && gearInfo(profile,uid) ? uid : '';
+  const slots=gearSlotsInBag(), selected=slots.findIndex(s=>s.id===smithUid);
+  const shop = Object.entries(mineralPrices).map(([key,n])=>gearButton('buy',
+    icon(key)+supplies[key].name+' · '+zenyLabel(n),'','data-ore="'+key+'"',profile.zeny<n)).join('');
+  const hats=Object.entries(hatRecipes).map(([id,cost])=>
+    `<div class="quote"><b>${icon(id)} ${equipment[id].name} · ${gearBonuses(pieceStats(newGear(id)))}</b>
+      <div class="price">${forgePrice(cost)}</div>
+      <div class="itemActions">${gearButton('craft',profile.gear[id]?'Ya lo tienes':'Fabricar',id,'',!!profile.gear[id] || !canPay(profile,cost))}</div>
+    </div>`).join('');
+  renderInventory('smith',`
+    ${bagTitle('anvil','Herrero de Prontera')}
+    <div class="inventoryPanes">
+      <section class="gearBag"><h2>Equipo en la mochila</h2>${bagGrid(slots,selected,true)}
+      <h2>Comprar minerales</h2><div class="itemActions">${shop}</div>
+      <details class="hatShop"><summary>Fabricar sombreros</summary>${hats}</details></section>
+      <section class="forgeWindow">${forgeDetails(smithUid)}</section>
+    </div>
+    <p class="record" role="status">${message||'Cada intento consume los minerales y Zeny indicados.'}</p>
+    <div class="actions">${action('inventory','Mochila')}${action('album','Cartas y botín')}${action('close','Volver',true)}</div>`,selected);
+}
+function onGearClick(data) {
+  const {gearAction:op,uid,place} = data;
+  if (op==='smith' && zone==='town') return smithMenu(uid);
+  if (dialog==='bag') {
+    if (op==='place') {
+      const slot = inventorySlots(bagTab)[selectedSlot];
+      if (slot?.kind==='gear' && matchesPlace(gearInfo(profile,slot.id),place) && !equipBlock(slot.id)) {
+        return modifyEquipment(slot.id,place);
+      }
+      if (uid) return inspectPiece(uid);
+      return openBag('gear',0,'Elige una pieza para '+gearSlots[place]+'.');
+    }
+    if (op==='equip'||op==='remove') return modifyEquipment(uid,place,op==='remove');
+    if (op==='inspect'||op==='askSale') return inspectPiece(uid,'',op==='askSale');
+    if (op==='sell' && zone==='town' && sellGear(profile,uid)) {
+      saveGear();
+      return openBag(bagTab,selectedSlot,'Pieza vendida.');
+    }
+    return;
+  }
+  if (dialog!=='smith'||zone!=='town') return;
+  if (op==='craft' && craftHat(profile,uid)) {
+    saveGear();
+    play('_hit_dagger',.15);
+    return inspectPiece(uid,'Sombrero fabricado. Ya puedes equiparlo.');
+  }
+  if (op==='buy') {
+    const bought = buyMineral(profile,data.ore);
+    if (bought) saveInventory();
+    return smithMenu(smithUid,bought?'Mineral en la mochila.':'Revisa tu saldo de Zeny.');
+  }
+  if (!uid || uid!==smithUid) return;
+  const before = profile.gear[uid].plus;
+  const name=itemLabel(uid);
+  const result=forge(profile,uid,op==='freeCard'?'remove':op,data.card);
+  if(!result)return;
+  if(result==='broken'){
+    saveGear();
+    play('king_poring_die',.16);
+    return smithMenu('',name+' se rompió.'+(profile.gear[uid]?' Recibiste un arma inicial sin mejoras.':''));
+  }
+  const success = profile.gear[uid].plus>=before;
+  saveGear();
+  play(success?'_hit_dagger':'king_poring_die',.16);
+  smithMenu(uid,(success?'Listo · ':'Falló el refinado · ')+itemLabel(uid));
+}
+
