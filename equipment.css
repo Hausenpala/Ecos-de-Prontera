@@ -1,0 +1,60 @@
+#dialog.wide:has(.gearWindow) { width:min(845px,100%); max-width:845px }
+.inventoryPanes { display:grid; grid-template-columns:1.08fr 1fr; gap:14px; align-items:start; text-align:left }
+.gearBag,.equipWindow,.forgeWindow { min-width:0 }
+.gearBag { display:grid; gap:9px }
+.gearWindow h2 {
+  display:flex; align-items:center; justify-content:space-between; margin:0;
+  font-size:15px; background:linear-gradient(#e8f2ff,#c1d6ee); padding:8px; border-radius:5px; border:1px solid #a2bbd6;
+}
+.gearWindow h2 span { font-size:12px }
+.gearWindow .bagTabs,.gearWindow .itemActions { display:flex; flex-direction:row; flex-wrap:wrap; gap:5px }
+.gearWindow .bagTabs button,.gearWindow .itemActions button { flex:1 1 auto; padding:6px 5px; font-size:12px }
+.gearWindow .slots { grid-template-columns:repeat(6,minmax(0,1fr)); max-height:252px; overflow:auto; scrollbar-gutter:stable }
+.gearWindow .slots button { min-width:0 }
+.gearWindow .slots button img,.gearWindow [draggable] img { pointer-events:none; image-rendering:pixelated }
+.slots i { position:absolute; top:0; left:0; font:700 10px "Segoe UI",sans-serif; color:white; padding:1px 4px; border-radius:3px; background:#2272c8 }
+.otherJob img { filter:grayscale(.9); opacity:.57 }
+.gearWindow .gearBonus { font-weight:600; color:#0b704e }
+.gearWindow .gearNote,.shortfall { color:#a64427 }
+.equipWindow,.forgeWindow { padding:8px; background:white; border:1px solid #b6cae2; border-radius:7px }
+.paperDoll {
+  display:grid; grid-template-columns:minmax(74px,1fr) minmax(95px,1.35fr) minmax(74px,1fr);
+  background:radial-gradient(ellipse at 50% 60%,#f8fbff,#d1e1f5); gap:5px; padding:6px; margin-top:6px; border-radius:5px;
+}
+.paperDoll button {
+  position:relative; display:flex; align-items:center; flex-direction:column;
+  justify-content:space-between; padding:4px; background:#f4f8ff; border:1px solid #bbccdf;
+  border-radius:5px; min-height:63px; font-size:11px;
+}
+.paperDoll button b { position:absolute; bottom:1px; right:2px; text-shadow:0 0 2px white }
+.paperDoll button strong { margin:auto; color:#7e92a8; font-size:13px }
+.paperDoll button img { width:32px }
+.paperDoll button.accepts { border-color:#208b68; color:#127452; box-shadow:inset 0 0 0 1px #89cdb6 }
+.paperDoll button.planned { background:#fff3d9 }
+.gearAvatar { grid-column:2; grid-row:1/span 4; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse 50% 5% at 50% 69%,#97b0c9cc,transparent) }
+.gearAvatar canvas { max-width:100%; image-rendering:pixelated }
+.gearSummary,.quote { margin-top:8px; padding:9px; background:#eaf2fb; font-size:13px; border-radius:6px }
+#dialog .gearWindow p { font-size:12px; margin:6px 0 }
+#dialog .gearWindow .record { margin:12px 0 0; font-size:14px; font-weight:600 }
+.gearWindow .actions { margin-top:12px }
+.forgeTarget { display:grid; justify-items:center; text-align:center; align-content:center; gap:5px; padding:12px 6px; border:2px dashed #96afd0; border-radius:8px; background:linear-gradient(#fcfbf6,#ffefce) }
+.forgeTarget.empty { min-height:230px; background:#f1f6fc }
+.forgeTarget img { width:48px; image-rendering:pixelated }
+.quote .price,.quote .price span,.gearWindow .itemActions button { display:flex; align-items:center; flex-wrap:wrap; gap:4px }
+.quote .price { margin:6px 0; font-weight:600 }
+.quote .price img,.gearWindow .itemActions img { width:24px; image-rendering:pixelated }
+.gearWindow .itemActions button { justify-content:center }
+.quote .itemActions button:enabled { background:linear-gradient(#5ea5ef,#2864ab); color:white }
+@media(max-width:730px) {
+  #dialog.wide:has(.gearWindow) { padding:13px 9px }
+  .inventoryPanes { grid-template-columns:minmax(0,1fr); gap:10px }
+  .gearWindow .slots { max-height:170px }
+  .gearWindow .capacity { font-size:11px; gap:3px }
+  .gearWindow .bagTabs { display:grid; grid-template-columns:repeat(3,1fr) }
+  .gearWindow .bagTabs button { padding:4px 2px }
+  .forgeTarget.empty { min-height:125px }
+  .paperDoll button { min-height:55px }
+  .gearWindow .itemActions button { font-size:12px }
+}
+.hatShop summary { cursor:pointer; padding:8px; border-radius:5px; background:#e1ebf7; font-weight:600; font-size:14px }
+.hatShop .quote b img { width:25px; vertical-align:middle; image-rendering:pixelated }
