@@ -80,7 +80,7 @@ function guide() {
       <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
       <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
-      <p><b>De vuelta en Prontera.</b> En el Gremio (J) reclama nuevas clases por tus hazañas y entrega materiales para conseguir los sellos de ascenso. Selecciona tu clase en Personajes (P). En Kafra (E) puedes gastar almas en mejoras permanentes o en el gacha. Refina equipo en la forja (H) y fabrica sombreros en la sombrerería (T).</p>
+      <p><b>De vuelta en Prontera.</b> En el Gremio (J) reclama nuevas clases por tus hazañas y entrega materiales para conseguir los sellos de ascenso. Selecciona tu clase en Personajes (P). En Kafra (E) puedes gastar almas en mejoras permanentes o en el gacha. En Mochila (I) abre el catálogo para ver dónde encontrar equipo. Refina en la forja (H) y fabrica gorros, alas y mochilas en la sombrerería (T).</p>
       <p><b>Opciones (O).</b> Ajusta brillo, minimapa, vibración y sonido. Pulsa N para cambiar de canción.</p>
     </div></div>
     <div class="actions">${action('close','Volver a Kafra')}${action('guild','Gremio')}${action('expedition','Elegir aventura',true)}</div>`,true);
@@ -185,7 +185,7 @@ function album(filter='all'){
     const place=Object.entries(habitats(id)).filter(([key])=>filter==='all'||key===filter)
       .map(([key,tips])=>regions[key].origin+' · '+tips.join(' · ')).join('<br>');
     const loot=known?[supplies[reward.misc].name,reward.special&&supplies[reward.special].name+' (exclusivo)',reward.food&&pickups[reward.food]?.name,
-      ...gearSources(id).map(k=>equipment[k].name),id==='mimic'&&'Materiales extra'].filter(Boolean).join(', '):'???';
+      ...gearSources(id).map(k=>(equipment[k].rare?'★ ':'')+equipment[k].name),id==='mimic'&&'Materiales extra'].filter(Boolean).join(', '):'???';
     return `<div class="dataRow collectible ${known?'':'missing'}">
       <canvas width="56" height="56" data-monster="${id}" aria-hidden="true"></canvas>
       <span><b>${mob.name}</b><small class="habitat">${place}</small>
@@ -200,7 +200,7 @@ function album(filter='all'){
     <div class="bookTabs">${tabs}</div>
     <p class="record">Encuentra a un monstruo para descubrir su botín. Probabilidad base de carta · 0,01 %. Las invocaciones de los jefes no dan botín ni EXP.</p>
     <details class="bookInfo"><summary>Botín común y recompensas garantizadas</summary>
-      <p>Almas, pociones rojas, potenciadores y minerales. Cada jefe deja una poción. El jefe final garantiza equipo y Oridecon. Las cacerías dan ambos potenciadores y pueden dejar una pieza. La probabilidad por baja disminuye en cada tramo. El equipo y los minerales son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %).</p>
+      <p>Almas, pociones rojas, potenciadores y minerales. Cada jefe deja una poción. El jefe final garantiza equipo y Oridecon. Las cacerías dan ambos potenciadores y pueden dejar una pieza. El equipo empieza en 0,11 % por baja normal y 0,9 % por élite. Las cacerías dan equipo el 40 % de las veces y los minijefes el 45 %. ★ indica una pieza rara. La probabilidad por baja ordinaria disminuye en cada tramo. El equipo y los minerales son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %).</p>
     </details>
     <div class="statGrid album">${entries.join('')}</div>
     <div class="actions">${action('close',label,true)}</div>`,true);
@@ -242,7 +242,7 @@ function showSummary(){
   if(dialog!=='tally')return;
   const won=run.won,record=run.route+'-'+modeId;
   const available=baseMissionIds.filter(id=>questState(profile,id).ready).map(id=>jobs[id].name);
-  const items = run.loot.gear.map(id=>equipment[id].name).concat(run.loot.cards.map(id=>'Carta de '+monsters[id].name));
+  const items = run.loot.gear.map(id=>(equipment[id].rare?'★ ':'')+equipment[id].name).concat(run.loot.cards.map(id=>'Carta de '+monsters[id].name));
   showDialog('end',`
     ${heading(regions[mapId].name+' · '+modes[modeId].name,won?'¡Aventura completada!':'Fin de la aventura')}
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel}</p>
@@ -277,9 +277,10 @@ function back() {
   if (dialog==='draw'&&zone==='town') return gachaMenu();
   if (['guide','gacha','upgrades'].includes(dialog)) return kafraMenu();
   if (dialog==='promotion') { hero.delayPromotion=true; closeDialog(); return progress(); }
+  if(dialog==='catalog')return openBag(bagTab,selectedSlot);
   if(dialog==='album'){
     if(albumFrom==='guild')return guildMenu();
-    if(albumFrom==='hats')return hatMenu();
+    if(albumFrom==='hats')return hatMenu(workshopTab);
     if(albumFrom==='smith')return smithMenu(smithUid);
     closeDialog();
     if(albumFrom==='pause')pause();
@@ -293,6 +294,8 @@ function onMenuClick(event) {
   if (!button) return;
   const data = button.dataset;
   if (dialog==='bag' && (data.tab || data.slot!==undefined || data.supply)) return inventoryAction(data);
+  if(dialog==='catalog'&&data.catalog)return catalogMenu(data.catalog);
+  if(dialog==='hats'&&data.workshop)return hatMenu(data.workshop);
   if(data.talent)return buyTalent(data.talent);
   if(data.quest)return completeQuest(data.quest);
   if (handleSkillMenu(data)) return;
@@ -324,6 +327,7 @@ function onMenuClick(event) {
     case 'town': saveInventory(); start('town'); break;
     case 'close': back(); break;
     case 'forge': smithMenu(); break;
+    case 'catalog': catalogMenu();break;
     case 'inventory': openBag(); break;
     case 'album': album(); break;
     case 'expedition': expedition(); break;

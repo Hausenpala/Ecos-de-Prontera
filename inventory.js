@@ -61,14 +61,15 @@ function bagGrid(slots,selected,smith=false) {
     const drag = gear ? `draggable="true" data-uid="${slot.id}"` : '';
     const attrs = smith ? 'data-gear-action="smith"' : `data-slot="${i}"`;
     const active = slot.active ? '<i>E</i>' : '';
-    const title = slot.name+(slot.active?' · En tu conjunto':'')+(gear?' · '+gearJobs(profile.gear[slot.id].id):'');
+    const rare=(gear||slot.kind==='storedGear')&&equipment[profile.gear[slot.id].id].rare;
+    const title = (rare?'Raro · ':'')+slot.name+(slot.active?' · En tu conjunto':'')+(gear?' · '+gearJobs(profile.gear[slot.id].id):'');
     return `<button title="${title}" aria-label="${title}" ${attrs} ${drag} aria-pressed="${i===selected}"
-      class="${slot.compatible===false && !smith?'otherJob':''}">${icon(slot.icon)}${active}<b>${badge}</b></button>`;
+      class="${rare?'rarePiece ':''}${slot.compatible===false && !smith?'otherJob':''}">${icon(slot.icon)}${active}<b>${badge}</b></button>`;
   }).join('');
   return `<div class="slots" data-drop="bag" aria-label="Objetos">${grid}</div>`;
 }
 function gearBonuses(bonus) {
-  const values = {attack:'ATQ',hp:'HP',def:'DEF',mdef:'MDEF'};
+  const values = {attack:'ATQ',hp:'HP',sp:'SP',def:'DEF',mdef:'MDEF',crit:'CRIT',pickup:'radio de recogida'};
   const labels = [];
   for (const [key,name] of Object.entries(values)) if (bonus[key]) labels.push('+'+bonus[key]+' '+name);
   for (const [key,n] of Object.entries(bonus.stats)) if (n) labels.push('+'+n+' '+attributes[key].name);
@@ -130,7 +131,7 @@ function pieceDetails(uid,selling) {
     }
     if (owners.length) note += ' En uso por '+owners.join(', ')+'.';
   }
-  return `<p>${pieceType(info)}${['weapon','body'].includes(info.place)?' · '+elements[pieceElement(item)]:''} · CL ${info.min} · ${gearJobs(item.id)}</p>
+  return `<p>${info.rare?'<strong class="rareLabel">★ Raro</strong> · ':''}${pieceType(info)}${['weapon','body'].includes(info.place)?' · '+elements[pieceElement(item)]:''} · CL ${info.min} · ${gearJobs(item.id)}</p>
     <p class="gearBonus">${gearBonuses(pieceStats(item))}</p><p>${socket}</p>
     ${note?`<p class="gearNote">${note}</p>`:''}<div class="itemActions">${controls.join('')}</div>`;
 }
@@ -245,10 +246,11 @@ function openBag(tab='all',index=0,message='',selling=false) {
     <p class="record" role="status">${message||help}</p>
     ${zone==='town'&&profile.transfers.length?`<details class="poolInfo"><summary>Piezas compartidas del guardado anterior</summary>
       <p>${profile.transfers.map(t=>jobs[t.from].name+' → '+jobs[t.to].name+' · '+(profile.gear[t.uid]?itemLabel(t.uid):'Pieza transferida')).join('<br>')}</p></details>`:''}
-    <div class="actions">${zone==='town'?action('forge',icon('anvil')+' Herrero'):''}
+    <div class="actions">${action('catalog','Catálogo de equipo')}${zone==='town'?action('forge',icon('anvil')+' Herrero'):''}
     ${action('close',zone==='town'?'Volver':'Continuar',true)}</div>`,selectedSlot);
   const ctx = $('dialog').querySelector('.gearAvatar canvas').getContext('2d');
-  sprite(ctx,hero.job,'idle7',0,65,141,1.48);
+  const cloak=profile.gear[activeGear(profile,hero.job).cloak]?.id;
+  sprite(ctx,hero.job,'idle7',0,65,141,workshopFrames.cloaks[cloak]?1.1:1.48);
 }
 function moveKafraBatch(p,op) {
   let moved = 0;
@@ -398,14 +400,53 @@ function forgeDetails(uid) {
       '<b>Ranura libre</b><div class="itemActions">'+(cards.map(k=>gearButton('insert',icon('card')+cardName(k),uid,'data-card="'+k+'"')).join('')||'Sin cartas disponibles.')+'</div>'}
     </div>`;
 }
-function hatMenu(){
+// El catálogo muestra rutas de obtención sin revelar el botín de especies desconocidas.
+function catalogMenu(filter='all'){
+  if(dialog!=='bag'&&dialog!=='catalog')return;
+  const tabs={all:'Todo',missing:'Por conseguir',rare:'Raros',weapon:'Armas',armor:'Protección',
+    ring:'Accesorios',head:'Gorros',cloak:'Capas y alas',gacha:'Gacha'};
+  const owned=new Set(Object.values(profile.gear).map(piece=>piece.id));
+  const gacha=new Set([...drawGear.normal,...drawGear.rare]);
+  const sources={};
+  for(const kind of Object.keys(monsters)){
+    if(!profile.bestiary[kind])continue;
+    for(const id of gearSources(kind))(sources[id]??=[]).push(monsters[kind].name);
+  }
+  const models=Object.entries(equipment);
+  const rows=models.filter(([id,m])=>{
+    if(filter==='missing')return !owned.has(id);
+    if(filter==='gacha')return gacha.has(id);
+    if(filter==='rare')return m.rare;
+    if(filter==='armor')return ['body','feet','shield'].includes(m.place);
+    return filter==='all'||m.place===filter;
+  }).sort((a,b)=>a[1].min-b[1].min||a[1].name.localeCompare(b[1].name,'es'));
+  const tiles=rows.map(([id,m])=>{
+    const where=[(Object.values(starterWeapons).includes(id)||id==='shirt')&&'Inicial',hatRecipes[id]&&'Sombrerería',
+      gacha.has(id)&&'Gacha',Object.values(guildQuests).some(q=>q.weapon===id)&&'Gremio',...(sources[id]||[])].filter(Boolean);
+    return `<article class="${m.rare?'rarePiece':''}">
+      ${icon(gearIcon({id}))}<div><b>${m.rare?'★ ':''}${m.name}</b>
+      <small>${pieceType(m)} · CL ${m.min} · ${m.job?jobs[m.job].name+' y evoluciones':'Todos'}</small>
+      <small>${gearBonuses(pieceStats(newGear(id)))}</small>
+      <small class="catalogSource">${where.join(' · ')||'???'}</small></div>
+      ${owned.has(id)?'<strong title="En tu colección" aria-label="En tu colección">✓</strong>':''}</article>`;
+  }).join('');
+  showDialog('catalog',`
+    <div class="bookHead"><h1 id="heading">Catálogo de equipo</h1><strong>${models.filter(([id])=>owned.has(id)).length} / ${models.length} en tu colección</strong>${action('close','Volver a la mochila',true)}</div>
+    <div class="bookTabs">${Object.entries(tabs).map(([key,t])=>`<button data-catalog="${key}" aria-pressed="${filter===key}">${t}</button>`).join('')}</div>
+    <p class="record">✓ En tu mochila o en Kafra · ★ Equipo raro. Encuentra monstruos para descubrir qué piezas dejan.</p>
+    <div class="catalogGrid">${tiles||'<p>Ya tienes todos los modelos.</p>'}</div>`,true);
+}
+let workshopTab='head';
+function hatMenu(tab='head'){
   if(zone!=='town')return;
-  const hats=Object.entries(hatRecipes).map(([id,cost])=>{
-    const owned=!!profile.gear[id];
+  workshopTab=tab==='cloak'?'cloak':'head';
+  const hats=Object.entries(hatRecipes).filter(([id])=>equipment[id].place===workshopTab).map(([id,cost])=>{
+    const owned=hasModel(profile,id);
     const sources=Object.keys(cost).filter(k=>k!=='zeny'&&!(profile[k]>=cost[k]))
       .map(k=>supplies[k].name+' · '+materialSources(k).map(m=>monsters[m].name).slice(0,3).join(', '));
-    return `<article><b>${icon(id)} ${equipment[id].name}</b>
-      <small>${gearBonuses(pieceStats(newGear(id)))}</small>
+    return `<article class="${equipment[id].rare?'rarePiece':''}"><b>${icon(id)} ${equipment[id].rare?'★ ':''}${equipment[id].name}</b>
+      <canvas width="124" height="116" data-preview="${id}" aria-hidden="true"></canvas>
+      <small>CL ${equipment[id].min} · ${gearBonuses(pieceStats(newGear(id)))}</small>
       <div class="price">${forgePrice(cost)}</div>
       ${!owned&&sources.length?'<small>'+sources.join('<br>')+'</small>':''}
       <div class="itemActions">${gearButton('craft',owned?'Ya lo tienes':'Fabricar',id,'',owned||!canPay(profile,cost))}</div>
@@ -413,9 +454,14 @@ function hatMenu(){
   }).join('');
   showDialog('hats',`
     ${heading('Prontera · '+zenyLabel(profile.zeny),'Sombrerería')}
-    <p class="record">Trae los materiales en la mochila. Las recetas muestran dónde encontrar lo que te falta.</p>
+    <p class="record">Trae los materiales en la mochila. Las alas y mochilas ocupan la ranura de capa.</p>
+    <div class="bookTabs"><button data-workshop="head" aria-pressed="${workshopTab==='head'}">Gorros</button>
+      <button data-workshop="cloak" aria-pressed="${workshopTab==='cloak'}">Alas y mochilas</button></div>
     <div class="actions">${action('album','Bestiario')}${action('close','Volver',true)}</div>
     <div class="workshop">${hats}</div>`,true);
+  for(const canvas of $('dialog').querySelectorAll('[data-preview]')){
+    sprite(canvas.getContext('2d'),hero.job,workshopTab==='cloak'?'idle4':'idle7',0,62,101,.98,false,{[workshopTab]:canvas.dataset.preview});
+  }
 }
 function smithMenu(uid='',message='') {
   if (zone!=='town') return;
@@ -458,7 +504,7 @@ function onGearClick(data) {
   if(dialog==='hats' && op==='craft' && craftHat(profile,uid)) {
     saveGear();
     play('_hit_dagger',.15);
-    return inspectPiece(uid,'Sombrero fabricado. Ya puedes equiparlo.');
+    return inspectPiece(uid,equipment[uid].name+' en la mochila. Se equipa desde CL '+equipment[uid].min+'.');
   }
   if(dialog!=='smith')return;
   if (op==='buy') {

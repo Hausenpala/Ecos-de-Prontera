@@ -559,7 +559,13 @@ function update(dt) {
 }
 
 function spriteAtlas(name){return regionalFrames.clips[name]?regionalFrames:advancedFrames.clips[name]?advancedFrames:atlasFrames}
-function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false) {
+function drawCloak(context,pose,x,y,scale,id){
+  const [index,dx,dy]=pose,[sx,sy,w,h]=workshopFrames.boxes[index];
+  const size=id==='fairywings' ? .77 : 1;
+  context.drawImage(images.workshop,sx,sy,w,h,Math.round((x+dx+w*(1-size)/2)*scale),
+    Math.round((y+dy+h*(1-size)/2)*scale),Math.round(w*scale*size),Math.round(h*scale*size));
+}
+function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false, preview = null) {
   const atlas=spriteAtlas(name),sheet=atlas.clips[name];
   const frames = sheet[clip];
   const frame = Math.floor(tick)%frames.length;
@@ -569,13 +575,19 @@ function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false) {
   context.save();
   context.translate(Math.round(x),Math.round(y));
   if (mirror) context.scale(-1,1);
+  const gear=action!==undefined&&jobs[name]&&preview!==false ? activeGear(profile,name) : null;
+  const cloak=gear&&(preview?.cloak||profile.gear[gear.cloak]?.id);
+  const track=cloak&&workshopFrames.cloaks[cloak]?.[name==='hyper'?'super':name]?.[action];
+  const pose=track&&workshopFrames.poses[track[frame]??track[0]];
+  const backFacing=pose&&action%8>=3&&action%8<=5;
+  if(pose&&!backFacing)drawCloak(context,pose,anchorX,anchorY,scale,cloak);
   context.drawImage(extra===3?images.regional:extra===2?images.advanced:extra?images.field:images.sprites,sx,sy,w,h,Math.round(dx*scale),Math.round(dy*scale),
     Math.round(w*scale),Math.round(h*scale));
-  if (action!==undefined) {
-    const head = profile.gear[jobs[name]?activeGear(profile,name).head:null];
-    const hat = head
-      && atlasFrames.headgear[head.id]?.[action]?.[frame];
-    const custom=head&&workshopFrames.hats[head.id];
+  if(pose&&backFacing)drawCloak(context,pose,anchorX,anchorY,scale,cloak);
+  if (gear) {
+    const head=preview?.head||profile.gear[gear.head]?.id;
+    const hat=atlasFrames.headgear[head]?.[action]?.[frame];
+    const custom=workshopFrames.hats[head];
     if(custom){
       const [i,dx,dy]=custom[action]?.[frame]||custom[action]?.[0]||custom[action%8][0];
       const [sx,sy,w,h]=workshopFrames.boxes[i];

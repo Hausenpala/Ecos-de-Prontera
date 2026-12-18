@@ -100,6 +100,7 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
     "mage": 0,
     "novice": 0
   },
+  "questVersion": 2,
   "unlocked": [
     "sword",
     "knight"
@@ -141,6 +142,7 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | initialStats | Familia → {str,agi,vit,int,dex,luck}. Al faltar, startingStats decide los valores. |
 | talents | Renovar, Excluir y Saltar de 0 a 2. Ocho atributos de soulStats de 0 a 5. |
 | jobPeak | Mejor Job observado por ID de profesión desde el sprint 6. Se inicializa vacío en perfiles anteriores. |
+| questVersion | Revisión 2 de objetivos de clase. Es independiente de version del inventario. |
 | baseProgress | ID de clase base con misión → contador entero entre 0 y baseQuests[id].goal. La propiedad unlocked determina si ya se reclamó. |
 | records | Máximo de bajas por clave ruta-modo, por ejemplo campo-normal. prototype conserva el récord histórico. |
 
@@ -150,7 +152,7 @@ Opciones → Borrar progreso solicita confirmación. resetProgress borra v1 y pr
 
 1. [emptyProfile y loadProfile](../adventure.js) crean el inventario inicial. game.js lee v2 o v1 con el operador de coalescencia nula. Un JSON v2 roto impide llegar a la alternativa v1. La lectura está protegida por try/catch.
 2. loadProfile hace una mezcla superficial con los valores iniciales y mezcla gear un nivel adicional. Si falta storage, reinicia iron y ore y los vuelve a pasar por receive, sin límite de cantidad. Las pociones, manzanas, zanahorias y mieles antiguas de mochila y Kafra se convierten a Zeny a su precio de venta.
-3. [initRoster](../progression.js) limita talentos y contadores de misión. Normaliza la EXP de cada familia hasta characterXP(100). Canjea cada vale anterior por 65 almas y elimina vouchers y misses. La siguiente carga ya no repite ese abono. Asegura Warrior (sword) y Knight, conserva Novice en perfiles que ya lo tenían y en perfiles antiguos sin lista, filtra IDs desconocidos de unlocked, incorpora ancestros siguiendo from y reduce selected a su familia. Restaura initialStats si falta.
+3. [initRoster](../progression.js) limita talentos y contadores de misión. Si falta questVersion, las misiones base que cumplían priorGoal se llevan a la nueva meta para que el jugador pueda reclamarlas. El progreso parcial conserva su recuento. Normaliza la EXP de cada familia hasta characterXP(100). Canjea cada vale anterior por 65 almas y elimina vouchers y misses. La siguiente carga ya no repite ese abono. Asegura Warrior (sword) y Knight, conserva Novice en perfiles que ya lo tenían y en perfiles antiguos sin lista, filtra IDs desconocidos de unlocked, incorpora ancestros siguiendo from y reduce selected a su familia. Restaura initialStats si falta.
 4. [ensureEquipment](../equipment.js) completa minerales, adapta el formato antiguo que usaba el modelo como clave, limita plus, normaliza grade y garantiza slot si hay carta. Crea piezas iniciales y reservas por familia desbloqueada. Descarta referencias incompatibles, repetidas o mal colocadas del conjunto. Cuando dos familias reclaman el mismo UID, gana la seleccionada y se anota la transferencia. En perfiles anteriores a v2 completa arma y camisa de conjuntos base vacíos. Elimina escudos incompatibles y recalcula propietarios.
 5. initRoster sella version=2. init guarda el resultado después de cargar las imágenes. Las claves históricas permanecen. La normalización posterior a la lectura ocurre fuera del catch inicial. No cubre cualquier JSON arbitrario ni arregla todas las referencias corruptas.
 
@@ -179,7 +181,7 @@ damageMob → creditBaseQuests → baseProgress
 | Alma | 5,5 % × tramo | Sin mejora de botín |
 | Hierro y Oridecon | 0,6 % y 0,1 % × b × d | El jefe final garantiza Oridecon |
 | Phracon, Emveretarcon y Elunium | 0,3 %, 0,15 % y 0,1 % × b × d | Elunium al 32 % en jefes |
-| Equipo | 0,09 % × b × d | 24 % cacería, 32 % minijefe y 100 % jefe final |
+| Equipo | 0,11 % × b × d | Élite 0,9 % × b × d, cacería 40 %, minijefe 45 % y jefe final 100 % |
 | Carta | 0,01 % × d | Una carta por especie |
 | Material común | 2,6 % × d | Élite 12 % × d, jefe garantizado |
 | Material exclusivo | 2,2 % × d en 18 especies | Élite 9 % × d, jefe 35 % × d |
@@ -187,9 +189,11 @@ damageMob → creditBaseQuests → baseProgress
 | Poción roja | 1,2 % | 10 % élite, garantizada en jefe y tercera baja ordinaria. Tirada adicional del 1,6 % si food es potion. |
 | Miel | 0,8 % × d | Solo si food es honey |
 
+rollEquipment divide gearSources por equipment[id].rare tras la tirada de equipo. Si hay modelos de ambos grupos, la probabilidad condicional de una pieza rara es 6 % para comunes, 22 % para élites, 33 % para líderes de cacería y minijefes y 60 % para el jefe de ruta. Si solo hay un grupo se usa el disponible. La rareza es propia del modelo y el grado depende de la región de la copia.
+
 Los materiales exclusivos proceden de rewards.special y quedan fuera de las cajas. Steal tiene una tirada adicional de material común del 0,4 % × rango × d.
 
-[drops.js](../drops.js) agrega materiales al derrotar un Mimic y también con una probabilidad del 0,4 % × d al llevar su carta. Cada caída contiene kind (supply, gear, card), id, n, x, y, icon, name, color, route, boss y at. Se dispersa alrededor del enemigo, con límites de mapa. Tras 0,28 s entra si la distancia es como máximo 63 + 24 × rango aprendido de tf_pickstone. No hay caducidad por tiempo. updateDrops compacta el arreglo y guarda una vez por lote. run.loot contabiliza la aventura para el resumen.
+[drops.js](../drops.js) agrega materiales al derrotar un Mimic y también con una probabilidad del 0,4 % × d al llevar su carta. Cada caída contiene kind (supply, gear, card), id, n, x, y, icon, name, color, route, boss y at. Se dispersa alrededor del enemigo, con límites de mapa. Tras 0,28 s entra si la distancia es como máximo (63 + gear.pickup) × (1 + soulBonus de reach) + 24 × rango aprendido de tf_pickstone. No hay caducidad por tiempo. updateDrops compacta el arreglo y guarda una vez por lote. run.loot contabiliza la aventura para el resumen.
 
 Al cruzar de mapa o vencer, recoverDrops recoge equipo, cartas y materiales soltados por jefes, descarta el resto del suelo y guarda. Derrota y retirada conservan lo recogido. finish actualiza el récord tanto en victoria como derrota. La retirada omite finish. Los cofres de [world.js](../world.js) tienen su propio flujo de entrega.
 
@@ -201,12 +205,13 @@ manageSupply valida ID, entero positivo y existencias. En ciudad permite sell, d
 
 ## Equipo, cartas y herrero
 
-Una copia obtenida por storeEquipment recibe el ID de modelo si está disponible o un UID con sufijo. Conserva la procedencia de la caída en origin, que puede ser campo, payon, morroc o geffen. Las piezas antiguas de grado 1 sin procedencia muestran Payon. Para la UI usar gearInfo(p,uid), para leer la ficha usar equipment[item.id]. El inventario permite reservar equipo en ciudad. modifyEquipment → equipBlock → equipGear → refreshOwners → saveGear. Al retirar, eliminar la posición del conjunto y recalcular propietarios. Guardar y refrescar atributos y HUD juntos.
+Una copia obtenida por storeEquipment recibe el ID de modelo si está disponible o un UID con sufijo. Conserva la procedencia de la caída en origin, que puede ser campo, payon, morroc o geffen. Las cajas de campo usan la región de la aventura. Las cajas de ciudad asignan origin kafra y grado 0. Las piezas antiguas de grado 1 sin procedencia muestran Payon. Para la UI usar gearInfo(p,uid), para leer la ficha usar equipment[item.id]. El inventario permite reservar equipo en ciudad. modifyEquipment → equipBlock → equipGear → refreshOwners → saveGear. Al retirar, eliminar la posición del conjunto y recalcular propietarios. Guardar y refrescar atributos y HUD juntos.
 
 - Las posiciones son weapon, shield, head, body, cloak, feet, ring y ring2. Un accesorio de tipo ring cabe en ambas. Arco, espada a dos manos y lanza excluyen escudo.
 - fitsJob permite una pieza sin restricción o con profesión presente en lineage. El UID solo puede pertenecer a una familia. outfit superpone conjuntos. activeGear hace el filtrado final por propietario, compatibilidad y CL, con posibles reemplazos iniciales. Una reserva y el equipo que da estadísticas pueden diferir.
 - gearLevel usa run.startCL en campo para el perfil activo. El parámetro level heredado de equipGear no sustituye ese cálculo. plan permite reservar por adelantado. Una subida de CL en combate no activa la reserva hasta la próxima salida.
 - pieceStats calcula ATK del arma más 3 por grado y techo(plus × factor) con factores 1, 1,2, 1,6 y 2 por nivel de arma. Armaduras reciben 6 HP por grado, 2 HP por plus y redondeo(2 × plus / 3) DEF. Accesorios quedan fuera de esa mejora.
+- Los bonos adicionales sp, crit y pickup del modelo suman SP, puntos de crítico y radio base de recogida respectivamente. Mochila → Catálogo usa los modelos del equipo en profile.gear, incluidas las copias en almacén. Al vender la última se pierde la marca de posesión. Las fuentes por especie se filtran por profile.bestiary.
 - gearModifiers suma efectos por pieza y guarda las identidades de cartas en un Set para efectos por presencia y parejas. No deducir que todos los bonos repetidos se anulan. syncSkills aplica los rangos prestados. Insertar mueve una unidad libre a item.card. Retirar hace la operación inversa, conserva la ranura y devuelve la carta.
 - gearPrice da cero si la pieza es inicial, tiene carta o aparece en algún conjunto. En otro caso paga 100 + 40 × CL mínimo + 150 × grado + 20 × plus. sellGear elimina la copia. El precio de suministros usa supplies[id].price.
 
@@ -222,7 +227,7 @@ La ventana smithMenu cotiza una copia. El límite es +10 para piezas refinables,
 | Arma 3 | ore | 5000 | +5 | 60, 50, 20, 20, 20 % |
 | Arma 4 | ore | 20000 | +4 | 60, 40, 40, 20, 20, 10 % |
 
-El fallo consume el coste. En armas hay una segunda tirada del 20 % de rotura. breakWeapon devuelve la carta, retira la copia de sus conjuntos y la elimina. Las armas iniciales se reponen a +0. forge devuelve broken en ese caso. Los demás fallos restan un nivel. Accesorios sin refinado. Una ranura cuesta 6 iron y 2 ore. buyMineral vende Phracon por 100 y Emveretarcon por 600. craftHat usa hatRecipes para bunny y sporehat. Verificar materiales en mochila, ya que canPay lee campos del perfil y no busca en storage.
+El fallo consume el coste. En armas hay una segunda tirada del 20 % de rotura. breakWeapon devuelve la carta, retira la copia de sus conjuntos y la elimina. Las armas iniciales se reponen a +0. forge devuelve broken en ese caso. Los demás fallos restan un nivel. Accesorios sin refinado. Una ranura cuesta 6 iron y 2 ore. buyMineral vende Phracon por 100 y Emveretarcon por 600. craftHat usa hatRecipes para los 17 gorros y 5 accesorios de espalda. hasModel valida que no exista ninguna copia, incluso con sufijo o en almacén. Verificar materiales en mochila, ya que canPay lee campos del perfil y no busca en storage.
 
 ## Desbloqueos permanentes
 
@@ -230,8 +235,10 @@ Las misiones de [catalog.js](../catalog.js) se registran automáticamente. Para 
 
 El Gremio (J) usa questState para mostrar el avance y completeQuest para reclamar. Una misión base lista no cobra nada. El desbloqueo añade el ID a unlocked, prepara el equipo inicial y permite elegir la clase en Personajes (P).
 
-[town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState y entrega el sello una sola vez en completeQuest. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
+[town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState y entrega el sello una sola vez en completeQuest. Se exige Job 17 para las segundas profesiones que se buscan y 20 para las últimas. El ascenso en partida con sello requiere Job 15. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
 
-[progression.js](../progression.js) limita possibleJobs a clases base pendientes sin misión lista. Las compras se hacen en Kafra (E). awardDraw cobra 65 almas en ciudad y entrega siempre 40 Zeny. La caja de ciudad reparte materiales, refinamiento, clase y carta con pesos de 60 %, 39,2 %, 0,5 % y 0,3 %. La de campo es gratuita y usa 74 %, 25,85 %, 0,1 % y 0,05 %. Cada tirada utiliza 10.000 intervalos equiprobables y no depende de tiradas anteriores. Si faltan candidatas, el peso de clase pasa a refinamiento. Las profesiones avanzadas quedan fuera del sorteo.
+[progression.js](../progression.js) limita possibleJobs a clases base pendientes sin misión lista. Las compras se hacen en Kafra (E). awardDraw cobra 65 almas en ciudad y da un premio por caja. draws.weights y draws.field contienen las probabilidades de [ambas tablas](REFERENCIA.md#misiones-y-comercio). Se usan 10.000 intervalos equiprobables. Si se agotan las clases disponibles, drawTable suma su peso al equipo raro. Las profesiones avanzadas quedan fuera del sorteo.
+
+Los modelos de drawGear.normal y drawGear.rare son independientes de los materiales de drawPools, que se usan para provisiones y Mimics. awardDraw usa storeEquipment y devuelve uid para las piezas. Los premios en dinero usan draws.coins o draws.fieldCoins. revealDraw añade solo el premio recibido al resumen de campo y guarda el perfil una vez.
 
 En Kafra → Mejoras permanentes, las tres mejoras de ofertas cuestan 60 y 120 almas. Los ocho atributos compartidos cuestan 35 × nivel comprado hasta 5. Por rango otorgan daño +2 %, resistencia no neutral +2 %, movimiento +1,5 %, velocidad de ataque +1,5 %, daño crítico +3 %, probabilidad relativa de botín +4 %, EXP Base y Job +3 % o radio de recogida +8 %. El coste total por atributo es 525 almas.

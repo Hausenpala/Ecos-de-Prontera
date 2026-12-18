@@ -41,7 +41,7 @@ function gearInfo(p,uid) {
 }
 function itemLabel(uid) {
   const item = profile.gear[uid];
-  return '+'+item.plus+' '+equipment[item.id].name+(item.grade?' de '+(regions[item.origin]?.origin||'Payon'):'');
+  return (equipment[item.id].rare?'★ ':'')+'+'+item.plus+' '+equipment[item.id].name+(item.grade?' de '+(regions[item.origin]?.origin||'Payon'):'');
 }
 function newGear(id,grade=0) {
   return {id,grade,plus:0,slot:false,card:null};
@@ -112,14 +112,19 @@ function rollEquipment(mob,earned,random=Math.random,bonus=regions[mob.route||'c
   if(random()<r.phracon*bonus)earned.items.push('phracon');
   if(random()<r.emveretarcon*bonus)earned.items.push('emveretarcon');
   if(random()<(mob.king?.32:r.elunium*bonus))earned.items.push('elunium');
-  const chance=mob.stage===4?1:mob.king?.32:mob.huntLeader?.24:r.gear*bonus;
+  const chance=mob.stage===4 ? 1 : mob.king ? r.bossGear : mob.huntLeader ? r.huntGear :
+    (mob.elite ? r.eliteGear : r.gear)*bonus;
   if(random()>=chance)return;
   const pool = gearSources(mob.kind);
   if (!pool.length) return;
-  earned.gear = pool[Math.floor(random()*pool.length)];
+  // Separar los grupos evita que el número de modelos decida la rareza.
+  const normal=pool.filter(id=>!equipment[id].rare),rare=pool.filter(id=>equipment[id].rare);
+  const rate=mob.stage===4 ? .60 : mob.king||mob.huntLeader ? .33 : mob.elite ? .22 : .06;
+  const choices=rare.length&&(!normal.length||random()<rate) ? rare : normal;
+  earned.gear=choices[Math.floor(random()*choices.length)];
 }
 function storeEquipment(p,id,origin='campo') {
-  const grade = origin==='campo'?0:1;
+  const grade=Object.hasOwn(regions,origin)&&origin!=='campo' ? 1 : 0;
   // Cada hallazgo conserva su propio refinado, carta y procedencia.
   let uid=id;
   while(p.gear[uid])uid=id+'-'+(p.nextUid=(p.nextUid||1)+1);
@@ -181,14 +186,14 @@ function pieceStats(item) {
     attack:info.weapon ? info.attack+3*item.grade+refineAttack : 0,
     hp:(card?.hp||0)+(info.hp||0)+(armor ? 6*item.grade+2*item.plus : 0),
     def:(info.def||0)+(armor ? Math.round(item.plus*2/3) : 0),
-    mdef:info.mdef||0, stats
+    mdef:info.mdef||0,sp:info.sp||0,crit:info.crit||0,pickup:info.pickup||0,stats
   };
 }
 function gearModifiers(p,job,level) {
   const equipped = activeGear(p,job,level);
   const weapon = gearInfo(p,equipped.weapon);
   const total = {
-    cards:new Set(),sp:0,crit:0,damage:0,flee:0,dodge:0,
+    cards:new Set(),sp:0,crit:0,pickup:0,damage:0,flee:0,dodge:0,
     attack:0,refineAttack:0,hp:0,def:0,mdef:0,stats:{str:0,agi:0,vit:0,int:0,dex:0,luck:0},
     weaponElement:pieceElement(p.gear[equipped.weapon]),armorElement:pieceElement(p.gear[equipped.body]),
     weaponLevel:weapon?.weapon || 1, weaponType:weapon?.type || 'fist'
@@ -203,7 +208,7 @@ function gearModifiers(p,job,level) {
       total.damage+=card.attack||0;
       total.dodge+=card.dodge||0;
     }
-    for (const key of ['attack','refineAttack','hp','def','mdef']) total[key] += bonus[key];
+    for (const key of ['attack','refineAttack','hp','def','mdef','sp','crit','pickup']) total[key] += bonus[key];
     for (const [key,n] of Object.entries(bonus.stats)) total.stats[key] += n;
   }
   for(const key of total.cards) if (total.cards.has(cardTable[key].pair)) total.flee+=18;
@@ -294,10 +299,26 @@ const hatRecipes = {
   pecoband:{plume:4,wingDust:3,zeny:1500},
   orchelm:{orcFang:4,orcMark:3,hammer:2,zeny:1900},
   bunny:{feather:2,clover:8,fluff:12,zeny:600},
-  sporehat:{spores:10,mucus:6,root:5,zeny:850}
+  sporehat:{spores:10,mucus:6,root:5,zeny:850},
+  lunacap:{fluff:7,clover:5,zeny:650},
+  thiefscarf:{hide:3,antenna:4,zeny:1000},
+  catcap:{leaf:5,fluff:9,zeny:1250},
+  bearcap:{claw:7,hide:5,zeny:1400},
+  beret:{feather:8,wingDust:5,zeny:1600},
+  jester:{largejelly:6,leaf:4,sand:3,zeny:2100},
+  witchcap:{fungus:8,root:10,fang:4,zeny:3200},
+  wolfcap:{hide:8,tail:5,wormhide:4,zeny:3500},
+  angelingcap:{largejelly:9,plume:6,wingDust:7,zeny:4200},
+  devilingcap:{fang:9,orcNail:5,needle:5,zeny:4500},
+  poringpack:{largejelly:4,fluff:8,zeny:1200},
+  bluewings:{wingDust:10,feather:15,plume:6,zeny:5500},
+  fairywings:{wingDust:12,leaf:7,needle:5,zeny:6500},
+  fallenwings:{orcNail:8,fang:10,tail:7,zeny:7800},
+  urielwings:{plume:10,orcMark:8,hammer:6,zeny:8500}
 };
+function hasModel(p,id){return Object.values(p.gear).some(item=>item?.id===id)}
 function craftHat(p,id) {
-  if (!Object.hasOwn(hatRecipes,id) || p.gear[id]) return false;
+  if (!Object.hasOwn(hatRecipes,id) || hasModel(p,id)) return false;
   const cost=hatRecipes[id];
   if (!canPay(p,cost)) return false;
   for (const [key,n] of Object.entries(cost)) p[key]-=n;

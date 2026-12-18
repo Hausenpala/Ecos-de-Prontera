@@ -41,7 +41,7 @@ function checks() {
   assert.equal(profile.soul,2300);
   for(const id of baseMissionIds){
     const options=possibleJobs(profile),initial=profile.soul;
-    const draw=awardDraw(profile,false,()=>.995);
+    const draw=awardDraw(profile,false,()=>.998);
     assert.equal(draw.kind,'job');
     assert(options.includes(draw.id));
     assert(!prizes.has(draw.id));
@@ -52,9 +52,9 @@ function checks() {
   // Para las pruebas de combate de todas las etapas, otorgar los sellos explícitamente.
   profile.unlocked=Object.keys(jobs);
   ensureEquipment(profile);
-  assert.equal(drawTable(profile).refine,draws.weights.refine+draws.weights.job);
-  assert.equal(awardDraw(profile,false,()=>0).kind,'material');
-  assert.equal(awardDraw(profile,false,()=>.83).kind,'refine');
+  assert.equal(drawTable(profile).rare,draws.weights.rare+draws.weights.job);
+  assert.equal(awardDraw(profile,false,()=>0).kind,'zeny');
+  assert.equal(awardDraw(profile,false,()=>.83).kind,'normal');
   const old=loadProfile({selected:'wizard',unlocked:['novice','mage','wizard'],soul:30});
   initRoster(old);
   assert.equal(old.selected,'mage');
@@ -484,10 +484,10 @@ function checks() {
   guildMenu();
   completeQuest('super');
   assert(!profile.unlocked.includes('super'));
-  profile.jobPeak.novice=10;
+  profile.jobPeak.novice=guildQuests.super.job;
+  Object.assign(profile,guildQuests.super.items);
   profile.jelly=1;
   profile.storage.jelly=guildQuests.super.items.jelly-1;
-  profile.fluff=5;profile.largejelly=4;
   completeQuest('super');
   assert.equal(profile.storage.jelly,0);
   assert.equal(profile.jelly,0);
@@ -602,14 +602,14 @@ function checks() {
   assert.equal(hero.skills[pick],3);
   // La rama se abre en ciudad y el katar solo entra al ascender.
   start('town');
-  profile.jobPeak.thief=15;
+  profile.jobPeak.thief=guildQuests.assassin.job;
   Object.assign(profile,guildQuests.assassin.items);
   guildMenu();completeQuest('assassin');
   const katarUid=profile.loadouts.assassin.weapon;
   assert.equal(profile.gear[katarUid].id,'katar');
   assert.equal(activeGear(profile,'thief').weapon,'knife');
   assert(!fitsJob(equipment.katar,'thief')&&twoHanded(equipment.katar));
-  profile.jobPeak.assassin=15;Object.assign(profile,guildQuests.cross.items);
+  profile.jobPeak.assassin=guildQuests.cross.job;Object.assign(profile,guildQuests.cross.items);
   completeQuest('cross');
   profile=initRoster(loadProfile(JSON.parse(JSON.stringify(profile))));
   assert.equal(activeGear(profile,'cross').weapon,katarUid);

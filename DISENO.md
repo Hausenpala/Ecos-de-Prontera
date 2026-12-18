@@ -20,9 +20,9 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 | C | Redistribuir los 48 puntos iniciales de cada clase en la ciudad. En el campo, asignar los que ganas con Base. |
 | K | Consultar el árbol, requisitos y coste de SP. Retomar un cambio de oficio aplazado. |
 | 1, 2, 3 en la elección | Aprender o mejorar una de las opciones ofrecidas. Las habilidades automáticas se pueden encender y apagar desde la barra o desde K. |
-| I o Alt + E | Abrir mochila y equipo. Seleccionar o arrastrar una pieza. En Prontera se puede reservar para cuando cumplas el nivel. |
+| I o Alt + E | Abrir la mochila, el equipo y el catálogo de modelos. Seleccionar o arrastrar una pieza. En Prontera se puede reservar para cuando cumplas el nivel. |
 | H en Prontera | Poner una pieza en el herrero y revisar el precio y el riesgo. También permite abrir ranuras y gestionar cartas. |
-| T, V | Sombrerería de Prontera y bestiario. |
+| T, V | Sombrerería para gorros y accesorios de espalda en Prontera. Bestiario para ver criaturas y botín. |
 | R | Viajar al siguiente tramo tras vencer al minijefe. |
 | WASD, flechas o arrastre | Moverse en ocho direcciones, sin dash. El ataque básico es automático y gratuito. Sigue las flechas doradas del radar hasta los rombos de los cofres. |
 | F o icono con F | Usar Play Dead o Berserk si lo aprendiste. La acción interrumpe el lanzamiento actual. |
@@ -61,20 +61,30 @@ La [tabla de Kachua de RO LATAM](https://ro.gnjoyamericas.com/es/news/probabilit
 
 Los personajes nuevos salen como **Warrior** (sword) y tienen Knight desbloqueado desde el inicio. El ascenso ocurre en partida desde Job 15. Novice es una opción de dificultad alta con un inicio restringido y potencial al evolucionar. Los perfiles existentes conservan sus desbloqueos.
 
-| Caja | Materiales | Refinamiento | Clase | Carta |
-| --- | --- | --- | --- | --- |
-| Kafra · 65 almas | 60 % | 39,2 % | 0,5 % | 0,3 % |
-| Caja de campo | 74 % | 25,85 % | 0,1 % | 0,05 % |
+| Caja | Zeny | Equipo normal | Equipo raro | Clase base | Carta |
+| --- | --- | --- | --- | --- | --- |
+| Kafra · 65 almas | 50 % | 41,7 % | 8 % | 0,2 % | 0,1 % |
+| Caja de campo | 60 % | 36,9 % | 3 % | 0,06 % | 0,04 % |
 
-Cada caja añade 40 Zeny. Las tiradas son independientes. El porcentaje de clase se reparte entre las bases pendientes. Se excluyen las clases disponibles y las que ya puedes reclamar en el gremio. Al agotar las candidatas la probabilidad pasa a refinamiento.
+Cada caja contiene un premio. Cuando sale dinero, Kafra entrega 1.800, 2.500 o 4.000 Zeny. La caja gratuita del campo entrega 400, 600 o 1.000. Cada cantidad y cada modelo dentro de su categoría son equiprobables. Se pueden repetir piezas. Los cofres de provisiones siguen dando materiales y minerales.
 
-La tasa de almas parte en 5,5 %, las cartas en 0,01 % y el equipo común en 0,09 %. Los cuatro tramos aplican factores de 1, 0,90, 0,79 y 0,70 para compensar el aumento de densidad. Con 1.500 bajas repartidas por igual, la esperanza es de unas 70 almas. El equipo y los minerales tienen además un factor regional. Hay 18 materiales ligados a especies concretas. Ver [probabilidades y excepciones](docs/DATOS.md#de-la-baja-a-la-mochila).
+Las tiradas son independientes. El porcentaje de clase se reparte entre las bases pendientes. Se excluyen las clases disponibles y las que ya puedes reclamar en el gremio. Al agotar las candidatas la probabilidad pasa al equipo raro. La vía segura para las clases es completar objetivos en el Gremio.
+
+La tasa de almas parte en 5,5 %, las cartas en 0,01 % y el equipo en 0,11 % para bajas normales o 0,9 % para élites. Los cuatro tramos aplican factores de 1, 0,90, 0,79 y 0,70 para compensar el aumento de densidad. Con 1.500 bajas repartidas por igual, la esperanza es de unas 70 almas. El equipo y los minerales tienen además un factor regional. Hay 18 materiales ligados a especies concretas. Ver [probabilidades y excepciones](docs/DATOS.md#de-la-baja-a-la-mochila).
 
 - La mochila no tiene límite de peso ni espacio. Los materiales se apilan por tipo. La forja permite +10 desde CL 1. Las mejoras antiguas se conservan. El 20 % de los fallos en armas rompe la pieza y devuelve la carta. Los demás fallos restan un nivel. El arma inicial se repone sin mejoras. Véanse [refinamiento clásico](https://irowiki.org/classic/Refinement_System) y [peso](https://irowiki.org/wiki/Weight_Limit).
 
+### Colección y equipo
+
+En **Mochila → Catálogo de equipo** se pueden comparar 76 modelos y filtrar por ranura, rareza, gacha o piezas que faltan. Cuenta los modelos de la mochila y del almacén, incluidos los equipados. Descubrir una especie en el bestiario revela sus fuentes de equipo. Al vender la última copia deja de figurar como poseída.
+
+La sombrerería (T) ofrece 17 gorros, cuatro pares de alas y una mochila de Poring. Puedes previsualizarlos con tu personaje y ver qué materiales faltan. Los accesorios de espalda ocupan la ranura de capa. La mochila de Poring amplía en 12 unidades el radio de recogida inicial. Las alas dan combinaciones de estadísticas para distintas especialidades.
+
+Los líderes de cacería dan equipo el 40 % de las veces, los minijefes el 45 % y los jefes finales siempre. Si la especie ofrece piezas de ambas rarezas, la probabilidad de raro dentro de la tirada de equipo es del 6 % para enemigos comunes, 22 % para élites, 33 % para cacerías y minijefes y 60 % para jefes finales.
+
 ### Objetos en el suelo y curación
 
-La EXP, las almas y el Zeny se acreditan al derrotar al enemigo. Los materiales, los potenciadores, las pociones, las piezas y las cartas caen al suelo. Tras un rebote de 0,28 s se recogen en un radio de 63 unidades. Permanecen en ese mapa. El radar marca equipo en dorado y cartas en rosa. El viaje manual y la victoria recuperan todas las cartas, piezas y premios de jefe que faltan. La derrota o retirada conserva solo lo recogido.
+La EXP, las almas y el Zeny se acreditan al derrotar al enemigo. Los materiales, los potenciadores, las pociones, las piezas y las cartas caen al suelo. Tras un rebote de 0,28 s se recogen en un radio de 63 unidades. Permanecen en ese mapa. El radar marca equipo normal en dorado, raro en violeta y cartas en rosa. El viaje manual y la victoria recuperan todas las cartas, piezas y premios de jefe que faltan. La derrota o retirada conserva solo lo recogido.
 
 La tercera baja y cada jefe de tramo dejan una poción roja. Se usa al recogerla y cura un 20 % de HP más 3 % por rango de Recolector. La miel recupera 25 HP y 16 SP. El [medallón de autoridad](https://ratemyserver.net/index.php?iname=Authoritative+Badge&isearch=Search&page=item_db) aumenta el movimiento un 25 % durante 20 s. La [poción de concentración](https://irowiki.org/wiki/ASPD_Potion) reduce el intervalo de ataque un 10 % durante 30 s. Repetir un potenciador renueva su duración.
 
@@ -84,14 +94,14 @@ Las misiones de clase se registran desde la primera baja y se reclaman en el **G
 
 | Clase | Objetivo |
 | --- | --- |
-| Archer | Derrotar 120 Hornet o Creamy en total en los Campos de Prontera. |
-| Thief | Vencer a tres líderes de cacería (★ violeta) en cualquier región. |
-| Mage | Derrotar 300 enemigos en el Bosque de Payon. |
-| Novice | Completar los Campos de Prontera en una sola aventura. |
+| Archer | Derrotar 350 Hornet o Creamy en total en los Campos de Prontera. |
+| Thief | Vencer a siete líderes de cacería (★ violeta) en cualquier región. |
+| Mage | Derrotar 900 enemigos en el Bosque de Payon. |
+| Novice | Completar dos veces los Campos de Prontera. |
 
 Las profesiones avanzadas se consiguen mediante búsquedas de materiales. Knight es el sello inicial de Warrior.
 
-En **J** el gremio registra automáticamente tu récord de Job por oficio a partir de esta versión. Para conseguir un sello entrega materiales de la mochila y de Kafra. Los sellos usan el mejor Job histórico, 10 o 15 según la misión. Ambas misiones de Thief piden 15. [Tabla de misiones](docs/REFERENCIA.md#misiones-y-comercio). Las búsquedas se adaptaron a los objetos locales tomando como referencia las misiones de [Super Novice](https://ratemyserver.net/quest_db.php?qid=60025&type=60000), [Knight](https://ratemyserver.net/quest_db.php?qid=60010&type=60000), [Hunter](https://ratemyserver.net/quest_db.php?qid=60014&type=60000) y [Wizard](https://ratemyserver.net/quest_db.php?qid=60013&type=60000).
+En **J** el gremio registra automáticamente tu récord de Job por oficio a partir de esta versión. Para conseguir un sello entrega materiales de la mochila y de Kafra. La primera profesión avanzada exige un récord de Job 17 y la última exige Job 20 en la profesión anterior. Knight es la excepción inicial. [Tabla de misiones](docs/REFERENCIA.md#misiones-y-comercio). Las búsquedas se adaptaron a los objetos locales tomando como referencia las misiones de [Super Novice](https://ratemyserver.net/quest_db.php?qid=60025&type=60000), [Knight](https://ratemyserver.net/quest_db.php?qid=60010&type=60000), [Hunter](https://ratemyserver.net/quest_db.php?qid=60014&type=60000) y [Wizard](https://ratemyserver.net/quest_db.php?qid=60013&type=60000).
 
 Con el sello y Job 15 puedes aceptar el cambio, aplazarlo o quedarte hasta Job 20. No se piden atributos. Recuperas SP y recibes la habilidad de firma de rango 1 sin gastar puntos ni exigir requisitos adicionales.
 

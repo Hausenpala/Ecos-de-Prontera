@@ -125,10 +125,13 @@ function lineage(job) {
   return chain;
 }
 const limits = {base:99,job:20,character:100};
-const draws = {price:65,zeny:40,
-  weights:{material:60,refine:39.2,job:.5,card:.3},field:{material:74,refine:25.85,job:.1,card:.05}};
+// Cada caja otorga un solo premio. Las listas de materiales se reservan para los cofres de provisiones.
+const draws = {price:65,
+  weights:{zeny:50,normal:41.7,rare:8,job:.2,card:.1},
+  field:{zeny:60,normal:36.9,rare:3,job:.06,card:.04},
+  coins:[1800,2500,4000],fieldCoins:[400,600,1000]};
 const dropRates={soul:.055,iron:.006,ore:.001,phracon:.003,emveretarcon:.0015,elunium:.001,
-  gear:.0009,card:.0001,misc:.026,special:.022,boost:.0015,honey:.008,potion:.012};
+  gear:.0011,eliteGear:.009,huntGear:.40,bossGear:.45,card:.0001,misc:.026,special:.022,boost:.0015,honey:.008,potion:.012};
 const drawPools = {
   material:[['iron',2],['clover',2],['fluff',2],['feather',1],['root',2],['spores',2],['mucus',2]],
   refine:[['phracon',2],['emveretarcon',1],['elunium',1],['ore',1]]
@@ -136,27 +139,27 @@ const drawPools = {
 
 // Las bajas suman entre aventuras. Las victorias se registran solo al finalizar la ruta.
 const baseQuests={
-  archer:{title:'Blancos en vuelo',goal:120,objective:'Derrota a Hornet o Creamy en los Campos de Prontera.',
+  archer:{title:'Blancos en vuelo',goal:350,priorGoal:120,objective:'Derrota a Hornet o Creamy en los Campos de Prontera.',
     matches:({route,mob})=>route==='campo'&&(mob?.kind==='hornet'||mob?.kind==='creamy')},
-  thief:{title:'Tras la pista',goal:3,objective:'Derrota a los líderes de las cacerías ★ en cualquier región.',
+  thief:{title:'Tras la pista',goal:7,priorGoal:3,objective:'Derrota a los líderes de las cacerías ★ en cualquier región.',
     matches:({mob})=>mob?.huntLeader},
-  mage:{title:'El bosque encantado',goal:300,objective:'Derrota enemigos en el Bosque de Payon.',
+  mage:{title:'El bosque encantado',goal:900,priorGoal:300,objective:'Derrota enemigos en el Bosque de Payon.',
     matches:({route,mob})=>route==='payon'&&!!mob},
-  novice:{title:'Vuelta al origen',goal:1,objective:'Completa los cuatro tramos de los Campos de Prontera en una aventura.',
+  novice:{title:'Vuelta al origen',goal:2,priorGoal:1,objective:'Completa dos veces los cuatro tramos de los Campos de Prontera.',
     matches:({route,won})=>route==='campo'&&won}
 };
 
 // Pruebas del gremio. El oficio anterior se obtiene de jobs[id].from.
 const guildQuests={
-  assassin:{title:'La prueba del katar',job:15,items:{sting:5,mucus:5,antenna:3},weapon:'katar'},
-  cross:{title:'La fórmula del gremio',job:15,items:{claw:8,fang:5,tail:3,ore:3}},
-  super:{title:'El encargo de Tozel',job:10,items:{jelly:7,fluff:5,largejelly:4}},
-  hyper:{title:'La receta del bosque',job:15,items:{mucus:7,root:6,leaf:4,ore:3}},
-  lord:{title:'La espada de la orden',job:15,items:{iron:10,ore:4,claw:7,hide:4}},
-  hunter:{title:'El señuelo de Sherin',job:10,items:{fluff:6,clover:6,wingDust:3}},
-  sniper:{title:'Plumas para el halcón',job:15,items:{feather:8,claw:7,plume:4,ore:3}},
-  wizard:{title:'El examen de la torre',job:10,items:{root:5,spores:6,fungus:3}},
-  high:{title:'Catalizadores arcanos',job:15,items:{ore:3,mucus:7,sand:4,needle:3}}
+  assassin:{title:'La prueba del katar',job:17,items:{sting:10,mucus:9,antenna:6,hide:4},weapon:'katar'},
+  cross:{title:'La fórmula del gremio',job:20,items:{claw:16,fang:9,tail:7,ore:5}},
+  super:{title:'El encargo de Tozel',job:17,items:{jelly:14,fluff:10,largejelly:8,webfoot:5}},
+  hyper:{title:'La receta del bosque',job:20,items:{mucus:12,root:12,leaf:8,plume:6,ore:5}},
+  lord:{title:'La espada de la orden',job:20,items:{iron:18,ore:6,claw:14,hide:8,shell:6}},
+  hunter:{title:'El señuelo de Sherin',job:17,items:{fluff:12,clover:12,wingDust:7,leaf:4}},
+  sniper:{title:'Plumas para el halcón',job:20,items:{feather:15,claw:12,plume:8,tail:5,ore:5}},
+  wizard:{title:'El examen de la torre',job:17,items:{root:10,spores:12,fungus:7,wingDust:4}},
+  high:{title:'Catalizadores arcanos',job:20,items:{ore:5,mucus:14,sand:8,needle:7}}
 };
 
 // Monstruos. Datos de combate en el orden de enemyStats, HP y escala en monsters.
@@ -322,6 +325,44 @@ const gearSlots = {
 };
 const starterWeapons = {novice:'training', sword:'blade', archer:'bow', mage:'rod', thief:'knife'};
 const equipment = {
+  catcap:{name:'Gato dormilón',min:2,place:'head',mdef:5,stats:{luck:2}},
+  lunacap:{name:'Gorro de Lunatic',min:1,place:'head',hp:8,stats:{agi:1}},
+  bearcap:{name:'Gorro de oso',min:3,place:'head',hp:14,stats:{vit:1}},
+  witchcap:{name:'Sombrero de bruja',min:6,place:'head',rare:true,sp:10,stats:{int:3}},
+  thiefscarf:{name:'Pañuelo de bandido',min:2,place:'head',stats:{agi:1,str:1}},
+  wolfcap:{name:'Gorro de lobo del desierto',min:5,place:'head',rare:true,crit:2,stats:{str:2}},
+  angelingcap:{name:'Gorro de Angeling',min:6,place:'head',rare:true,hp:16,mdef:4,stats:{vit:2}},
+  devilingcap:{name:'Gorro de Deviling',min:8,place:'head',rare:true,stats:{str:2,int:2,agi:2}},
+  jester:{name:'Gorro de bufón',min:4,place:'head',sp:6,stats:{luck:3}},
+  beret:{name:'Boina de plumas',min:3,place:'head',def:2,stats:{dex:2}},
+  poringpack:{name:'Mochila de Poring',min:1,place:'cloak',def:1,pickup:12,stats:{luck:1}},
+  bluewings:{name:'Alas de Angeling azul',min:6,place:'cloak',rare:true,def:2,sp:8,stats:{dex:3}},
+  fallenwings:{name:'Alas de ángel caído',min:10,place:'cloak',rare:true,crit:3,stats:{str:3,agi:1}},
+  urielwings:{name:'Alas de Uriel',min:9,place:'cloak',rare:true,hp:20,def:3,mdef:4,stats:{vit:2}},
+  fairywings:{name:'Alas de hada',min:7,place:'cloak',rare:true,sp:12,stats:{agi:2,int:2}},
+  saber:{name:'Sable de guardia',min:4,job:'sword',place:'weapon',type:'sword',weapon:2,attack:8,stats:{dex:2}},
+  claymore:{name:'Claymore',min:12,job:'sword',place:'weapon',type:'twoHandSword',weapon:3,attack:17,rare:true,stats:{str:3}},
+  composite:{name:'Arco compuesto',min:4,job:'archer',place:'weapon',type:'bow',weapon:1,attack:7,stats:{agi:2}},
+  elvenbow:{name:'Arco élfico',min:14,job:'hunter',place:'weapon',type:'bow',weapon:3,attack:15,rare:true,crit:3,stats:{agi:3}},
+  arcwand:{name:'Vara arcana',min:6,job:'mage',place:'weapon',type:'rod',weapon:2,attack:8,sp:12},
+  skullstaff:{name:'Báculo de calavera',min:12,job:'mage',place:'weapon',type:'rod',weapon:3,attack:12,rare:true,stats:{dex:4,int:2}},
+  assassindagger:{name:'Daga del asesino',min:9,job:'thief',place:'weapon',type:'dagger',weapon:3,attack:13,rare:true,crit:3,stats:{agi:2}},
+  angeldagger:{name:'Daga angelical',min:6,job:'novice',place:'weapon',type:'dagger',weapon:2,attack:10,mdef:3,stats:{int:2}},
+  fullplate:{name:'Armadura de placas',min:10,job:'knight',place:'body',rare:true,hp:25,def:9,stats:{vit:2}},
+  leather:{name:'Chaqueta de cuero',min:2,place:'body',def:3,hp:10,stats:{agi:1}},
+  silkrobe:{name:'Sotana de seda',min:4,place:'body',mdef:6,def:2,sp:9},
+  buckler:{name:'Rodela',min:4,place:'shield',def:3,stats:{dex:2}},
+  mirror:{name:'Escudo espejo',min:9,place:'shield',rare:true,def:4,mdef:8},
+  hood:{name:'Capucha de viaje',min:1,place:'cloak',def:1,mdef:1,stats:{agi:1}},
+  sandals:{name:'Sandalias',min:1,place:'feet',def:1,sp:4},
+  shoes:{name:'Zapatos de cuero',min:3,place:'feet',hp:10,def:2},
+  tidal:{name:'Botas de marea',min:8,place:'feet',rare:true,mdef:4,def:3,hp:12},
+  brooch:{name:'Broche de agilidad',min:3,place:'ring',stats:{agi:2}},
+  earring:{name:'Pendiente de sabio',min:3,place:'ring',stats:{int:2}},
+  glove:{name:'Guante de puntería',min:3,place:'ring',stats:{dex:2}},
+  rosary:{name:'Rosario',min:4,place:'ring',mdef:3,stats:{luck:2}},
+  criticalring:{name:'Anillo crítico',min:8,place:'ring',rare:true,crit:4},
+  goldring:{name:'Anillo de oro',min:4,place:'ring',stats:{str:2}},
   poringhat:{name:'Gorro de Poring',min:1,place:'head',def:1,hp:10,stats:{luck:1}},
   froghat:{name:'Gorro de rana',min:1,place:'head',def:2,stats:{agi:2}},
   raccoon:{name:'Gorro de mapache',min:1,place:'head',def:1,stats:{dex:2,luck:2}},
@@ -330,11 +371,11 @@ const equipment = {
   knife:{name:'Knife',icon:'dagger',job:'thief',min:1,place:'weapon',type:'dagger',weapon:1,attack:3},
   stiletto:{name:'Stiletto',job:'thief',min:4,place:'weapon',type:'dagger',weapon:2,attack:10,stats:{agi:2}},
   katar:{name:'Katar',job:'assassin',min:1,place:'weapon',type:'katar',weapon:2,attack:11,stats:{luck:2}},
-  firekatar:{name:'Katar de fuego',job:'assassin',min:10,place:'weapon',type:'katar',element:'fire',weapon:3,attack:15,stats:{agi:2}},
+  firekatar:{rare:true,name:'Katar de fuego',job:'assassin',min:10,place:'weapon',type:'katar',element:'fire',weapon:3,attack:15,stats:{agi:2}},
   bunny:{name:'Bunny Band',min:1,place:'head',def:1,stats:{luck:2,agi:1}},
   sporehat:{name:'Spore Hat',min:1,place:'head',def:2,stats:{vit:2}},
   gladius:{name:'Gladius',job:'novice',min:8,place:'weapon',type:'dagger',weapon:3,attack:14,stats:{str:2}},
-  excalibur:{name:'Excalibur',job:'knight',min:18,place:'weapon',type:'sword',weapon:4,attack:19,stats:{str:2,luck:3}},
+  excalibur:{rare:true,name:'Excalibur',job:'knight',min:18,place:'weapon',type:'sword',weapon:4,attack:19,stats:{str:2,luck:3}},
   training:{name:'Arco de aprendiz', icon:'bow', job:'novice', min:1, place:'weapon', type:'bow', weapon:1, attack:2},
   dagger:{name:'Daga de aprendiz', job:'novice', min:1, place:'weapon', type:'dagger', weapon:1, attack:3, stats:{str:1}},
   shirt:{name:'Camisa de algodón', min:1, place:'body', hp:8, def:1},
@@ -346,13 +387,13 @@ const equipment = {
   bow:{name:'Arco largo', icon:'longbow', job:'archer', min:1, place:'weapon', type:'bow', weapon:1, attack:4},
   crossbow:{name:'Ballesta', job:'archer', min:6, place:'weapon', type:'bow', weapon:2, attack:9, stats:{dex:1}},
   gakkung:{name:'Arco Gakkung', job:'archer', min:11, place:'weapon', type:'bow', weapon:3, attack:14},
-  orcbow:{name:'Arco orco', job:'hunter', min:16, place:'weapon', type:'bow', weapon:3, attack:18, stats:{dex:2}},
+  orcbow:{rare:true,name:'Arco orco', job:'hunter', min:16, place:'weapon', type:'bow', weapon:3, attack:18, stats:{dex:2}},
   coat:{name:'Manto de cazador', job:'archer', min:5, place:'cloak', hp:16, def:3, stats:{agi:1}},
   applearcher:{name:'Manzana del arquero', job:'archer', min:9, place:'head', stats:{dex:3}},
   rod:{name:'Vara de fuego', job:'mage', min:1, place:'weapon', type:'rod', weapon:1, attack:4},
   wand:{name:'Varita mágica', job:'mage', min:5, place:'weapon', type:'rod', weapon:2, attack:7, stats:{int:1}},
   staff:{name:'Báculo', job:'mage', min:9, place:'weapon', type:'rod', weapon:2, attack:10, stats:{int:2}},
-  survivalrod:{name:'Vara del superviviente', job:'wizard', min:15, place:'weapon', type:'rod', weapon:3, attack:14, hp:18, stats:{int:3}},
+  survivalrod:{rare:true,name:'Vara del superviviente', job:'wizard', min:15, place:'weapon', type:'rod', weapon:3, attack:14, hp:18, stats:{int:3}},
   robe:{name:'Túnica de seda', job:'mage', min:5, place:'body', hp:16, def:3, mdef:8},
   circlet:{name:'Diadema', job:'mage', min:8, place:'head', def:2, mdef:3, stats:{int:1}},
   angelguard:{name:'Protección angelical', job:'novice', min:7, place:'body', hp:24, def:4, mdef:6, stats:{vit:1}},
@@ -362,22 +403,60 @@ const equipment = {
   clip:{name:'Broche', min:5, place:'ring', stats:{int:1}}
 };
 const extraDrops = {
-  scorpion:['crossbow','staff'],pecopeco:['applearcher','stiletto','crossbow'],muka:['gladius','katar'],
-  sand_man:['muffler','helm','katar'],golem:['mail','survivalrod','orcbow'],
-  desert_wolf:['gladius','gakkung','katana','staff'],phreeoni:['firekatar','excalibur','gakkung','gladius'],
-  kobold_1:['stiletto','boots'],orc_lady:['muffler','clip','circlet'],high_orc:['orcbow','lance','gakkung'],
-  ork_hero:['angelguard','survivalrod','orcbow','firekatar'],orc_lord:['firekatar','excalibur','survivalrod','orcbow','gladius'],
-  kobold_leader:['helm','staff','lance','gakkung'],
-  vocal:['boots','katana','crossbow','staff'],vagabond_wolf:['gakkung','survivalrod','lance','gladius'],
-  creamy:['clip','stiletto'],yoyo:['katar','muffler'],zombie:['firekatar','lance'],
-  mimic:['guard','gladius','boots'],
-  poring:['guard','clip','angelguard'], fabre:['katana','boots','gladius'], lunatic:['muffler','wand','dagger'],
-  hornet:['crossbow','applearcher'], spore:['clip','boots'], wilow:['wand','staff'],
-  poporing:['muffler','guard'], wolf:['katana','gakkung'],
-  mastering:['angelguard','helm','gladius'], eclipse:['crossbow','applearcher'],
-  angeling:['circlet','angelguard','staff'], king:['excalibur','katana','helm','gakkung'],
-  poison_spore:['gakkung','orcbow','applearcher'], elder_wilow:['circlet','survivalrod','staff'],
-  bigfoot:['helm','lance','boots'], eddga:['excalibur','orcbow','survivalrod','lance']
+  picky:['sandals','glove'],
+  desert_wolf_b:['wolfcap','leather'],
+  muka:['gladius','katar','arcwand','shoes'],
+  scorpion:['crossbow','staff','assassindagger','thiefscarf'],
+  pecopeco:['applearcher','stiletto','crossbow','beret','composite'],
+  hode:['buckler','angeldagger'],
+  sand_man:['muffler','helm','katar','skullstaff','earring'],
+  golem:['mail','survivalrod','orcbow','mirror','fullplate','buckler'],
+  phreeoni:['firekatar','excalibur','gakkung','gladius','fallenwings','criticalring','devilingcap','goldring'],
+  desert_wolf:['gladius','gakkung','katana','staff','wolfcap','assassindagger','claymore'],
+  orc_baby:['jester','leather'],
+  kobold_1:['stiletto','boots','criticalring','brooch'],
+  ork_warrior:['claymore','buckler'],
+  orc_lady:['muffler','clip','circlet','catcap','witchcap','silkrobe'],
+  orc_archer:['elvenbow','glove'],
+  orc_zombie:['skullstaff','rosary'],
+  high_orc:['orcbow','lance','gakkung','fullplate','saber'],
+  ork_hero:['angelguard','survivalrod','orcbow','firekatar','urielwings','claymore','goldring'],
+  orc_lord:['firekatar','excalibur','survivalrod','orcbow','gladius','urielwings','fallenwings','fullplate','saber'],
+  kobold_leader:['helm','staff','lance','gakkung','criticalring','assassindagger','mirror'],
+  rocker:['composite','glove'],
+  roda_frog:['tidal','sandals'],
+  creamy:['clip','stiletto','fairywings','earring'],
+  vocal:['boots','katana','crossbow','staff','jester','bluewings','beret'],
+  smokie:['thiefscarf','brooch'],
+  yoyo:['katar','muffler','catcap','goldring'],
+  zombie:['firekatar','lance','rosary','skullstaff'],
+  vagabond_wolf:['gakkung','survivalrod','lance','gladius','wolfcap','elvenbow','leather'],
+  mimic:['guard','gladius','boots','criticalring','poringpack','jester'],
+  poring:['guard','clip','angelguard','sandals','poringpack'],
+  fabre:['katana','boots','gladius','hood','saber'],
+  lunatic:['muffler','wand','dagger','lunacap','leather'],
+  hornet:['crossbow','applearcher','glove','beret'],
+  wilow:['wand','staff','earring','arcwand'],
+  spore:['clip','boots','shoes','silkrobe'],
+  poporing:['muffler','guard','brooch','thiefscarf'],
+  wolf:['katana','gakkung','leather','saber'],
+  mastering:['angelguard','helm','gladius','poringpack','angelingcap'],
+  eclipse:['crossbow','applearcher','lunacap','bluewings','composite'],
+  angeling:['circlet','angelguard','staff','bluewings','angelingcap','angeldagger'],
+  king:['excalibur','katana','helm','gakkung','bluewings','angelingcap','criticalring'],
+  poison_spore:['gakkung','orcbow','applearcher','devilingcap','silkrobe','witchcap'],
+  elder_wilow:['circlet','survivalrod','staff','witchcap','arcwand','fairywings'],
+  bigfoot:['helm','lance','boots','bearcap','tidal','mirror'],
+  eddga:['excalibur','orcbow','survivalrod','lance','fairywings','bearcap','elvenbow','shoes']
+};
+
+// Kafra ofrece una selección. Otros modelos son exclusivos del taller y las rutas.
+const drawGear={
+  normal:['lunacap','catcap','thiefscarf','beret','poringpack','jester','saber','composite','arcwand',
+    'angeldagger','stiletto','leather','silkrobe','mail','buckler','hood','muffler','sandals','shoes',
+    'boots','brooch','earring','glove','rosary','goldring'],
+  rare:['angelingcap','devilingcap','witchcap','wolfcap','bluewings','fallenwings','fairywings',
+    'claymore','elvenbow','skullstaff','assassindagger','fullplate','mirror','tidal','criticalring']
 };
 
 // Efectos clásicos a escala de expedición. Los efectos únicos no se acumulan.

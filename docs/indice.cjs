@@ -66,6 +66,11 @@ table(['Ruta','Dificultad','HP inicial','HP extra por tramo','Daño','Densidad',
 table(['Ruta','Tramo','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[id,s.name,s.code,s.boss,r.mobs.join(', '),s.featured.join(', '),s.trees.length])));
 write('Cada región conserva su itinerario. La vida de jefes se calcula por etapa en spawn.');
 title('Misiones y comercio');
+const {draws,drawGear,workshopFrames}=get('({draws,drawGear,workshopFrames})');
+table(['Caja','Zeny','Normal','Raro','Clase','Carta','Cantidades de Zeny'],[
+  ['Kafra',draws.weights,draws.coins],['Campo',draws.field,draws.fieldCoins]
+].map(([name,w,coins])=>[name,...['zeny','normal','rare','job','card'].map(k=>w[k]+' %'),coins.join(' / ')]));
+write('Al conseguir todas las clases, su probabilidad pasa a equipo raro. Cada caja contiene un premio.','');
 write('Warrior empieza con el sello de Knight. Las misiones de clase se acumulan sin inscripción. Las de ascenso requieren el Job previo y los materiales indicados.','');
 table(['Clase base','Misión','Objetivo','Cantidad'],entries(baseQuests).map(([id,q])=>[id,q.title,q.objective,q.goal]));
 table(['Sello','Profesión previa','Job histórico','Entrega','Arma recibida'],entries(guildQuests).map(([id,q])=>[id,jobs[id].from,q.job,compact(q.items),q.weapon]));
@@ -92,6 +97,8 @@ table(['Modelo','Nombre','Lugar','CL','Profesión','Propiedades del modelo','Fue
   const {name,place,min,job,icon:ignored,...stats}=item;
   const sources=keys(rewards).filter(k=>gearSources(k).includes(id));
   if(hatRecipes[id]) sources.push('receta');
+  if(drawGear.normal.includes(id)||drawGear.rare.includes(id))sources.push('gacha');
+  if(Object.values(guildQuests).some(q=>q.weapon===id))sources.push('gremio');
   if(Object.values(starterWeapons).includes(id)||id==='shirt') sources.push('inicial');
   return [id,name,place,min,job,compact(stats),sources.join(', '),icon(gearIcon({id}))];
 }));
@@ -121,6 +128,8 @@ for(const [f,atlas] of [['frames.js',atlasFrames],['advanced.js',advancedFrames]
   }));
 }
 write('Sombreros con anclas · '+keys(atlasFrames.headgear).join(', ')+'.');
+write('Taller · '+keys(workshopFrames.hats).join(', ')+'.','',
+  'Espalda · '+keys(workshopFrames.cloaks).join(', ')+'. Expanded Super Novice comparte las poses de Super Novice.');
 title('DOM');
 write('ID literales en index.html. Las coincidencias de cadenas en JS son pistas, pueden incluir homónimos. Seguir data-* para los paneles dinámicos.','');
 table(['ID','Etiqueta','Coincidencias JS'],[...html.matchAll(/<(\w+)\b[^>]*\bid="([^"]+)"/g)].map(m=>{

@@ -52,22 +52,24 @@ function upgradesMenu(focusId){
 function gachaMenu(){
   if(zone!=='town')return;
   const pool=possibleJobs(profile);
-  const weights=drawTable(profile);
-  const percent=n=>n.toLocaleString('es-CL')+' %';
+  const paid=drawTable(profile),field=drawTable(profile,true);
+  const percent=n=>n.toLocaleString('es-CL',{maximumFractionDigits:2})+' %';
+  const labels={zeny:'Zeny',normal:'Equipo normal',rare:'Equipo raro',job:'Clase base',card:'Carta'};
   showDialog('gacha',`
     ${heading('Kafra · Gacha','Caja de almas')}
-    <p>Recibes un premio al azar y ${draws.zeny} Zeny por caja.</p>
+    <p>Cada caja contiene un premio. Las piezas se guardan en la mochila y pueden repetirse.</p>
     <div class="summonLine"><div>${icon('soul')} <b>${profile.soul} almas</b></div>
       <button data-action="summon" class="primary" ${profile.soul<draws.price?'disabled':''}>Abrir · ${draws.price} almas</button>
     </div>
-    <div class="gachaOdds">
-      ${Object.entries({material:'Materiales',refine:'Refinamiento',job:'Clase base',card:'Carta'}).map(([k,label])=>
-        '<div>'+label+'<strong>'+percent(weights[k])+'</strong></div>').join('')}
-    </div>
-    <p class="record">${pool.length?'Clases posibles · '+pool.map(id=>jobs[id].name).join(', ')+'. Todas tienen la misma probabilidad. Cada caja es independiente.':'Ya tienes todas las clases o puedes reclamarlas en el Gremio. Su probabilidad pasa a refinamiento.'}</p>
-    <details class="poolInfo"><summary>Ver premios y cajas de campo</summary>
-      ${Object.entries(drawPools).map(([k,entries])=>'<p><b>'+(k==='material'?'Materiales':'Refinamiento')+'</b> · '+entries.map(([id,n])=>supplies[id].name+' ×'+n).join(' · ')+'</p>').join('')}
-      <p>Las cartas se sortean entre todas las especies por igual. Probabilidad de clase base en una caja de campo · ${percent(drawTable(profile,true).job)}.</p>
+    <table class="gachaOdds"><thead><tr><th>Premio</th><th>Kafra</th><th>Campo</th></tr></thead><tbody>
+      ${Object.entries(labels).map(([k,label])=>
+        '<tr><td>'+label+'</td><td>'+percent(paid[k])+'</td><td>'+percent(field[k])+'</td></tr>').join('')}
+    </tbody></table>
+    <p class="record">${pool.length?'Clases posibles · '+pool.map(id=>jobs[id].name).join(', ')+'. Cada caja es independiente.':'Ya tienes todas las clases o puedes reclamarlas en el Gremio. Su probabilidad pasa al equipo raro.'}</p>
+    <details class="poolInfo"><summary>Ver todos los premios</summary>
+      <p>Zeny en Kafra · ${draws.coins.map(zenyLabel).join(' / ')}<br>Zeny en campo · ${draws.fieldCoins.map(zenyLabel).join(' / ')}</p>
+      ${Object.entries(drawGear).map(([k,list])=>'<p><b>'+labels[k]+'</b> · '+list.map(id=>equipment[id].name).join(' · ')+'</p>').join('')}
+      <p>Puede salir la carta de cualquier especie. Dentro de cada categoría todos los premios son igual de probables.</p>
     </details>
     <div class="actions">${action('close','Volver a Kafra')}</div>`);
 }
@@ -87,8 +89,13 @@ function initRoster(p) {
   if(Number.isSafeInteger(p.vouchers)&&p.vouchers>0)p.soul+=65*p.vouchers;
   delete p.vouchers;
   delete p.misses;
-  p.baseProgress=Object.fromEntries(Object.entries(baseQuests).map(([id,q])=>
-    [id,clamp(Math.trunc(p.baseProgress?.[id])||0,0,q.goal)]));
+  // Conservar misiones ya ganadas en la versión anterior, incluso antes de reclamarlas.
+  p.baseProgress=Object.fromEntries(Object.entries(baseQuests).map(([id,q])=>{
+    const count=Math.trunc(p.baseProgress?.[id])||0;
+    const completed=!p.questVersion&&count>=q.priorGoal;
+    return [id,completed?q.goal:clamp(count,0,q.goal)];
+  }));
+  p.questVersion=2;
   const owned = new Set(['sword','knight']);
   for (const id of p.unlocked||[]) {
     if (!Object.hasOwn(jobs,id)) continue;
@@ -108,12 +115,12 @@ function possibleJobs(p) {
 function drawTable(p,free=false) {
   const weights = {...(free?draws.field:draws.weights)};
   if (!possibleJobs(p).length) {
-    weights.refine += weights.job;
+    weights.rare += weights.job;
     weights.job=0;
   }
   return weights;
 }
-function awardDraw(p,free=false,random=Math.random) {
+function awardDraw(p,free=false,random=Math.random,route='campo') {
   if (!free && p.soul<draws.price) return null;
   const pick=list=>list[Math.floor(random()*list.length)];
   let roll=Math.floor(random()*10000);
@@ -122,7 +129,11 @@ function awardDraw(p,free=false,random=Math.random) {
   const table=drawTable(p,free);
   const kind=Object.keys(table).find(key=>(roll-=Math.round(table[key]*100))<0);
   if (!free) p.soul-=draws.price;
-  p.zeny+=draws.zeny;
+  if(kind==='zeny'){
+    const zeny=pick(free?draws.fieldCoins:draws.coins);
+    p.zeny+=zeny;
+    return {kind,zeny,icon:'zenybag',label:zenyLabel(zeny),tag:'Zeny añadido a tu saldo'};
+  }
   if (kind==='job') {
     const id=pick(pool);
     p.unlocked.push(id);
@@ -134,23 +145,22 @@ function awardDraw(p,free=false,random=Math.random) {
     p.cards[id]=(p.cards[id]||0)+1;
     return {kind,id,icon:'card',label:'Carta de '+monsters[id].name,tag:cardTable[id].text};
   }
-  const [id,count]=pick(drawPools[kind]);
-  const stored=count-receive(p,id,count);
-  return {kind,id,count,stored,icon:id,label:supplies[id].name+' ×'+count,
-    tag:(kind==='refine'?'Mineral de refinamiento':'Material')+(stored?' · Kafra guardó '+stored:'')};
+  const id=pick(drawGear[kind]);
+  const uid=storeEquipment(p,id,free?route:'kafra');
+  const model=equipment[id];
+  return {kind,id,uid,icon:gearIcon(p.gear[uid]),label:model.name,
+    tag:(model.rare?'Equipo raro':'Equipo normal')+' · CL '+model.min+' · '+gearJobs(id)+
+      '<br>'+gearBonuses(pieceStats(p.gear[uid]))};
 }
 function revealDraw(free=false) {
   if (free ? zone!=='field' : zone!=='town'||!['gacha','draw'].includes(dialog)) return;
-  const reward=awardDraw(profile,free);
+  const reward=awardDraw(profile,free,Math.random,run.route);
   if (!reward) return;
   saveInventory();
   if (free) {
-    run.loot.zeny+=draws.zeny;
+    if (reward.zeny) run.loot.zeny+=reward.zeny;
     if (reward.kind==='card') run.loot.cards.push(reward.id);
-    if (reward.count) {
-      run.loot.items+=reward.count;
-      run.loot.stored+=reward.stored;
-    }
+    if (reward.uid) run.loot.gear.push(reward.id);
   }
   updateCharacter();
   play('warp',.14);
@@ -164,12 +174,12 @@ function revealDraw(free=false) {
       <div class="prize">${character?'<canvas width="112" height="116"></canvas>':icon(reward.icon)}</div>
     </div>
     <div class="prizeText"><b>${reward.label}</b><p>${reward.tag}<br>${info}</p></div>
-    <div class="results">+${draws.zeny} Zeny · Saldo de ${profile.soul} almas</div>
+    <div class="results">Saldo · ${zenyLabel(profile.zeny)} · ${profile.soul} almas</div>
     <div class="actions">${free ? action('close','Continuar',true) : action('gacha','Volver al gacha')+
       (profile.soul>=draws.price?action('summon','Otra caja · '+draws.price,true):'')}</div>`);
   if (character) sprite($('dialog').querySelector('canvas').getContext('2d'),reward.id,'idle7',0,56,105,1.06);
   const panel=$('dialog').querySelector('.prize');
-  panel.addEventListener('animationstart',()=>play(character?'st_job_level_up':'levelup',.18),{once:true});
+  panel.addEventListener('animationstart',()=>play(character||reward.kind==='rare'||reward.kind==='card'?'st_job_level_up':'levelup',.18),{once:true});
 }
 function promotionOptions(job,unit=hero) {
   return heirs(job).map(to=>{

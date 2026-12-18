@@ -69,7 +69,7 @@ function statsFor(hero, profile) {
     perfectCrit:Math.min(.08,Math.floor(luck/12)/100),
     strikeBonus:1+soulBonus(profile,'force')+.004*mastery,
     criticalFactor:1.4*(1+soulBonus(profile,'critical')),ward:soulBonus(profile,'ward'),
-    pickup:63*(1+soulBonus(profile,'reach')),
+    pickup:(63+gear.pickup)*(1+soulBonus(profile,'reach')),
     aspd:Math.floor(200-50*interval),hit:1+Math.floor(growth)+Math.floor(mastery/3)+dex+(bonus.hit||0),flee:1+Math.floor(growth)+agi+gear.flee+(bonus.flee||0),
     range:bow||rod ? job.range+(bonus.range||0)-(bow?24*learning:0) :
       weaponType==='fist'?40:twoHanded({type:weaponType})?(weaponType==='spear'?82:70)+(bonus.range||0):weaponType==='dagger'?47:55,

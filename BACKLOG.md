@@ -6,6 +6,15 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
+## Colección, gacha y progresión de oficios
+
+- [x] Publicar la versión de Prontera y Kafra en main con el commit ba470a5. Mantener el sprint de colección en develop.
+- [x] Ampliar el catálogo de 38 a 76 piezas. Mostrar la colección y las fuentes descubiertas en la mochila.
+- [x] Añadir diez gorros, cuatro pares de alas y una mochila de Poring con recetas y vistas previas. Conservar las ocho ranuras existentes.
+- [x] Distinguir equipo normal y raro. Dar más oportunidades a élites y cacerías. Repartir los premios del gacha entre dinero, equipo, clases y cartas.
+- [x] Aumentar requisitos de misiones base, récords de Job y entregas. Conservar las clases disponibles y las misiones base completadas.
+- [ ] El jugador compara el primer equipo útil, el número de aventuras hasta el primer sello, las piezas repetidas y la legibilidad de las alas durante el combate.
+
 ## Prontera, clases y Kafra
 
 - [x] Centrar accesos de la plaza y de combate. Mantener el Warp y el reloj libres.

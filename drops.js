@@ -18,8 +18,8 @@ function collectLoot(mob,loot=rollLoot(mob)){
     const angle=(run.kills+index)*2.4,r=15+index++*6;
     const x=clamp(mob.x+Math.cos(angle)*r,185,2983);
     const y=clamp(mob.y+Math.sin(angle)*r,175,2256);
-    const color=kind==='card'?'#ffaaff':kind==='gear'?'#ffdc68':id==='potion'?'#ff9992':id==='honey'?'#ffcf59':pickups[id]?.duration?'#b8ff83':'#c4fcff';
-    const name=kind==='card'?'Carta de '+monsters[id].name:kind==='gear'?equipment[id].name:(pickups[id]||supplies[id]).name;
+    const color=kind==='card'?'#ffaaff':kind==='gear'?(equipment[id].rare?'#deb0ff':'#ffdc68'):id==='potion'?'#ff9992':id==='honey'?'#ffcf59':pickups[id]?.duration?'#b8ff83':'#c4fcff';
+    const name=kind==='card'?'Carta de '+monsters[id].name:kind==='gear'?(equipment[id].rare?'★ ':'')+equipment[id].name:(pickups[id]||supplies[id]).name;
     const icon=kind==='card'?'card':kind==='gear'?gearIcon({id}):id;
     run.drops.push({kind,id,n,x,y,icon,name,color,route:mob.route,boss:mob.king,at:run.time});
   }

@@ -211,11 +211,30 @@ aside { top:calc(var(--inset) + 58px) }
 .kafraServices>div{display:grid;flex:1;gap:10px}
 .kafraServices button{justify-content:flex-start;text-align:left;font-size:15px;padding:10px 14px}
 .kafraServices button img{width:26px}
-.gachaOdds{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:14px 0}
-.gachaOdds div{display:flex;justify-content:space-between;gap:5px;border:1px solid #b2c7df;background:#fff;border-radius:7px;padding:9px;font-size:13px}
+.gachaOdds{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin:14px auto;text-align:right}
+.gachaOdds th,.gachaOdds td{padding:6px 9px;border-bottom:1px solid #becfe2}
+.gachaOdds th:first-child,.gachaOdds td:first-child{text-align:left}
+.gachaOdds th{background:#d9e8f8;color:#244770}
+.gachaOdds tr:nth-child(3){color:#753fa0;font-weight:700}
+.reveal.rare{background:radial-gradient(ellipse,#bd93ef,#6846a7 55%,#28234a)}
+.reveal.zeny{background:radial-gradient(ellipse,#e3bc69,#845422 66%,#4d3425)}
+.bookTabs button[aria-pressed=true]{background:#305d97;color:white;border-color:#174478}
+.catalogGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:9px;max-height:56dvh;overflow:auto;padding:4px}
+.catalogGrid article{display:flex;align-items:flex-start;gap:9px;text-align:left;padding:11px;border-radius:8px;background:white;border:1px solid #afc4dc;color:#20497a;font-size:14px}
+.catalogGrid small{display:block;margin-top:4px;line-height:1.3;color:#49627f;font-size:12px}
+.catalogGrid img{width:32px;image-rendering:pixelated}
+.catalogGrid strong{margin-left:auto;color:#127843}
+.catalogGrid .catalogSource{color:#206e59}
+.workshop canvas{image-rendering:pixelated;background:radial-gradient(ellipse at center 84%,#a4b9d794,transparent 55%);margin:-6px auto}
+.workshop .itemActions{margin-top:auto}
+#dialog.wide:has(.workshop){width:min(960px,100%)}
+#dialog .slots button.rarePiece,.catalogGrid article.rarePiece,.workshop article.rarePiece{
+  background:linear-gradient(#fff,#ede1ff);border-color:#986cc7}
+#dialog .slots button.rarePiece[aria-pressed=true]{outline:2px solid #673a99;outline-offset:-3px}
+.rarePiece b,.rareLabel{color:#6d318c}
 #dialog .talents button:disabled{box-shadow:none;background:#e3ebf4;color:#566780;border-color:#bdcddd}
 #dialog:has(.questGrid) h2{font-size:18px;color:#254a74;margin:20px 0 4px}
 @media(max-width:480px){
   .kafraServices>img{display:none}
-  .gachaOdds{grid-template-columns:1fr}
+  .gachaOdds td,.gachaOdds th{padding:5px;font-size:13px}
 }

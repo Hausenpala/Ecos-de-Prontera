@@ -11,7 +11,7 @@ function drawServices() {
   for(const npc of townServices) {
     const {x,y,name,icon}=npc;
     shadow(x,y,26);
-    sprite(ctx,npc.sprite,npc.clip||'idle',elapsed*9,x,y,1.27,npc.mirror);
+    sprite(ctx,npc.sprite,npc.clip||'idle',elapsed*9,x,y,1.27,npc.mirror,false);
     label(name+' · '+npc.key,x,y+32,17,'#fff4ca');
     const badgeY=y-130+Math.sin(elapsed*3)*3;
     const ready=npc.key==='J'&&guildReady;
@@ -97,7 +97,7 @@ function guildMenu(message=''){
       <div class="questTitle"><canvas data-job="${id}" width="50" height="68"></canvas>
         <div><b>${jobs[id].name}</b><small>${q.title}${q.weapon?' · Incluye '+equipment[q.weapon].name:''}</small>
         ${owned?'<strong>Sello obtenido</strong>':
-        allowed?`<span class="${peak>=q.job?'met':''}">${jobs[from].name} · Job ${peak}/${q.job}</span>`:
+        allowed?`<span class="${peak>=q.job?'met':''}">${jobs[from].name} · Mejor Job ${peak}/${q.job}</span>`:
         `<span>Primero consigue ${jobs[from].name}</span>`}</div></div>
       ${owned?`<small>Evoluciona desde ${jobs[from].name} en Job ${gates[id].job}.</small>`:
       `${items}<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Entregar y obtener sello':'Faltan requisitos'}</button>`}
@@ -110,7 +110,7 @@ function guildMenu(message=''){
     <p class="record">Las misiones empiezan solas. Tus bajas se suman entre aventuras en Clásico y Rush. Vuelve aquí a reclamar tu clase.</p>
     <div class="questGrid">${bases}</div>
     <h2>Profesiones avanzadas</h2>
-    <p class="record">Alcanza el Job indicado con la profesión anterior y busca los materiales. Se conserva tu mejor Job. Al reclamar el sello se usa primero la mochila y luego el almacén de Kafra.</p>
+    <p class="record">Busca los materiales y alcanza el Job indicado con la profesión anterior. Se guarda tu récord. La entrega usa primero la mochila y luego Kafra. Con el sello ya puedes ascender desde Job 15 en cada aventura.</p>
     <div class="questGrid">${lines}</div>
     <div class="actions">${action('album','Bestiario')}${action('roster','Personajes')}${action('close','Volver',true)}</div>`,true);
   for(const el of $('dialog').querySelectorAll('[data-job]')){
