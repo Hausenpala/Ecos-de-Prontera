@@ -1,0 +1,236 @@
+'use strict';
+
+function icon(id) {
+  return `<img src="assets/${id}.png" alt="">`;
+}
+function action(id,label,primary=false) {
+  return `<button class="${primary?'primary':'secondary'}" data-action="${id}">${label}</button>`;
+}
+function heading(tag,title) {
+  return `<span class="tag">${tag}</span><h1 id="heading">${title}</h1>`;
+}
+function bag(items) {
+  return `<div class="materials"><span>${icon('soul')}${items.soul} almas</span>
+    <span>${icon('iron')}${items.iron} hierro</span><span>${icon('ore')}${items.ore} oridecon</span></div>`;
+}
+function expedition() {
+  const maps = Object.entries(regions).map(([id,region])=>`
+    <button data-map="${id}" aria-pressed="${mapId===id}" class="destination">
+      <img class="landscape" src="assets/${id}.webp" alt="">
+      <b>${region.name}</b>
+      <small class="difficulty">${id==='campo'?'I · Inicial':'II · Difícil'}</small>
+      <small>4 tramos · ${monsters[region.sectors.at(-1).boss].name}</small>
+      <canvas width="128" height="128"></canvas>
+    </button>`).join('');
+  const buttons = Object.entries(modes).map(([id,mode])=>`
+    <button class="secondary" data-mode="${id}" aria-pressed="${modeId===id}">${mode.name} · ${mode.seconds/60} min</button>`).join('');
+  const region = regions[mapId];
+  const milestones = itinerary(mapId).map((id,i)=>`
+    <div><b>${formatTime((i+1)*modes[modeId].seconds/4)}</b>${region.sectors[i].name}<br><strong>${monsters[id].name}</strong></div>`).join('');
+  const record = profile.records[mapId+'-'+modeId];
+  showDialog('expedition',`
+    ${heading('Prontera · '+jobs[hero.job].name,'Elige tu aventura')}
+    <div class="destinations">${maps}</div>
+    <p class="mapAdvice"><b>${region.sectors.map(s=>s.code).join(' → ')}</b><br>${mapId==='campo'?'Ideal para empezar. Muévete para esquivar y recoge los objetos del suelo.':
+      'Los enemigos resisten más. Recomendamos un arma +3 y una armadura +2.'}</p>
+    <div class="actions">${buttons}</div>
+    <p class="record">Derrota a cada jefe para abrir el portal al siguiente tramo. Entra o espera 15 segundos. Busca la ★ violeta para desafiar a ${monsters[region.hunt.leader].name} y su escolta. Es opcional.</p>
+    <div class="milestones">${milestones}</div>
+    <p class="record">${modeId==='rush'?'EXP Base y Job ×2':'EXP Base y Job ×1'}${record?' · Récord de '+record+' bajas':''}</p>
+    <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>`,true);
+  $('dialog').querySelectorAll('.destination').forEach(button=>{
+    const boss = itinerary(button.dataset.map)[3];
+    const context = button.querySelector('canvas').getContext('2d');
+    sprite(context,boss,'idle',0,62,105,boss==='king' ? .58 : 1.04);
+  });
+}
+function guide() {
+  showDialog('guide',`
+    ${heading('Prontera · Kafra','Antes de salir')}
+    <div class="guideBody">${icon('kafra')}<div>
+      <p><b>Tu primera aventura.</b> Elige Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Cruza o espera 15 segundos.</p>
+      <p><b>Elige cómo crecer.</b> Cada cinco niveles Base, reparte puntos en Atributos (C). Cada dos niveles de Job eliges entre habilidades al azar. Puedes evolucionar desde Job 15. Job 20 da dos puntos. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con F o su icono si las aprendiste.</p>
+      <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
+      <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el álbum del herrero.</p>
+      <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
+      <p><b>De vuelta en Prontera.</b> Elige clases base con almas o vales en Personajes (P). Entrega materiales al gremio (J) para desbloquear evoluciones. Refina tu equipo en la forja (H).</p>
+      <p><b>Opciones (O).</b> Ajusta brillo, minimapa, vibración y sonido. Pulsa N para cambiar de canción.</p>
+    </div></div>
+    <div class="actions">${action('close','Volver')}${action('guild','Gremio')}${action('expedition','Elegir aventura',true)}</div>`,true);
+}
+let editingStats;
+function showStats(keep=false) {
+  const town = zone==='town';
+  if (!keep) editingStats={...hero.powers};
+  const points = remainingPoints(editingStats,hero.level);
+  const stats = statsFor({...hero,powers:editingStats},profile);
+  const rows = Object.entries(attributes).map(([k,a])=>{
+    const value=editingStats[k], plus=stats.stats[k]-value;
+    const cost = statCost(value);
+    const min = town ? 1 : hero.powers[k];
+    return `<div class="statEdit">${icon(k)}<span><b>${a.name}</b><small>${a.text}</small></span>
+      <button data-stat="${k}" data-add="-1" aria-label="Bajar ${a.name}" ${value<=min?'disabled':''}>−</button>
+      <b>${value}${plus?'<em>+'+plus+'</em>':''}</b>
+      <button data-stat="${k}" data-add="1" aria-label="Subir ${a.name}" ${points<cost||value>=99?'disabled':''}>+</button>
+      <small>${value===99?'Máx.':cost+' pt'}</small></div>`;
+  }).join('');
+  const range = (a,b)=>Math.round(a)===Math.round(b)?Math.round(a):Math.round(a)+'–'+Math.round(b);
+  const metrics = {ATQ:range(stats.powerLow,stats.power),MATK:range(stats.magicLow,stats.magic),
+    ASPD:stats.aspd,'Golpe':stats.interval.toFixed(2)+' s',HIT:stats.hit,FLEE:stats.flee,
+    DEF:stats.def+' %',MDEF:stats.mdef+' %',HP:stats.hp,SP:stats.sp,
+    CRIT:Math.round(stats.crit*100)+' %','SP/s':stats.regen.toFixed(1)};
+  const scroll = keep ? $('dialog').scrollTop : 0;
+  showDialog('stats',`
+    ${heading(jobs[hero.job].name+' · Base '+hero.level+' · Job '+hero.jobLevel,'Atributos')}
+    <p class="record">Nivel de personaje · ${careerText(profile,hero.job)} · Permanente</p>
+    <div class="results"><b>${points} puntos disponibles</b><span>${town?'48 de creación':nextGrant(hero.level)}</span></div>
+    ${promotionOptions(hero.job,{...hero,stats}).map(s=>'<p class="record">'+jobs[s.to].name+' · '+s.text+(s.owned?' · Sello obtenido':' · Falta sello')+'</p>').join('')}
+    <p class="record">Ataque · ${elements[stats.weaponElement]} &nbsp; | &nbsp; Armadura · ${elementSummary(stats.armorElement)}</p>
+    <div class="statsPanes"><section>${rows}</section>
+      <div class="statsPreview">${Object.entries(metrics).map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div></div>
+    <p class="record">${town?'Redistribuye los puntos de creación de este personaje. Se guardan para las próximas aventuras.':'Los puntos de Base solo se usan en esta aventura. Una vez aplicados no se pueden retirar.'}</p>
+    <div class="actions">${action('close','Cancelar')}${town?action('defaultStats','Recomendados'):''}${action('saveStats','Aplicar',true)}</div>`,true);
+  $('dialog').scrollTop=scroll;
+}
+function editStats(key,delta) {
+  if (dialog!=='stats'||!Object.hasOwn(attributes,key)||Math.abs(delta)!==1) return;
+  const next = {...editingStats,[key]:editingStats[key]+delta};
+  if (zone!=='town' && next[key]<hero.powers[key] || remainingPoints(next,hero.level)<0) return;
+  editingStats=next;
+  showStats(true);
+  $('dialog').querySelector(`[data-stat="${key}"][data-add="${delta}"]`)?.focus({preventScroll:true});
+}
+function applyStats() {
+  if (dialog!=='stats') return;
+  hero.powers = {...editingStats};
+  hero.points = remainingPoints(hero.powers,hero.level);
+  if (zone==='town') {
+    profile.initialStats[hero.job] = hero.powers;
+    saveInventory();
+  }
+  recalculate();
+  updateCharacter();
+  updateHUD();
+  closeDialog();
+}
+function album() {
+  const entries = Object.entries(monsters).map(([id,mob])=>{
+    const equipped = Object.values(profile.gear).filter(item=>item.card===id).length;
+    const total = (profile.cards[id] || 0)+equipped;
+    return `<div class="dataRow collectible ${total?'':'missing'}">
+      <canvas width="52" height="52" data-monster="${id}"></canvas>
+      <span><b>${mob.name} ×${total}</b> ${cardEffect(id)}${equipped?' · '+equipped+' en uso':''}
+        <small>${elementSummary(mobElements[id])}</small>
+        <small>${rewards[id].base} Base · ${rewards[id].job} Job · ${supplies[rewards[id].misc].name} · ${gearSources(id).map(k=>equipment[k].name).join(', ')}</small></span>
+    </div>`;
+  });
+  showDialog('album',`
+    ${heading('Prontera · Herrero','Cartas y botín')}
+    <p>Cada enemigo tiene un <b>0,03 %</b> de probabilidad de soltar su carta. Crea una ranura en la forja para usarla.</p>
+    <div class="results">Almas 15 % · Hierro 1,6 % · Oridecon 0,35 % · Equipo 0,3 %</div>
+    <p class="record">Valores de referencia antes de los multiplicadores de tramo y modo. Payon aumenta un 50 % las probabilidades de hierro, oridecon y equipo. Los jefes dan Oridecon, Elunium y una pieza. Cada pieza se guarda por separado.</p>
+    <div class="statGrid album">${entries.join('')}</div>
+    <div class="actions">${action('forge','Volver a la forja',true)}</div>`,true);
+  for (const canvas of $('dialog').querySelectorAll('[data-monster]')) {
+    const id = canvas.dataset.monster;
+    const atlas=spriteAtlas(id),pose=atlas.clips[id].idle?'idle':'idle0';
+    const [index,dx,dy] = atlas.clips[id][pose][0];
+    const [, ,width,height] = atlas.boxes[index];
+    const scale = Math.min(1.25,50/width,50/height);
+    sprite(canvas.getContext('2d'),id,pose,0,26-(dx+width/2)*scale,26-(dy+height/2)*scale,scale);
+  }
+}
+function pause() {
+  if (dialog || zone!=='field') return;
+  showDialog('pause',`
+    ${heading(regions[mapId].name+' · '+modes[modeId].name,'Pausa')}
+    <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel} · ${formatTime(run.time)}</p>
+    <p class="record">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
+    ${bag(run.loot)}
+    <div class="actions">${action('close','Continuar',true)}${action('settings','Opciones')}${action('retreat','Volver a Prontera')}</div>`);
+}
+function finish(won) {
+  if(won)recoverDrops();
+  const record = run.route+'-'+modeId;
+  profile.records[record] = Math.max(profile.records[record] || 0,run.kills);
+  saveInventory();
+  $('toast').hidden = true;
+  play(won?'st_job_level_up':'king_poring_die',.27);
+  const items = run.loot.gear.map(id=>equipment[id].name).concat(run.loot.cards.map(id=>'Carta de '+monsters[id].name));
+  showDialog('end',`
+    ${heading(regions[mapId].name+' · '+modes[modeId].name,won?'¡Aventura completada!':'Fin de la aventura')}
+    <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel}</p>
+    <p class="careerGain">${careerText(profile,hero.job)} · +${run.clEarned} EXP${run.voucher?' · +1 vale de oficio':''}</p>
+    <div class="results"><span>${formatTime(run.time)}</span><span>${run.kills} bajas</span><span>${run.cleared} / ${run.bosses.length} jefes</span></div>
+    ${bag(run.loot)}<p>Cofres abiertos · ${run.opened}</p><p>${items.join(' · ')}</p>
+    <p class="record">${zenyLabel(run.loot.zeny)} · Objetos y materiales ×${run.loot.items} · Enviados a Kafra ×${run.loot.stored}</p>
+    <p class="record">Récord de este mapa y modo · ${profile.records[record]} bajas</p>
+    <div class="actions">${action('start','Reintentar',true)}${action('town','Volver a Prontera')}</div>`);
+}
+function confirmReset(){
+  if(dialog!=='music')return;
+  showDialog('reset',`
+    ${heading('Opciones','¿Borrar todo el progreso?')}
+    <p>Volverás a Prontera como Novice. Perderás personajes desbloqueados, niveles, objetos, almacén de Kafra, monedas y récords de este navegador.</p>
+    <p><b>No podrás deshacerlo.</b> Conservarás los ajustes de sonido y pantalla.</p>
+    <p role="alert" id="resetError"></p>
+    <div class="actions">${action('close','Cancelar',true)}${action('reset','Sí, borrar progreso')}</div>`);
+}
+function back() {
+  if(dialog==='reset'){
+    const paused=$('dialog').dataset.fromPause==='1';
+    closeDialog();
+    if(paused)pause();
+    return radio.open();
+  }
+  if(dialog==='music'&&$('dialog').dataset.fromPause==='1'){closeDialog();return pause()}
+  if (dialog==='level') return;
+  if (dialog==='skills' && hero.offers) return chooseSkill();
+  if (dialog==='draw'&&zone==='town') return roster();
+  if (dialog==='promotion') { hero.delayPromotion=true; closeDialog(); return progress(); }
+  if (dialog==='album') return smithMenu();
+  if (dialog==='retreat') { closeDialog(); return pause(); }
+  closeDialog();
+}
+function onMenuClick(event) {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const data = button.dataset;
+  if (dialog==='bag' && (data.tab || data.slot!==undefined || data.supply)) return inventoryAction(data);
+  if(data.talent)return buyTalent(data.talent);
+  if(data.unlock)return redeemJob(data.unlock,data.method);
+  if(data.quest)return completeQuest(data.quest);
+  if (handleSkillMenu(data)) return;
+  if (data.gearAction) return onGearClick(data);
+  if (data.character) return selectCharacter(data.character);
+  if (data.stat) return editStats(data.stat,Number(data.add));
+  if (data.map) { mapId=data.map; return expedition(); }
+  if (data.mode) { modeId=data.mode; return expedition(); }
+  switch (data.action) {
+    case 'guild': guildMenu();break;
+    case 'settings': radio.open();break;
+    case 'askReset': confirmReset();break;
+    case 'reset': resetProgress();break;
+    case 'summon': revealDraw(); break;
+    case 'promote': promote(data.to); break;
+    case 'skills': showSkills();break;
+    case 'later': hero.delayPromotion=true;closeDialog();progress();break;
+    case 'promotion': showPromotion(); break;
+    case 'equipment': openBag('gear'); break;
+    case 'defaultStats': editingStats=startingStats(hero.job); showStats(true); break;
+    case 'saveStats': applyStats(); break;
+    case 'roster': roster(); break;
+    case 'start': start('field'); break;
+    case 'town': saveInventory(); start('town'); break;
+    case 'close': back(); break;
+    case 'forge': smithMenu(); break;
+    case 'inventory': openBag(); break;
+    case 'album': album(); break;
+    case 'expedition': expedition(); break;
+    case 'retreat':
+      showDialog('retreat',`<h1 id="heading">¿Volver a Prontera?</h1>
+        <p>Conservas lo recogido y tu nivel de personaje. Pierdes el botín del suelo, las habilidades de esta aventura y los niveles Base y Job.</p>
+        <div class="actions">${action('close','Cancelar',true)}${action('town','Terminar aventura')}</div>`);
+      break;
+  }
+}
