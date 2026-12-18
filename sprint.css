@@ -1,0 +1,85 @@
+/* Reproductor compacto, LCD y controles de transporte */
+#deck { position:absolute; top:var(--inset); right:var(--inset); width:292px; height:50px; display:flex; gap:3px; align-items:center; padding:5px 6px; color:#1c2942; border-radius:6px; background:linear-gradient(#4c516a,#22283c); border:1px solid #161d30; box-shadow:inset 1px 1px #b8bdcc,inset -1px -1px #111829,var(--shadow) }
+aside { top:calc(var(--inset) + 58px) }
+#deck button:not(#options) { font:700 11px Arial; width:29px; height:27px; padding:0; background:linear-gradient(#e7e9ef,#8d99ae); border:1px outset #b7c6df; border-radius:2px }
+#options,.radioDisplay,#tracks { font:13px Consolas,monospace; color:#9df395; background:#071b19; border:2px inset #70778a; text-align:left }
+#options { height:38px; display:flex; gap:6px; padding:3px 6px; align-items:center; min-width:0; flex:1 }
+.lcd { min-width:0;flex:1 }
+.lcd small { color:#f8cc6c; display:flex; justify-content:space-between; font-size:10px; letter-spacing:1px }
+#song { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:17px }
+.meter { display:flex; gap:1px; height:24px; align-items:end }
+.meter i { width:3px;height:2px;background:repeating-linear-gradient(0deg,#061916 0 1px,transparent 1px 3px),linear-gradient(#f99c44,#b7eb54 40%,#38c568) }
+.playing .meter i { animation:meter .51s alternate infinite ease-in-out }
+.meter i:nth-child(even) { animation-duration:.33s }
+.meter i:nth-child(3n) { animation-delay:-.25s }
+.meter i:nth-child(4n+1) { animation-delay:-.42s }
+@keyframes meter { 0% {height:5px} 60% {height:23px} 100% {height:12px} }
+@media(prefers-reduced-motion:reduce){.playing .meter i {animation:none;height:14px}}
+#dialog:has(.radioMenu) { width:min(596px,95vw);padding:18px }
+.radioHead,.radioButtons,.mix,.radioDisplay { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;margin-bottom:12px }
+.radioHead h1#heading { margin:0;font-size:22px }
+.radioButtons button,.mix button { background:linear-gradient(white,#d5e2f3);border:1px solid #8a9eb9;border-radius:5px;padding:7px 11px;font-size:13px;font-weight:700 }
+.radioButtons button { flex:auto }
+.radioButtons button[aria-pressed=true] {background:#285693;color:white}
+.radioDisplay { padding:11px; border-radius:6px; color:#a8ff9b }
+#radioTime { color:#ffda7c }
+.radioMenu input[type=range] { width:100%;margin:0;accent-color:#edaa42;touch-action:pan-y }
+.mix label { flex:1;min-width:88px;display:grid;gap:5px;font-size:13px;font-weight:700;text-align:left }
+#searchSong { font:14px system-ui;width:100%;border:1px solid #7d97b4;border-radius:5px;padding:9px 10px;margin:0 0 7px }
+#tracks { height:clamp(150px,34vh,330px);overflow:auto;padding:5px;touch-action:pan-y;overscroll-behavior:contain }
+#tracks button { display:block;text-align:left;white-space:pre-wrap; width:100%;background:none;padding:7px;line-height:1.35 }
+#tracks button:hover { background:#163d35 }
+#tracks button[aria-pressed=true] { background:#235d70;color:#fff4ad }
+@media(max-width:960px) {#deck{transform:scale(.8);transform-origin:top right} aside{top:calc(var(--inset) + 46px)}}
+@media(max-width:730px) and (min-height:561px) {
+ #deck { left:var(--inset);right:auto;transform-origin:top left;width:min(302px,84vw);transform:scale(.76) }
+ #status {top:calc(var(--inset) + 45px)}
+ #shortcuts {top:calc(var(--inset) + 137px)}
+ aside{top:var(--inset)}
+ #clock,#location{top:158px}
+}
+@media(max-width:380px) and (min-height:561px){#deck{width:78vw}#status{transform:scale(.6)}#shortcuts{top:132px}#clock,#location{top:140px}}
+@media(max-height:560px){#deck{transform:scale(.65)}aside{top:calc(var(--inset) + 37px)}}
+@media(max-width:560px) and (max-height:560px){#deck{top:auto;bottom:6px;transform-origin:bottom right}aside{top:var(--inset)}}
+#skillsButton{position:relative}
+#skillPoints{position:absolute;top:-8px;right:-5px;min-width:19px;padding:2px 4px;font-size:11px;background:#a4e7c7;color:#104432;border:1px solid #236c58;border-radius:10px}
+.vouchers,.pointLine,.careerGain{padding:9px 12px;background:#e0f1e6;border:1px solid #b1d8c1;border-radius:7px;font-size:13px;color:#22573e}
+.vouchers button{background:#fff;color:#1c5868;border:1px solid #81b19e;border-radius:5px;padding:6px;margin:5px 2px 0;font-size:13px}
+.skillActions{display:grid;gap:5px;margin-left:auto;flex:none}
+.treeSkill .skillActions [data-spend]{background:#286ab2;color:white}
+.promotionHint+button{font-size:13px;padding:7px 12px}
+.name b{max-width:135px;font-size:16px;line-height:1}
+.name span{white-space:nowrap}
+#dialog #tracks button[aria-pressed=true]{background:#235d70;color:#fff4ad;box-shadow:none}
+#song span{display:inline-block}
+#song.long span{animation:scrollTitle 10s linear infinite alternate}
+@keyframes scrollTitle{0%,14%{transform:translateX(0)}85%,100%{transform:translateX(var(--scroll-end))}}
+@media(prefers-reduced-motion:reduce){#song.long span{animation:none}}
+@media(min-width:961px){#deck{width:322px}}
+@media(max-width:400px){#dialog:has(.radioMenu){padding:13px}.radioButtons{gap:4px}.radioButtons button{padding:6px 7px}.treeSkill{gap:6px}.treeSkill button{min-width:52px}.radioHead h1#heading{font-size:18px}}
+.viewSettings{display:grid;gap:10px;padding:12px;background:#e4eff9;border:1px solid #b4cce5;border-radius:8px}
+.brightness,.toggles,.musicMode,.radioMenu .toggles label,.musicMode label{display:flex;align-items:center;gap:7px}
+.viewSettings,.musicMode{font-size:13px;font-weight:600}
+.brightness input{flex:1;min-width:60px}
+.brightness output{min-width:43px;font-variant-numeric:tabular-nums}
+.toggles,.musicMode{justify-content:space-between;flex-wrap:wrap}
+.musicMode{margin:12px 0 8px}
+.radioMenu input[type=checkbox]{width:16px;height:16px;accent-color:#245e9b;margin:0}
+.musicMode b{color:#396593}
+#dialog [data-action="askReset"],#dialog [data-action="reset"] { color:#972632; border-color:#c78087 }
+.radioMenu [data-action="askReset"] { margin-top:12px; min-height:34px; padding:6px 12px; font-size:14px }
+.radioMenu small{display:block;font-size:12px;margin-top:7px}
+#dialog:has(.radioMenu) #tracks{height:clamp(110px,22vh,225px)}
+#shortcuts button{font-size:12px}
+#skills button[data-auto="lk_berserk"],#skills button[data-auto="nv_trickdead"]{border:2px solid #ffc258}
+@media(max-width:730px) and (min-height:561px){
+  #toast{top:auto;bottom:16%;text-align:center;font-size:13px;max-width:85%}
+  #clock{pointer-events:none}
+  #shortcuts button{font-size:11px;padding-inline:4px}
+}
+@media(max-width:385px) and (min-height:561px){
+  #shortcuts button{font-size:0;width:36px;justify-content:center;gap:0}
+  #shortcuts button img{width:24px;height:24px}
+}
+#boostTimers {color:#c9ffb2;font-size:13px;font-weight:bold;text-shadow:0 1px 3px #142234}
+#boostTimers img {width:22px;height:22px;vertical-align:middle;image-rendering:pixelated}
