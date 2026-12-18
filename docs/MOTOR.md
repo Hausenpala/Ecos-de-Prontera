@@ -1,0 +1,110 @@
+# Motor, interfaz y ciclo de vida
+
+[Manual](../README.md) · [Funciones y DOM](REFERENCIA.md#dom) · [Reglas de combate](COMBATE.md) · [Datos](DATOS.md)
+
+## Composición del proceso
+
+Una pestaña aloja toda la aplicación. El HTML contiene el HUD y dos canvas principales, `scene` y `map`. Los paneles montan su propio HTML y lienzos de previsualización. Los archivos de ejecución son scripts clásicos con `defer`. El navegador los ejecuta después de analizar el HTML y en orden de documento. Las constantes y variables de nivel superior comparten entorno léxico. En consola se puede consultar `hero` directamente aunque `window.hero` no esté definido.
+
+```text
+index.html
+  frames.js → advanced.js → assets/terrain.js → catalog.js → elements.js → terrain.js → adventure.js → equipment.js
+  → skills.js → enemies.js → menus.js → inventory.js → progression.js
+  → town.js → world.js → playlist.js → music.js → effects.js → drops.js → game.js
+                                                                     ↓
+                  entradas del DOM ← inicio y perfil → init → start('town')
+                                                              ↓
+                                               animate → update → draw
+```
+
+El diagrama muestra ejecución inicial. Durante la partida hay referencias en ambos sentidos. Una función declarada en adventure.js puede consultar hero y llamar a skillBonuses al ejecutarse. Leer hero en el cuerpo superior de ese archivo fallaría antes de que game.js lo inicialice. Evitar nombres globales duplicados. equipment.js amplía supplies al cargarse. skills.js publica funciones mediante desestructuración del resultado de una clausura. music.js publica la fachada radio. Las tablas privadas requieren puntos de interrupción dentro de la clausura o el [índice generado](REFERENCIA.md).
+
+## Inicio y reinicio
+
+1. [game.js](../game.js) obtiene los nodos existentes, crea contextos 2D, define los auxiliares y lee el perfil. [initRoster](../progression.js) normaliza el contenido. Los escuchadores de teclado y puntero consultan ready. Los botones fijos se conectan al evaluar el archivo.
+2. `init` arma una lista fija de imágenes y la extiende con card, los iconos de townServices, todos los suministros y gearIcon de cada modelo. Elimina duplicados y decodifica en cuatro colas con hasta tres intentos por archivo. La clave en images es el segmento anterior al primer punto del archivo. Evitar dos nombres con la misma base.
+3. Tras decodificar, pone ready a verdadero, guarda el perfil si puede, monta radio, refleja las preferencias y llama a `start('town')`. Dibuja el Poring del HUD, oculta la carga, escucha resize y solicita el primer cuadro. El catch de init muestra un error general. Mirar la primera excepción de consola, incluso si parece faltar una textura. Un error de sintaxis o de perfil anterior a init queda fuera de ese catch.
+4. `start` sirve para la primera carga, cambio de personaje, partida, reintento y regreso. Al venir del campo recupera mapId desde run.route. Cierra el diálogo, ajusta la clase de #game, música y etiqueta accesible. Sustituye hero, run y las listas de entidades, efectos y números. Cualquier referencia externa a los objetos anteriores queda obsoleta.
+5. Copia los atributos iniciales de la familia, calcula puntos, CL inicial y factor de recuperación de CL. Inicializa habilidades y enemigos. Solo en campo concede la firma y siembra el terreno. Recalcula atributos, ajusta cámara, personaje y HUD. Añade tres enemigos cercanos, notifica la ruta, reproduce warp y comprueba progress.
+
+## Estado en memoria
+
+| Propietario | Campos, unidades e invariantes |
+| --- | --- |
+| Sesión de pestaña | profile persistible, persistent y unsavedLoot. ready controla inicio. muted controla sonido. mapId y modeId son selección de ruta y modo. elapsed acumula segundos simulados de ciudad y campo. |
+| Navegación | zone vale town o field. dialog vacío permite simular. keys es un Set de códigos físicos. joy conserva el puntero capturado y su desplazamiento. |
+| Posición de hero | x,y en coordenadas del fondo, vx,vy en unidades por segundo. face de 0 a 7, step para marcha, moving para animación y oleadas. Nace en (816,600) o (1584,1242). |
+| Progreso de hero | level y xp, job, jobLevel y jobXp, powers, points, stats derivadas. hp, sp, maxHp y maxSp son valores actuales y máximos. |
+| Combate de hero | attack, cast, cooldown, invincible, poison, poisonTick, slow, potionReady. initSkills completa rangos, ofertas, rotación, buffs, campos y golpes. Ver [Combate](COMBATE.md). |
+| run | route, duration, time, order, spawn, sector, portal, background, stage, bosses, boss, cleared, kills. También drops, loot, chests, sites, marks, temporizadores de oleada y botín. startCL, clLevel, clEarned, lastActive, catchUp y stepAt describen el progreso. |
+| Listas globales | enemies contiene objetos mutables. effects y numbers contienen efectos efímeros con vida restante. Los golpes pendientes pueden conservar referencias a enemigos retirados. |
+| Vista | view.x,y es la esquina superior izquierda. w,h son dimensiones visibles en unidades del mundo. scale convierte mundo a píxeles CSS. ratio adapta al dispositivo. images y sounds sobreviven a start. |
+
+Los consumos y reglas del reloj se expresan en segundos. Hay tres formas de medir el tiempo. Un valor como invincible disminuye con dt. Una fecha como potionReady se compara con run.time. La vida de un efecto se agota por su propio contador. No intercambiar las tres representaciones. Para temporizadores jugables, seguir update en vez de setTimeout.
+
+## Un cuadro
+
+`requestAnimationFrame(animate)` recibe milisegundos. Recorta la diferencia a 0,1 s, la subdivide en pasos de hasta 1/60 s y procesa el resto fraccional. Descarta el exceso. A muy pocos cuadros por segundo el tiempo jugado avanza más lento que el real. Mientras dialog tenga valor se actualiza lastFrame y se sigue dibujando. Al cerrar no se recupera el tiempo perdido.
+
+Orden de `update(dt)` en [game.js](../game.js), relevante para depurar eventos simultáneos:
+
+1. Incrementar elapsed, mover, seguir con la cámara y descontar el aviso. En ciudad terminar aquí.
+2. Incrementar run.time, recoger botín, reducir sacudida e invencibilidad, regenerar SP. El veneno resta 2 HP por pulso con suelo de 1. Cada 5 s se aplica recuperación de HP salvo Berserk.
+3. Envejecer y filtrar efectos y números. Comprobar si corresponde generar al siguiente jefe. Un portal abierto por la muerte del minijefe cambia de tramo al entrar o tras 15 segundos. El siguiente jefe requiere estar ya en su tramo.
+4. Procesar cofres. Si se abrió un diálogo, devolver control. Actualizar oleadas, enemigos y marcas. Si HP se agotó, terminar en derrota antes del turno ofensivo.
+5. Ejecutar autoAttack, retirar enemigos muertos, comprobar cuatro jefes vencidos y terminar en victoria si corresponde. Actualizar ambiente musical y progress. Una elección puede detener los subpasos restantes.
+6. Una vez por cuadro, draw y, en campo, updateHUD. Solicitar el siguiente cuadro.
+
+`finish` en [menus.js](../menus.js) informa el resultado y guarda el récord por ruta y modo. La retirada confirmada toma la acción town, guarda y reconstruye la ciudad. El botón de reintento usa start. Ver [transición y botín](COMBATE.md#rutas-y-jefes).
+
+## Entrada y navegación
+
+| Control | Efecto y contexto |
+| --- | --- |
+| WASD, flechas, arrastre | Movimiento. El joystick supera un umbral de 9 píxeles, cuantiza el ángulo y toma prioridad. Se libera al perder la captura. |
+| Enter, E, H, P, J | En ciudad abren aventura, guía de Kafra, herrero, personajes y gremio. Enter respeta el foco en botones. |
+| C, K, I o Alt+E | Atributos, habilidades, mochila. K permite consultar el árbol durante una elección y volver a la oferta pendiente. |
+| F | Habilidad manual disponible. Las pociones y mieles se aplican al recogerlas. |
+| 1 a 6 | Pulsa el botón .choice de ese índice si existe en el diálogo level. La cantidad de teclas admitidas no determina la cantidad de ofertas. |
+| Esc | Pausa en campo o navegación atrás. La elección obligatoria y el resultado final tienen reglas especiales. |
+| O, N, B, M | Opciones desde juego o pausa, canción siguiente, pausa de música y silencio general. En opciones se preserva la edición del buscador y los controles de rango. |
+
+El teclado usa event.code salvo números de elección. Las repeticiones mantienen movimiento. blur limpia la entrada y solicita pausa. visibilitychange solicita pausa si la página se oculta. Con el ratón o táctil, pointerdown convierte la coordenada a mundo mediante `clientX / view.scale + view.x` y su equivalente vertical. En ciudad prueba primero los cuatro NPC de townServices con su rectángulo de interacción. El resto del lienzo captura el puntero. El cálculo presupone un canvas de pantalla completa en el origen de la ventana.
+
+**Ruta de un clic.** Un botón fijo usa onclick en game.js o radio.mount. Los diálogos se reconstruyen con showDialog. El listener permanente de #dialog llama a [onMenuClick](../menus.js), obtiene el botón más cercano y despacha su dataset. Primero procesa acciones específicas de mochila, talento, vale, habilidades, equipo, personaje, atributos y ruta. Luego el switch de data-action. Una acción que vuelva a generar HTML invalida los nodos interiores. El arrastre se vuelve a enlazar con bindGearDrag.
+
+`showDialog` limpia entrada, marca inert los elementos hermanos del overlay, reemplaza innerHTML, reinicia scroll y enfoca el primer botón. Incluir al menos un botón en cada panel. Usar datos controlados y escapar textos de origen externo. `closeDialog` vacía el contenedor, restaura interacción y limpia entrada. No hay una pila general de ventanas. [back](../menus.js) resuelve los retornos explícitos.
+
+| Panel | Al volver |
+| --- | --- |
+| level, end | level obliga a resolver la elección. Esc se ignora en end. |
+| skills con ofertas | chooseSkill reutiliza el borrador. |
+| draw en ciudad, album | Vuelven a personajes y herrero respectivamente. |
+| promotion | Marca delayPromotion, cierra y vuelve a evaluar progress. |
+| retreat, music desde pausa | Regresan a pause. |
+| Demás paneles | Cierre y reanudación. |
+
+## Movimiento y dibujo
+
+`moveHero` normaliza la dirección para que las diagonales no aporten velocidad, interpola velocidad con `1 − exp(−dt × k)`, k=21 al caminar y 29 al soltar. En ciudad usa 155. En campo usa stats.speed, factor 0,78 durante cast y 0,72 bajo ralentización. No hay dash.
+
+- Ciudad limita X a 365…1267 y calcula Y según el borde de la plaza y la fuente. pushFrom separa al jugador de los tres NPC de townServices.
+- Campo limita X a 183…2985 e Y a 173…2258. pushFrom aplica radio 45 por árbol de currentSector().trees. Los enemigos tienen límites y separación propios. El motor no interpreta GAT ni calcula rutas alrededor de los árboles.
+- resize limita devicePixelRatio a 2 y calcula zoom por zona. follow suaviza el seguimiento y restringe la vista al tamaño del fondo. En ciudad ancha centra townFocus. En campo el centro vertical va 35 unidades por encima del héroe.
+- draw transforma el contexto a escala física y aplica sacudida opcional. Suaviza el fondo y desactiva el suavizado para sprites. drawField pinta cofres, botín, amenazas, campos de habilidad, actores por Y, efectos y textos. El joystick se pinta en pantalla. miniMap usa prontera-map en ciudad y [drawRadar](../world.js) centrado en el héroe en campo. HUD y paneles usan DOM.
+- `sprite(context,name,clip,tick,x,y,scale,mirror)` usa spriteAtlas(name), que prefiere advancedFrames para las seis profesiones y ocho especies de ese atlas. Resuelve `clips[name][clip][floor(tick) % longitud]` a `[index,dx,dy,action,anchorX,anchorY]`. La caja `[sx,sy,w,h,extra]` corresponde a advanced.png si extra=2, field.png si es otro valor verdadero y sprites.png en el resto. action permite buscar un sombrero activo en `atlasFrames.headgear[id][action][frame]`. Su tupla es `[left,width,height,ox,oy,flip]`. Mantener PNG, cajas y anclas de la misma exportación.
+
+## Música y efectos sonoros
+
+[radio](../music.js) mantiene un reproductor para BGM. mount prepara metadatos y escucha reproducción, pausa, fin, errores, visibilidad y primera interacción. sync coordina volumen, silencio, visibilidad y permiso de reproducción. La cola automática se arma buscando nombres exactos de MP3 en [playlist.js](../playlist.js). environment cambia la lista al entrar en escena. El modo manual permite recorrer el catálogo completo. Las pistas fallidas se excluyen durante la sesión.
+
+| Escena | IDs actualmente configurados en scores |
+| --- | --- |
+| town | 08, 04, 30 |
+| campo | 12, 03, 128 |
+| payon | 14, 20, 99 |
+| boss | 06, 22, 102 |
+
+Estos grupos son la selección actual del prototipo. La revisión musical está pendiente. Para cambiar una selección existente editar scores. Para cambiar archivos reconstruir la lista según [Mantenimiento](MANTENIMIENTO.md). El brillo se aplica al lienzo, mientras minimapa, números y sacudida se consultan al dibujar. La pausa por menú y la pausa del reproductor son independientes.
+
+`play` en game.js crea un Audio por nombre de WAV y lo guarda en sounds. Reutiliza el canal desde cero y suprime repeticiones dentro de 90 ms de la misma muestra en reproducción. El volumen efectivo multiplica la ganancia de la llamada por radio.fx. Las promesas fallidas se silencian. Si falta un efecto revisar la ruta y la consola de red antes de cambiar el ataque.
