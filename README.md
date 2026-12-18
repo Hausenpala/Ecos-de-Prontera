@@ -1,0 +1,70 @@
+# Ecos de Prontera · Manual de ingeniería
+
+Juego local para una persona en HTML, JavaScript clásico y Canvas 2D. Este es el punto de entrada técnico del proyecto. La referencia corresponde al estado tras incorporar Thief, las cacerías y los elementos. Las ideas para el próximo sprint están [separadas de las reglas vigentes](docs/MANTENIMIENTO.md#trabajo-pendiente).
+
+## Arranque en cinco minutos
+
+1. Desde la carpeta **data**, abrir [Survivors/index.html](index.html) en un navegador moderno con Canvas 2D, Image.decode, Pointer Events, localStorage y audio MP3/WAV. Mantener las rutas relativas. Hacer clic o pulsar una tecla para habilitar el sonido.
+2. En Prontera usar **P** para revisar el personaje y **Enter** para preparar la aventura. Elegir zona, modo e iniciar. Mover con WASD, flechas o arrastre. El ataque es automático. **Esc** pausa en el campo.
+3. Para trabajar en el código, usar Node 24 (verificado en 24.24.0). Los comandos del manual se ejecutan desde **data**, un directorio por encima de este README. Para jugar basta el navegador. No hay instalación npm, compilación, backend ni servicio de cuentas.
+4. Ejecutar la verificación de abajo. Para probar cambios que toquen el guardado usar un perfil de navegador de prueba y leer [Datos](docs/DATOS.md#respaldo-y-recuperación) primero. El arranque puede reescribir el perfil.
+
+```powershell
+node Survivors/tests.cjs
+node Survivors/evaluar.cjs
+node Survivors/docs/indice.cjs
+```
+
+## Dónde buscar
+
+| Necesito… | Abrir primero |
+| --- | --- |
+| Encontrar una habilidad, enemigo, carta, icono, objeto o función concreta | [Índice generado con enlaces a las definiciones](docs/REFERENCIA.md) |
+| Entender el arranque, la simulación, entradas, cámara, HUD, diálogos y audio | [Motor](docs/MOTOR.md) |
+| Cambiar daño, niveles, elecciones, jefes, recorrido o recompensas | [Combate y progresión](docs/COMBATE.md) |
+| Interpretar una partida guardada, migrar perfiles o corregir equipo, gacha y economía | [Datos y persistencia](docs/DATOS.md) |
+| Añadir contenido, reproducir un fallo, probar y distribuir una versión | [Mantenimiento](docs/MANTENIMIENTO.md) |
+| Entender qué experiencia busca el juego y sus referencias | [Diseño](DISENO.md) |
+| Identificar archivos originales, formatos y material reutilizable | [Recursos](ASSETS.md) · [Visor local](recursos/index.html) |
+| Revisar prioridades, pruebas de juego e historia de las decisiones | [Backlog](BACKLOG.md) · [Análisis histórico](PLAN.md) · [Propuesta original](../propuestas/ECOS_DE_PRONTERA_FINAL.md) |
+
+## Mapa del código
+
+El HTML determina el orden real. Los scripts comparten identificadores globales y se llaman entre sí. Los nombres de la derecha sirven como términos de búsqueda exactos. El [directorio de funciones](docs/REFERENCIA.md#funciones) apunta a las líneas de código.
+
+| Archivo | Responsabilidad y punto de modificación |
+| --- | --- |
+| [index.html](index.html) | Orden de scripts y estilos, lienzos, controles fijos y contenedor del diálogo. |
+| [assets/frames.js](assets/frames.js), [assets/advanced.js](assets/advanced.js) | Rectángulos y secuencias de animación. Consumidos por sprite. |
+| [catalog.js](catalog.js) | IDs estables y tablas compartidas. regions, modes, jobs, gates, signatures, draws, monsters, enemyBook, rewards, equipment, extraDrops, cardTable. |
+| [elements.js](elements.js) | Tabla de daño por propiedad, afinidades de especies, cartas, armas y habilidades. |
+| [adventure.js](adventure.js) | statsFor, costes de nivel, CL de familia, atributos iniciales, emptyProfile, loadProfile, mochila, consumos y rollLoot. |
+| [equipment.js](equipment.js) | Amplía supplies, normaliza piezas, resuelve propietarios y bonificaciones, genera equipo, valida forja, venta y recetas. |
+| [skills.js](skills.js) | Registro privado book, paths, elecciones, guardias, pasivas, rotación, campos y golpes diferidos. |
+| [enemies.js](enemies.js) | spawn, movimiento, ataques, casteos y dibujo de peligros y enemigos. |
+| [menus.js](menus.js) | Preparación, guía, atributos, álbum, pausa, resultado, navegación y despacho onMenuClick. |
+| [inventory.js](inventory.js) | Pestañas, detalle, maniquí, drag and drop, herrería y conexión de la UI con la economía. |
+| [progression.js](progression.js) | initRoster, talentos, sorteos, vales, selección y ascensos de profesión. |
+| [town.js](town.js) | Servicios de la plaza, misiones (J), registro de Job. |
+| [terrain.js](terrain.js), [assets/terrain.js](assets/terrain.js) | Fondo por sector a partir de [terrenos.cjs](recursos/terrenos.cjs) y terrain.png. |
+| [world.js](world.js) | itinerary, patrullas, control de densidad, crossMap, cofres, radar. |
+| [playlist.js](playlist.js), [music.js](music.js) | Catálogo musical generado, reproductor radio, listas por escena y opciones del juego. |
+| [effects.js](effects.js) | Representación de efectos especiales. Seguir también drawEffect y drawSkillEffects. |
+| [drops.js](drops.js) | Separación de recompensa inmediata y botín físico, recogida, curación y potenciadores temporales. |
+| [game.js](game.js) | Composición final. Estado global, guardado, inicio, entradas, reloj, daño, cámara, sprites y HUD. |
+| [style.css](style.css) → [equipment.css](equipment.css) → [skills.css](skills.css) → [journey.css](journey.css) → [sprint.css](sprint.css) | Cascada de estilos. Localizar la regla ganadora en el inspector antes de modificar la base. |
+| [tests.cjs](tests.cjs), [evaluar.cjs](evaluar.cjs) | Contexto aislado, pruebas por aserción y simulaciones de balance. |
+| [indexar-bgm.cjs](indexar-bgm.cjs), [recursos/](recursos/) | Herramientas de producción de recursos, separadas del arranque. |
+| [docs/indice.cjs](docs/indice.cjs) | Verifica o reconstruye solo el índice técnico. |
+
+## Contratos que cruzan archivos
+
+- **Una identidad por ámbito.** Familia base en `profile.selected`, profesión de esta aventura en `hero.job`. El equipo se identifica por copia (UID) y se describe por modelo (ID). Los IDs también se guardan y se usan en rutas de imagen.
+- **Tres niveles.** Base (BL) y Job (JL) pertenecen a la aventura. Character Level (CL) pertenece a la familia y persiste. El CL que habilita equipo se fija al partir. [Reglas](docs/COMBATE.md#tres-progresiones).
+- **Dos coordenadas de aventura.** `run.route` identifica la ruta de salida. `mapId` mantiene la región elegida. Cada región tiene cuatro sectores. `run.sector` es el índice dentro de la ruta. [Ver atlas](recursos/tramos.html).
+- **Un reloj de simulación.** Los tiempos de combate están en segundos de juego. Un diálogo abierto detiene la simulación. La música tiene su propio reloj.
+- **Un perfil local.** Las recompensas recogidas se guardan entre aventuras. El mundo en curso se descarta al recargar la página. No hay sincronización entre pestañas ni dispositivos.
+
+## Mantener vigente el manual
+
+Al cambiar una regla, actualizar el capítulo técnico y la [guía de diseño](DISENO.md) si afecta al jugador. Al mover símbolos o tablas, ejecutar `node Survivors/docs/indice.cjs --actualizar` y repetir el comando sin argumentos. El generador revisa el contenido que presenta. La lógica dentro de funciones, los procedimientos, los diagramas y las pruebas manuales requieren revisión humana. La implementación que carga index.html y las pruebas reproducibles tienen prioridad ante discrepancias con documentos históricos.
