@@ -1,0 +1,1557 @@
+[
+  {
+    "id": "NV_BASIC",
+    "name": "Basic Skill",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/nv_basic.bmp",
+    "icon": "assets/nv_basic.png",
+    "iconVerified": true,
+    "currentDefinition": "nv_basic",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "N",
+        "signature": true
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "NV_FIRSTAID",
+    "name": "First Aid",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/nv_firstaid.bmp",
+    "icon": "assets/nv_firstaid.png",
+    "iconVerified": true,
+    "currentDefinition": "nv_firstaid",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "N",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "NV_TRICKDEAD",
+    "name": "Play Dead",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/nv_trickdead.bmp",
+    "icon": "assets/nv_trickdead.png",
+    "iconVerified": true,
+    "currentDefinition": "nv_trickdead",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "N",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "TF_THROWSTONE",
+    "name": "Throw Stone",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/tf_throwstone.bmp",
+    "icon": "assets/tf_throwstone.png",
+    "iconVerified": true,
+    "currentDefinition": "tf_throwstone",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "N",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "TF_DOUBLE",
+    "name": "Double Attack",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/tf_double.bmp",
+    "icon": "assets/tf_double.png",
+    "iconVerified": true,
+    "currentDefinition": "tf_double",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "N",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "TF_MISS",
+    "name": "Improve Dodge",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/tf_miss.bmp",
+    "icon": "assets/tf_miss.png",
+    "iconVerified": true,
+    "currentDefinition": "tf_miss",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "N",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "SM_RECOVERY",
+    "name": "Increase HP Recovery",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/sm_recovery.bmp",
+    "icon": "assets/sm_recovery.png",
+    "iconVerified": true,
+    "currentDefinition": "sm_recovery",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "N",
+        "signature": false
+      },
+      {
+        "family": "Swordsman",
+        "step": "S",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "TF_POISON",
+    "name": "Envenom",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/tf_poison.bmp",
+    "icon": "assets/tf_invenom.png",
+    "iconVerified": true,
+    "currentDefinition": "tf_invenom",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "N",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "AL_HEAL",
+    "name": "Heal",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/al_heal.bmp",
+    "icon": "assets/al_heal.png",
+    "iconVerified": true,
+    "currentDefinition": "al_heal",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "SN",
+        "signature": true
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "AL_BLESSING",
+    "name": "Blessing",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/al_blessing.bmp",
+    "icon": "assets/al_blessing.png",
+    "iconVerified": true,
+    "currentDefinition": "al_blessing",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "SN",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "AL_INCAGI",
+    "name": "Increase AGI",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/al_incagi.bmp",
+    "icon": "assets/al_incagi.png",
+    "iconVerified": true,
+    "currentDefinition": "al_incagi",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "SN",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "MG_FIREBOLT",
+    "name": "Fire Bolt",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/mg_firebolt.bmp",
+    "icon": "assets/mg_firebolt.png",
+    "iconVerified": true,
+    "currentDefinition": "mg_firebolt",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "SN",
+        "signature": false
+      },
+      {
+        "family": "Mage",
+        "step": "M",
+        "signature": true
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "MG_COLDBOLT",
+    "name": "Cold Bolt",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/mg_coldbolt.bmp",
+    "icon": "assets/mg_coldbolt.png",
+    "iconVerified": true,
+    "currentDefinition": "mg_coldbolt",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "SN",
+        "signature": false
+      },
+      {
+        "family": "Mage",
+        "step": "M",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "SM_BASH",
+    "name": "Bash",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/sm_bash.bmp",
+    "icon": "assets/sm_bash.png",
+    "iconVerified": true,
+    "currentDefinition": "sm_bash",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "SN",
+        "signature": false
+      },
+      {
+        "family": "Swordsman",
+        "step": "S",
+        "signature": true
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "AL_HOLYLIGHT",
+    "name": "Holy Light",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/al_holylight.bmp",
+    "icon": "assets/al_holylight.png",
+    "iconVerified": true,
+    "currentDefinition": "al_holylight",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "SN",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "MC_MAMMONITE",
+    "name": "Mammonite",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/mc_mammonite.bmp",
+    "icon": null,
+    "iconVerified": true,
+    "currentDefinition": null,
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "SN",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "KN_BOWLINGBASH",
+    "name": "Bowling Bash",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/kn_bowlingbash.bmp",
+    "icon": "assets/kn_bowlingbash.png",
+    "iconVerified": true,
+    "currentDefinition": "kn_bowlingbash",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "ESN",
+        "signature": false
+      },
+      {
+        "family": "Swordsman",
+        "step": "K",
+        "signature": true
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "WZ_STORMGUST",
+    "name": "Storm Gust",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/wz_stormgust.bmp",
+    "icon": "assets/wz_stormgust.png",
+    "iconVerified": true,
+    "currentDefinition": "wz_stormgust",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "ESN",
+        "signature": false
+      },
+      {
+        "family": "Mage",
+        "step": "W",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "PR_SANCTUARY",
+    "name": "Sanctuary",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/pr_sanctuary.bmp",
+    "icon": null,
+    "iconVerified": true,
+    "currentDefinition": null,
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "ESN",
+        "signature": true
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "MG_FIREWALL",
+    "name": "Fire Wall",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/mg_firewall.bmp",
+    "icon": "assets/mg_firewall.png",
+    "iconVerified": true,
+    "currentDefinition": "mg_firewall",
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "ESN",
+        "signature": false
+      },
+      {
+        "family": "Mage",
+        "step": "M",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "RG_BACKSTAP",
+    "name": "Back Stab",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/rg_backstap.bmp",
+    "icon": null,
+    "iconVerified": true,
+    "currentDefinition": null,
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "ESN",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "PR_IMPOSITIO",
+    "name": "Impositio Manus",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/pr_impositio.bmp",
+    "icon": null,
+    "iconVerified": true,
+    "currentDefinition": null,
+    "stages": [
+      {
+        "family": "Novice",
+        "step": "ESN",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "SM_SWORD",
+    "name": "Sword Mastery",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/sm_sword.bmp",
+    "icon": "assets/sm_sword.png",
+    "iconVerified": true,
+    "currentDefinition": "sm_sword",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "S",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "SM_TWOHAND",
+    "name": "Two-Handed Sword Mastery",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/sm_twohand.bmp",
+    "icon": "assets/sm_twohand.png",
+    "iconVerified": true,
+    "currentDefinition": "sm_twohand",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "S",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "SM_MAGNUM",
+    "name": "Magnum Break",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/sm_magnum.bmp",
+    "icon": "assets/sm_magnum.png",
+    "iconVerified": true,
+    "currentDefinition": "sm_magnum",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "S",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "SM_PROVOKE",
+    "name": "Provoke",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/sm_provoke.bmp",
+    "icon": "assets/sm_provoke.png",
+    "iconVerified": true,
+    "currentDefinition": "sm_provoke",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "S",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "SM_ENDURE",
+    "name": "Endure",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/sm_endure.bmp",
+    "icon": "assets/sm_endure.png",
+    "iconVerified": true,
+    "currentDefinition": "sm_endure",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "S",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "SM_FATALBLOW",
+    "name": "Fatal Blow",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/sm_fatalblow.bmp",
+    "icon": "assets/sm_fatalblow.png",
+    "iconVerified": true,
+    "currentDefinition": "sm_fatalblow",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "S",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "KN_PIERCE",
+    "name": "Pierce",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/kn_pierce.bmp",
+    "icon": "assets/kn_pierce.png",
+    "iconVerified": true,
+    "currentDefinition": "kn_pierce",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "K",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "KN_SPEARMASTERY",
+    "name": "Spear Mastery",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/kn_spearmastery.bmp",
+    "icon": "assets/kn_spearmastery.png",
+    "iconVerified": true,
+    "currentDefinition": "kn_spearmastery",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "K",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "KN_BRANDISHSPEAR",
+    "name": "Brandish Spear",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/kn_brandishspear.bmp",
+    "icon": "assets/kn_brandishspear.png",
+    "iconVerified": true,
+    "currentDefinition": "kn_brandishspear",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "K",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "KN_SPEARBOOMERANG",
+    "name": "Spear Boomerang",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/kn_spearboomerang.bmp",
+    "icon": "assets/kn_spearboomerang.png",
+    "iconVerified": true,
+    "currentDefinition": "kn_spearboomerang",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "K",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "KN_TWOHANDQUICKEN",
+    "name": "Two-Hand Quicken",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/kn_twohandquicken.bmp",
+    "icon": "assets/kn_twohandquicken.png",
+    "iconVerified": true,
+    "currentDefinition": "kn_twohandquicken",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "K",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "KN_AUTOCOUNTER",
+    "name": "Auto Counter",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/kn_autocounter.bmp",
+    "icon": "assets/kn_autocounter.png",
+    "iconVerified": true,
+    "currentDefinition": "kn_autocounter",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "K",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "LK_AURABLADE",
+    "name": "Aura Blade",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/lk_aurablade.bmp",
+    "icon": "assets/lk_aurablade.png",
+    "iconVerified": true,
+    "currentDefinition": "lk_aurablade",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "LK",
+        "signature": true
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "LK_CONCENTRATION",
+    "name": "Concentration",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/lk_concentration.bmp",
+    "icon": "assets/lk_concentration.png",
+    "iconVerified": true,
+    "currentDefinition": "lk_concentration",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "LK",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "LK_SPIRALPIERCE",
+    "name": "Spiral Pierce",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/lk_spiralpierce.bmp",
+    "icon": "assets/lk_spiralpierce.png",
+    "iconVerified": true,
+    "currentDefinition": "lk_spiralpierce",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "LK",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "LK_HEADCRUSH",
+    "name": "Head Crush",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/lk_headcrush.bmp",
+    "icon": "assets/lk_headcrush.png",
+    "iconVerified": true,
+    "currentDefinition": "lk_headcrush",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "LK",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "LK_JOINTBEAT",
+    "name": "Joint Beat",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/lk_jointbeat.bmp",
+    "icon": "assets/lk_jointbeat.png",
+    "iconVerified": true,
+    "currentDefinition": "lk_jointbeat",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "LK",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "LK_BERSERK",
+    "name": "Berserk",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/lk_berserk.bmp",
+    "icon": "assets/lk_berserk.png",
+    "iconVerified": true,
+    "currentDefinition": "lk_berserk",
+    "stages": [
+      {
+        "family": "Swordsman",
+        "step": "LK",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "AC_DOUBLE",
+    "name": "Double Strafe",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ac_double.bmp",
+    "icon": "assets/ac_double.png",
+    "iconVerified": true,
+    "currentDefinition": "ac_double",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "A",
+        "signature": true
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "AC_OWL",
+    "name": "Owl’s Eye",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ac_owl.bmp",
+    "icon": "assets/ac_owl.png",
+    "iconVerified": true,
+    "currentDefinition": "ac_owl",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "A",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "AC_VULTURE",
+    "name": "Vulture’s Eye",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ac_vulture.bmp",
+    "icon": "assets/ac_vulture.png",
+    "iconVerified": true,
+    "currentDefinition": "ac_vulture",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "A",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "AC_SHOWER",
+    "name": "Arrow Shower",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ac_shower.bmp",
+    "icon": "assets/ac_shower.png",
+    "iconVerified": true,
+    "currentDefinition": "ac_shower",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "A",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "AC_CONCENTRATION",
+    "name": "Improve Concentration",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ac_concentration.bmp",
+    "icon": "assets/ac_concentration.png",
+    "iconVerified": true,
+    "currentDefinition": "ac_concentration",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "A",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "AC_CHARGEARROW",
+    "name": "Charge Arrow",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ac_chargearrow.bmp",
+    "icon": "assets/ac_chargearrow.png",
+    "iconVerified": true,
+    "currentDefinition": "ac_chargearrow",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "A",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "AC_MAKINGARROW",
+    "name": "Arrow Crafting",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ac_makingarrow.bmp",
+    "icon": "assets/ac_makingarrow.png",
+    "iconVerified": true,
+    "currentDefinition": "ac_makingarrow",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "A",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "HT_FALCON",
+    "name": "Falconry Mastery",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ht_falcon.bmp",
+    "icon": "assets/ht_falcon.png",
+    "iconVerified": true,
+    "currentDefinition": "ht_falcon",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "H",
+        "signature": true
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "HT_BLITZBEAT",
+    "name": "Blitz Beat",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ht_blitzbeat.bmp",
+    "icon": "assets/ht_blitzbeat.png",
+    "iconVerified": true,
+    "currentDefinition": "ht_blitzbeat",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "H",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "HT_STEELCROW",
+    "name": "Steel Crow",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ht_steelcrow.bmp",
+    "icon": "assets/ht_steelcrow.png",
+    "iconVerified": true,
+    "currentDefinition": "ht_steelcrow",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "H",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "HT_LANDMINE",
+    "name": "Land Mine",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ht_landmine.bmp",
+    "icon": "assets/ht_landmine.png",
+    "iconVerified": true,
+    "currentDefinition": "ht_landmine",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "H",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "HT_CLAYMORETRAP",
+    "name": "Claymore Trap",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ht_claymoretrap.bmp",
+    "icon": "assets/ht_claymoretrap.png",
+    "iconVerified": true,
+    "currentDefinition": "ht_claymoretrap",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "H",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "HT_ANKLESNARE",
+    "name": "Ankle Snare",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ht_anklesnare.bmp",
+    "icon": "assets/ht_anklesnare.png",
+    "iconVerified": true,
+    "currentDefinition": "ht_anklesnare",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "H",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "HT_FREEZINGTRAP",
+    "name": "Freezing Trap",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/ht_freezingtrap.bmp",
+    "icon": "assets/ht_freezingtrap.png",
+    "iconVerified": true,
+    "currentDefinition": "ht_freezingtrap",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "H",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "SN_SIGHT",
+    "name": "True Sight",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/sn_sight.bmp",
+    "icon": "assets/sn_sight.png",
+    "iconVerified": true,
+    "currentDefinition": "sn_sight",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "S",
+        "signature": true
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "SN_FALCONASSAULT",
+    "name": "Falcon Assault",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/sn_falconassault.bmp",
+    "icon": "assets/sn_falconassault.png",
+    "iconVerified": true,
+    "currentDefinition": "sn_falconassault",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "S",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "SN_SHARPSHOOTING",
+    "name": "Sharp Shooting",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/sn_sharpshooting.bmp",
+    "icon": "assets/sn_sharpshooting.png",
+    "iconVerified": true,
+    "currentDefinition": "sn_sharpshooting",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "S",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "SN_WINDWALK",
+    "name": "Wind Walk",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/sn_windwalk.bmp",
+    "icon": "assets/sn_windwalk.png",
+    "iconVerified": true,
+    "currentDefinition": "sn_windwalk",
+    "stages": [
+      {
+        "family": "Archer",
+        "step": "S",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "MG_LIGHTNINGBOLT",
+    "name": "Lightning Bolt",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/mg_lightningbolt.bmp",
+    "icon": "assets/mg_lightningbolt.png",
+    "iconVerified": true,
+    "currentDefinition": "mg_lightningbolt",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "M",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "MG_FIREBALL",
+    "name": "Fire Ball",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/mg_fireball.bmp",
+    "icon": "assets/mg_fireball.png",
+    "iconVerified": true,
+    "currentDefinition": "mg_fireball",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "M",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "MG_FROSTDIVER",
+    "name": "Frost Diver",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/mg_frostdiver.bmp",
+    "icon": "assets/mg_frostdiver.png",
+    "iconVerified": true,
+    "currentDefinition": null,
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "M",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "MG_THUNDERSTORM",
+    "name": "Thunderstorm",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/mg_thunderstorm.bmp",
+    "icon": "assets/mg_thunderstorm.png",
+    "iconVerified": true,
+    "currentDefinition": "mg_thunderstorm",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "M",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "MG_NAPALMBEAT",
+    "name": "Napalm Beat",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/mg_napalmbeat.bmp",
+    "icon": "assets/mg_napalmbeat.png",
+    "iconVerified": true,
+    "currentDefinition": "mg_napalmbeat",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "M",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "MG_SOULSTRIKE",
+    "name": "Soul Strike",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/mg_soulstrike.bmp",
+    "icon": "assets/mg_soulstrike.png",
+    "iconVerified": true,
+    "currentDefinition": null,
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "M",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "MG_SRECOVERY",
+    "name": "Increase SP Recovery",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/mg_srecovery.bmp",
+    "icon": "assets/mg_srecovery.png",
+    "iconVerified": true,
+    "currentDefinition": "mg_srecovery",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "M",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "MG_ENERGYCOAT",
+    "name": "Energy Coat",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/mg_energycoat.bmp",
+    "icon": "assets/mg_energycoat.png",
+    "iconVerified": true,
+    "currentDefinition": "mg_energycoat",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "M",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "WZ_JUPITEL",
+    "name": "Jupitel Thunder",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/wz_jupitel.bmp",
+    "icon": "assets/wz_jupitel.png",
+    "iconVerified": true,
+    "currentDefinition": "wz_jupitel",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "W",
+        "signature": true
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "WZ_VERMILION",
+    "name": "Lord of Vermilion",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/wz_vermilion.bmp",
+    "icon": "assets/wz_vermilion.png",
+    "iconVerified": true,
+    "currentDefinition": "wz_vermilion",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "W",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "WZ_METEOR",
+    "name": "Meteor Storm",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/wz_meteor.bmp",
+    "icon": "assets/wz_meteorstorm.png",
+    "iconVerified": true,
+    "currentDefinition": "wz_meteorstorm",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "W",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "WZ_HEAVENDRIVE",
+    "name": "Heaven’s Drive",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/wz_heavendrive.bmp",
+    "icon": "assets/wz_heavendrive.png",
+    "iconVerified": true,
+    "currentDefinition": null,
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "W",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "WZ_QUAGMIRE",
+    "name": "Quagmire",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/wz_quagmire.bmp",
+    "icon": "assets/wz_quagmire.png",
+    "iconVerified": true,
+    "currentDefinition": "wz_quagmire",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "W",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "MG_SAFETYWALL",
+    "name": "Safety Wall",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/mg_safetywall.bmp",
+    "icon": "assets/mg_safetywall.png",
+    "iconVerified": true,
+    "currentDefinition": "mg_safetywall",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "W",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "HW_MAGICPOWER",
+    "name": "Amplify Magic Power",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/hw_magicpower.bmp",
+    "icon": "assets/hw_magicpower.png",
+    "iconVerified": true,
+    "currentDefinition": "hw_magicpower",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "HW",
+        "signature": true
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "HW_NAPALMVULCAN",
+    "name": "Napalm Vulcan",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/hw_napalmvulcan.bmp",
+    "icon": "assets/hw_napalmvulcan.png",
+    "iconVerified": true,
+    "currentDefinition": "hw_napalmvulcan",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "HW",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "HW_GRAVITATION",
+    "name": "Gravitation Field",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/hw_gravitation.bmp",
+    "icon": "assets/hw_gravitation.png",
+    "iconVerified": true,
+    "currentDefinition": "hw_gravitation",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "HW",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  },
+  {
+    "id": "HW_GANBANTEIN",
+    "name": "Ganbantein",
+    "sourceArchive": "texture/À¯ÀúÀÎÅÍÆäÀÌ½º/item/hw_ganbantein.bmp",
+    "icon": "assets/hw_ganbantein.png",
+    "iconVerified": true,
+    "currentDefinition": "hw_ganbantein",
+    "stages": [
+      {
+        "family": "Mage",
+        "step": "HW",
+        "signature": false
+      }
+    ],
+    "bodyAction": null,
+    "effect": null,
+    "sound": null,
+    "fallback": null,
+    "verified": false
+  }
+]
