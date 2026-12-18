@@ -11,6 +11,7 @@
   <script defer src="assets/frames.js"></script>
   <link rel="stylesheet" href="journey.css">
   <script defer src="assets/advanced.js"></script>
+  <script defer src="assets/workshop.js"></script>
   <script defer src="assets/regional.js"></script>
   <script defer src="assets/terrain.js"></script>
   <script defer src="catalog.js"></script>
@@ -54,6 +55,7 @@
       <div class="timer"><time id="time">00:00</time><span class="divider"></span><canvas id="mobIcon" width="36" height="36"></canvas><b id="kills">0</b></div>
       <div id="goal"></div><div id="areaName"></div>
       <div id="bossBar" hidden><i></i></div>
+      <button id="warp" class="primary" hidden>Warp listo · Viajar (R)</button>
       <div id="boostTimers" hidden></div>
     </div>
     <section id="deck" aria-label="Reproductor de música">
@@ -80,6 +82,7 @@
       <button id="bagButton" title="Inventario (I o Alt + E)"><img src="assets/pack.png" alt="">Mochila</button>
       <button id="bestiaryButton" title="Bestiario (V)" aria-label="Bestiario (V)"><img src="assets/card.png" alt="">Bestiario</button>
       <button id="forgeButton" class="townOnly" title="Herrero (H)"><img src="assets/anvil.png" alt="">Forja</button>
+      <button id="hatButton" class="townOnly" title="Sombrerería (T)" aria-label="Sombrerería (T)"><img src="assets/poringhat.png" alt="">Sombreros</button>
       <button id="guildButton" class="townOnly" title="Misiones de oficio (J)" aria-label="Misiones de oficio (J)"><img src="assets/skills.png" alt="">Gremio<b id="questBadge" hidden>!</b></button>
     </nav>
     <div id="departure" class="townOnly">

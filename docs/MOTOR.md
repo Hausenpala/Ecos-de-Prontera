@@ -36,7 +36,7 @@ El diagrama muestra ejecución inicial. Durante la partida hay referencias en am
 | Posición de hero | x,y en coordenadas del fondo, vx,vy en unidades por segundo. face de 0 a 7, step para marcha, moving para animación y oleadas. Nace en (816,600) o (1584,1242). |
 | Progreso de hero | level y xp, job, jobLevel y jobXp, powers, points, stats derivadas. hp, sp, maxHp y maxSp son valores actuales y máximos. |
 | Combate de hero | attack, cast, cooldown, invincible, poison, poisonTick, slow, potionReady. initSkills completa rangos, ofertas, rotación, buffs, campos y golpes. Ver [Combate](COMBATE.md). |
-| run | route, duration, time, order, spawn, sector, portal, background, stage, bosses, boss, cleared, kills. También drops, loot, chests, sites, marks, temporizadores de oleada y botín. startCL, clLevel, clEarned, lastActive, catchUp y stepAt describen el progreso. |
+| run | route, duration, time, order, spawn, sector, sectorStart, tally, portal, background, stage, bosses, boss, cleared, kills. También drops, loot, chests, sites, marks, temporizadores de oleada y botín. startCL, clLevel, clEarned, lastActive, catchUp y stepAt describen el progreso. |
 | Listas globales | enemies contiene objetos mutables. effects y numbers contienen efectos efímeros con vida restante. Los golpes pendientes pueden conservar referencias a enemigos retirados. |
 | Vista | view.x,y es la esquina superior izquierda. w,h son dimensiones visibles en unidades del mundo. scale convierte mundo a píxeles CSS. ratio adapta al dispositivo. images y sounds sobreviven a start. |
 
@@ -50,18 +50,19 @@ Orden de `update(dt)` en [game.js](../game.js), relevante para depurar eventos s
 
 1. Incrementar elapsed, mover, seguir con la cámara y descontar el aviso. En ciudad terminar aquí.
 2. Incrementar run.time, recoger botín, reducir sacudida e invencibilidad, regenerar SP. El veneno resta 2 HP por pulso con suelo de 1. Cada 5 s se aplica recuperación de HP salvo Berserk.
-3. Envejecer y filtrar efectos y números. Comprobar si corresponde generar al siguiente jefe. Un portal abierto por la muerte del minijefe cambia de tramo al entrar o tras 15 segundos. El siguiente jefe requiere estar ya en su tramo.
+3. Envejecer y filtrar efectos y números. Comprobar si corresponde generar al siguiente jefe. El jugador activa useWarp con R o el botón. El reloj de tramo se reinicia al viajar. El siguiente jefe requiere estar ya en su tramo.
 4. Procesar cofres. Si se abrió un diálogo, devolver control. Actualizar oleadas, enemigos y marcas. Si HP se agotó, terminar en derrota antes del turno ofensivo.
 5. Ejecutar autoAttack, retirar enemigos muertos, comprobar cuatro jefes vencidos y terminar en victoria si corresponde. Actualizar ambiente musical y progress. Una elección puede detener los subpasos restantes.
 6. Una vez por cuadro, draw y, en campo, updateHUD. Solicitar el siguiente cuadro.
 
-`finish` en [menus.js](../menus.js) informa el resultado y guarda el récord por ruta y modo. La retirada confirmada toma la acción town, guarda y reconstruye la ciudad. El botón de reintento usa start. Ver [transición y botín](COMBATE.md#rutas-y-jefes).
+`finish` en [menus.js](../menus.js) guarda una vez el récord por ruta y modo y abre tally. Al continuar, showSummary abre end sin repetir premios. La retirada confirmada toma la acción town, guarda y reconstruye la ciudad. El botón de reintento usa start. Ver [transición y botín](COMBATE.md#rutas-y-jefes).
 
 ## Entrada y navegación
 
 | Control | Efecto y contexto |
 | --- | --- |
 | WASD, flechas, arrastre | Movimiento. El joystick supera un umbral de 9 píxeles, cuantiza el ángulo y toma prioridad. Se libera al perder la captura. |
+| T, R | Sombrerería en Prontera y viaje manual en campo cuando el Warp está listo. |
 | Enter, E, H, P, J | En ciudad abren aventura, guía de Kafra, herrero, personajes y gremio. Enter respeta el foco en botones. |
 | C, K, I o Alt+E | Atributos, habilidades, mochila. K permite consultar el árbol durante una elección y volver a la oferta pendiente. |
 | F | Habilidad manual disponible. Las pociones y mieles se aplican al recogerlas. |
@@ -77,6 +78,7 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 
 | Panel | Al volver |
 | --- | --- |
+| tally | Esc y Ver resumen pasan al balance final. |
 | level, end | level obliga a resolver la elección. Esc se ignora en end. |
 | skills con ofertas | chooseSkill reutiliza el borrador. |
 | draw en ciudad | Vuelve a personajes. |
@@ -93,7 +95,7 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 - Campo limita X a 183…2985 e Y a 173…2258. pushFrom aplica radio 45 por obstáculo de currentSector().trees. Los enemigos tienen límites y separación propios. El motor no interpreta GAT ni calcula rutas alrededor de los árboles.
 - resize limita devicePixelRatio a 2 y calcula zoom por zona. follow suaviza el seguimiento y restringe la vista al tamaño del fondo. En ciudad ancha centra townFocus. En campo el centro vertical va 35 unidades por encima del héroe.
 - draw transforma el contexto a escala física y aplica sacudida opcional. Suaviza el fondo y desactiva el suavizado para sprites. drawField pinta cofres, botín, amenazas, campos de habilidad, actores por Y, efectos y textos. El joystick se pinta en pantalla. miniMap usa prontera-map en ciudad y [drawRadar](../world.js) centrado en el héroe en campo. HUD y paneles usan DOM.
-- `sprite(context,name,clip,tick,x,y,scale,mirror)` usa spriteAtlas(name), que consulta regionalFrames, advancedFrames y atlasFrames en ese orden. En reposo drawEnemy busca idle por orientación y, si falta, la secuencia común idle. Resuelve `clips[name][clip][floor(tick) % longitud]` a `[index,dx,dy,action,anchorX,anchorY]`. La caja `[sx,sy,w,h,extra]` corresponde a regional.png si extra=3, advanced.png si extra=2, field.png si es otro valor verdadero y sprites.png en el resto. action permite buscar un sombrero activo en `atlasFrames.headgear[id][action][frame]`. Su tupla es `[left,width,height,ox,oy,flip]`. Mantener PNG, cajas y anclas de la misma exportación.
+- `sprite(context,name,clip,tick,x,y,scale,mirror)` usa spriteAtlas(name), que consulta regionalFrames, advancedFrames y atlasFrames en ese orden. En reposo drawEnemy busca idle por orientación y, si falta, la secuencia común idle. Resuelve `clips[name][clip][floor(tick) % longitud]` a `[index,dx,dy,action,anchorX,anchorY]`. La caja `[sx,sy,w,h,extra]` corresponde a regional.png si extra=3, advanced.png si extra=2, field.png si es otro valor verdadero y sprites.png en el resto. action permite buscar un sombrero activo en `atlasFrames.headgear[id][action][frame]`. Su tupla es `[left,width,height,ox,oy,flip]`. Los cinco sombreros adicionales usan workshopFrames y workshop.png con desplazamientos relativos al ancla del cuerpo. Mantener PNG, cajas y anclas de la misma exportación.
 
 ## Música y efectos sonoros
 

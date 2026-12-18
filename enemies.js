@@ -16,7 +16,7 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
     if (Math.hypot(x-hero.x,y-hero.y)>Math.min(260,radius-1)) break;
     angle += 2.4;
   }
-  const progress = Math.min(1,run.time/run.duration);
+  const progress = mapProgress();
   const region=regions[run.route],king=stage>0;
   const pool=region.mobs.concat(currentSector().featured);
   const variety = progress<.07 ? 3 : pool.length;
@@ -32,9 +32,9 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
   const regionalHp=region.hp+run.sector*(region.sectorHp||0);
   const hp = Math.round(baseHp*regionalHp*(elite ? 2.4+.6*late : variant==='sturdy' ? 1.55+.45*late : 1));
   const mob = {
-    ...stats,kind,x,y,king,stage,elite,route:run.route,variant,hp,maxHp:hp,
+    ...stats,kind,x,y,king,stage,elite,route:run.route,sector:run.sector,variant,hp,maxHp:hp,
     face:0,hit:0,step:Math.random()*10,kx:0,ky:0,slowUntil:0,stunUntil:0,
-    speed:stats.speed*(king ? 1 : (1+.13*progress)*(elite ? 1.09 : variant==='swift' ? 1.24 : 1)),
+    speed:stats.speed*(king ? 1 : (.92+.27*progress)*(elite ? 1.09 : variant==='swift' ? 1.24 : 1)),
     scale:king ? (info.bossSize||info.size)*.83 : info.size*.77*factor,radius:king ? 34+stage*6 : info.radius*.77*factor,
     nextHit:0,procReady:0,attack:null,cast:null,cycle:0,nextSkill:run.time+(king ? 1.4 : 1+Math.random()*3)
   };
@@ -50,7 +50,7 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
 // Las formaciones entran como enemigos normales. El anillo deja una salida,
 // la cuña permite esquivar por los lados y las dos filas convergen desde flancos opuestos.
 function enemyFormation() {
-  const progress = Math.min(1,run.time/run.duration);
+  const progress = mapProgress();
   run.nextFormation = run.time + 34-progress*16;
   if (run.boss || enemies.length>mobLimit()-10) return;
   const angle = Math.random()*TAU, pattern = run.formation++%3;
@@ -72,7 +72,7 @@ function enemyFormation() {
 function enemyDamage(mob,multiplier=1) {
   const attack = mob.min+Math.random()*(mob.max-mob.min);
   const base = mob.king ? (10+3*mob.stage)*attack*2/(mob.min+mob.max) :
-    4.2+.73*Math.sqrt(attack)+2.85*Math.min(1,run.time/run.duration);
+    4.2+.73*Math.sqrt(attack)+2.85*mapProgress();
   return Math.round(base*multiplier*regions[mob.route].attack*(mob.elite?1.5:1)*(mob.enraged?1.32:1));
 }
 
@@ -287,19 +287,20 @@ function releaseSpell(mark) {
     mob.def = 65;
   } else if (key==='lick') {
     if (dist(mob,hero)<mob.radius+59) enemyHit(mob,mark.power,false,0,7);
-  } else if (key==='hodes'||key==='orcs'){
+  } else if (!run.portal && (key==='hodes'||key==='orcs')){
     for(let i=0;i<5&&enemies.length<mobLimit();i++){
       const kind=key==='hodes'?'hode':i===0?'orc_archer':'ork_warrior';
       const guard=spawn(0,mark.angle+i*TAU/5,304,kind);
+      guard.summoned=true;
       guard.nextHit=run.time+.8;
       ring(guard.x,guard.y,42,'#fbc477');
     }
   } else if (key==='quake'||key==='heavensDrive'){
     for(const z of mark.zones)ring(z.x,z.y,z.r,'#ffc570',.38);
     run.shake=Math.max(run.shake,.16);
-  } else if (['porings','rabbits','angels'].includes(key)) {
+  } else if (!run.portal && ['porings','rabbits','angels'].includes(key)) {
     const kind = {porings:'poring',rabbits:'lunatic',angels:'poporing'}[key];
-    for (let i=0;i<5 && enemies.length<mobLimit();i++) spawn(0,mark.angle+i*TAU/5,255,kind);
+    for (let i=0;i<5 && enemies.length<mobLimit();i++) spawn(0,mark.angle+i*TAU/5,255,kind).summoned=true;
   } else if (key==='bolt') {
     play('ef_firearrow',.14);
     for (const zone of mark.zones) {
@@ -319,7 +320,7 @@ function insideThreat(zone) {
 }
 
 function updateMarks(dt) {
-  if (run.time>=run.nextFormation) enemyFormation();
+  if (!run.portal && !run.boss && run.time>=run.nextFormation) enemyFormation();
   if (!run.marks.length) return;
   run.marks = run.marks.filter(mark=>{
     const {mob,key,zones} = mark;
@@ -389,7 +390,7 @@ function pickEnemySkill(mob,distance) {
   if (!mob.opening && (!spell || distance>spell.range)) return;
   const skill = mob.opening || spell.id;
   mob.nextSkill = run.time+(spell?.cooldown??5);
-  if (mob.opening || mob.elite || Math.random()<spell.chance) {
+  if (mob.opening || mob.elite || Math.random()<Math.min(1,spell.chance*1.12)) {
     mob.opening = null;
     markGround(mob,skill);
     run.nextCaster = run.time+3.4;

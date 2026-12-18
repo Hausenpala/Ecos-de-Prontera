@@ -20,7 +20,9 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 | K | Consultar el árbol, requisitos y coste de SP. Retomar un cambio de oficio aplazado. |
 | 1, 2, 3 en la elección | Aprender o mejorar una de las opciones ofrecidas. Las habilidades automáticas se pueden encender y apagar desde la barra o desde K. |
 | I o Alt + E | Abrir mochila y equipo. Seleccionar o arrastrar una pieza. En Prontera se puede reservar para cuando cumplas el nivel. |
-| H en Prontera | Poner una pieza en el herrero y revisar el precio y el riesgo. También permite abrir ranuras, gestionar cartas y fabricar sombreros. |
+| H en Prontera | Poner una pieza en el herrero y revisar el precio y el riesgo. También permite abrir ranuras y gestionar cartas. |
+| T, V | Sombrerería de Prontera y bestiario. |
+| R | Viajar al siguiente tramo tras vencer al minijefe. |
 | WASD, flechas o arrastre | Moverse en ocho direcciones, sin dash. El ataque básico es automático y gratuito. Sigue las flechas doradas del radar hasta los rombos de los cofres. |
 | F o icono con F | Usar Play Dead o Berserk si lo aprendiste. La acción interrumpe el lanzamiento actual. |
 | Esc | Pausa o volver. Desde el árbol, vuelve a la misma oferta si hay una elección pendiente. |
@@ -56,29 +58,28 @@ Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una
 
 La [tabla de Kachua de RO LATAM](https://ro.gnjoyamericas.com/es/news/probability/34) sirve de referencia para combinar un premio fijo con uno aleatorio. La [edición de iRO](https://renewal.playragnarok.com/news/eventdetail.aspx?id=2039&p=1) incluye premios de refinamiento y álbumes de cartas. Aquí se juega con almas obtenidas en el campo. El precio, los porcentajes y la garantía se eligieron para este juego.
 
-Cada caja cuesta **28 almas** en Prontera o se encuentra gratis en un cofre. Siempre entrega **50 Zeny** y un premio. Cada opción dentro de su categoría tiene la misma probabilidad.
+Los personajes nuevos salen como **Warrior** (sword) y tienen Knight desbloqueado desde el inicio. El ascenso ocurre en partida desde Job 15. Novice es una opción de dificultad alta con un inicio restringido y potencial al evolucionar. Los perfiles existentes conservan sus desbloqueos.
 
-| Categoría | Probabilidad normal | Opciones |
-|---|---:|---|
-| Materiales | 47 % | Hierro ×5, trébol ×7, pelusa ×8, pluma ×2, raíz ×6, esporas ×7 o mucosidad ×5 |
-| Refinamiento | 32 % | Phracon ×4, Emveretarcon ×2, Elunium ×1 u Oridecon ×1 |
-| Clase base | 20 % | Un desbloqueo elegible que falte en el perfil |
-| Carta | 1 % | Una de las 45 especies, incluidos Mimic y los jefes |
+| Caja | Materiales | Refinamiento | Clase | Carta |
+| --- | --- | --- | --- | --- |
+| Prontera · 65 almas | 54 % | 35,7 % | 10 % | 0,3 % |
+| Cofre de campo | 74 % | 24,95 % | 1 % | 0,05 % |
 
-- Empiezas con Novice. El primer premio de personaje se sortea entre Swordsman, Archer, Mage y Thief. Los sellos de profesiones avanzadas se consiguen en el gremio.
-- Tras cuatro cajas seguidas sin clase base, la quinta garantiza un desbloqueo. Cuentan las gratuitas. Con la colección completa el refinamiento pasa al 52 %. La ventana P muestra la distribución efectiva antes de gastar.
-- Por baja hay tiradas independientes de alma (15 %) y carta de la especie (0,03 %). La media es una carta por unas 3333 bajas, sin garantía por monstruos. La probabilidad de obtener equipo por baja común es del 0,3 % en Prontera, 0,45 % en Payon, 0,51 % en Morroc y 0,57 % en Geffen. Los jefes hacen una tirada de equipo garantizada y entregan Elunium y Oridecon.
+La séptima caja de ciudad garantiza clase si fallaron las seis anteriores. Las gratuitas no modifican el contador. Si ya están todas, el peso de clase pasa a refinamiento. Cada caja añade 40 Zeny.
+
+La tasa de almas parte en 5,5 %, las cartas en 0,01 % y el equipo común en 0,09 %. Los cuatro tramos aplican factores de 1, 0,90, 0,79 y 0,70 para compensar el aumento de densidad. Con 1.500 bajas repartidas por igual, la esperanza es de unas 70 almas. El equipo y los minerales tienen además un factor regional. Hay 18 materiales ligados a especies concretas. Ver [probabilidades y excepciones](docs/DATOS.md#de-la-baja-a-la-mochila).
+
 - La mochila no tiene límite de peso ni espacio. Los materiales se apilan por tipo. La forja permite +10 desde CL 1. Las mejoras antiguas se conservan. El 20 % de los fallos en armas rompe la pieza y devuelve la carta. Los demás fallos restan un nivel. El arma inicial se repone sin mejoras. Véanse [refinamiento clásico](https://irowiki.org/classic/Refinement_System) y [peso](https://irowiki.org/wiki/Weight_Limit).
 
 ### Objetos en el suelo y curación
 
-La EXP, las almas, el Zeny y el vale se acreditan al derrotar al enemigo. Los materiales, los potenciadores, las pociones, las piezas y las cartas caen al suelo. Tras un rebote de 0,28 s se recogen en un radio de 63 unidades. Permanecen en ese mapa. El radar marca equipo en dorado y cartas en rosa. El cambio automático de mapa y la victoria recuperan todas las cartas, piezas y premios de jefe que faltan. La derrota o retirada conserva solo lo recogido.
+La EXP, las almas, el Zeny y el vale se acreditan al derrotar al enemigo. Los materiales, los potenciadores, las pociones, las piezas y las cartas caen al suelo. Tras un rebote de 0,28 s se recogen en un radio de 63 unidades. Permanecen en ese mapa. El radar marca equipo en dorado y cartas en rosa. El viaje manual y la victoria recuperan todas las cartas, piezas y premios de jefe que faltan. La derrota o retirada conserva solo lo recogido.
 
-La tercera baja y cada jefe de tramo dejan una poción roja. Se usa al recogerla y cura un 25 % de HP más 3 % por rango de Recolector. La miel recupera 25 HP y 16 SP. El [medallón de autoridad](https://ratemyserver.net/index.php?iname=Authoritative+Badge&isearch=Search&page=item_db) aumenta el movimiento un 25 % durante 20 s. La [poción de concentración](https://irowiki.org/wiki/ASPD_Potion) reduce el intervalo de ataque un 10 % durante 30 s. Repetir un potenciador renueva su duración.
+La tercera baja y cada jefe de tramo dejan una poción roja. Se usa al recogerla y cura un 20 % de HP más 3 % por rango de Recolector. La miel recupera 25 HP y 16 SP. El [medallón de autoridad](https://ratemyserver.net/index.php?iname=Authoritative+Badge&isearch=Search&page=item_db) aumenta el movimiento un 25 % durante 20 s. La [poción de concentración](https://irowiki.org/wiki/ASPD_Potion) reduce el intervalo de ataque un 10 % durante 30 s. Repetir un potenciador renueva su duración.
 
 ## Evolución durante la partida
 
-En **P** puedes conseguir una clase base por 60 almas, mediante caja o con un vale del primer minijefe. Los vales excedentes se canjean por 28 almas al tener todas las bases. Los sellos existentes se conservan.
+En **P** puedes conseguir una clase base por 240 almas, mediante caja o con tres vales. Cada aventura puede dar un vale al vencer al primer minijefe. Los vales excedentes se canjean por 65 almas al tener todas las bases. Los sellos existentes se conservan.
 
 En **J** el gremio registra automáticamente tu récord de Job por oficio a partir de esta versión. Para conseguir un sello entrega materiales de la mochila y de Kafra. Los sellos usan el mejor Job histórico, 10 o 15 según la misión. Ambas misiones de Thief piden 15. [Tabla de misiones](docs/REFERENCIA.md#misiones-y-comercio). Las búsquedas se adaptaron a los objetos locales tomando como referencia las misiones de [Super Novice](https://ratemyserver.net/quest_db.php?qid=60025&type=60000), [Knight](https://ratemyserver.net/quest_db.php?qid=60010&type=60000), [Hunter](https://ratemyserver.net/quest_db.php?qid=60014&type=60000) y [Wizard](https://ratemyserver.net/quest_db.php?qid=60013&type=60000).
 
@@ -88,7 +89,7 @@ Con el sello y Job 15 puedes aceptar el cambio, aplazarlo o quedarte hasta Job 2
 |---|---|---|---|
 | Novice | Basic Skill | Super Novice · Heal | Expanded Super Novice · Sanctuary |
 | Thief | Double Attack | Assassin · Sonic Blow | Assassin Cross · Soul Breaker |
-| Swordsman | Bash | Knight · Bowling Bash o Pierce con lanza | Lord Knight · Aura Blade |
+| Warrior | Bash | Knight · Bowling Bash o Pierce con lanza | Lord Knight · Aura Blade |
 | Archer | Double Strafe | Hunter · Falconry Mastery | Sniper · True Sight |
 | Mage | Fire Bolt | Wizard · Jupitel Thunder | High Wizard · Amplify Magic Power |
 
@@ -98,7 +99,10 @@ Cada nivel par de Job da un punto. Job 20 es el máximo y entrega dos puntos. El
 
 - Puedes aprender cualquier cantidad de habilidades compatibles. Las firmas siguen siendo gratuitas.
 - Cada salida empieza con dos usos de **Renovar** para renovar la oferta, una **Exclusión** para sustituir una técnica nueva y quitarla del resto de la partida, y un **Salto** que sacrifica esa elección y recupera 25 % de HP y SP. Si se excluye un requisito se bloquea su rama. Si faltan alternativas, una renovación mantiene las opciones imprescindibles.
-- En Prontera, abre **P → Mejoras permanentes**. Cada herramienta admite dos compras de un uso adicional por 60 y 120 almas. Los usos se comparten entre etapas y se recuperan al iniciar otra salida.
+- En Prontera, abre **P → Mejoras con almas**. Cada herramienta admite dos compras de un uso adicional por 60 y 120 almas. Los usos se comparten entre etapas y se recuperan al iniciar otra salida.
+- Hay ocho [mejoras compartidas](docs/DATOS.md#desbloqueos-permanentes) de cinco rangos. Cuestan 35, 70, 105, 140 y 175 almas.
+- Cada nivel ganado de Job aporta 0,4 % de daño y cada tres niveles se gana 1 HIT. Los bonos se conservan al ascender. En C se consultan alcance, esquiva perfecta y crítico perfecto.
+- Los golpes básicos cuerpo a cuerpo anuncian su arco 115 ms antes del impacto. Las armas de dos manos tienen mayor radio. A partir de rango 2, Bash salpica, Double Strafe atraviesa y Fire Bolt salta a enemigos cercanos. Los dos últimos añaden otro objetivo a rango 4.
 - Novice se centra en sobrevivir hasta el cambio con Basic Skill (+2 VIT y +4 % de ATQ y MATK por rango) y First Aid. Las cartas pueden conceder técnicas adicionales.
 - [Thief](https://ratemyserver.net/index.php?jid=6&page=skill_db) escala con STR y AGI. En el gremio puedes conseguir un katar para Assassin. [Sonic Blow](https://ratemyserver.net/index.php?page=skill_db&skid=136) da ocho golpes y permite usar daga en esta adaptación. [Assassin Cross](https://ratemyserver.net/index.php?jid=4013&page=skill_db) puede combinar daño físico y mágico o especializarse en katar.
 
@@ -106,7 +110,7 @@ Cada nivel par de Job da un punto. Job 20 es el máximo y entrega dos puntos. El
 |---|---|---|
 | Thief | Double Attack, Improve Dodge, Steal, Hiding, Envenom, Detoxify, Recolector, Throw Stone y Rebote | Assassin incorpora Sonic Blow, Katar Mastery, Grimtooth, Enchant Poison, Venom Dust, Venom Knife y Cloaking. Assassin Cross añade Soul Breaker, Enchant Deadly Poison, Meteor Assault y Advanced Katar Mastery. |
 | Novice | Basic Skill y First Aid | Super aprende Play Dead, Increase HP Recovery, Heal, Blessing, Increase AGI, Fire Bolt, Cold Bolt, Increase SP Recovery y Holy Light. Expanded añade Sanctuary, Double Bowling Bash, Meteor Storm Buster, Jack Frost Nova, Fire Ball y Energy Coat. |
-| Swordsman | Bash, Sword Mastery, Magnum Break, Provoke, Endure, Fatal Blow, Two-Handed Sword Mastery, Increase HP Recovery | Bowling Bash, Pierce, Brandish Spear, Auto Counter, Two-Hand Quicken, Spear Mastery, Spear Boomerang |
+| Warrior | Bash, Sword Mastery, Magnum Break, Provoke, Endure, Fatal Blow, Two-Handed Sword Mastery, Increase HP Recovery | Bowling Bash, Pierce, Brandish Spear, Auto Counter, Two-Hand Quicken, Spear Mastery, Spear Boomerang |
 | Archer | Double Strafe, Owl's Eye, Arrow Shower, Vulture's Eye, Improve Concentration, Charge Arrow, Arrow Crafting, Phantasmic Arrow | Falconry Mastery, Blitz Beat, Steel Crow, Land Mine, Claymore Trap, Ankle Snare, Freezing Trap |
 | Mage | Fire Bolt, Cold Bolt, Lightning Bolt, Thunderstorm, Fire Ball, Napalm Beat, Increase SP Recovery, Energy Coat | Jupitel Thunder, Lord of Vermilion, Storm Gust, Meteor Storm, Quagmire, Fire Wall, Safety Wall |
 
@@ -124,7 +128,7 @@ Cada nivel par de Job da un punto. Job 20 es el máximo y entrega dos puntos. El
 | Poporing | Habilita Detoxify contra veneno o lentitud. [Referencia de la carta](https://ragnarokclassic.com/item/4033). |
 | Mastering + Poring o Eclipse + Lunatic | Cada pareja completa da 18 de FLEE. |
 | Eddga | Endure permanente e inmunidad a ralentización a cambio de 20 % de HP. |
-| Mimic | 2 % de obtener materiales adicionales por baja. |
+| Mimic | 0,4 % base de obtener materiales adicionales por baja. |
 
 ### Cambios de combate y exploración
 
@@ -144,9 +148,9 @@ Cada nivel par de Job da un punto. Job 20 es el máximo y entrega dos puntos. El
 
 ## Propiedades y cacerías
 
-La [tabla elemental clásica](https://ratemyserver.net/index.php?page=misc_table_attr) se adapta a defensa de nivel 1. Usa fuego contra Tierra, viento contra Agua y sagrado contra los muertos vivientes. Las absorciones pasan a inmunidad. La ficha de cada carta indica si altera el arma o la armadura. El álbum del herrero muestra debilidades y resistencias y el menú C resume las propiedades activas.
+La [tabla elemental clásica](https://ratemyserver.net/index.php?page=misc_table_attr) se adapta a defensa de nivel 1. Usa fuego contra Tierra, viento contra Agua y sagrado contra los muertos vivientes. Las absorciones pasan a inmunidad. La ficha de cada carta indica si altera el arma o la armadura. El bestiario (V) muestra debilidades y resistencias y el panel C resume las propiedades activas.
 
-Cada tramo tiene una ★ violeta opcional. [Vocal](https://ratemyserver.net/index.php?page=mob_db&mob_id=1088) y cuatro Rockers esperan en Prontera. [Vagabond Wolf](https://ratemyserver.net/index.php?page=mob_db&mob_id=1092) y cuatro Wolves esperan en Payon. Desert Wolf protege a sus cuatro crías en Morroc y Kobold Leader dirige a cuatro kobolds en Geffen. Al vencerlos, recoge una pieza de equipo y ambos potenciadores. El jefe del reloj sigue siendo quien abre el portal.
+Cada tramo tiene una ★ violeta opcional. [Vocal](https://ratemyserver.net/index.php?page=mob_db&mob_id=1088) y cuatro Rockers esperan en Prontera. [Vagabond Wolf](https://ratemyserver.net/index.php?page=mob_db&mob_id=1092) y cuatro Wolves esperan en Payon. Desert Wolf protege a sus cuatro crías en Morroc y Kobold Leader dirige a cuatro kobolds en Geffen. Al vencerlos, recoge ambos potenciadores. Hay un 24 % de probabilidad de equipo. El jefe del reloj sigue siendo quien abre el portal.
 
 ## Mapas y presión
 
@@ -161,11 +165,11 @@ Cada tramo tiene una ★ violeta opcional. [Vocal](https://ratemyserver.net/inde
 
 Los itinerarios y la fuerza de las criaturas se adaptan a una partida corta. En Morroc los cactus, las rocas y las palmeras recortan las rutas de escape. En Geffen hay más árboles y más presión de las oleadas. La ★ violeta no sustituye a los jefes de tramo.
 
-En Clásico los hitos son 5, 10, 15 y 20 minutos. En Rush son 2:30, 5, 7:30 y 10. Cada minijefe abre un portal de la misma región. Acércate o espera 15 segundos de juego. Si se supera el hito siguiente, su jefe espera a que cruces. Derrota a los cuatro para ganar.
+Cada tramo tiene 5 minutos en Clásico y 2 min 30 s en Rush. El reloj se detiene al aparecer el jefe. Al vencerlo se habilita Warp listo (R), sin cuenta atrás. Puedes recoger botín o terminar la cacería antes de viajar. Ya no aparecen refuerzos. El viaje inicia un reloj nuevo. El tiempo total incluye los jefes y la espera. Al terminar aparece un recuento de bajas por especie y luego el resumen.
 
-Cada tramo reparte patrullas por una cuadrícula de 6 × 5, con espacio libre al entrar. Se suman refuerzos lejanos y oleadas que pueden cortar la trayectoria. El límite de población sube de 135 a 280. Con p igual a la fracción de tiempo transcurrida, la vida común antes de multiplicadores es `HP de especie + 46 × p^1,34 + 35 × t²`, donde `t = máx(0, 2p − 1)`. En Prontera el factor parte en 1 y sube 0,045 por tramo. En Payon es 1,34, en Morroc 1,51 y en Geffen 1,68. Las variantes resistentes multiplican por `1,55 + 0,45 × t` y los élites por `2,4 + 0,6 × t`. Los jefes parten de 410, 805, 1630 y 3600 HP antes de los factores del mapa.
+Cada tramo reparte patrullas por una cuadrícula de 6 × 5, con espacio libre al entrar. Se suman refuerzos lejanos y oleadas que pueden cortar la trayectoria. El límite de población sube de 54 a 280. Con p igual a la fracción de tiempo transcurrida, la vida común antes de multiplicadores es `HP de especie + 46 × p^1,34 + 35 × t²`, donde `t = máx(0, 2p − 1)`. En Prontera el factor parte en 1 y sube 0,045 por tramo. En Payon es 1,34, en Morroc 1,51 y en Geffen 1,68. Las variantes resistentes multiplican por `1,55 + 0,45 × t` y los élites por `2,4 + 0,6 × t`. Los jefes parten de 410, 805, 1630 y 3600 HP antes de los factores del mapa.
 
-Cada tramo arranca con cuatro cofres repartidos entre una invocación gratis, suministros, un Mimic y uno aleatorio. Se intenta reponer uno cada doceava parte de la duración hasta cinco simultáneos. Los aleatorios tienen 54 % de suministros, 28 % de invocación y 18 % de Mimic. Los suministros recuperan 18 % de HP y 12 SP. El Mimic entrega su tesoro al morir.
+Cada tramo arranca con cuatro cofres repartidos entre una invocación gratis, suministros, un Mimic y uno aleatorio. Se intenta reponer uno cada doceava parte de la duración hasta cinco simultáneos. Los aleatorios tienen 73 % de suministros, 9 % de invocación y 18 % de Mimic. Los suministros recuperan 18 % de HP y 12 SP. El Mimic entrega su tesoro al morir.
 
 Las amenazas combinan ataques cercanos, habilidades rápidas, lanzamientos anunciados y patrones de área. Se busca que el jugador pueda reconocer el peligro y dejarse una ruta de escape. Fichas consultadas de [Elder Willow](https://ratemyserver.net/index.php?m_id=1033&m_name=Elder+Willow&page=mob_skill_analysis), [Eddga](https://ratemyserver.net/index.php?m_id=1115&m_name=Eddga&page=mob_skill_analysis) y [King Poring](https://ratemyserver.net/index.php?m_id=3810&m_name=King+Poring&page=re_mob_skill_analysis).
 

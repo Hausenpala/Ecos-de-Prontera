@@ -8,6 +8,7 @@ Todos los comandos parten del directorio **data**. Usar Node 24. Los archivos .c
 
 | Objetivo | Comando | Alcance |
 | --- | --- | --- |
+| Datos sin partidas | `node Survivors/balance.cjs` | Perfil inicial, migración, precios, materiales, recetas y dimensiones de los sombreros. No inicia el juego. |
 | Regresión funcional | `node Survivors/tests.cjs` | Aserciones con perfil, DOM, reloj y lienzos simulados. Un error de aserción detiene el proceso. |
 | Navegador | `node Survivors/navegador.cjs` | Abre el juego local con Edge o Chrome en un perfil temporal. |
 | Curvas y probabilidades | `node Survivors/evaluar.cjs` | Verifica umbrales y muestra presupuestos de EXP y economía. |
@@ -18,7 +19,7 @@ Todos los comandos parten del directorio **data**. Usar Node 24. Los archivos .c
 
 ### Qué se está probando
 
-[navegador.cjs](../navegador.cjs) usa el protocolo de depuración en un puerto local aleatorio. Define `BROWSER_EXE` si el ejecutable está en una ruta distinta de las detectadas. Con el héroe invulnerable deja pasar 12 s en Payon al lado de los lobos en reposo. Adelanta el reloj a los jefes de las cuatro rutas y les asesta un golpe letal para comprobar los portales por contacto y tiempo, el cierre de la partida, el álbum, el selector móvil y el atlas con colisiones. Detecta excepciones de ejecución. La prueba de navegación no evalúa el balance de una partida completa. El parámetro `--capturas` envía imágenes JPEG en base64 a la salida estándar.
+[navegador.cjs](../navegador.cjs) usa el protocolo de depuración en un puerto local aleatorio. Define `BROWSER_EXE` si el ejecutable está en una ruta distinta de las detectadas. Con el héroe invulnerable deja pasar 12 s en Payon al lado de los lobos en reposo. Adelanta el reloj a los jefes de las cuatro rutas y les asesta un golpe letal para comprobar el viaje manual, el recuento, el cierre de la partida, el álbum, el selector móvil y el atlas con colisiones. Detecta excepciones de ejecución. La prueba de navegación no evalúa el balance de una partida completa. El parámetro `--capturas` envía imágenes JPEG en base64 a la salida estándar.
 
 [tests.cjs](../tests.cjs) extrae con una expresión regular las etiquetas que siguen exactamente la convención `script defer src="archivo"`. Ejecuta en orden en una única VM. Recorta game.js desde la cadena literal `init().catch`. Una modificación de ese patrón, del orden de atributos o del sistema de módulos requiere adaptar el cargador. Al importar tests.cjs se obtiene el contexto sin ejecutar checks. Al invocarlo directamente se ejecutan las aserciones dentro de ese contexto.
 
@@ -115,7 +116,7 @@ Para cambiar el viaje seguir openPortal, update, crossMap, fieldImage, paintSect
 ### Añadir equipo, suministros o cartas
 
 - Registrar un modelo en equipment con name, place, min y opcionalmente job, icon, stats, def, hp o mdef. Un arma requiere type, weapon y attack. Revisar twoHanded, fitsJob, gearIcon, pieceStats y restricciones de habilidades. Añadir una fuente a rewards, extraDrops o hatRecipes. Probar dos copias con refinados distintos.
-- Para un suministro usar una clave libre en la raíz de profile, definir peso positivo, pila, precio, icono y efecto. Actualizar la fuente y las vistas de inventorySlots y slotDetails. Probar peso lleno, última pila incompleta, envío a Kafra y retiro parcial.
+- Para un suministro usar una clave libre en la raíz de profile, definir precio, icono y efecto. Para un material exclusivo asignar rewards.special a una única especie. Actualizar la fuente y las vistas de inventorySlots y slotDetails. Comprobar envío a Kafra y retiro parcial.
 - Para cartas revisar cardTable, pieza, agregación en gearModifiers y consumidor del efecto. skill requiere una definición en book. Probar inserción, retirada, duplicados, parejas y vigencia tras recargar. Los cambios en precios y límites pertenecen a equipment.js. El panel debe mostrar lo mismo que forge acepta.
 
 ### Añadir un NPC, botón o preferencia
@@ -133,6 +134,7 @@ Los originales viven en data, como carpetas hermanas de Survivors. Ver [inventar
 | `node Survivors/recursos/indexar.cjs` | Recorre data, omite entradas ocultas por nombre, enlaces simbólicos y Survivors. Escribe recursos/indice.js y hojas spr-N.png para el visor. Usa nombres originales, decodificación de latin1 a euc-kr y lectura parcial de formatos. Una miniatura no valida toda la animación. |
 | `node Survivors/recursos/habilidades.cjs` | Cruza las tablas Markdown de propuestas/ECOS_DE_PRONTERA_FINAL.md con definiciones de skills.js, BMP y PNG. Escribe recursos/habilidades.json, un inventario de candidatos. Depende del formato del documento y alias propios. |
 | `node Survivors/recursos/profesiones.cjs` | Lee sprite/Main Hands y bitmaps de texture. Combina cuerpo, pelo y arma según acción y dirección para lord, sniper, high, thief, assassin y cross, además de las ocho criaturas del atlas avanzado. Escribe assets/advanced.png, advanced.js e iconos. Requiere zlib.crc32. |
+| `node Survivors/recursos/profesiones.cjs --taller` | Exporta 18 iconos de materiales y 5 sombreros con sus iconos, workshop.png y workshop.js. Las acciones con anclas están en sprite/Dorams/남, mientras que Weas solo ofrece una pose. |
 | `node Survivors/recursos/profesiones.cjs --regiones` | Compone los 20 enemigos de Morroc y Geffen en assets/regional.png y regional.js a partir de sus SPR y ACT. |
 | `node Survivors/recursos/terrenos.cjs` | Regenera assets/terrain.js y terrain.png con GND, GAT y texturas de las cuatro rutas. |
 | `node Survivors/indexar-bgm.cjs` | Lee MP3 de Survivors/BGM, ordena numéricamente e intenta obtener TIT2 en los primeros 65536 bytes. Si falta usa BGM y el nombre base. Reemplaza playlist.js. Revisar títulos y los archivos esperados por scores. |
@@ -161,4 +163,4 @@ Una copia jugable incluye index.html, todos los JS de ejecución y CSS que enlaz
 
 ## Trabajo pendiente
 
-El sprint 6 incorporó ofertas, gremio, tienda, forja y rutas. Consultar [backlog](../BACKLOG.md) y [tabla de contenido](REFERENCIA.md). Pendientes de decisión tras las pruebas del jugador quedan la economía de las misiones, la dificultad de cada región y la siguiente familia o rama de profesiones. La selección musical queda para otra revisión.
+El sprint de balance añadió viaje manual, talentos, el NPC de sombreros y recuento. Consultar [backlog](../BACKLOG.md) y [tabla de contenido](REFERENCIA.md). Pendientes de decisión tras las pruebas del jugador quedan la economía de las misiones, la dificultad de cada región y la siguiente familia o rama de profesiones. La selección musical queda para otra revisión.

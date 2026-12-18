@@ -155,7 +155,7 @@ function slotDetails(slot,selling=false) {
   const item = supplies[id];
   const stored = bagTab==='storage';
   const stock = stored ? profile.storage : profile;
-  const origin = Object.keys(rewards).filter(k=>rewards[k].misc===id);
+  const origin = materialSources(id);
   const source = origin.length ? origin.map(k=>monsters[k].name).join(', ') : 'Material de forja';
   let controls = '';
   if (town && stored) {
@@ -396,23 +396,37 @@ function forgeDetails(uid) {
       '<b>Ranura libre</b><div class="itemActions">'+(cards.map(k=>gearButton('insert',icon('card')+cardName(k),uid,'data-card="'+k+'"')).join('')||'Sin cartas disponibles.')+'</div>'}
     </div>`;
 }
+function hatMenu(){
+  if(zone!=='town')return;
+  const hats=Object.entries(hatRecipes).map(([id,cost])=>{
+    const owned=!!profile.gear[id];
+    const sources=Object.keys(cost).filter(k=>k!=='zeny'&&!(profile[k]>=cost[k]))
+      .map(k=>supplies[k].name+' · '+materialSources(k).map(m=>monsters[m].name).slice(0,3).join(', '));
+    return `<article><b>${icon(id)} ${equipment[id].name}</b>
+      <small>${gearBonuses(pieceStats(newGear(id)))}</small>
+      <div class="price">${forgePrice(cost)}</div>
+      ${!owned&&sources.length?'<small>'+sources.join('<br>')+'</small>':''}
+      <div class="itemActions">${gearButton('craft',owned?'Ya lo tienes':'Fabricar',id,'',owned||!canPay(profile,cost))}</div>
+    </article>`;
+  }).join('');
+  showDialog('hats',`
+    ${heading('Prontera · '+zenyLabel(profile.zeny),'Sombrerería')}
+    <p class="record">Trae los materiales en la mochila. Las recetas muestran dónde encontrar lo que te falta.</p>
+    <div class="actions">${action('album','Bestiario')}${action('close','Volver',true)}</div>
+    <div class="workshop">${hats}</div>`,true);
+}
 function smithMenu(uid='',message='') {
   if (zone!=='town') return;
   smithUid = typeof uid==='string' && gearInfo(profile,uid) ? uid : '';
   const slots=gearSlotsInBag(), selected=slots.findIndex(s=>s.id===smithUid);
   const shop = Object.entries(mineralPrices).map(([key,n])=>gearButton('buy',
     icon(key)+supplies[key].name+' · '+zenyLabel(n),'','data-ore="'+key+'"',profile.zeny<n)).join('');
-  const hats=Object.entries(hatRecipes).map(([id,cost])=>
-    `<div class="quote"><b>${icon(id)} ${equipment[id].name} · ${gearBonuses(pieceStats(newGear(id)))}</b>
-      <div class="price">${forgePrice(cost)}</div>
-      <div class="itemActions">${gearButton('craft',profile.gear[id]?'Ya lo tienes':'Fabricar',id,'',!!profile.gear[id] || !canPay(profile,cost))}</div>
-    </div>`).join('');
   renderInventory('smith',`
     ${bagTitle('anvil','Herrero de Prontera')}
     <div class="inventoryPanes">
       <section class="gearBag"><h2>Equipo en la mochila</h2>${bagGrid(slots,selected,true)}
       <h2>Comprar minerales</h2><div class="itemActions">${shop}</div>
-      <details class="hatShop"><summary>Fabricar sombreros</summary>${hats}</details></section>
+      </section>
       <section class="forgeWindow">${forgeDetails(smithUid)}</section>
     </div>
     <p class="record" role="status">${message||'Cada intento consume los minerales y Zeny indicados.'}</p>
@@ -438,12 +452,13 @@ function onGearClick(data) {
     }
     return;
   }
-  if (dialog!=='smith'||zone!=='town') return;
-  if (op==='craft' && craftHat(profile,uid)) {
+  if(zone!=='town')return;
+  if(dialog==='hats' && op==='craft' && craftHat(profile,uid)) {
     saveGear();
     play('_hit_dagger',.15);
     return inspectPiece(uid,'Sombrero fabricado. Ya puedes equiparlo.');
   }
+  if(dialog!=='smith')return;
   if (op==='buy') {
     const bought = buyMineral(profile,data.ore);
     if (bought) saveInventory();

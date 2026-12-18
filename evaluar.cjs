@@ -44,7 +44,8 @@ function trial(job,mapid,mode,gear=true,move=true,seed=2177) {
   const main=family==='mage'?'int':['sword','thief'].includes(family)?'str':'dex';
   const checkpoints=[],changes=[];
   for(let frame=0;frame<(gear?(run.duration+140)*20:3600);frame++) {
-    if(dialog==='end'||run.time>run.duration+140)break;
+    if(run.portal&&!dialog)useWarp();
+    if(dialog==='tally'||dialog==='end'||run.time>run.duration+140)break;
     if(dialog==='promotion'){changes.push((run.time/60).toFixed(2));promote();}
     if(dialog==='draw')back();
     while(dialog==='level') {
@@ -93,8 +94,10 @@ function report(){
   console.log('EXP para CL100',characterXP(100),'· JL10 primera etapa',threshold1,'· JL10 segunda etapa acumulada',threshold2);
   console.table(minutes.map((min,i)=>({min,BL:levels[i],total:baseXP(levels[i]),tramo:baseXP(levels[i])-(i?baseXP(levels[i-1]):0)})));
   const price=vm.runInContext('draws.price',env);
-  console.table([1000,1500,2000,2500].map(n=>({bajas:n,cajas15:n*.15/price,cajas5:n*.05/price,tasaPara3_5:3.5*price/n})));
-  console.log('P de carta en 500 bajas',chance(.0003,500),chance(.001,500));
+  const {soul,card}=vm.runInContext('dropRates',env);
+  const mean=vm.runInContext('sectorLoot.reduce((a,b)=>a+b,0)/sectorLoot.length',env);
+  console.table([1000,1500,2000,2500].map(n=>({bajas:n,almas:n*soul*mean,cajas:n*soul*mean/price})));
+  console.log('P de carta en 500 bajas',chance(card*mean,500));
   console.log('Puntos de atributo con BL99',48+Array.from({length:98},(_,i)=>3+Math.floor((i+1)/20)).reduce((a,b)=>a+b));
 }
 if(require.main===module){

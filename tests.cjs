@@ -29,15 +29,17 @@ function checks() {
   Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   images.terrain={};
   for (const name of ['campo','payon','prontera']) images[name]={width:3168,height:2484};
-  assert.deepEqual(profile.unlocked,['novice']);
-  assert.deepEqual(Object.keys(profile.gear),['training','shirt']);
+  assert.deepEqual(profile.unlocked,['sword','knight']);
+  assert.equal(profile.selected,'sword');
+  assert.equal(profile.loadouts.sword.weapon,'blade');
+  assert(!profile.gear.training);
   assert.equal(awardDraw(profile),null);
-  assert.deepEqual(possibleJobs(profile).sort(),['archer','mage','sword','thief']);
+  assert.deepEqual(possibleJobs(profile).sort(),['archer','mage','novice','thief']);
   profile.soul=2300;
   const prizes=new Set();
-  assert.equal(awardDraw(profile,true,()=>.99).kind,'card');
+  assert.equal(awardDraw(profile,true,()=>.9999).kind,'card');
   assert.equal(profile.soul,2300);
-  for(let i=0;i<65&&profile.unlocked.length<baseJobs.length;i++) {
+  for(let i=0;i<65&&possibleJobs(profile).length;i++) {
     const options=possibleJobs(profile),initial=profile.soul;
     const table=drawTable(profile);
     assert.equal(Object.values(table).reduce((a,b)=>a+b),100);
@@ -50,11 +52,11 @@ function checks() {
     }
     assert.equal(profile.soul,initial-draws.price);
   }
-  assert.deepEqual([...profile.unlocked].sort(),[...baseJobs].sort());
+  assert.deepEqual([...profile.unlocked].sort(),[...baseJobs,'knight'].sort());
   // Para las pruebas de combate de todas las etapas, otorgar los sellos explícitamente.
   profile.unlocked=Object.keys(jobs);
   ensureEquipment(profile);
-  assert.equal(drawTable(profile).refine,52);
+  assert.equal(drawTable(profile).refine,draws.weights.refine+draws.weights.job);
   assert.equal(awardDraw(profile,false,()=>0).kind,'material');
   assert.equal(awardDraw(profile,false,()=>.83).kind,'refine');
   const old=loadProfile({selected:'wizard',unlocked:['novice','mage','wizard'],soul:30});
@@ -138,7 +140,7 @@ function checks() {
     assert.equal(hero.job,base);
     assert.equal(hero.skills[first],1);
     assert.equal(hero.offers,0);
-    assert(enemies.length>75 && enemies.some(m=>dist(m,hero)>1300));
+    assert(enemies.length>=25 && enemies.length<=mobLimit()+3 && enemies.some(m=>dist(m,hero)>1300));
     assert.equal(run.chests.length,4);
     if(base==='thief')for(const j of ['thief','assassin','cross'])for(let d=0;d<8;d++){
       for(const action of ['idle','walk','attack','cast',...(j==='thief'?[]:['katar'])]){
@@ -287,7 +289,7 @@ function checks() {
       const first=spawn(0,0,320,regular);
       const initial=first.hp;
       for(let stage=1;stage<=4;stage++) {
-        run.time=stage*run.duration/4-.01;
+        run.time=run.sectorStart+sectorLength()-.01;
         hero.invincible=10;
         update(.02);
         while(dialog==='level') handleSkillMenu({learn:hero.draftOptions[0]});
@@ -316,18 +318,20 @@ function checks() {
         damageMob(boss,1e6,0,true);
         assert.equal(run.cleared,stage);
         if(stage<4){
-          assert.equal(portalSeconds(),15);
+          assert(run.portal);
           drawPortal();
           assert(dist(hero,run.portal)>54);
           assert(!currentSector().trees.some(([x,y])=>Math.hypot(x-run.portal.x,y-run.portal.y)<100));
-          if(mode==='normal'){
-            hero.x=run.portal.x;hero.y=run.portal.y;
-          }else{
-            run.time=run.portal.until-.04;
-            update(.02);
-            assert.equal(run.sector,stage-1);
-          }
-          update(.04);
+          const order=run.order;
+          run.time+=45;
+          fieldWaves(.04);
+          assert.equal(run.order,order);
+          assert.equal(run.sector,stage-1);
+          assert.equal(sectorTime(),sectorLength());
+          while(dialog==='level')handleSkillMenu({learn:hero.draftOptions[0]});
+          if(dialog==='promotion')back();
+          useWarp();
+          assert.equal(sectorTime(),0);
           assert.equal(run.sector,stage);
           assert.equal(run.portal,null);
           assert.equal(mapId,id);
@@ -340,6 +344,8 @@ function checks() {
           assert.equal(run.portal,null);
           assert(spawn(0,0,320,regular).hp>initial);
           update(.02);
+          assert.equal(dialog,'tally');
+          showSummary();
           assert.equal(dialog,'end');
         }
       }
@@ -453,7 +459,7 @@ function checks() {
   }
   assert(exists('advanced'));
   console.log('OK · Lord Knight, Sniper, High Wizard, sellos, acciones manuales y amplificación');
-  // Cuenta nueva, primer minijefe y canje elegido. No depende de una caja.
+  // Cuenta nueva y coste del canje de vales.
   start('town');
   profile=initRoster(emptyProfile());
   assert(!possibleJobs(profile).includes('super'));
@@ -462,16 +468,19 @@ function checks() {
   const firstMvp=spawn(1,0,55);
   damageMob(firstMvp,1e6,0,true);
   assert.equal(profile.vouchers,1);
-  assert.equal(characterLevel(profile,'novice'),2);
+  assert.equal(characterLevel(profile,'sword'),2);
   assert.equal(characterLevel(profile,'archer'),1);
-  assert.equal(gearLevel(profile,'novice'),1);
+  assert.equal(gearLevel(profile,'sword'),1);
   start('town');
-  assert.equal(gearLevel(profile,'novice'),2);
+  assert.equal(gearLevel(profile,'sword'),2);
   roster();
   redeemJob('hyper');
   assert.equal(profile.vouchers,1);
   redeemJob('super');
   assert.equal(profile.vouchers,1);
+  redeemJob('archer');
+  assert(!profile.unlocked.includes('archer'));
+  profile.vouchers=draws.voucherCost;
   redeemJob('archer');
   assert.equal(profile.vouchers,0);
   assert(profile.unlocked.includes('archer'));
@@ -480,13 +489,16 @@ function checks() {
   redeemJob('mage','souls');
   assert.equal(profile.soul,0);
   assert(profile.unlocked.includes('mage'));
+  profile.soul=draws.basePrice;
+  redeemJob('novice','souls');
+  profile.selected='novice';
   guildMenu();
   completeQuest('super');
   assert(!profile.unlocked.includes('super'));
   profile.jobPeak.novice=10;
   profile.jelly=1;
-  profile.storage.jelly=1;
-  profile.fluff=1;
+  profile.storage.jelly=guildQuests.super.items.jelly-1;
+  profile.fluff=5;profile.largejelly=4;
   completeQuest('super');
   assert.equal(profile.storage.jelly,0);
   assert.equal(profile.jelly,0);
@@ -531,10 +543,10 @@ function checks() {
   gainCharacterXP(characterXP(100));
   assert.equal(characterLevel(profile,'novice'),100);
   assert.equal(characterLevel(profile,'super'),100);
-  assert.equal(characterLevel(profile,'sword'),1);
+  assert.equal(characterLevel(profile,'sword'),2);
   assert.equal(hero.offers,0);
   start('town');
-  profile=initRoster({...emptyProfile(),selected:'thief',unlocked:['thief']});
+  profile=initRoster({...emptyProfile(),selected:'thief',unlocked:['thief','novice']});
   start('field');
   hero.powers.luck=luckyDraft;
   hero.jobXp=jobXP(2,0);
@@ -568,7 +580,7 @@ function checks() {
   assert.equal(profile.potion,undefined);
   assert.equal(run.drops.length,0);
   assert.equal(profile.ore,1);
-  assert.equal(hero.hp,1+Math.ceil(hero.maxHp*.25));
+  assert.equal(hero.hp,1+Math.ceil(hero.maxHp*.2));
   hero.hp=1;hero.sp=0;
   takeDrop({kind:'supply',id:'honey'},true);
   assert.equal(hero.hp,26);
@@ -598,13 +610,13 @@ function checks() {
   // La rama se abre en ciudad y el katar solo entra al ascender.
   start('town');
   profile.jobPeak.thief=15;
-  profile.sting=3;profile.mucus=2;
+  Object.assign(profile,guildQuests.assassin.items);
   guildMenu();completeQuest('assassin');
   const katarUid=profile.loadouts.assassin.weapon;
   assert.equal(profile.gear[katarUid].id,'katar');
   assert.equal(activeGear(profile,'thief').weapon,'knife');
   assert(!fitsJob(equipment.katar,'thief')&&twoHanded(equipment.katar));
-  profile.jobPeak.assassin=15;profile.claw=4;profile.spores=5;profile.ore=1;
+  profile.jobPeak.assassin=15;Object.assign(profile,guildQuests.cross.items);
   completeQuest('cross');
   profile=initRoster(loadProfile(JSON.parse(JSON.stringify(profile))));
   assert.equal(activeGear(profile,'cross').weapon,katarUid);
@@ -666,6 +678,7 @@ function checks() {
       m.nextSkill=0;pickEnemySkill(m,dist(m,hero));assert(m.cast);
       damageMob(m,1e6,0,true);
       assert.equal(run.cleared,0);assert(!run.boss&&!run.portal);
+      if(!run.drops.some(d=>d.kind==='gear'))collectLoot(m,rollLoot(m,()=>0));
       const piece=run.drops.find(d=>d.kind==='gear');
       assert.equal(piece.route,route);
       const before=new Set(Object.keys(profile.gear));
@@ -726,7 +739,8 @@ function checks() {
   assert.equal(dialog,'reset');
   resetProgress();
   assert.equal(zone,'town');
-  assert.deepEqual(profile.unlocked,['novice']);
+  assert.deepEqual(profile.unlocked,['sword','knight']);
+  assert.equal(profile.selected,'sword');
   assert.equal(profile.cards.poring,undefined);
   assert.equal(JSON.parse(store.get(saveKey)).zeny,0);
   assert(!store.has(legacyKey)&&!store.has('prontera-best'));

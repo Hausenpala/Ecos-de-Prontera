@@ -85,7 +85,7 @@ const jobs = {
   thief:{name:'Thief',family:'thief',range:69,delay:.81,hp:60,sp:29,sound:'_hit_dagger',style:'Daga · golpes dobles, evasión y robo'},
   assassin:{name:'Assassin',family:'thief',from:'thief',range:86,delay:.76,hp:68,sp:37,sound:'_hit_dagger',style:'Katar · ráfagas y veneno'},
   cross:{name:'Assassin Cross',family:'thief',from:'assassin',range:92,delay:.72,hp:74,sp:46,sound:'_hit_dagger',style:'Soul Breaker · golpes de ATQ y MATK'},
-  sword:{name:'Swordsman',family:'sword',range:78,delay:.99,hp:83,sp:26,sound:'ef_bash',style:'Espada · resistencia'},
+  sword:{name:'Warrior',family:'sword',range:78,delay:.99,hp:83,sp:26,sound:'ef_bash',style:'Espada · resistencia'},
   knight:{name:'Knight',family:'sword',from:'sword',range:84,delay:.93,hp:90,sp:29,sound:'ef_bash',style:'Espadas y lanzas · barridos'},
   lord:{name:'Lord Knight',family:'sword',from:'knight',range:89,delay:.90,hp:97,sp:34,sound:'ef_bash',style:'Aura Blade · potencia tus golpes con espada o lanza'},
   archer:{name:'Archer',family:'archer',range:184,delay:1.06,hp:64,sp:28,sound:'attack_bow',style:'Arco · distancia'},
@@ -125,24 +125,26 @@ function lineage(job) {
   return chain;
 }
 const limits = {base:99,job:20,character:100};
-const draws = {basePrice:60,price:28,guarantee:5,zeny:50,weights:{material:47,refine:32,job:20,card:1}};
+const draws = {basePrice:240,voucherCost:3,price:65,guarantee:7,zeny:40,
+  weights:{material:54,refine:35.7,job:10,card:.3},field:{material:74,refine:24.95,job:1,card:.05}};
+const dropRates={soul:.055,iron:.006,ore:.001,phracon:.003,emveretarcon:.0015,elunium:.001,
+  gear:.0009,card:.0001,misc:.026,special:.022,boost:.0015,honey:.008,potion:.012};
 const drawPools = {
-  material:[['iron',5],['clover',7],['fluff',8],['feather',2],['root',6],['spores',7],['mucus',5]],
-  refine:[['phracon',4],['emveretarcon',2],['elunium',1],['ore',1]]
+  material:[['iron',2],['clover',2],['fluff',2],['feather',1],['root',2],['spores',2],['mucus',2]],
+  refine:[['phracon',2],['emveretarcon',1],['elunium',1],['ore',1]]
 };
 
 // Pruebas del gremio. El oficio anterior se obtiene de jobs[id].from.
 const guildQuests={
-  assassin:{title:'La prueba del katar',job:15,items:{sting:3,mucus:2},weapon:'katar'},
-  cross:{title:'La fórmula del gremio',job:15,items:{claw:4,spores:5,ore:1}},
-  super:{title:'El encargo de Tozel',job:10,items:{jelly:2,fluff:1}},
-  hyper:{title:'La receta del bosque',job:15,items:{mucus:4,root:4}},
-  knight:{title:'Prueba de caballería',job:10,items:{iron:2,sting:2}},
-  lord:{title:'La espada de la orden',job:15,items:{ore:1,claw:4}},
-  hunter:{title:'El señuelo de Sherin',job:10,items:{fluff:3,clover:2}},
-  sniper:{title:'Plumas para el halcón',job:15,items:{feather:2,claw:3}},
-  wizard:{title:'El examen de la torre',job:10,items:{root:2,spores:2}},
-  high:{title:'Catalizadores arcanos',job:15,items:{ore:1,mucus:4}}
+  assassin:{title:'La prueba del katar',job:15,items:{sting:5,mucus:5,antenna:3},weapon:'katar'},
+  cross:{title:'La fórmula del gremio',job:15,items:{claw:8,fang:5,tail:3,ore:3}},
+  super:{title:'El encargo de Tozel',job:10,items:{jelly:7,fluff:5,largejelly:4}},
+  hyper:{title:'La receta del bosque',job:15,items:{mucus:7,root:6,leaf:4,ore:3}},
+  lord:{title:'La espada de la orden',job:15,items:{iron:10,ore:4,claw:7,hide:4}},
+  hunter:{title:'El señuelo de Sherin',job:10,items:{fluff:6,clover:6,wingDust:3}},
+  sniper:{title:'Plumas para el halcón',job:15,items:{feather:8,claw:7,plume:4,ore:3}},
+  wizard:{title:'El examen de la torre',job:10,items:{root:5,spores:6,fungus:3}},
+  high:{title:'Catalizadores arcanos',job:15,items:{ore:3,mucus:7,sand:4,needle:3}}
 };
 
 // Monstruos. Datos de combate en el orden de enemyStats, HP y escala en monsters.
@@ -255,41 +257,41 @@ const enemyBook = {
 const rewards = {
   picky:        {base:6,job:4,misc:'feather',gear:'coat'},
   desert_wolf_b:{base:8,job:5,misc:'fluff',gear:'boots'},
-  muka:         {base:9,job:5,misc:'root',gear:'wand',food:'honey'},
-  scorpion:     {base:12,job:8,misc:'sting',gear:'stiletto'},
-  pecopeco:     {base:13,job:8,misc:'feather',gear:'lance'},
-  hode:         {base:14,job:9,misc:'mucus',gear:'muffler'},
-  sand_man:     {base:16,job:9,misc:'iron',gear:'staff'},
+  muka:         {base:9,job:5,misc:'root',gear:'wand',food:'honey',special:'needle'},
+  scorpion:     {base:12,job:8,misc:'sting',gear:'stiletto',special:'tail'},
+  pecopeco:     {base:13,job:8,misc:'feather',gear:'lance',special:'plume'},
+  hode:         {base:14,job:9,misc:'mucus',gear:'muffler',special:'wormhide'},
+  sand_man:     {base:16,job:9,misc:'iron',gear:'staff',special:'sand'},
   golem:        {base:265,job:185,misc:'iron',gear:'guard'},
   phreeoni:     {base:760,job:410,misc:'ore',gear:'survivalrod'},
   desert_wolf:  {base:260,job:185,misc:'claw',gear:'firekatar'},
   orc_baby:     {base:8,job:5,misc:'fluff',gear:'boots',food:'potion'},
-  kobold_1:     {base:10,job:6,misc:'claw',gear:'clip'},
-  ork_warrior:  {base:13,job:8,misc:'iron',gear:'katana'},
+  kobold_1:     {base:10,job:6,misc:'claw',gear:'clip',special:'hammer'},
+  ork_warrior:  {base:13,job:8,misc:'iron',gear:'katana',special:'orcFang'},
   orc_lady:     {base:14,job:9,misc:'clover',gear:'gakkung'},
   orc_archer:   {base:12,job:9,misc:'feather',gear:'orcbow'},
-  orc_zombie:   {base:15,job:9,misc:'spores',gear:'helm'},
-  high_orc:     {base:18,job:12,misc:'iron',gear:'mail'},
+  orc_zombie:   {base:15,job:9,misc:'spores',gear:'helm',special:'orcNail'},
+  high_orc:     {base:18,job:12,misc:'iron',gear:'mail',special:'orcMark'},
   ork_hero:     {base:340,job:220,misc:'ore',gear:'excalibur'},
   orc_lord:     {base:900,job:475,misc:'ore',gear:'lance'},
   kobold_leader:{base:290,job:186,misc:'claw',gear:'katar'},
-  rocker:       {base:8,  job:5,  misc:'clover',gear:'stiletto'},
-  roda_frog:    {base:6,  job:5,  misc:'mucus',gear:'guard'},
-  creamy:       {base:11, job:7,  misc:'feather',gear:'muffler'},
+  rocker:       {base:8,  job:5,  misc:'clover',gear:'stiletto',special:'antenna'},
+  roda_frog:    {base:6,  job:5,  misc:'mucus',gear:'guard',special:'webfoot'},
+  creamy:       {base:11, job:7,  misc:'feather',gear:'muffler',special:'wingDust'},
   vocal:        {base:110,job:88, misc:'clover',gear:'katar'},
-  smokie:       {base:10, job:6,  misc:'fluff',gear:'stiletto'},
+  smokie:       {base:10, job:6,  misc:'fluff',gear:'stiletto',special:'leaf'},
   yoyo:         {base:13, job:8,  misc:'claw',gear:'boots'},
-  zombie:       {base:12, job:7,  misc:'spores',gear:'mail'},
+  zombie:       {base:12, job:7,  misc:'spores',gear:'mail',special:'fang'},
   vagabond_wolf:{base:247,job:176,misc:'claw',gear:'firekatar'},
   mimic:        {base:45,job:35,misc:'feather',gear:'clip'},
-  poring:       {base:2,   job:1,   misc:'jelly',   food:'potion',  gear:'coat'},
-  fabre:        {base:3,   job:2,   misc:'fluff',                  gear:'blade'},
+  poring:       {base:2,   job:1,   misc:'jelly',   food:'potion',  gear:'coat',special:'largejelly'},
+  fabre:        {base:3,   job:2,   misc:'fluff',                  gear:'blade',special:'shell'},
   lunatic:      {base:6,   job:2,   misc:'clover',  food:'potion', gear:'robe'},
   hornet:       {base:9,   job:6,   misc:'sting',   food:'honey',  gear:'bow'},
   wilow:        {base:5,   job:4,   misc:'root',                   gear:'rod'},
-  spore:        {base:7,   job:5,   misc:'spores',                 gear:'robe'},
+  spore:        {base:7,   job:5,   misc:'spores',                 gear:'robe',special:'fungus'},
   poporing:     {base:8,   job:4,   misc:'mucus',   food:'potion',  gear:'mail'},
-  wolf:         {base:12,  job:7,  misc:'claw',                   gear:'coat'},
+  wolf:         {base:12,  job:7,  misc:'claw',                   gear:'coat',special:'hide'},
   mastering:    {base:30,  job:10,  misc:'jelly',   food:'potion',  gear:'mail'},
   eclipse:      {base:60,  job:55,  misc:'feather',  food:'potion', gear:'bow'},
   angeling:     {base:163, job:144, misc:'feather',                gear:'rod'},
@@ -308,6 +310,11 @@ const gearSlots = {
 };
 const starterWeapons = {novice:'training', sword:'blade', archer:'bow', mage:'rod', thief:'knife'};
 const equipment = {
+  poringhat:{name:'Gorro de Poring',min:1,place:'head',def:1,hp:10,stats:{luck:1}},
+  froghat:{name:'Gorro de rana',min:1,place:'head',def:2,stats:{agi:2}},
+  raccoon:{name:'Gorro de mapache',min:1,place:'head',def:1,stats:{dex:2,luck:2}},
+  pecoband:{name:'Cinta de Peco Peco',min:1,place:'head',stats:{agi:3,dex:1}},
+  orchelm:{name:'Casco de orco',min:1,place:'head',def:4,stats:{str:2,vit:1}},
   knife:{name:'Knife',icon:'dagger',job:'thief',min:1,place:'weapon',type:'dagger',weapon:1,attack:3},
   stiletto:{name:'Stiletto',job:'thief',min:4,place:'weapon',type:'dagger',weapon:2,attack:10,stats:{agi:2}},
   katar:{name:'Katar',job:'assassin',min:1,place:'weapon',type:'katar',weapon:2,attack:11,stats:{luck:2}},
@@ -407,5 +414,5 @@ const cardTable = {
   elder_wilow:{stats:{int:2},text:'INT +2'},
   bigfoot:{text:'−30 % de daño de insectos'},
   eddga:{text:'Endure permanente · inmune a ralentización · HP −20 %'},
-  mimic:{text:'2 % por baja de encontrar una caja de materiales'}
+  mimic:{text:'0,4 % base por baja de encontrar una caja de materiales'}
 };

@@ -67,15 +67,20 @@ table(['Ruta','Tramo','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos
 write('Cada región conserva su itinerario. La vida de jefes se calcula por etapa en spawn.');
 title('Misiones y comercio');
 table(['Sello','Profesión previa','Job histórico','Entrega','Arma recibida'],entries(guildQuests).map(([id,q])=>[id,jobs[id].from,q.job,compact(q.items),q.weapon]));
+table(['Sombrerería','Ingredientes en mochila'],entries(hatRecipes).map(([id,cost])=>[equipment[id].name,compact(cost)]));
+const {soulStats,dropRates,sectorLoot}=get('({soulStats,dropRates,sectorLoot})');
+table(['Mejora permanente','Bonificación por rango'],Object.values(soulStats).map(([name,n])=>[name,n+' %']));
 title('Enemigos');
+write('Probabilidades base en [catalog.js](../catalog.js). Las excepciones se detallan en [Datos](DATOS.md#de-la-baja-a-la-mochila). Factores de tramo · '+sectorLoot.join(' / ')+'.','');
+table(['Premio','Probabilidad base'],entries(dropRates).map(([id,p])=>[id,Number((p*100).toFixed(4))+' %']));
 write('Valores previos a spawn. Tiempos en segundos. Las recompensas son candidatas. La carta usa el ID del enemigo.','');
 table(['ID','Nombre','Propiedad','Nv.','HP','Vel.','ATK','DEF / MDEF','Intervalo / preparación / recuperación','Contacto','Hechizo o ciclo'],entries(monsters).map(([id,m])=>{
   const b=enemyBook[id], s=fieldSpells[id];
   return [id,m.name,elements[mobElements[id]],b.level,m.hp??'por etapa',b.speed,b.min+'–'+b.max,b.def+' / '+b.mdef,[b.delay,b.windup,b.recovery].join(' / '),meleeProcs[id],s?compact(s):enemyCycles[id]?.join(' → ')];
 }));
-table(['ID','Base / Job','Material','Recuperación','Equipo','Carta','Efectos'],entries(rewards).map(([id,r])=>{
+table(['ID','Base / Job','Material','Exclusivo','Recuperación','Equipo','Carta','Efectos'],entries(rewards).map(([id,r])=>{
   const {text,...effects}=cardTable[id];
-  return [id,r.base+' / '+r.job,r.misc,r.food,gearSources(id).join(', '),text,compact(effects)];
+  return [id,r.base+' / '+r.job,r.misc,r.special,r.food,gearSources(id).join(', '),text,compact(effects)];
 }));
 title('Hechizos enemigos');
 table(['ID','Nombre','Cast base','Factor','Propiedad'],entries(enemySpells).map(([id,s])=>[id,...s,elements[enemyElements[id]||'neutral']]));
@@ -126,7 +131,7 @@ table(['ID','Etiqueta','Coincidencias JS'],[...html.matchAll(/<(\w+)\b[^>]*\bid=
 }));
 title('Funciones');
 write('En orden de carga y declaración. Funciones con nombre, constantes y variables de primer nivel, incluidas las constantes de las clausuras de skills y music. Buscar los manejadores anónimos por evento o ID de DOM.','');
-for(const f of [...keys(src),'tests.cjs','navegador.cjs','evaluar.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/habilidades.cjs']){
+for(const f of [...keys(src),'tests.cjs','balance.cjs','navegador.cjs','evaluar.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/habilidades.cjs']){
   write('### ['+f+'](../'+f+')','');
   const list=[];
   read(f).split('\n').forEach((s,i)=>{

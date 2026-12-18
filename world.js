@@ -8,7 +8,15 @@ function loadSector(){
   }else run.background=null;
 }
 function fieldImage() {return run.background || images[run.route]}
-function portalSeconds() {return Math.max(0,Math.ceil(run.portal.until-run.time))}
+// Tiempo real de la aventura para estados y recargas. Cada tramo tiene su propio reloj.
+const sectorLength=()=>run.duration/run.bosses.length;
+const sectorTime=()=>clamp(run.time-run.sectorStart,0,sectorLength());
+const routeTime=()=>run.sector*sectorLength()+sectorTime();
+function useWarp(){
+  if(zone!=='field'||dialog||!run.portal||hero.hp<=0)return;
+  crossMap();
+  updateHUD();
+}
 function openPortal(stage) {
   if(run.portal || stage!==run.sector+1 || stage>=run.bosses.length)return;
   // Priorizar un punto visible, despejado y dentro de los bordes del mapa.
@@ -18,11 +26,11 @@ function openPortal(stage) {
     if(x<232||x>2936||y<230||y>2205)continue;
     if(currentSector().trees.some(([tx,ty])=>Math.hypot(tx-x,ty-y)<109))continue;
     if(run.chests.some(c=>Math.hypot(c.x-x,c.y-y)<90))continue;
-    run.portal={x,y,until:run.time+15};
+    run.portal={x,y};
     break;
   }
   // En un rincón muy congestionado, usar la llegada central.
-  run.portal ||= {x:1584,y:1242,until:run.time+15};
+  run.portal ||= {x:1584,y:1242};
 }
 function drawPortal(){
   if(!run.portal)return;
@@ -43,17 +51,19 @@ function drawPortal(){
     const a=elapsed*1.5+k*TAU/9;
     spark(x+43*Math.cos(a),y+17*Math.sin(a)-80*((elapsed*.6+k/9)%1),5,'#c3ffff');
   }
-  label('Portal · '+portalSeconds()+' s',x,y-92,17,'#bcffff');
+  label('Warp listo · R',x,y-92,17,'#bcffff');
 }
-const mapProgress=()=>Math.min(1,run.time/run.duration);
-const mobLimit=()=>Math.round(135+145*mapProgress());
+const mapProgress=()=>routeTime()/run.duration;
+const mobLimit=()=>Math.round(54+226*mapProgress()**1.2);
 const treasureSites=[[410,445],[1350,410],[2320,465],[2760,896],[495,1260],
   [910,1970],[1620,2100],[2490,1980],[1900,1050],[1020,1030],[2130,1540],[640,1660]];
 function seedField() {
   run.chests=[];
   run.sites=treasureSites.filter(([x,y])=>!currentSector().trees.some(([tx,ty])=>Math.hypot(x-tx,y-ty)<100));
   run.supplyAt=run.time+run.duration/12;
-  run.stockAt=run.time+24;
+  run.stockAt=run.time+36;
+  run.nextFormation=run.time+(run.sector===0?55:26);
+  run.spawn=1.8;
   for (let n=0;n<4;n++) addChest(n===0?'draw':n===1?'mimic':n===2?'supply':'random');
   seedHunt();
   // Patrullas en celdas repartidas por todo el mapa, lejos del punto de llegada.
@@ -91,32 +101,33 @@ function seedHunt(){
   }
 }
 function makePatrol(x,y) {
-  const n=3+Math.floor(Math.random()*2+mapProgress()*3);
+  const n=1+Math.floor(Math.random()*1.7+mapProgress()*4);
   for(let i=0;i<n && enemies.length<mobLimit();i++) {
     const mob=spawn();
     mob.x=x+(i%3-1)*58;
     mob.y=y+Math.floor(i/3)*52+Math.random()*17;
     mob.patrol=true;
-    mob.wake=run.time+32+Math.random()*78;
+    mob.wake=run.time+55+Math.random()*104;
   }
 }
 function fieldWaves(dt) {
+  if(run.portal||run.boss)return;
   const p=mapProgress();
   if(run.time>=run.stockAt) {
-    run.stockAt=run.time+10;
-    for(let i=0;i<(run.boss?1:2) && enemies.length<mobLimit()-9;i++) {
+    run.stockAt=run.time+18-9*p;
+    for(let i=0;i<(p<.35?1:2) && enemies.length<mobLimit()-9;i++) {
       const x=290+Math.random()*2530,y=260+Math.random()*1750;
       if(Math.hypot(x-hero.x,y-hero.y)>910) makePatrol(x,y);
     }
   }
-  if(run.time>=run.supplyAt && run.time<run.duration) {
+  if(run.time>=run.supplyAt && sectorTime()<sectorLength()) {
     run.supplyAt+=run.duration/12;
     if(run.chests.length<5) addChest('random');
   }
   run.spawn-=dt;
   if(run.spawn>0) return;
   const wave=1+.24*Math.sin(run.time*TAU/38);
-  const rate=(.65+1.2*p+1.45*p**4)*wave*regions[run.route].density*(run.boss ? .29 : 1);
+  const rate=(.4+1.55*p+1.42*p**4)*wave*regions[run.route].density;
   if(enemies.length<mobLimit()) {
     const angle=hero.moving && Math.random()<.35?Math.atan2(hero.vx,hero.vy)+(Math.random()-.5)*1.55:Math.random()*TAU;
     spawn(0,angle,650+Math.random()*355);
@@ -128,6 +139,8 @@ function crossMap() {
   run.portal=null;
   recoverDrops();
   run.sector++;
+  run.sectorStart=run.time;
+  run.lastActive=Math.floor(run.time);
   const area=currentSector();
   loadSector();
   enemies=enemies.filter(m=>m.kind==='mimic'&&m.hp>0);
@@ -159,7 +172,7 @@ function addChest(kind) {
   run.sites.splice(run.sites.indexOf(site),1);
   if (kind==='random') {
     const r=Math.random();
-    kind=r<.18?'mimic':r<.46?'draw':'supply';
+    kind=r<.18?'mimic':r<.27?'draw':'supply';
   }
   run.chests.push({x:site[0],y:site[1],kind});
 }
@@ -181,7 +194,7 @@ function checkTreasure() {
   const [chest]=run.chests.splice(index,1);
   run.opened++;
   ring(chest.x,chest.y,96,'#ffe195');
-  if(chest.kind==='mimic') {
+  if(chest.kind==='mimic'&&!run.portal) {
     const mob=spawn(0,0,130,'mimic');
     const angle=Math.atan2(chest.y-hero.y,chest.x-hero.x);
     mob.x=hero.x+76*Math.cos(angle);

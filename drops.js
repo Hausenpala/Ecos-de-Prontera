@@ -10,7 +10,7 @@ function collectLoot(mob,loot=rollLoot(mob)){
   if(run.kills%10===0)saveInventory();
   const items=[...loot.items];
   if(run.kills===3&&!items.includes('potion'))items.push('potion');
-  if(hero.skills.tf_steal && Math.random()<.02*hero.skills.tf_steal)items.push(rewards[mob.kind].misc);
+  if(hero.skills.tf_steal && Math.random()<.004*hero.skills.tf_steal*lootFactor(mob))items.push(rewards[mob.kind].misc);
   if(loot.iron)items.push('iron');
   if(loot.ore)items.push('ore');
   let index=0;
@@ -24,7 +24,7 @@ function collectLoot(mob,loot=rollLoot(mob)){
     run.drops.push({kind,id,n,x,y,icon,name,color,route:mob.route,boss:mob.king,at:run.time});
   }
   for(const key of items)drop('supply',key);
-  if(mob.kind==='mimic'||hero.stats.cards.has('mimic')&&Math.random()<.02)drop('supply',...randomMaterials());
+  if(mob.kind==='mimic'||hero.stats.cards.has('mimic')&&Math.random()<.004*lootFactor(mob))drop('supply',...randomMaterials());
   if(loot.gear)drop('gear',loot.gear);
   if(loot.card)drop('card',loot.card);
 }
@@ -70,7 +70,7 @@ function takeDrop(d,quiet=false){
 }
 function updateDrops(){
   if(!run.drops.length)return;
-  const radius=63+24*(hero.skills.tf_pickstone||0);
+  const radius=hero.stats.pickup+24*(hero.skills.tf_pickstone||0);
   let kept=0;
   for(const d of run.drops){
     if(run.time-d.at>=.28&&dist(hero,d)<=radius)takeDrop(d);

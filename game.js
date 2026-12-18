@@ -89,7 +89,7 @@ function start(zoneName) {
   effects = [];
   numbers = [];
   run = {
-    route:mapId,sector:0,portal:null,background:null,opened:0,bosses:itinerary(mapId),time:0,kills:0,spawn:.8,boss:null,regen:5,toast:0,shake:0,order:0,
+    route:mapId,sector:0,sectorStart:0,tally:{},portal:null,background:null,opened:0,bosses:itinerary(mapId),time:0,kills:0,spawn:.8,boss:null,regen:5,toast:0,shake:0,order:0,
     drops:[],stage:0,cleared:0,marks:[],loot:{zeny:0,iron:0,ore:0,soul:0,stored:0,items:0,gear:[],cards:[]},duration:modes[modeId].seconds
   };
   run.startCL=run.clLevel=characterLevel(profile,job);
@@ -116,19 +116,19 @@ function start(zoneName) {
 }
 
 function earnExperience(mob) {
-  const reward=rewards[mob.kind],p=Math.min(1,run.time/run.duration);
-  const rate=modes[modeId].xp*(mob.elite ? 3 : 1);
+  const reward=rewards[mob.kind],p=mapProgress();
+  const rate=modes[modeId].xp*(mob.elite ? 3 : 1)*(1+soulBonus(profile,'wisdom'));
   const tranche=p<.1?3:p<.25?8:p<.5?13:p<.75?9:6;
   hero.xp+=Math.round(reward.base*rate*tranche);
-  const earlyTarget=Math.min(10,1+Math.floor((run.time-(run.stepAt||0))*40/run.duration));
+  const earlyTarget=Math.min(10,1+Math.floor((routeTime()-(run.stepAt||0))*40/run.duration));
   const help=hero.jobLevel<earlyTarget ? 1.25 : 1;
-  const pace=lineage(hero.job).length===1 ? (p<.06 ? 2.2 : p<.25 ? 1.14 : 1) : .86;
+  const pace=lineage(hero.job).length===1 ? (p<.06 ? 2.5 : p<.25 ? 1.4 : 1) : .86;
   hero.jobXp+=Math.round(reward.job*rate*help*pace)+(mob.stage===1?300:0);
   // Se paga una sola vez por baja. Los periodos sin actividad no dan EXP de personaje.
   const seconds=Math.min(12,Math.floor(run.time)-run.lastActive);
   run.lastActive=Math.floor(run.time);
   gainCharacterXP(seconds+(run.kills%2===0?1:0)+(mob.king?150:0)+(mob.stage===4?250:0));
-  if(mob.stage===1 && !run.voucher && possibleJobs(profile).length>profile.vouchers){
+  if(mob.stage===1 && !run.voucher && possibleJobs(profile).length*draws.voucherCost>profile.vouchers){
     profile.vouchers++;
     run.voucher=true;
   }
@@ -224,6 +224,7 @@ function closeDialog() {
 
 
 $('start').onclick = expedition;
+$('warp').onclick = useWarp;
 $('rosterButton').onclick = () => roster();
 $('guide').onclick = guide;
 $('bestiaryButton').onclick = ()=>album();
@@ -232,6 +233,7 @@ $('pause').onclick = pause;
 $('statsButton').onclick = () => showStats();
 $('skillsButton').onclick = () => showSkills();
 $('forgeButton').onclick = smithMenu;
+$('hatButton').onclick = hatMenu;
 $('guildButton').onclick = () => guildMenu();
 $('departureBag').onclick = $('bagButton').onclick = () => openBag();
 $('dialog').addEventListener('click', onMenuClick);
@@ -269,6 +271,7 @@ window.addEventListener('keydown', event => {
     return;
   }
   if (code === 'Escape' && zone === 'field') return pause();
+  if (code==='KeyR' && !event.repeat && zone==='field')return useWarp();
   if (code === 'KeyF')return manualSkill();
   if (code === 'KeyC') return showStats();
   if (code === 'KeyK') return showSkills();
@@ -365,12 +368,13 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   if(!affinity){floatText('Inmune',hero.x,hero.y-76,'#adcfff',15);return}
   if (magic && s.cards.has('angeling')) damage*=.75;
   if (s.cards.has('bigfoot') && ['hornet','fabre','rocker','creamy','vocal','scorpion'].includes(mob.kind)) damage*=.7;
+  if(element!=='neutral')damage*=1-s.ward;
   const hard = magic ? s.mdef : s.def;
   const soft = magic ? s.stats.int : s.stats.vit;
   damage = skillGuard(Math.max(1,(damage*(1-hard/100)-Math.floor(soft/7))*affinity));
   if (!damage) return;
   hero.hp = Math.max(0,hero.hp-damage);
-  hero.invincible = .62;
+  hero.invincible = .51;
   run.shake = .12;
   floatText('−'+damage,hero.x,hero.y-92,'#ff8980',24);
   play('poring_attack',.24);
@@ -380,7 +384,8 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
 function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,element=magic?'neutral':hero.stats.weaponElement) {
   if (mob.hp<=0) return;
   const s = hero.stats;
-  const crit = (!skill||allowCrit) && !magic && Math.random()<s.crit;
+  const perfect=!skill&&!magic&&Math.random()<s.perfectCrit;
+  const crit=perfect||((!skill||allowCrit)&&!magic&&Math.random()<s.crit);
   const accuracy = clamp(80+s.hit-mob.flee+(skill?10:0),mob.king?58:52,100);
   if (!crit && !magic && Math.random()*100>=accuracy) {
     floatText('MISS',mob.x,mob.y-56,'#e6e5d8',15);
@@ -392,7 +397,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const roll = crit ? 1 : minRatio+Math.random()*(1-minRatio);
   const resistance = crit ? 0 : (magic ? mob.mdef : mob.def);
   if(!skill && hero.buffs.lk_aurablade>run.time)base*=1.12+.03*hero.skills.lk_aurablade;
-  const amount = Math.max(1,Math.round(base*affinity*roll*(1-resistance/100)*(crit?1.4:1)*(s.cards.has('king')&&mob.king?1.12:1)));
+  const amount = Math.max(1,Math.round(base*s.strikeBonus*affinity*roll*(1-resistance/100)*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(s.cards.has('king')&&mob.king?1.12:1)));
   mob.hp -= amount;
   mob.hit = .14;
   const impulse = mob.king || mob.endureUntil>run.time ? 0 : force/(dist(hero,mob)||1);
@@ -402,14 +407,17 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const lane=run.time<(mob.lastNumber??-1)+.56 ? (mob.noteLane+1)%3 : 0;
   mob.noteLane=lane;
   mob.lastNumber=run.time;
-  const note=floatText(amount,mob.x+[0,-31,31][lane],mob.y-(mob.king?150:57),crit?'#ffe259':affinity>1?'#82ffbc':affinity<1?'#abb8cd':'#fff',crit?28:21);
+  const note=floatText(amount,mob.x+[0,-31,31][lane],mob.y-(mob.king?150:57),perfect?'#ff9449':crit?'#ffe259':affinity>1?'#82ffbc':affinity<1?'#abb8cd':'#fff',crit?28:21);
   note.vy=92;
   note.life=.53;
   if (mob.hp > 0) return;
   profile.bestiary[mob.kind]=true;
   run.kills++;
-  earnExperience(mob);
-  collectLoot(mob);
+  run.tally[mob.kind]=(run.tally[mob.kind]||0)+1;
+  if(!mob.summoned){
+    earnExperience(mob);
+    collectLoot(mob);
+  }
   if (mob.king) {
     run.cleared++;
     openPortal(mob.stage);
@@ -418,7 +426,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
     hero.sp=hero.maxSp;
     if(!berserk())hero.invincible=Math.max(hero.invincible,1.5);
     play('king_poring_die',.23);
-    notify(monsters[mob.kind].name+' derrotado'+(heal?' · +'+heal+' HP':'')+(mob.stage===1&&run.voucher?' · +1 vale de oficio (P)':''),4);
+    notify(monsters[mob.kind].name+' derrotado'+(run.portal?' · Warp listo (R)':'')+(heal?' · +'+heal+' HP':'')+(mob.stage===1&&run.voucher?' · +1 vale de oficio (P)':''),4);
     run.boss = enemies.find(enemy=>enemy.king && enemy.hp>0) || null;
   } else if(mob.huntLeader){
     notify(monsters[mob.kind].name+' derrotado · Recoge tu equipo y los dos potenciadores.',4);
@@ -442,8 +450,26 @@ function nearestMonster() {
 function arrow(mob,offset) {
   effects.push({type:'arrow',x:hero.x,y:hero.y-38+offset,tx:mob.x,ty:mob.y-25,life:.16,max:.16});
 }
-function basicStrike(target) {
-  const {range,power,weaponType} = hero.stats;
+function meleeArc(target){
+  const type=hero.stats.weaponType;
+  if(type==='bow'||type==='rod')return null;
+  return {angle:Math.atan2(target.y-hero.y,target.x-hero.x),
+    half:type==='dagger'?1.03:1.34,radius:hero.stats.range};
+}
+function drawWindup(){
+  const arc=hero.attack?.arc;
+  if(!arc)return;
+  ctx.save();
+  ctx.translate(hero.x,hero.y);
+  ctx.beginPath();ctx.moveTo(0,0);
+  ctx.arc(0,0,arc.radius,arc.angle-arc.half,arc.angle+arc.half);
+  ctx.closePath();
+  ctx.fillStyle='rgba(255,226,115,.22)';
+  ctx.strokeStyle='#fff7bf';ctx.lineWidth=2;
+  ctx.fill();ctx.stroke();ctx.restore();
+}
+function basicStrike(target,arc=meleeArc(target)) {
+  const {power,weaponType} = hero.stats;
   if (weaponType==='bow') {
     arrow(target,0);
     damageMob(target,power,75,false,false);
@@ -452,34 +478,42 @@ function basicStrike(target) {
     effects.push({type:'impact',x:target.x,y:target.y-25,radius:22,life:.2,max:.2});
     damageMob(target,power,62,false,false);
   } else {
-    const angle = Math.atan2(target.y-hero.y,target.x-hero.x);
-    const half = weaponType==='dagger' ? .9 : 1.34;
-    effects.push({type:'slash',x:hero.x,y:hero.y-22,angle,half,radius:range,life:.21,max:.21});
-    for (const mob of enemies) {
-      if (dist(hero,mob)>range+mob.radius) continue;
-      const facing = Math.atan2(mob.y-hero.y,mob.x-hero.x);
-      if (Math.cos(facing-angle)>Math.cos(half)) damageMob(mob,power,182,false,false);
+    const {angle,half,radius}=arc;
+    effects.push({type:'slash',x:hero.x,y:hero.y-14,angle,half,radius,life:.21,max:.21});
+    let struck=null;
+    for(const mob of enemies){
+      if(mob.hp<=0||dist(hero,mob)>radius+mob.radius)continue;
+      const facing=Math.atan2(mob.y-hero.y,mob.x-hero.x);
+      if(Math.cos(facing-angle)<Math.cos(half))continue;
+      damageMob(mob,power,182,false,false);
+      if(!struck||mob===target)struck=mob;
     }
+    if(!struck)return;
+    target=struck;
     play('_hit_dagger',.1);
   }
   skillOnBasic(target);
 }
-function swing(target) {
+function swing(target,arc=null) {
   const face = direction(target.x-hero.x,target.y-hero.y);
-  hero.attack = {age:0,face};
+  hero.attack = {age:0,face,target,arc};
   if (!hero.moving) hero.face = face;
 }
 function autoAttack(dt) {
   hero.cooldown -= dt;
   if (hero.attack) {
     hero.attack.age += dt;
+    if(hero.attack.arc && hero.attack.age>=.115){
+      basicStrike(hero.attack.target,hero.attack.arc);
+      hero.attack.arc=null;
+    }
     if (hero.attack.age>=Math.min(.284,hero.stats.interval)) hero.attack=null;
   }
   if (updateSkills(dt) || hero.attack || hero.cooldown>0) return;
   const target = nearestMonster();
   if (!target) return;
-  swing(target);
-  basicStrike(target);
+  swing(target,meleeArc(target));
+  if(!hero.attack.arc)basicStrike(target);
   hero.cooldown = hero.stats.interval;
 }
 
@@ -512,8 +546,7 @@ function update(dt) {
   for (const n of numbers) { n.life -= dt; n.y -= (n.vy||61)*dt; }
   effects = effects.filter(e=>e.life>0);
   numbers = numbers.filter(n=>n.life>0);
-  if(run.portal && (run.time>=run.portal.until || dist(hero,run.portal)<=54))crossMap();
-  if (run.stage===run.sector && !run.boss && run.time+1e-7 >= (run.stage+1)*run.duration/run.bosses.length) {
+  if (run.stage===run.sector && !run.boss && sectorTime()+1e-7 >= sectorLength()) {
     run.stage++;
     spawn(run.stage,Math.random()*TAU,421,run.bosses[run.stage-1]);
   }
@@ -547,7 +580,12 @@ function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false) {
     const head = profile.gear[jobs[name]?activeGear(profile,name).head:null];
     const hat = head
       && atlasFrames.headgear[head.id]?.[action]?.[frame];
-    if (hat) {
+    const custom=head&&workshopFrames.hats[head.id];
+    if(custom){
+      const [i,dx,dy]=custom[action]?.[frame]||custom[action]?.[0]||custom[action%8][0];
+      const [sx,sy,w,h]=workshopFrames.boxes[i];
+      context.drawImage(images.workshop,sx,sy,w,h,Math.round((anchorX+dx)*scale),Math.round((anchorY+dy)*scale),Math.round(w*scale),Math.round(h*scale));
+    }else if (hat) {
       const [left,width,height,ox,oy,flip] = hat;
       context.translate(Math.round((anchorX+ox)*scale),Math.round((anchorY+oy)*scale));
       if (flip) context.scale(-1,1);
@@ -597,12 +635,13 @@ function updateHUD() {
   gauge('xp','xpText',hero.xp,baseCost(hero.level));
   gauge('jobXp','jobText',hero.jobXp,jobCost(hero.job,hero.jobLevel));
   if (zone === 'town') return;
-  setText('time',formatTime(run.time));
+  setText('time',formatTime(Math.floor(sectorTime()+1e-7)));
+  $('warp').hidden=!run.portal;
   setText('kills',run.kills);
-  const next = (run.stage+1)*run.duration/run.bosses.length;
+  const next = sectorLength();
   const upcoming = run.bosses[run.stage];
-  const title = run.portal ? 'Entra al portal · Viaje en '+portalSeconds()+' s' : run.boss ? monsters[run.boss.kind].name+' · '+elements[mobElements[run.boss.kind]] :
-    monsters[upcoming]?.name+' en '+formatTime(Math.max(0,Math.ceil(next-run.time)));
+  const title = run.portal ? 'Warp listo · Sin refuerzos' : run.boss ? monsters[run.boss.kind].name+' · '+elements[mobElements[run.boss.kind]] :
+    monsters[upcoming]?.name+' en '+formatTime(Math.max(0,Math.ceil(next-sectorTime())));
   setText('goal',title);
   const timers=$('boostTimers');
   const mov=Math.max(0,Math.ceil((hero.buffs.badge||0)-run.time));
@@ -839,6 +878,7 @@ function drawField() {
   drawPortal();
   drawThreats();
   drawSkillEffects();
+  drawWindup();
   const order = enemies.concat(hero).sort((a,b)=>a.y-b.y);
   for (const actor of order) {
     if (actor === hero) drawHero();
@@ -910,7 +950,7 @@ function animate(now) {
   requestAnimationFrame(animate);
 }
 async function init() {
-  const files = ['terrain.png','regional.png','advanced.png','sprites.png','prontera.webp','campo.webp','prontera-map.png','angel.png','anvil.png','payon.webp','cast.png','headgear.png','field.png','icicle.png','ice.png','bolt.png'];
+  const files = ['terrain.png','regional.png','advanced.png','sprites.png','prontera.webp','campo.webp','prontera-map.png','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','field.png','icicle.png','ice.png','bolt.png'];
   const icons=['card',...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
   files.push(...icons.map(id=>id+'.png'));
   const pending=[...new Set(files)];

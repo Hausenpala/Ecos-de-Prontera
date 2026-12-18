@@ -108,10 +108,12 @@ function ensureEquipment(p) {
   return p;
 }
 function rollEquipment(mob,earned,random=Math.random,bonus=regions[mob.route||'campo'].loot) {
-  if (random()<.009*bonus) earned.items.push('phracon');
-  if (random()<.004*bonus) earned.items.push('emveretarcon');
-  if (random()<.0035*bonus || mob.king) earned.items.push('elunium');
-  if (random()>=.003*bonus && !mob.king && !mob.huntLeader) return;
+  const r=dropRates;
+  if(random()<r.phracon*bonus)earned.items.push('phracon');
+  if(random()<r.emveretarcon*bonus)earned.items.push('emveretarcon');
+  if(random()<(mob.king?.32:r.elunium*bonus))earned.items.push('elunium');
+  const chance=mob.stage===4?1:mob.king?.32:mob.huntLeader?.24:r.gear*bonus;
+  if(random()>=chance)return;
   const pool = gearSources(mob.kind);
   if (!pool.length) return;
   earned.gear = pool[Math.floor(random()*pool.length)];
@@ -284,8 +286,13 @@ function forge(p,uid,action,card,random=Math.random) {
   return true;
 }
 
-// Recetas reducidas a materiales disponibles en los dos mapas.
+// El taller usa los materiales de la mochila.
 const hatRecipes = {
+  poringhat:{largejelly:3,jelly:5,zeny:500},
+  froghat:{webfoot:3,shell:3,zeny:850},
+  raccoon:{leaf:3,hide:3,zeny:1100},
+  pecoband:{plume:4,wingDust:3,zeny:1500},
+  orchelm:{orcFang:4,orcMark:3,hammer:2,zeny:1900},
   bunny:{feather:2,clover:8,fluff:12,zeny:600},
   sporehat:{spores:10,mucus:6,root:5,zeny:850}
 };

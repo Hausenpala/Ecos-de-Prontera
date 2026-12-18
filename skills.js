@@ -153,7 +153,7 @@ const {
   passive('tf_double','Double Attack',5,r=>'El ataque básico tiene '+10*r+' % de probabilidad de golpear dos veces.');
   active('tf_invenom','Envenom',5,r=>'Nube venenosa de '+(r<3?2:3)+' pulsos de '+(45+r*15)+' % de ATQ. Radio '+(42+10*r)+'. Ralentiza.',7,5,0,
     (m,r)=>field(m,42+10*r,'#98f49c',r<3?2:3,.65,f=>pulse(f,f.r,atk()*(.45+.15*r),false,f.color,20,.95)));
-  passive('tf_steal','Steal',5,r=>'Un '+2*r+' % de probabilidad de obtener otro material por baja.');
+  passive('tf_steal','Steal',5,r=>'Probabilidad base de obtener otro material por baja · '+(.4*r).toFixed(1)+' %.');
   active('tf_hiding','Hiding',3,r=>'Si te rodean, esquivas el daño durante '+(.6+.2*r).toFixed(1)+' s.',5,14,0,
     (_,r)=>{hero.invincible=Math.max(hero.invincible,.6+.2*r);ring(hero.x,hero.y,65,'#a6a4ff');},
     {ready:()=>hero.invincible<=0&&around(hero,83).length>=3});
@@ -220,10 +220,10 @@ const {
     {need:{nv_basic:1},icon:'mg_frostdiver',range:130});
   // Swordman and Knight.
   passive('sm_sword','Sword Mastery',5,r=>'Espada o daga equipada. ATQ +'+5*r+' %.');
-  passive('sm_twohand','Two-Handed Sword Mastery',5,r=>'Con espada a dos manos, ATQ +'+8*r+' % y alcance +'+10*r+'.',{sm_sword:1});
+  passive('sm_twohand','Two-Handed Sword Mastery',5,r=>'Con espada a dos manos, ATQ +'+8*r+' % y alcance +'+3*r+'.',{sm_sword:1});
   passive('sm_recovery','Increase HP Recovery',5,r=>'Recuperas '+r+' % de HP cada 5 s al quedarte quieto.');
-  active('sm_bash','Bash',5,r=>'Golpe de '+(100+30*r)+' % de ATQ con fuerte empuje.',8,2,0,
-    (m,r)=>{hit(m,atk()*(1+.3*r),340);ring(m.x,m.y,42,'#ffe591');if(rank('sm_fatalblow'))cc(m,1,true);},
+  active('sm_bash','Bash',5,r=>'Golpe de '+(100+30*r)+' % de ATQ con fuerte empuje.'+(r>=2?' La onda golpea a los vecinos al 45 %.':' Desde Nv. 2 alcanza a los vecinos.'),8,2,0,
+    (m,r)=>{hit(m,atk()*(1+.3*r),340);const radius=34+7*r;ring(m.x,m.y,radius,'#ffe591');if(r>=2)for(const t of around(m,radius))if(t!==m)hit(t,atk()*(1+.3*r)*.45,150);if(rank('sm_fatalblow'))cc(m,1,true);},
     {sound:'ef_bash'});
   passive('sm_fatalblow','Fatal Blow',1,()=>'Bash también aturde durante 1 s.',{sm_bash:2});
   active('sm_magnum','Magnum Break',5,r=>'Explosión cercana por '+(120+30*r)+' % de ATQ que empuja al grupo.',14,4,0,
@@ -253,8 +253,16 @@ const {
     },{range:175,need:{kn_pierce:1}});
 
   // Archer and Hunter. Falconry also enables free attacks scaling with LUK.
-  active('ac_double','Double Strafe',5,r=>'Dos flechas de '+(100+10*r)+' % de ATQ cada una.',r=>5+r,2.8,0,
-    (m,r)=>{const power=atk()*(1+.1*r);shoot(m,power,0);shoot(m,power,.185,8);});
+  active('ac_double','Double Strafe',5,r=>'Dos flechas de '+(100+10*r)+' % de ATQ cada una. Desde Nv. 2 y 4 atraviesan a uno y dos enemigos más.',r=>5+r,2.8,0,
+    (m,r)=>{const power=atk()*(1+.1*r);shoot(m,power,0);shoot(m,power,.185,8);
+      if(r>=2){
+        const a=Math.atan2(m.y-hero.y,m.x-hero.x),x=Math.cos(a),y=Math.sin(a),near=dist(hero,m);
+        const line=around(hero,hero.stats.range+105).filter(t=>{
+          const dx=t.x-hero.x,dy=t.y-hero.y;
+          return t!==m && dx*x+dy*y>=near && Math.abs(dx*y-dy*x)<t.radius+17;
+        }).sort((a,b)=>dist(a,hero)-dist(b,hero));
+        line.slice(0,Math.floor(r/2)).forEach((t,i)=>shoot(t,power*.72,.25+i*.12));
+      }});
   active('ac_shower','Arrow Shower',5,r=>'Lluvia de flechas de '+(100+20*r)+' % de ATQ con empuje.',15,4,.28,
     (m,r)=>{
       for(let i=0;i<13;i++) {
@@ -303,8 +311,13 @@ const {
 
   // Mage and Wizard.
   passive('mg_srecovery','Increase SP Recovery',5,r=>'SP máximos +'+6*r+' %. Regeneras '+(.45*r).toFixed(2)+' SP/s más.');
-  active('mg_firebolt','Fire Bolt',5,r=>(r+1)+' impactos de fuego de 105 % de MATK.',r=>7+2*r,2.2,r=>.38+.13*r,
-    (m,r)=>barrage([m],r+1,matk()*1.05,'fire'));
+  active('mg_firebolt','Fire Bolt',5,r=>(r+1)+' impactos de fuego de 105 % de MATK. Desde Nv. 2 y 4 salta a uno y dos vecinos.',r=>7+2*r,2.2,r=>.38+.13*r,
+    (m,r)=>{
+      const power=matk()*1.05;
+      barrage([m],r+1,power,'fire');
+      if(r>=2)around(m,110).filter(t=>t!==m).sort((a,b)=>dist(a,m)-dist(b,m))
+        .slice(0,Math.floor(r/2)).forEach((t,i)=>later(.24+.16*i,()=>barrage([t],1,power*.85,'fire')));
+    });
   active('mg_fireball','Fire Ball',5,r=>'Explosión de fuego por '+(125+r*25)+' % de MATK.',14,3,.64,
     (m,r)=>pulse(m,116,matk()*(1.25+.25*r),true,'fire'),{need:{mg_firebolt:2}});
   active('mg_firewall','Fire Wall',5,r=>'Barrera de 4 pulsos de '+(55+r*10)+' % de MATK que empuja a quien la cruce.',17,6,.55,
@@ -506,7 +519,7 @@ const {
       interval:(unit.buffs?.concentration>run.time?.9:1)/(1+agility+(rage?.3:0)+concentration+boost('kn_twohandquicken',.15,.05)),
       hp:1, sp:1+.06*level('mg_srecovery'),
       regen:.45*level('mg_srecovery'), crit:(katar?.02*level('asc_katar'):0)+.01*level('ac_owl')+(sight?.08:0),
-      range:15*level('ac_vulture')+10*reach, def:0
+      range:15*level('ac_vulture')+3*reach, def:0
     };
   }
   function skillGuard(damage) {

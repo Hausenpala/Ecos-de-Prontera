@@ -29,8 +29,7 @@ function startingStats(job) {
   return Object.fromEntries(Object.keys(attributes).map(k=>[k,keys.includes(k)?9:1]));
 }
 function emptyProfile() {
-  const basic = {plus:0,slot:false,card:null};
-  return {soul:0,iron:0,ore:0,zeny:0,storage:{},gear:{training:{...basic},shirt:{...basic}},cards:{},records:{},bestiary:{}};
+  return {soul:0,iron:0,ore:0,zeny:0,storage:{},gear:{},cards:{},records:{},bestiary:{}};
 }
 function statsFor(hero, profile) {
   const job = jobs[hero.job], gear = gearModifiers(profile,hero.job,hero.level);
@@ -39,6 +38,7 @@ function statsFor(hero, profile) {
   for (const key of Object.keys(stats)) stats[key] += gear.stats[key] + (bonus[key] || 0);
   const {str,agi,vit,int,dex,luck} = stats;
   const {weaponType,weaponLevel,attack} = gear;
+  const mastery=(hero.jobLevel||1)-1+(hero.pastJob||0);
   const bow = weaponType==='bow', rod = weaponType==='rod';
   // Suaviza el término cuadrático al especializarse, sin reducir HIT, SP ni velocidad.
   const offense=n=>n<=40?n:40+.68*(n-40);
@@ -56,7 +56,7 @@ function statsFor(hero, profile) {
   // El aprendizaje se completa en Base 15 o al cambiar de oficio.
   const learning = hero.job==='novice' ? Math.max(0,(15-hero.level)/14) : 0;
   const delay = (job.delay+.23*learning) * ({spear:1.13,twoHandSword:1.09,dagger:.87,katar:.95}[weaponType] || 1);
-  const interval = Math.max(.2,delay*(1-(4*agi+dex)/1000)*(bonus.interval ?? 1));
+  const interval = Math.max(.2,delay*(1-(4*agi+dex)/1000)*(bonus.interval ?? 1)/(1+soulBonus(profile,'haste')));
   // El componente de nivel de combate se comprime para BL 99.
   const growth = Math.min(24,(hero.level-1)*.30);
   const hp = Math.floor(((job.hp-12*learning+growth*(job.family==='sword'?5:3.8))*(1+vit/100)+gear.hp)*(bonus.hp ?? 1)*(gear.cards.has('eddga')?.8:1));
@@ -64,12 +64,18 @@ function statsFor(hero, profile) {
   return {
     weaponElement:hero.buffs?.as_enchantpoison>run?.time?'poison':gear.weaponElement,
     armorElement:gear.armorElement,
-    stats,cards:gear.cards,dodge:gear.dodge/100,weaponType,hp,sp,power,powerLow,magic,magicLow,interval,
-    aspd:Math.floor(200-50*interval),hit:1+Math.floor(growth)+dex+(bonus.hit||0),flee:1+Math.floor(growth)+agi+gear.flee+(bonus.flee||0),
-    range:weaponType==='fist' ? 49 : (weaponType==='dagger'?65:job.range)+(weaponType==='spear'?22:0)+(bonus.range||0)-(bow?24*learning:0),
+    stats,cards:gear.cards,weaponType,hp,sp,power,powerLow,magic,magicLow,interval,mastery,
+    dodge:Math.min(.2,(gear.dodge+Math.floor(luck/10))/100),
+    perfectCrit:Math.min(.08,Math.floor(luck/12)/100),
+    strikeBonus:1+soulBonus(profile,'force')+.004*mastery,
+    criticalFactor:1.4*(1+soulBonus(profile,'critical')),ward:soulBonus(profile,'ward'),
+    pickup:63*(1+soulBonus(profile,'reach')),
+    aspd:Math.floor(200-50*interval),hit:1+Math.floor(growth)+Math.floor(mastery/3)+dex+(bonus.hit||0),flee:1+Math.floor(growth)+agi+gear.flee+(bonus.flee||0),
+    range:bow||rod ? job.range+(bonus.range||0)-(bow?24*learning:0) :
+      weaponType==='fist'?40:twoHanded({type:weaponType})?(weaponType==='spear'?82:70)+(bonus.range||0):weaponType==='dagger'?47:55,
     crit:Math.min(.75,((1+gear.crit+Math.floor(luck*.3))/100+(bonus.crit||0))*(weaponType==='katar'?2:1)),
     def:Math.min(75,(gear.def+(bonus.def||0))*(bonus.armor??1)),mdef:gear.mdef,
-    speed:123*(bonus.speed ?? 1), cast:Math.max(.2,1-dex/150),
+    speed:123*(bonus.speed ?? 1)*(1+soulBonus(profile,'stride')), cast:Math.max(.2,1-dex/150),
     regen:(rod?3.4:job.family==='archer'?2.65:2.15)+Math.floor(int/6)*.42+sp/100+(bonus.regen||0),
     recovery:Math.max(1,1+Math.floor(hp/100)+Math.floor(vit/4)-Math.round(2*learning))
   };
@@ -111,12 +117,30 @@ function gainCharacterXP(amount){
 }
 
 const pickups = {
-  potion:{name:'Poción roja',hpPercent:25},
+  potion:{name:'Poción roja',hpPercent:20},
   honey:{name:'Miel',hp:25,sp:16},
   badge:{name:'Medallón de autoridad',duration:20,bonus:'Movimiento +25 %'},
   concentration:{name:'Poción de concentración',duration:30,bonus:'Intervalo de ataque −10 %'}
 };
 const supplies = {
+  largejelly:{name:'Jellopy grande',price:20},
+  shell:{name:'Caparazón endurecido',price:22},
+  antenna:{name:'Antena afilada',price:24},
+  wingDust:{name:'Polvo de mariposa',price:26},
+  webfoot:{name:'Pata palmeada',price:28},
+  hide:{name:'Piel de lobo',price:30},
+  leaf:{name:'Hoja de mapache',price:32},
+  fang:{name:'Diente de muerto',price:34},
+  fungus:{name:'Hongo silvestre',price:36},
+  needle:{name:'Espina de cactus',price:38},
+  tail:{name:'Cola de escorpión',price:40},
+  plume:{name:'Pluma de Peco Peco',price:42},
+  sand:{name:'Arena seca',price:44},
+  wormhide:{name:'Piel de Hode',price:46},
+  orcFang:{name:'Colmillo de orco',price:48},
+  orcMark:{name:'Insignia orca',price:50},
+  hammer:{name:'Martillo kobold',price:52},
+  orcNail:{name:'Garra de orco',price:54},
   iron:   {name:'Hierro',price:30},
   ore:    {name:'Oridecon',price:100},
   jelly:  {name:'Jellopy',price:3},
@@ -136,6 +160,10 @@ function receive(p,key,count) {
 function loadProfile(saved) {
   const fresh = emptyProfile();
   const p = {...fresh,...saved,storage:{...saved.storage},gear:{...fresh.gear,...saved.gear}};
+  if(!Array.isArray(saved.unlocked)){
+    p.unlocked=['novice'];
+    p.selected ||= 'novice';
+  }
   p.bestiary=Object.fromEntries(Object.keys(monsters).filter(id=>saved.bestiary?.[id]===true).map(id=>[id,true]));
   // Liquida el stock anterior al precio de venta de la antigua tienda.
   for (const stock of [p,p.storage]) {
@@ -165,22 +193,26 @@ function manageSupply(p,key,operation,count,inTown) {
   return true;
 }
 
+// El factor de tramo reduce la renta por baja cuando las oleadas crecen.
+const sectorLoot=[1,.9,.79,.7];
+function lootFactor(mob){
+  return sectorLoot[mob.sector??0]*(1+soulBonus(profile,'fortune'));
+}
 function rollLoot(mob,random=Math.random) {
-  const pool = rewards[mob.kind];
-  const earned = {soul:0,iron:0,ore:0,gear:null,card:null,items:[]};
-  const bonus = regions[mob.route||'campo'].loot;
-  if (random()<.15) earned.soul++;
-  if (random()<.016*bonus) earned.iron++;
-  if (random()<.0035*bonus || mob.king) earned.ore++;
+  const pool=rewards[mob.kind],r=dropRates,scale=lootFactor(mob);
+  const earned={soul:0,iron:0,ore:0,gear:null,card:null,items:[]};
+  const bonus=regions[mob.route||'campo'].loot*scale;
+  if(random()<r.soul*sectorLoot[mob.sector??0])earned.soul++;
+  if(random()<r.iron*bonus)earned.iron++;
+  if(random()<r.ore*bonus||mob.stage===4)earned.ore++;
   rollEquipment(mob,earned,random,bonus);
-  if (random()<.0003) {
-    earned.card = mob.kind;
-  }
-  if (random()<.069 || mob.elite || mob.king) earned.items.push(pool.misc);
-  if (mob.huntLeader || random()<.004) earned.items.push('badge');
-  if (mob.huntLeader || random()<.004) earned.items.push('concentration');
-  if (pool.food && random()<.016) earned.items.push(pool.food);
-  earned.zeny = mob.king ? 180*mob.stage : (mob.elite?15:2) + Math.ceil(pool.base/3);
-  if(random()<(mob.elite?.10:.012)||mob.king)earned.items.push('potion');
+  if(random()<r.card*scale)earned.card=mob.kind;
+  if(random()<scale*(mob.elite?.12:r.misc)||mob.king)earned.items.push(pool.misc);
+  if(pool.special && random()<scale*(mob.king?.35:mob.elite?.09:r.special))earned.items.push(pool.special);
+  if(mob.huntLeader||random()<r.boost*scale)earned.items.push('badge');
+  if(mob.huntLeader||random()<r.boost*scale)earned.items.push('concentration');
+  if(pool.food&&random()<(pool.food==='potion'?.016:r.honey*scale))earned.items.push(pool.food);
+  earned.zeny=mob.king?120*mob.stage:(mob.elite?10:1)+Math.ceil(pool.base/5);
+  if(random()<(mob.elite?.10:r.potion)||mob.king)earned.items.push('potion');
   return earned;
 }

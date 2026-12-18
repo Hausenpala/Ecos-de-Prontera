@@ -36,14 +36,14 @@ function expedition() {
     <button class="secondary" data-mode="${id}" aria-pressed="${modeId===id}">${mode.name} · ${mode.seconds/60} min</button>`).join('');
   const region = regions[mapId];
   const milestones = itinerary(mapId).map((id,i)=>`
-    <div><b>${formatTime((i+1)*modes[modeId].seconds/4)}</b>${region.sectors[i].name}<br><strong>${monsters[id].name}</strong></div>`).join('');
+    <div><b>${'Tramo '+(i+1)}</b>${region.sectors[i].name}<br><strong>${monsters[id].name}</strong></div>`).join('');
   const record = profile.records[mapId+'-'+modeId];
   showDialog('expedition',`
     ${heading('Prontera · '+jobs[hero.job].name,'Elige tu aventura')}
     <div class="destinations">${maps}</div>
     <p class="mapAdvice"><b>${region.sectors.map(s=>s.code).join(' → ')}</b><br>${region.advice}</p>
     <div class="actions">${buttons}</div>
-    <p class="record">Derrota a cada jefe para abrir el portal al siguiente tramo. Entra o espera 15 segundos. Busca la ★ violeta para desafiar a ${monsters[region.hunt.leader].name} y su escolta. Es opcional.</p>
+    <p class="record">Tienes ${formatTime(modes[modeId].seconds/4)} por tramo antes de cada jefe. Tras vencerlo, pulsa R o Warp listo cuando quieras viajar. Busca la ★ violeta para desafiar a ${monsters[region.hunt.leader].name} y su escolta. Es opcional.</p>
     <div class="milestones">${milestones}</div>
     <p class="record">${modeId==='rush'?'EXP Base y Job ×2':'EXP Base y Job ×1'}${record?' · Récord de '+record+' bajas':''}</p>
     <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>`,true);
@@ -60,12 +60,12 @@ function guide() {
   showDialog('guide',`
     ${heading('Prontera · Kafra','Antes de salir')}
     <div class="guideBody">${icon('kafra')}<div>
-      <p><b>Tu primera aventura.</b> Elige Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Cruza o espera 15 segundos.</p>
+      <p><b>Tu primera aventura.</b> Elige Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Viaja con R o Warp listo. El tiempo de combate con el jefe no se descuenta del tramo siguiente.</p>
       <p><b>Elige cómo crecer.</b> Cada cinco niveles Base, reparte puntos en Atributos (C). Cada dos niveles de Job eliges entre habilidades al azar. Puedes evolucionar desde Job 15. Job 20 da dos puntos. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con F o su icono si las aprendiste.</p>
       <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
       <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
-      <p><b>De vuelta en Prontera.</b> Elige clases base con almas o vales en Personajes (P). Entrega materiales al gremio (J) para desbloquear evoluciones. Refina tu equipo en la forja (H).</p>
+      <p><b>De vuelta en Prontera.</b> Elige clases base con almas o vales en Personajes (P). Entrega materiales al gremio (J) para desbloquear evoluciones. Refina tu equipo en la forja (H) y fabrica sombreros en la sombrerería (T). Mejora todos tus personajes con almas en Personajes (P).</p>
       <p><b>Opciones (O).</b> Ajusta brillo, minimapa, vibración y sonido. Pulsa N para cambiar de canción.</p>
     </div></div>
     <div class="actions">${action('close','Volver')}${action('guild','Gremio')}${action('expedition','Elegir aventura',true)}</div>`,true);
@@ -100,6 +100,11 @@ function showStats(keep=false) {
     <p class="record">Ataque · ${elements[stats.weaponElement]} &nbsp; | &nbsp; Armadura · ${elementSummary(stats.armorElement)}</p>
     <div class="statsPanes"><section>${rows}</section>
       <div class="statsPreview">${Object.entries(metrics).map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div></div>
+    <details class="bookInfo"><summary>Atributos secundarios</summary>
+      <p>Alcance ${stats.range} · Perfect Dodge ${Math.round(stats.dodge*100)} % · Perfect Crit ${Math.round(stats.perfectCrit*100)} %<br>
+      Daño +${((stats.strikeBonus-1)*100).toFixed(1)} % · Crítico ×${stats.criticalFactor.toFixed(2)} · Resistencia elemental ${Math.round(stats.ward*100)} %</p>
+      <p>Cada nivel ganado de Job añade 0,4 % de daño y cada tres niveles, 1 HIT. Conservas estos bonos al ascender. Perfect Dodge evita golpes físicos y Perfect Crit potencia los críticos del ataque básico.</p>
+    </details>
     <p class="record">${town?'Redistribuye los puntos de creación de este personaje. Se guardan para las próximas aventuras.':'Los puntos de Base solo se usan en esta aventura. Una vez aplicados no se pueden retirar.'}</p>
     <div class="actions">${action('close','Cancelar')}${town?action('defaultStats','Recomendados'):''}${action('saveStats','Aplicar',true)}</div>`,true);
   $('dialog').scrollTop=scroll;
@@ -164,7 +169,7 @@ function album(filter='all'){
     const total=(profile.cards[id]||0)+equipped;
     const place=Object.entries(habitats(id)).filter(([key])=>filter==='all'||key===filter)
       .map(([key,tips])=>regions[key].origin+' · '+tips.join(' · ')).join('<br>');
-    const loot=known?[supplies[reward.misc].name,reward.food&&pickups[reward.food]?.name,
+    const loot=known?[supplies[reward.misc].name,reward.special&&supplies[reward.special].name+' (exclusivo)',reward.food&&pickups[reward.food]?.name,
       ...gearSources(id).map(k=>equipment[k].name),id==='mimic'&&'Materiales extra'].filter(Boolean).join(', '):'???';
     return `<div class="dataRow collectible ${known?'':'missing'}">
       <canvas width="56" height="56" data-monster="${id}" aria-hidden="true"></canvas>
@@ -174,13 +179,13 @@ function album(filter='all'){
       ${known||total?`<small><strong>Carta ×${total}</strong>${equipped?' · '+equipped+' en uso':''} · ${cardEffect(id)}</small>`:''}</span>
     </div>`;
   });
-  const label=albumFrom==='smith'?'Volver a la forja':albumFrom==='pause'?'Volver a pausa':zone==='field'?'Continuar':'Cerrar';
+  const label=albumFrom==='hats'?'Volver al taller':albumFrom==='smith'?'Volver a la forja':albumFrom==='pause'?'Volver a pausa':zone==='field'?'Continuar':'Cerrar';
   showDialog('album',`
     <div class="bookHead"><h1 id="heading">Bestiario</h1><strong>${seen} / ${list.length} vistos</strong>${action('close',label,true)}</div>
     <div class="bookTabs">${tabs}</div>
-    <p class="record">Encuentra a un monstruo para descubrir su botín. Cada especie puede dejar su carta (0,03 %).</p>
+    <p class="record">Encuentra a un monstruo para descubrir su botín. Probabilidad base de carta · 0,01 %. Las invocaciones de los jefes no dan botín ni EXP.</p>
     <details class="bookInfo"><summary>Botín común y recompensas garantizadas</summary>
-      <p>Almas, pociones rojas, potenciadores y minerales. Los jefes dan Oridecon, Elunium, equipo y una poción. Las cacerías dan equipo y ambos potenciadores. El equipo y los minerales son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %).</p>
+      <p>Almas, pociones rojas, potenciadores y minerales. Cada jefe deja una poción. El jefe final garantiza equipo y Oridecon. Las cacerías dan ambos potenciadores y pueden dejar una pieza. La probabilidad por baja disminuye en cada tramo. El equipo y los minerales son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %).</p>
     </details>
     <div class="statGrid album">${entries.join('')}</div>
     <div class="actions">${action('close',label,true)}</div>`,true);
@@ -202,6 +207,22 @@ function finish(won) {
   saveInventory();
   $('toast').hidden = true;
   play(won?'st_job_level_up':'king_poring_die',.27);
+  run.won=won;
+  const bosses=run.bosses.slice(0,run.cleared);
+  const rows=Object.entries(run.tally).sort(([a,n],[b,m])=>Number(bosses.includes(b))-Number(bosses.includes(a))||m-n);
+  const tiles=rows.map(([id,n],i)=>`<div class="${bosses.includes(id)?'bossTile':''}" style="--order:${Math.min(i,12)}">
+    <canvas data-species="${id}" width="80" height="70" aria-hidden="true"></canvas>
+    <strong>×${n}</strong><small>${bosses.includes(id)?'★ ':''}${monsters[id].name}</small></div>`).join('');
+  showDialog('tally',`
+    ${heading(regions[mapId].name+' · '+formatTime(run.time),won?'¡Ruta completada!':'Fin de la aventura')}
+    <div class="results">${run.kills} bajas · ${rows.length} especies · ${run.cleared} / ${run.bosses.length} jefes</div>
+    <div class="huntTally">${tiles||'<p>Sin bajas en esta aventura.</p>'}</div>
+    <div class="actions">${action('summary','Ver resumen',true)}</div>`,true);
+  for(const c of $('dialog').querySelectorAll('[data-species]'))drawPortrait(c.getContext('2d'),c.dataset.species,c.width,c.height);
+}
+function showSummary(){
+  if(dialog!=='tally')return;
+  const won=run.won,record=run.route+'-'+modeId;
   const items = run.loot.gear.map(id=>equipment[id].name).concat(run.loot.cards.map(id=>'Carta de '+monsters[id].name));
   showDialog('end',`
     ${heading(regions[mapId].name+' · '+modes[modeId].name,won?'¡Aventura completada!':'Fin de la aventura')}
@@ -217,12 +238,13 @@ function confirmReset(){
   if(dialog!=='music')return;
   showDialog('reset',`
     ${heading('Opciones','¿Borrar todo el progreso?')}
-    <p>Volverás a Prontera como Novice. Perderás personajes desbloqueados, niveles, objetos, almacén de Kafra, monedas y récords de este navegador.</p>
+    <p>Volverás a Prontera como Warrior con el sello de Knight. Perderás personajes desbloqueados, niveles, objetos, almacén de Kafra, monedas y récords de este navegador.</p>
     <p><b>No podrás deshacerlo.</b> Conservarás los ajustes de sonido y pantalla.</p>
     <p role="alert" id="resetError"></p>
     <div class="actions">${action('close','Cancelar',true)}${action('reset','Sí, borrar progreso')}</div>`);
 }
 function back() {
+  if(dialog==='tally')return showSummary();
   if(dialog==='reset'){
     const paused=$('dialog').dataset.fromPause==='1';
     closeDialog();
@@ -235,6 +257,7 @@ function back() {
   if (dialog==='draw'&&zone==='town') return roster();
   if (dialog==='promotion') { hero.delayPromotion=true; closeDialog(); return progress(); }
   if(dialog==='album'){
+    if(albumFrom==='hats')return hatMenu();
     if(albumFrom==='smith')return smithMenu(smithUid);
     closeDialog();
     if(albumFrom==='pause')pause();
@@ -259,6 +282,7 @@ function onMenuClick(event) {
   if (data.map) { mapId=data.map; return expedition(); }
   if (data.mode) { modeId=data.mode; return expedition(); }
   switch (data.action) {
+    case 'summary':showSummary();break;
     case 'guild': guildMenu();break;
     case 'settings': radio.open();break;
     case 'askReset': confirmReset();break;

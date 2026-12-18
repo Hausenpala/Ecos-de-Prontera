@@ -4,6 +4,7 @@
 const townServices = [
   {name:'Kafra',sprite:'kafra',x:605,y:500,key:'E',open:guide},
   {name:'Herrero',sprite:'smith',x:1027,y:500,key:'H',open:smithMenu,icon:'anvil'},
+  {name:'Sombrerería',sprite:'vendor',x:1082,y:683,key:'T',open:hatMenu,icon:'poringhat'},
   {name:'Gremio',sprite:'knight',clip:'idle7',x:550,y:683,key:'J',open:guildMenu,icon:'skills'},
 ];
 function drawServices() {
@@ -28,6 +29,9 @@ function recordJobPeak(){
   unsavedLoot=true;
 }
 // Las misiones se registran sin aceptarlas antes de salir. Kafra aporta el excedente.
+function materialSources(key){
+  return Object.keys(rewards).filter(k=>rewards[k].misc===key||rewards[k].special===key);
+}
 function questState(p,id) {
   const {job,items}=guildQuests[id],from=jobs[id].from;
   const owned=p.unlocked.includes(id);
@@ -60,8 +64,9 @@ function guildMenu(message=''){
   const lines=ids.map(id=>{
     const q=guildQuests[id],{owned,allowed,from,peak,needs,ready}=questState(profile,id);
     const items=needs.map(({key,n,have})=>{
-      const sources=Object.keys(rewards).filter(k=>rewards[k].misc===key&&!enemyCycles[k]&&k!=='mimic');
-      const origin=sources.map(k=>monsters[k].name).join(' / ')|| (key==='ore'?'Jefes':key==='feather'?'Eclipse, Mimic y cofres':'Enemigos y cofres');
+      const sources=materialSources(key);
+      const origin=key==='ore'?'Jefes finales y otros enemigos':key==='iron'?'Monstruos y cofres':
+        sources.map(k=>monsters[k].name).join(' / ')||'Enemigos y cofres';
       return `<div class="need ${have>=n?'met':''}">${icon(key)} <span>${supplies[key].name} · ${have}/${n}<small>${origin}</small></span></div>`;
     }).join('');
     return `<article class="quest ${owned?'finished':ready?'ready':''}">

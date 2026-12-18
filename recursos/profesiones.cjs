@@ -86,6 +86,32 @@ function paint(layers){
   boxes.push([u,v,w,h,regionsOnly?3:2]);u+=w+2;rowHeight=Math.max(rowHeight,h);
   return [boxes.length-1,left,top];
 }
+if(process.argv.includes('--taller')){
+  const crafts={"poringhat":"포링모자","froghat":"개구리모자","raccoon":"너구리모자","pecoband":"페코페코머리띠","orchelm":"오크족헬름"};
+  const materials={"largejelly":"라지젤로피","shell":"단단한껍질","antenna":"날카로운더듬이","wingDust":"나비날개분","webfoot":"끈적이는물갈퀴","hide":"동물가죽","leaf":"너구리나뭇잎","fang":"망자의이빨","fungus":"버섯","needle":"고슴도치가시","tail":"전갈의꼬리","plume":"페코날개깃털","sand":"마른모래","wormhide":"지렁이가죽","orcFang":"오크의송곳니","orcMark":"오크전사의증표","hammer":"강철망치","orcNail":"오크의손톱"};
+  for(const [id,source] of Object.entries({...crafts,...materials}))icon(id,source);
+  const sourceDir=path.join(root,'sprite','Dorams');
+  const folder=path.join(sourceDir,fs.readdirSync(sourceDir).find(f=>kr.decode(Buffer.from(f,'latin1'))==='남'));
+  const sources=new Map(fs.readdirSync(folder).filter(f=>/\.spr$/i.test(f))
+    .map(f=>[kr.decode(Buffer.from(path.parse(f).name,'latin1')).replace(/^남_/,''),path.join(folder,f)]));
+  const hats={};
+  for(const [id,source] of Object.entries(crafts)){
+    files.set(id,sources.get(source));
+    const data=read(id),seen=new Map();
+    hats[id]=data.map(seq=>seq.map(part=>{
+      if(!part.layers.length)return null;
+      const layers=part.layers.map(l=>({...l,x:l.x-part.x-Math.floor(l.frame.w/2),y:l.y-part.y-Math.floor(l.frame.h/2)}));
+      const key=JSON.stringify(layers.map(l=>[l.frame.frameId,l.x,l.y,l.flip]));
+      if(!seen.has(key))seen.set(key,paint(layers));
+      return seen.get(key);
+    }));
+    for(let dir=0;dir<8;dir++)if(!hats[id][dir]?.[0])throw Error(id+' sin orientación '+dir);
+    console.log(id,data.length,seen.size,hats[id][0][0]);
+  }
+  png('workshop',width,v+rowHeight+1,buf);
+  fs.writeFileSync(path.join(out,'workshop.js'),'const workshopFrames='+JSON.stringify({boxes,hats})+';\n');
+  process.exit(0);
+}
 if(!regionsOnly){
 const hair=read('1_남');
 for(const [id,body,weapon,attack] of [['lord','로드나이트','기사_남_검',80],['sniper','스나이퍼','헌터_남_활',88],['high','하이위저드','위저드_남_롯드',80],

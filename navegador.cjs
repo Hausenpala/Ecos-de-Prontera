@@ -118,7 +118,7 @@ async function check(){
           hero.x=q.x+(q.x<1584?430:-430);hero.y=q.y;follow(1);
           draw();
           hero.x=1584;hero.y=1242;follow(1);
-          run.time=run.duration*(run.sector+1)/4;
+          run.time=run.sectorStart+sectorLength();
           update(.01);draw();updateHUD();
           return [run.route,currentSector().code,run.boss.kind,currentSector().boss];
         })()`);
@@ -128,12 +128,10 @@ async function check(){
         if(n===3&&(id==='geffen'||id==='morroc'))await capture();
         await js(`(()=>{
           damageMob(run.boss,1e6,0,true);
-          if(run.portal){
-            if(run.sector===1)run.time=run.portal.until;
-            else {hero.x=run.portal.x;hero.y=run.portal.y}
-          }
+          if(run.portal)useWarp();
           update(.02);
           for(let i=0;i<20&&dialog==='level';i++)document.querySelector('[data-learn]').click();
+          if(dialog==='tally')showSummary();
           draw();
         })()`);
       }

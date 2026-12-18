@@ -5,17 +5,17 @@ Juego local para una persona en HTML, JavaScript clásico y Canvas 2D. Este es e
 ## Arranque en cinco minutos
 
 1. Desde la carpeta **data**, abrir [Survivors/index.html](index.html) en un navegador moderno con Canvas 2D, Image.decode, Pointer Events, localStorage y audio MP3/WAV. Mantener las rutas relativas. Hacer clic o pulsar una tecla para habilitar el sonido.
-2. En Prontera usar **P** para revisar el personaje y **Enter** para preparar la aventura. Elegir zona, modo e iniciar. Mover con WASD, flechas o arrastre. El ataque es automático. **Esc** pausa en el campo.
+2. Un perfil nuevo tiene Warrior y el sello de Knight. El jugador puede ascender desde Job 15. En Prontera usar **P** para revisar el personaje y **Enter** para preparar la aventura. Elegir zona, modo e iniciar. Mover con WASD, flechas o arrastre. El ataque es automático. Con R viajas al derrotar al minijefe. V abre el bestiario y T la sombrerería en ciudad. **Esc** pausa en el campo.
 3. Para trabajar en el código, usar Node 24 (verificado en 24.24.0). Los comandos del manual se ejecutan desde **data**, un directorio por encima de este README. Para jugar basta el navegador. No hay instalación npm, compilación, backend ni servicio de cuentas.
 4. Ejecutar la verificación de abajo. Para probar cambios que toquen el guardado usar un perfil de navegador de prueba y leer [Datos](docs/DATOS.md#respaldo-y-recuperación) primero. El arranque puede reescribir el perfil.
 
 ```powershell
-node Survivors/tests.cjs
+node Survivors/balance.cjs
 node Survivors/evaluar.cjs
 node Survivors/docs/indice.cjs
 ```
 
-Para reproducir el bloqueo de los lobos en Payon o tocar el dibujo de mapas, ejecutar también `node Survivors/navegador.cjs`. Abre el HTML local en un perfil temporal de Edge o Chrome y prueba las cuatro rutas. Ver [alcance de la prueba](docs/MANTENIMIENTO.md#qué-se-está-probando).
+La suite de simulación y las partidas de prueba quedan a cargo del jugador. Para reproducir el bloqueo de los lobos en Payon o tocar el dibujo de mapas, ejecutar también `node Survivors/navegador.cjs`. Abre el HTML local en un perfil temporal de Edge o Chrome y prueba las cuatro rutas. Ver [alcance de la prueba](docs/MANTENIMIENTO.md#qué-se-está-probando).
 
 ## Dónde buscar
 
@@ -28,7 +28,7 @@ Para reproducir el bloqueo de los lobos en Payon o tocar el dibujo de mapas, eje
 | Añadir contenido, reproducir un fallo, probar y distribuir una versión | [Mantenimiento](docs/MANTENIMIENTO.md) |
 | Entender qué experiencia busca el juego y sus referencias | [Diseño](DISENO.md) |
 | Identificar archivos originales, formatos y material reutilizable | [Recursos](ASSETS.md) · [Visor local](recursos/index.html) |
-| Revisar prioridades, pruebas de juego e historia de las decisiones | [Backlog](BACKLOG.md) · [Análisis histórico](PLAN.md) · [Propuesta original](../propuestas/ECOS_DE_PRONTERA_FINAL.md) |
+| Revisar prioridades, pruebas de juego e historia de las decisiones | [Backlog](BACKLOG.md) · [Análisis histórico](PLAN.md) · [Propuesta original](propuestas/ECOS_DE_PRONTERA_FINAL.md) |
 
 ## Mapa del código
 
