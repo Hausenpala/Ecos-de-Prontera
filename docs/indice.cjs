@@ -1,0 +1,140 @@
+'use strict';
+// Este proceso solo escribe REFERENCIA.md con --actualizar. No se carga en el juego.
+const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm');
+const assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
+const get=code=>vm.runInContext(code,require('../tests.cjs'));
+const entries=Object.entries, keys=Object.keys;
+const html=read('index.html');
+const files=[...html.matchAll(/script defer src="(.+?)"/g)].map(m=>m[1]);
+const src=Object.fromEntries(files.filter(f=>!f.startsWith('assets/') && f!=='playlist.js').map(f=>[f,read(f)]));
+const {jobs,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,guildQuests}=
+  get('({jobs,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,guildQuests})');
+// Extraer el catálogo privado con sus ajustes finales sin exponer otra API en el navegador.
+const skills=src['skills.js'], start=skills.indexOf('const book ='), end=skills.indexOf('function grantSignature(');
+assert(start>=0 && end>start,'Revisar límites del catálogo de habilidades');
+const {book,paths}=get('(()=>{'+skills.slice(start,end)+';return {book,paths}})()');
+const {elements,mobElements,skillElements,enemyElements,pickups}=get('({elements,mobElements,skillElements,enemyElements,pickups})');
+const out=[];
+const write=(...lines)=>out.push(...lines);
+const title=name=>write('','## '+name,'');
+const compact=obj=>entries(obj).map(([k,v])=>k+' '+(typeof v==='object'?JSON.stringify(v):v)).join(', ');
+const row=a=>'| '+a.map(v=>String(v??'—').replaceAll('|','\\|').replace(/\s+/g,' ').trim()||'—').join(' | ')+' |';
+const table=(head,rows)=>write(row(head),row(head.map(()=>'---')),...rows.map(row),'');
+const ref=(s,f,n)=>'['+s+'](../'+f+'#L'+n+')';
+const icon=id=>{
+  const file='assets/'+id+'.png';
+  assert(fs.existsSync(path.join(root,file)),file);
+  return '['+id+'](../'+file+')';
+};
+write('# Índice técnico de Ecos de Prontera','',
+  '[Manual](../README.md) · [Mantenimiento](MANTENIMIENTO.md) · Generado por [indice.cjs](indice.cjs).',
+  '', 'Regenerar con node Survivors/docs/indice.cjs --actualizar desde data. Sin argumento comprueba si hay diferencias. Buscar por identificador si el editor ignora los números de línea.',
+  '',keys(jobs).length+' profesiones, '+keys(book).length+' habilidades definidas, '+keys(monsters).length+' enemigos, '+keys(equipment).length+' modelos y '+keys(supplies).length+' suministros.',
+  '', '[Profesiones](#profesiones) · [Habilidades](#habilidades) · [Regiones](#regiones) · [Enemigos](#enemigos) · [Hechizos enemigos](#hechizos-enemigos) · [Equipo](#equipo) · [Suministros](#suministros) · [Animaciones](#animaciones) · [DOM](#dom) · [Funciones](#funciones)');
+title('Profesiones');
+write('Valores antes de equipo y atributos. El orden de las habilidades sigue paths. Knight con lanza recibe kn_pierce en lugar de la firma predeterminada.','');
+table(['ID','Nombre','Anterior','HP / SP','Rango / intervalo','Firma','Arma inicial de familia'],entries(jobs).map(([id,j])=>{
+  assert(paths[id] && book[signatures[id]],id);
+  return [id,j.name,j.from,j.hp+' / '+j.sp,j.range+' / '+j.delay,signatures[id],starterWeapons[j.family]];
+}));
+title('Habilidades');
+write('El ID enlaza al registro. Costes y tiempos base del rango 1 al máximo, antes de modificadores. Arma, alcance y objetivos se resuelven aparte. Ver [Combate](COMBATE.md).','');
+function ends(v,max){
+  if(typeof v!=='function') return v;
+  if(String(v).includes('hero.')) return String(v);
+  const a=v(1), b=v(max);
+  return a===b?a:[a,b].map(x=>Number(x.toFixed(3))).join(' → ');
+}
+const other=keys(book).filter(id=>!Object.values(paths).flat().includes(id));
+for(const [job,ids] of [...entries(paths),['other',other]]){
+  if(!ids.length)continue;
+  write('### '+(jobs[job]?jobs[job].name+' ('+job+')':'Fuera de paths'),'');
+  table(['ID','Nombre','Uso','Máx.','Elemento fijo','Requiere','SP','Recarga s','Cast s','Icono'],ids.map(id=>{
+    const s=book[id];
+    assert(s,id);
+    const n=skills.split('\n').findIndex(l=>new RegExp("(active|passive)\\(\\s*['\"]"+id+"['\"]").test(l))+1;
+    const type=s.manual?'Manual':s.use?'Auto':'Pasiva';
+    return [n?ref(id,'skills.js',n):id,s.name,type+(signatures[job]===id?' · firma':''),s.max,elements[skillElements[id]],compact(s.need),...[s.cost,s.delay,s.cast].map(v=>ends(v,s.max)),icon(s.icon)];
+  }));
+}
+
+title('Regiones');
+table(['Ruta','Tramo','Mapa','Jefe','Población','Mayor frecuencia','Árboles'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[id,s.name,s.code,s.boss,r.mobs.join(', '),s.featured.join(', '),s.trees.length])));
+write('Cada región conserva su itinerario. La vida de jefes se calcula por etapa en spawn.');
+title('Misiones y comercio');
+table(['Sello','Profesión previa','Job histórico','Entrega','Arma recibida'],entries(guildQuests).map(([id,q])=>[id,jobs[id].from,q.job,compact(q.items),q.weapon]));
+title('Enemigos');
+write('Valores previos a spawn. Tiempos en segundos. Las recompensas son candidatas. La carta usa el ID del enemigo.','');
+table(['ID','Nombre','Propiedad','Nv.','HP','Vel.','ATK','DEF / MDEF','Intervalo / preparación / recuperación','Contacto','Hechizo o ciclo'],entries(monsters).map(([id,m])=>{
+  const b=enemyBook[id], s=fieldSpells[id];
+  return [id,m.name,elements[mobElements[id]],b.level,m.hp??'por etapa',b.speed,b.min+'–'+b.max,b.def+' / '+b.mdef,[b.delay,b.windup,b.recovery].join(' / '),meleeProcs[id],s?compact(s):enemyCycles[id]?.join(' → ')];
+}));
+table(['ID','Base / Job','Material','Recuperación','Equipo','Carta','Efectos'],entries(rewards).map(([id,r])=>{
+  const {text,...effects}=cardTable[id];
+  return [id,r.base+' / '+r.job,r.misc,r.food,gearSources(id).join(', '),text,compact(effects)];
+}));
+title('Hechizos enemigos');
+table(['ID','Nombre','Cast base','Factor','Propiedad'],entries(enemySpells).map(([id,s])=>[id,...s,elements[enemyElements[id]||'neutral']]));
+title('Equipo');
+write('La profesión indicada incluye descendientes. Un guion en esa columna permite cualquier familia. Fuentes por monstruo según gearSources.','');
+table(['Modelo','Nombre','Lugar','CL','Profesión','Propiedades del modelo','Fuente','Icono'],entries(equipment).map(([id,item])=>{
+  const {name,place,min,job,icon:ignored,...stats}=item;
+  const sources=keys(rewards).filter(k=>gearSources(k).includes(id));
+  if(hatRecipes[id]) sources.push('receta');
+  if(Object.values(starterWeapons).includes(id)||id==='shirt') sources.push('inicial');
+  return [id,name,place,min,job,compact(stats),sources.join(', '),icon(gearIcon({id}))];
+}));
+title('Suministros');
+table(['ID e icono','Nombre','Precio de venta','Propiedades'],entries(supplies).map(([id,s])=>{
+  const {name,price,...rest}=s;
+  return [icon(id),name,price,compact(rest)];
+}));
+table(['Recogida inmediata','Nombre','Efecto'],entries(pickups).map(([id,{name,...rest}])=>[icon(id),name,compact(rest)]));
+title('Animaciones');
+write('Grupos de clips por atlas. Los intervalos de fotogramas indican el mínimo y máximo entre orientaciones, el multiplicador indica cuántas variantes existen.','');
+const {atlasFrames,advancedFrames}=get('({atlasFrames,advancedFrames})');
+for(const [f,atlas] of [['frames.js',atlasFrames],['advanced.js',advancedFrames]]){
+  write('### [assets/'+f+'](../assets/'+f+') · '+atlas.boxes.length+' cajas','');
+  table(['ID','Clips y fotogramas'],entries(atlas.clips).map(([id,clips])=>{
+    const groups=new Map();
+    for(const [key,seq] of entries(clips)){
+      const group=key.replace(/[0-7]$/,'');
+      if(!groups.has(group))groups.set(group,[]);
+      groups.get(group).push(seq.length);
+      for(const [index] of seq)assert(atlas.boxes[index],id+' '+key+' caja '+index);
+    }
+    return [id,[...groups].map(([key,counts])=>{
+      const a=Math.min(...counts), b=Math.max(...counts);
+      return key+' ×'+counts.length+' ('+a+(a===b?'':'–'+b)+')';
+    }).join(', ')];
+  }));
+}
+write('Sombreros con anclas · '+keys(atlasFrames.headgear).join(', ')+'.');
+title('DOM');
+write('ID literales en index.html. Las coincidencias de cadenas en JS son pistas, pueden incluir homónimos. Seguir data-* para los paneles dinámicos.','');
+table(['ID','Etiqueta','Coincidencias JS'],[...html.matchAll(/<(\w+)\b[^>]*\bid="([^"]+)"/g)].map(m=>{
+  const id=m[2], refs=[];
+  for(const [f,body] of entries(src)){
+    const rx=new RegExp("['\"]#?"+id+"['\"]");
+    body.split('\n').forEach((s,i)=>{if(rx.test(s)) refs.push(ref(f+':'+(i+1),f,i+1));});
+  }
+  return [ref(id,'index.html',html.slice(0,m.index).split('\n').length),m[1],refs.join(', ')];
+}));
+title('Funciones');
+write('En orden de carga y declaración. Funciones con nombre, constantes y variables de primer nivel, incluidas las constantes de las clausuras de skills y music. Buscar los manejadores anónimos por evento o ID de DOM.','');
+for(const f of [...keys(src),'tests.cjs','evaluar.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/habilidades.cjs']){
+  write('### ['+f+'](../'+f+')','');
+  const list=[];
+  read(f).split('\n').forEach((s,i)=>{
+    const m=s.match(/^\s*(?:async )?function\s+(\w+)\s*\(/) || s.match(/^(?:const|let)\s+(\w+)\s*=/) || (['skills.js','music.js'].includes(f)&&s.match(/^  const\s+(\w+)\s*=/));
+    if(m)list.push(ref(m[1]+' '+(i+1),f,i+1));
+  });
+  write(list.join(' · ')||'Ejecución directa del archivo.','');
+}
+const dest=path.join(__dirname,'REFERENCIA.md');
+const content=out.join('\n').trim()+'\n';
+if(process.argv[2]==='--actualizar') fs.writeFileSync(dest,content);
+else assert(fs.existsSync(dest)&&read('docs/REFERENCIA.md')===content,'Índice desactualizado. Ejecutar con --actualizar.');
+console.log('REFERENCIA.md OK');
