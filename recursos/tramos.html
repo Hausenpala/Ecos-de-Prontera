@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas de rutas · Ecos de Prontera</title>
+<style>
+*{box-sizing:border-box}
+body{background:#eef3fa;color:#1e416c;font:15px/1.5 "Segoe UI",sans-serif;margin:0}
+main{max-width:1380px;margin:auto;padding:16px}
+header,nav,aside{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:700 28px Georgia,serif;margin:0}
+a{color:#2f5d91}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #93b1d2;border-radius:6px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#265993;color:white}
+nav{margin:14px 0}
+#areas{display:flex;gap:8px;flex-wrap:wrap}
+section{background:#fff;padding:10px;border:1px solid #b2c9dd;border-radius:9px}
+canvas{width:100%;max-height:74vh;display:block;object-fit:contain;background:#15253a}
+aside{padding:9px 3px 0}
+</style>
+<script src="../assets/terrain.js"></script>
+<script src="../catalog.js"></script>
+<script src="../terrain.js"></script>
+</head>
+<body>
+<main>
+  <header><h1>Atlas de rutas</h1><a href="../index.html">Abrir Ecos de Prontera</a></header>
+  <nav><select id="regions" aria-label="Región"></select><div id="areas"></div>
+    <label><input type="checkbox" id="collisions"> Ver colisiones</label></nav>
+  <section><canvas id="surface" width="3168" height="2484"></canvas><aside id="detail"></aside></section>
+</main>
+<script>
+const region=document.getElementById('regions'),buttons=document.getElementById('areas');
+const surface=document.getElementById('surface'),collision=document.getElementById('collisions');
+const sources={};
+let selected=0;
+for(const [key,r] of Object.entries(regions))region.add(new Option(r.name,key));
+function show(index){
+  selected=index;
+  const route=regions[region.value],area=route.sectors[index];
+  buttons.replaceChildren();
+  route.sectors.forEach((s,i)=>{
+    const button=document.createElement('button');
+    button.textContent=(i+1)+' · '+s.name;
+    button.setAttribute('aria-pressed',String(i===index));
+    button.onclick=()=>show(i);
+    buttons.append(button);
+  });
+  const g=surface.getContext('2d');
+  if(index===0)g.drawImage(sources[region.value],0,0);
+  else paintSector(surface,sources.terrain,area);
+  if(collision.checked){
+    g.strokeStyle='#ffdf87';g.lineWidth=6;
+    g.strokeRect(183,173,2802,2085);
+    for(const [x,y] of area.trees){
+      g.beginPath();g.arc(x,y,45,0,Math.PI*2);g.stroke();
+    }
+  }
+  const ground=terrainAtlas.grounds[area.code];
+  document.getElementById('detail').innerHTML='<b>'+area.code+' · '+monsters[area.boss].name+'</b><span>'+
+    area.trees.length+' árboles · '+(ground?ground.connected+' % de área conexa en el GAT de origen':'Punto de partida')+'</span>';
+}
+Promise.all(['campo','payon','terrain'].map(name=>{
+  const img=sources[name]=new Image();
+  img.src='../assets/'+name+(name==='terrain'?'.png':'.webp');
+  return img.decode();
+})).then(()=>{
+  region.onchange=()=>show(0);
+  collision.onchange=()=>show(selected);
+  show(0);
+});
+</script>
+</body>
+</html>
