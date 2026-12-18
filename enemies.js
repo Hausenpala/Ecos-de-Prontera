@@ -1,0 +1,558 @@
+'use strict';
+
+function initEnemies() {
+  hero.slow = 0;
+  run.marks = [];
+  run.nextFormation = 33;
+  run.nextCaster = 4;
+  run.formation = 0;
+}
+
+function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*150, forcedKind) {
+  let x,y;
+  for (let attempt=0;attempt<12;attempt++) {
+    x = clamp(hero.x+Math.sin(angle)*radius,158,3010);
+    y = clamp(hero.y+Math.cos(angle)*radius,155,2280);
+    if (Math.hypot(x-hero.x,y-hero.y)>Math.min(260,radius-1)) break;
+    angle += 2.4;
+  }
+  const progress = Math.min(1,run.time/run.duration);
+  const region = regions[mapId], forest = mapId==='payon', king = stage>0;
+  const pool=region.mobs.concat(currentSector().featured);
+  const variety = progress<.07 ? 3 : pool.length;
+  const kind = forcedKind || (king ? run.bosses[stage-1] : pool[Math.floor(Math.random()*variety)]);
+  const info = monsters[kind], stats = enemyBook[kind];
+  const elite = !king && !forcedKind && run.order>12 && run.order%19===0;
+  const roll = !king && !elite && kind!==region.hunt.leader && run.order>7 ? Math.random() : 1;
+  const variant = roll < .08+progress*.08 ? 'sturdy' : roll < .15+progress*.12 ? 'swift' : '';
+  const factor = elite ? 1.42 : variant==='sturdy' ? 1.17 : variant==='swift' ? .87 : .92+Math.random()*.16;
+  // En la segunda mitad resisten más los grupos, sobre todo los de aura violeta.
+  const late=Math.max(0,2*progress-1);
+  const baseHp = king ? [0,410,805,1630,3600][stage] : info.hp + 46*progress**1.34 + 35*late**2;
+  const regionalHp=forest?1.34:1+run.sector*.045;
+  const hp = Math.round(baseHp*regionalHp*(elite ? 2.4+.6*late : variant==='sturdy' ? 1.55+.45*late : 1));
+  const mob = {
+    ...stats,kind,x,y,king,stage,elite,forest,variant,hp,maxHp:hp,
+    face:0,hit:0,step:Math.random()*10,kx:0,ky:0,slowUntil:0,stunUntil:0,
+    speed:stats.speed*(king ? 1 : (1+.13*progress)*(elite ? 1.09 : variant==='swift' ? 1.24 : 1)),
+    scale:info.size*(king ? .83 : .77*factor),radius:king ? 34+stage*6 : info.radius*.77*factor,
+    nextHit:0,procReady:0,attack:null,cast:null,cycle:0,nextSkill:run.time+(king ? 1.4 : 1+Math.random()*3)
+  };
+  run.order++;
+  enemies.push(mob);
+  if (king) {
+    run.boss = mob;
+    notify((stage===4?'Jefe de mapa · ':'Minijefe · ')+info.name,3);
+  }
+  return mob;
+}
+
+// Las formaciones entran como enemigos normales. El anillo deja una salida,
+// la cuña permite esquivar por los lados y las dos filas convergen desde flancos opuestos.
+function enemyFormation() {
+  const progress = Math.min(1,run.time/run.duration);
+  run.nextFormation = run.time + 34-progress*16;
+  if (run.boss || enemies.length>mobLimit()-10) return;
+  const angle = Math.random()*TAU, pattern = run.formation++%3;
+  const count = 6+Math.floor(4*progress);
+  const kind = regions[mapId].mobs[pattern===0 ? 0 : pattern===1 ? 2 : 3];
+  for (let i=0;i<count;i++) {
+    const offset = i-(count-1)/2;
+    const bearing = [angle+offset*TAU/(count+2),angle+offset*.115,angle+offset*.064+(i%2)*Math.PI][pattern];
+    const distance = [345,350+44*Math.abs(offset),423][pattern];
+    const unit = spawn(0,bearing,distance,kind);
+    // Un único líder abre la formación con un ataque evitable. Lunatic sólo muerde.
+    if (i===Math.floor(count/2)) {
+      unit.opening = {poring:'water',spore:'water',poporing:'poison',wolf:'earth',hornet:'pierce'}[kind];
+      unit.nextSkill = run.time+1;
+    }
+  }
+}
+
+function enemyDamage(mob,multiplier=1) {
+  const attack = mob.min+Math.random()*(mob.max-mob.min);
+  const base = mob.king ? (10+3*mob.stage)*attack*2/(mob.min+mob.max) :
+    4.2+.73*Math.sqrt(attack)+2.85*Math.min(1,run.time/run.duration);
+  return Math.round(base*multiplier*(mob.forest?1.14:1)*(mob.elite?1.5:1)*(mob.enraged?1.32:1));
+}
+
+// Los estados se aplican sólo si conectó el golpe. Dormir/aturdir ralentiza
+// en lugar de retirar el control del personaje en medio de la horda.
+function enemyHit(mob,power,magic=false,slow=0,drain=0,element='neutral') {
+  const hp = hero.hp;
+  hurt(enemyDamage(mob,power),mob,magic,false,element);
+  if (hero.hp>=hp) return;
+  if (slow && !hero.stats.cards.has('eddga')) {
+    hero.slow = Math.max(hero.slow,slow);
+    floatText('Lento',hero.x,hero.y-116,'#b2ddff',16);
+  }
+  if (mob.kind==='poison_spore'||mob.kind==='poporing'||mob.kind==='king'&&slow) hero.poison=4;
+  if (drain) {
+    const lost = Math.min(Math.floor(hero.sp),drain);
+    hero.sp -= lost;
+    if (lost) floatText('−'+lost+' SP',hero.x,hero.y-112,'#a1cfff',17);
+  }
+}
+
+// Las habilidades elementales sin casteo coinciden con el fotograma de impacto.
+const meleeProcs = {
+  rocker:'Earth Attack',creamy:'Wind Attack',roda_frog:'Water Attack',
+  smokie:'Lick',yoyo:'Piercing Attack',zombie:'Dark Attack',
+  vocal:'Earth Attack',vagabond_wolf:'Piercing Attack',
+  poring:'Water Attack', fabre:'Earth Attack', hornet:'Piercing Attack',
+  spore:'Sleep Attack', wilow:'Earth Attack', poporing:'Poison Attack',
+  wolf:'Provocation', eclipse:'Lick', poison_spore:'Poison Attack',
+  bigfoot:'Earth Attack', eddga:'Bleeding'
+};
+function meleeImpact(mob) {
+  const proc = meleeProcs[mob.kind];
+  if (!proc || run.time<mob.procReady || Math.random()>(proc==='Sleep Attack' ? .05 : .2)) {
+    enemyHit(mob,1);
+    return;
+  }
+  mob.procReady = run.time+(mob.kind==='eddga'?3:5);
+  floatText(proc,mob.x,mob.y-(mob.king?125:65),'#ffe1a6',16);
+  enemyHit(mob,proc==='Piercing Attack'?1.65:1.3,false,proc==='Sleep Attack'?1.4:0,proc==='Lick'?5:0,enemyElements[proc]);
+}
+
+const enemyCycles = {
+  vocal:['earth','spray','roots'],vagabond_wolf:['charge','pierce','bash'],
+  mastering:['water','porings','spray'],
+  eclipse:['leap','rabbits','lick','crossfire'],
+  angeling:['holy','wall','spray','angels'],
+  king:['arrows','bash','fire','decrease','coins','venom','spray'],
+  poison_spore:['poison','mist','spray'],
+  elder_wilow:['bolt','flame','roots'],
+  bigfoot:['stun','charge','roots'],
+  eddga:['fire','oil','magnum','spray','crossfire']
+};
+const enemySpells = {
+  spray:   ['Onda radial',1.12,1.13],
+  roots:   ['Raíces',1.3,1.07],
+  crossfire:['Fuego cruzado',1.15,1.14],
+  water:   ['Water Attack',1,1.27],
+  porings: ['Follower Summons',2,0],
+  rabbits: ['Follower Summons',2,0],
+  angels:  ['Follower Summons',2,0],
+  leap:    ['Teleportation',.88,1.22],
+  lick:    ['Lick',0,1.05],
+  holy:    ['Holy Attack',1,1.38],
+  heal:    ['Heal',1,0],
+  wall:    ['Safety Wall',1,0],
+  arrows:  ['Double Strafe',1,1.25],
+  bash:    ['Bash',1,1.6],
+  fire:    ['Fire Ball',1,1.35],
+  decrease:['Decrease Agility',1,.82],
+  coins:   ['Mammonite',1,1.72],
+  venom:   ['Envenom',1,1.25],
+  poison:  ['Poison Attack',1,1.12],
+  mist:    ['Poison Mist',1.5,1],
+  bolt:    ['Fire Bolt',2,1.2],
+  flame:   ['Fire Attack',1,1.4],
+  stun:    ['Stun Attack',2,1.44],
+  charge:  ['Endure',.95,1.12],
+  oil:     ['Demonstration',0,1.02],
+  magnum:  ['Magnum Break',0,1.42],
+  ghost:   ['Ghost Attack',1.45,1.1],
+  earth:   ['Earth Attack',1,1.3],
+  pierce:  ['Piercing Attack',1.1,1.38]
+};
+
+// Un mismo contorno se usa para el aviso y la colisión, siempre fijado al
+// inicio del casteo. Ninguna zona sigue al jugador al esquivarla.
+function markGround(mob,key) {
+  const [name,cast,power] = enemySpells[key];
+  const duration = mob.kind==='eddga' && key==='fire' ? 0 : cast*(mob.king?1:fieldSpells[mob.kind]?.cast??1);
+  const x = hero.x, y = hero.y, angle = Math.atan2(y-mob.y,x-mob.x);
+  const zones = [];
+  const mark = {mob,key,name,power,angle,zones,age:-duration,max:duration,linger:.24,arming:0,nextCheck:0};
+  const circle = (cx,cy,r,inner=0) => zones.push({x:cx,y:cy,r,inner});
+  const lane = (cx,cy,a,w,h) => zones.push({x:cx,y:cy,a,w,h});
+  const line = (a,reach,width) => lane(mob.x+Math.cos(a)*reach/2,mob.y+Math.sin(a)*reach/2,a,reach,width);
+  switch (key) {
+    case 'spray': {
+      for(let i=0;i<10;i++) {
+        const a=angle+TAU*i/10;
+        circle(mob.x+Math.cos(a)*45,mob.y+Math.sin(a)*45,15);
+        Object.assign(zones.at(-1),{vx:Math.cos(a)*196,vy:Math.sin(a)*196});
+      }
+      mark.linger=2.6;
+      break;
+    }
+    case 'roots': case 'crossfire': {
+      const a=angle+(key==='roots'?0:Math.PI/4);
+      for(let i=-2;i<=2;i++) {
+        const d=i*117;
+        lane(x-Math.sin(a)*d,y+Math.cos(a)*d,a,630,38);
+        if (key==='crossfire' && !(i%2)) lane(x+Math.cos(a)*d,y+Math.sin(a)*d,a+Math.PI/2,620,38);
+      }
+      break;
+    }
+    case 'leap': case 'charge': case 'bash': case 'pierce': {
+      const reach = dist(hero,mob)+64;
+      line(angle,reach,key==='pierce'?38:68);
+      mark.destination = {x:mob.x+Math.cos(angle)*reach,y:mob.y+Math.sin(angle)*reach};
+      break;
+    }
+    case 'ghost': case 'earth': line(angle,355,45); break;
+    case 'holy': case 'coins': {
+      const a = key==='holy'?0:Math.PI/4;
+      lane(x,y,a,544,58);
+      lane(x,y,a+Math.PI/2,544,58);
+      break;
+    }
+    case 'water': case 'flame': case 'poison': case 'stun': {
+      const count = key==='stun'?5:3;
+      for (let i=0;i<count;i++) line(angle+(i-(count-1)/2)*.49,445,key==='stun'?52:38);
+      break;
+    }
+    case 'arrows':
+      for (const side of [-1,1]) lane(mob.x+Math.cos(angle)*290-side*Math.sin(angle)*22,
+        mob.y+Math.sin(angle)*290+side*Math.cos(angle)*22,angle,580,46);
+      break;
+    case 'mist': case 'venom':
+      circle(x,y,182,79); // El centro de la nube es seguro.
+      mark.linger = 3;
+      break;
+    case 'bolt':
+      for (let i=-1;i<=1;i++) circle(x+Math.cos(angle)*i*104,y+Math.sin(angle)*i*104,55);
+      break;
+    case 'decrease': circle(x,y,74); break;
+    case 'oil':
+      lane(x,y,angle+Math.PI/2,320,54);
+      mark.arming = .68;
+      mark.linger = 3.5;
+      break;
+    case 'magnum':
+      circle(mob.x,mob.y,32);
+      mark.linger = .95;
+      break;
+    case 'fire':
+      for (const offset of [-.45,0,.45]) {
+        const a = angle+offset;
+        circle(mob.x,mob.y,19);
+        Object.assign(zones[zones.length-1],{vx:Math.cos(a)*258,vy:Math.sin(a)*258});
+      }
+      mark.linger = 2.55;
+      break;
+  }
+  mob.cast = mark;
+  run.marks.push(mark);
+}
+
+function releaseSpell(mark) {
+  const {mob,key} = mark;
+  mob.cast = null;
+  monsterVisual(mark);
+  mob.attack = {age:0,duration:.42,melee:false};
+  mob.nextHit = Math.max(mob.nextHit,run.time+.55);
+  if (!mark.max) floatText(mark.name,mob.x,mob.y-119,'#ffdabe',17);
+  if (mark.destination) {
+    ring(mob.x,mob.y,mob.radius+10,'#ffe384');
+    mob.x = clamp(mark.destination.x,158,3010);
+    mob.y = clamp(mark.destination.y,155,2280);
+    if (key==='charge') mob.endureUntil = run.time+2;
+  }
+  if (key==='heal') {
+    const gain = Math.round(mob.maxHp*.08);
+    mob.hp = Math.min(mob.maxHp,mob.hp+gain);
+    ring(mob.x,mob.y,82,'#9bff91');
+    floatText('+'+gain,mob.x,mob.y-110,'#a3ff89');
+  } else if (key==='wall') {
+    mob.wallUntil = run.time+2.5;
+    mob.def = 65;
+  } else if (key==='lick') {
+    if (dist(mob,hero)<mob.radius+59) enemyHit(mob,mark.power,false,0,7);
+  } else if (['porings','rabbits','angels'].includes(key)) {
+    const kind = {porings:'poring',rabbits:'lunatic',angels:'poporing'}[key];
+    for (let i=0;i<5 && enemies.length<mobLimit();i++) spawn(0,mark.angle+i*TAU/5,255,kind);
+  } else if (key==='bolt') {
+    play('ef_firearrow',.14);
+    for (const zone of mark.zones) {
+      effects.push({type:'fire',x:zone.x,y:zone.y,radius:zone.r,life:.36,max:.36});
+    }
+  }
+}
+
+function insideThreat(zone) {
+  const dx = hero.x-zone.x, dy = hero.y-zone.y;
+  if (zone.r) {
+    const d = Math.hypot(dx,dy);
+    return d<=zone.r && d>=zone.inner;
+  }
+  const c = Math.cos(zone.a), s = Math.sin(zone.a);
+  return Math.abs(dx*c+dy*s)<=zone.w/2 && Math.abs(dy*c-dx*s)<=zone.h/2;
+}
+
+function updateMarks(dt) {
+  if (run.time>=run.nextFormation) enemyFormation();
+  if (!run.marks.length) return;
+  run.marks = run.marks.filter(mark=>{
+    const {mob,key,zones} = mark;
+    if (mob.hp<=0 || (!mark.released && mob.cast!==mark)) return false;
+    mark.age += dt;
+    if (mark.age<0) return true;
+    if (!mark.released) {
+      releaseSpell(mark);
+      mark.released = true;
+      if (!zones.length) return false;
+    }
+    if (mark.age>=mark.linger) return false;
+    if (key==='fire'||key==='spray') {
+      for (const z of zones) { z.x += z.vx*dt; z.y += z.vy*dt; }
+    } else if (key==='magnum') {
+      zones[0].r = 32+mark.age*238;
+      zones[0].inner = Math.max(0,zones[0].r-36);
+    }
+    if (mark.age<mark.arming || mark.age<mark.nextCheck) return true;
+    const magic = ['fire','flame','bolt','ghost','holy','oil','decrease','mist'].includes(key);
+    const slow = key==='decrease'?3:key==='stun'||key==='roots'?1.6:0;
+    if (zones.some(insideThreat)) {
+      enemyHit(mob,mark.power,magic,slow,0,enemyElements[key]);
+      mark.nextCheck = ['oil','mist','venom'].includes(key) ? mark.age+1 : Infinity;
+    }
+    // Las zonas de impacto breve no hacen daño si entras después del golpe.
+    if (mark.linger<.5) mark.nextCheck = Infinity;
+    return true;
+  });
+}
+
+// El Willow prepara magia a distancia. Los perseguidores rara vez dejan de correr.
+const fieldSpells = {
+  roda_frog:{id:'water',cast:1.45,chance:.12,range:154,cooldown:8},
+  rocker:{id:'earth',cast:1.25,chance:.16,range:165,cooldown:6},
+  yoyo:{id:'bash',cast:.9,chance:.1,range:140,cooldown:7},
+  mimic:{id:'pierce',cast:.75,chance:.32,range:150,cooldown:4},
+  wilow:{id:'ghost',cast:1.14,chance:.47,range:252,cooldown:6},
+  wolf:{id:'earth',cast:.82,chance:.09,range:108,cooldown:6},
+  hornet:{id:'pierce',cast:.68,chance:.11,range:125,cooldown:6},
+  poporing:{id:'poison',cast:1.18,chance:.2,range:145,cooldown:5}
+};
+function pickEnemySkill(mob,distance) {
+  if (run.time<mob.nextSkill || distance>(mob.king||mob.huntLeader?mob.radius+166:260)) return;
+  if (mob.king||mob.huntLeader) {
+    const list = enemyCycles[mob.kind];
+    let skill;
+    if (mob.kind==='angeling' && !mob.healed && mob.hp<mob.maxHp*.3) {
+      mob.healed = true;
+      skill = 'heal';
+    } else {
+      skill = list[mob.cycle++%list.length];
+      if (skill==='lick' && distance>mob.radius+59) skill = 'leap';
+      if (skill==='magnum' && distance>217) skill = 'fire';
+    }
+    markGround(mob,skill);
+    mob.nextSkill = run.time+(mob.enraged ? 2.25 : 5-mob.stage*.46)+Math.random()*.75;
+    return;
+  }
+  // Un solo lanzador común a la vez. La mayoría se limita al ataque cuerpo a cuerpo.
+  if (run.time<run.nextCaster || distance>260) return;
+  const spell=fieldSpells[mob.kind];
+  if (!mob.opening && (!spell || distance>spell.range)) return;
+  const skill = mob.opening || spell.id;
+  mob.nextSkill = run.time+(spell?.cooldown??5);
+  if (mob.opening || mob.elite || Math.random()<spell.chance) {
+    mob.opening = null;
+    markGround(mob,skill);
+    run.nextCaster = run.time+3.4;
+  }
+}
+
+function moveEnemies(dt) {
+  hero.slow = Math.max(0,hero.slow-dt);
+  const drag = Math.exp(-dt*10);
+  const cells = new Map();
+  for (let i=0;i<enemies.length;i++) {
+    const mob = enemies[i];
+    if (mob.hp<=0) continue;
+    const dx = hero.x-mob.x, dy = hero.y-mob.y;
+    const distance = Math.hypot(dx,dy) || 1;
+    if(mob.hunt&&!mob.hunt.awake){
+      if(distance>255 && mob.hp===mob.maxHp)continue;
+      mob.hunt.awake=true;
+      notify('Cacería · '+monsters[run.quarry.kind].name+' y su escolta',2.5);
+    }
+    if(mob.patrol) {
+      if(distance>440+mapProgress()*170 && run.time<mob.wake && mob.hp===mob.maxHp) {
+        mob.x+=dx/distance*dt*mob.speed*.13;
+        mob.y+=dy/distance*dt*mob.speed*.13;
+        mob.step+=dt*mob.speed*.038;
+        continue;
+      }
+      mob.patrol=false;
+    }
+    const reach = mob.radius+(mob.kind==='king' ? 37 : 15);
+    if (mob.endureUntil>run.time) mob.stunUntil = mob.slowUntil = 0;
+    const stunned = mob.stunUntil>run.time;
+    mob.hit = Math.max(0,mob.hit-dt);
+    if (mob.wallUntil && mob.wallUntil<=run.time) {
+      mob.def = enemyBook[mob.kind].def;
+      mob.wallUntil = 0;
+    }
+    if (stunned) {
+      mob.attack = mob.cast = null;
+    } else if (mob.attack) {
+      const attack = mob.attack;
+      attack.age += dt;
+      if (attack.melee && attack.age>=mob.windup) {
+        attack.melee = false;
+        if (distance<=reach+13) meleeImpact(mob);
+      }
+      if (attack.age>=attack.duration) mob.attack = null;
+    } else if (!mob.cast) {
+      mob.face = direction(dx,dy);
+      if (mob.kind==='eddga' && !mob.enraged && mob.hp<mob.maxHp*.3) {
+        mob.enraged = true;
+        mob.speed *= 1.18;
+        floatText('Power Up',mob.x,mob.y-130,'#ffd08d',21);
+      }
+      pickEnemySkill(mob,distance);
+      if (!mob.cast && distance<=reach && run.time>=mob.nextHit) {
+        mob.attack = {age:0,duration:mob.windup+mob.recovery,melee:true};
+        mob.nextHit = run.time+mob.delay;
+      }
+    }
+    const walking = !stunned && !mob.cast && !mob.attack && distance>reach-5;
+    // El jefe recupera distancia al quedar rezagado. En contacto conserva su velocidad propia.
+    const pursuit = mob.king ? clamp((distance-mob.radius-45)/100,0,1)*100 : 0;
+    const speed = walking ? (mob.speed+pursuit)*(mob.slowUntil>run.time ? .45 : 1) : 0;
+    mob.x += (dx/distance*speed+mob.kx)*dt;
+    mob.y += (dy/distance*speed+mob.ky)*dt;
+    mob.kx *= drag;
+    mob.ky *= drag;
+    mob.step += dt*(walking ? 3+speed*.115 : 0);
+
+    // El diámetro máximo de colisión cabe en una celda de 128 px.
+    const cell=Math.floor(mob.x/128)+32*Math.floor(mob.y/128);
+    for(const offset of [-33,-32,-31,-1,0,1,31,32,33]) {
+      const neighbors=cells.get(cell+offset);
+      if(!neighbors) continue;
+      for(const other of neighbors) {
+        const ax = mob.x-other.x, ay = mob.y-other.y;
+        const gap = mob.radius+other.radius;
+        if (Math.abs(ax)>=gap || Math.abs(ay)>=gap) continue;
+        const apart = Math.hypot(ax,ay) || .01;
+        if (apart>=gap) continue;
+        const push = (gap-apart)*.34/apart;
+        if (!mob.cast) {
+          mob.x += ax*push;
+          mob.y += ay*push;
+        }
+        if (!other.cast) {
+          other.x -= ax*push;
+          other.y -= ay*push;
+        }
+      }
+    }
+    if(!cells.has(cell))cells.set(cell,[]);
+    cells.get(cell).push(mob);
+    mob.x = clamp(mob.x,150,3020);
+    mob.y = clamp(mob.y,148,2288);
+  }
+}
+
+function drawThreats() {
+  for (const mark of run.marks) {
+    if (mark.mob.hp<=0) continue;
+    const {age,key,zones} = mark;
+    const armed = age>=mark.arming;
+    const progress = age<0 ? 1+age/mark.max : armed ? 1 : age/mark.arming;
+    const poison = ['poison','mist','venom'].includes(key);
+    const edge = poison ? '#f5d2ff' : key==='water' ? '#c1fdff' : '#ffedab';
+    const color = poison ? '#b22ddd' : key==='water' ? '#118edd' : '#f53328';
+    ctx.save();
+    if (armed && mark.linger<.5) ctx.globalAlpha = 1-age/mark.linger;
+    for (const z of zones) {
+      if (key==='fire' && !armed) continue;
+      ctx.save();
+      ctx.translate(z.x,z.y);
+      if (!z.r) ctx.rotate(z.a);
+      ctx.beginPath();
+      if (z.r) {
+        ctx.arc(0,0,z.r,0,TAU);
+        if (z.inner) {
+          ctx.moveTo(z.inner,0);
+          ctx.arc(0,0,z.inner,0,TAU,true);
+        }
+      } else {
+        ctx.rect(-z.w/2,-z.h/2,z.w,z.h);
+      }
+      ctx.strokeStyle = '#441126be';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = color+(armed ? 'ae' : '58');
+      ctx.fill();
+      ctx.clip();
+      if (!armed) {
+        ctx.fillStyle = color+'91';
+        if (z.r) ellipse(0,0,z.inner+(z.r-z.inner)*progress,z.inner+(z.r-z.inner)*progress,color+'9f');
+        else ctx.fillRect(-z.w/2,-z.h/2,z.w*progress,z.h);
+      } else if (key==='fire') {
+        spark(0,0,18,'#fff3aa');
+        ellipse(0,0,7,7,'#fff');
+      } else if (key==='oil') {
+        for (let i=0;i<14;i++) spark(-145+22*i,10*Math.sin(i+age*9),12,'#ffdb7c');
+      } else if (!z.r) {
+        ctx.fillStyle = '#fff4bd';
+        ctx.fillRect(-z.w/2,-2,z.w,4);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+}
+
+function drawEnemy(mob) {
+  const {x,y,king,cast,attack,elite,variant} = mob;
+  if (x<view.x-130 || x>view.x+view.w+130 || y<view.y-80 || y>view.y+view.h+200) return;
+  shadow(x,y,mob.radius+4);
+  if (cast && cast.max) {
+    const size = mob.radius+36;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(1,.56);
+    ctx.rotate(elapsed*1.4);
+    if (images.cast) ctx.drawImage(images.cast,-size,-size,size*2,size*2);
+    else ellipse(0,0,size,size,'#ff763f77');
+    ctx.restore();
+  }
+  if (mob.wallUntil>run.time) ellipse(x,y,mob.radius+21,23,'#c937b5ad');
+  if (elite) ellipse(x,y,mob.radius+4,13,'#ffd44f80');
+  if (variant) ellipse(x,y,mob.radius+4,8,variant==='swift' ? '#89ff8785' : '#c578ff94');
+  if (elite || variant) {
+    ctx.save();
+    const hue = elite ? 52 : variant==='swift' ? 129 : 263;
+    ctx.filter = 'hue-rotate('+hue+'deg) saturate(1.7)';
+  }
+  const clip = 'attack'+mob.face;
+  const frames = spriteAtlas(mob.kind).clips[mob.kind][clip];
+  if (attack && frames?.length) {
+    const tick = Math.min(frames.length-1,frames.length*attack.age/attack.duration);
+    sprite(ctx,mob.kind,clip,tick,x,y,mob.scale);
+  } else {
+    const pose=mob.hit?'hit':mob.hunt&&!mob.hunt.awake?'idle':'walk';
+    sprite(ctx,mob.kind,pose+mob.face,mob.step,x,y,mob.scale);
+  }
+  if (elite || variant) ctx.restore();
+  const top = y-(mob.kind==='king' ? 198 : king ? 141 : mob.huntLeader ? 142 : elite ? 96 : 73);
+  if(mob.huntLeader)label('★ '+monsters[mob.kind].name+' · '+elements[mobElements[mob.kind]],x,top-36,16,'#e9bcff');
+  if (elite) spark(x,top,10,'#ffdb48');
+  if (mob.stunUntil>run.time) {
+    for (let i=0;i<3;i++) spark(x+20*Math.cos(i*2.1+elapsed*6),top+6*Math.sin(i*2.1+elapsed*6),6,'#ffed8b');
+  } else if (cast && cast.max) {
+    label(cast.name,x,top-14,16,'#ffedb8');
+    ctx.fillStyle = '#342330';
+    ctx.fillRect(x-45,top-8,90,8);
+    ctx.fillStyle = '#ffb45d';
+    ctx.fillRect(x-43,top-6,86*(1+cast.age/cast.max),4);
+  }
+  if (mob.hp<mob.maxHp && !king) {
+    ctx.fillStyle = '#3d1a29';
+    ctx.fillRect(x-16,y+14,32,5);
+    ctx.fillStyle = '#ff8a87';
+    ctx.fillRect(x-15,y+15,30*mob.hp/mob.maxHp,3);
+  }
+}
