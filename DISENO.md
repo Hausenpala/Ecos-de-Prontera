@@ -1,0 +1,177 @@
+# Ecos de Prontera · Guía de diseño
+
+[Manual de ingeniería](README.md) · [Índice de código y contenido](docs/REFERENCIA.md)
+
+[Iniciar juego](index.html) · [Archivo de recursos](ASSETS.md) · [Evaluación del diseño propuesto](PLAN.md) · [Pruebas y próximos ajustes](BACKLOG.md)
+
+## Qué se intenta conseguir
+
+Una aventura de veinte minutos debe dejar tres decisiones claras. En Prontera eliges un personaje y preparas su equipo. En el campo decides qué habilidades combinar y cuándo gastar SP. Al ver un cofre, evalúas si vale la pena cruzar un grupo o conservar una salida para el próximo jefe. Un buen equipo amplía las posibilidades de la siguiente partida.
+
+Se conservan las identidades de los oficios, el coste creciente de los atributos, la dependencia del arma y los requisitos entre habilidades. Los niveles, los árboles y las oleadas están comprimidos para una sesión individual. Los números siguientes son reglas del prototipo.
+
+## Guía rápida
+
+| Tecla o acción | Uso |
+|---|---|
+| J en Prontera | Misiones del gremio y sellos de ascenso. |
+| P en Prontera | Seleccionar clase base, revisar sellos, comprar usos de las herramientas de Job y ver los premios de la próxima caja. |
+| C | Redistribuir los 48 puntos iniciales de cada clase en la ciudad. En el campo, asignar los que ganas con Base. |
+| K | Consultar el árbol, requisitos y coste de SP. Retomar un cambio de oficio aplazado. |
+| 1, 2, 3 en la elección | Aprender o mejorar una de las opciones ofrecidas. Las habilidades automáticas se pueden encender y apagar desde la barra o desde K. |
+| I o Alt + E | Abrir mochila y equipo. Seleccionar o arrastrar una pieza. En Prontera se puede reservar para cuando cumplas el nivel. |
+| H en Prontera | Poner una pieza en el herrero y revisar el precio y el riesgo. También permite abrir ranuras, gestionar cartas y fabricar sombreros. |
+| WASD, flechas o arrastre | Moverse en ocho direcciones, sin dash. El ataque básico es automático y gratuito. Sigue las flechas doradas del radar hasta los rombos de los cofres. |
+| F o icono con F | Usar Play Dead o Berserk si lo aprendiste. La acción interrumpe el lanzamiento actual. |
+| Esc | Pausa o volver. Desde el árbol, vuelve a la misma oferta si hay una elección pendiente. |
+| O, B, N y M | Opciones de juego y sonido, pausa musical, siguiente pista y silencio general. |
+
+### Opciones y música local
+
+En **O** o en Pausa → Opciones puedes elegir brillo de 60 % a 140 %, minimapa, números de daño y vibración de cámara. Se conservan en este navegador. El brillo afecta al escenario y a los personajes, sin alterar los menús.
+
+La selección automática usa doce canciones del usuario. Se eligieron por ambiente para las zonas actuales. En cada zona, N y el modo aleatorio recorren únicamente su lista. En otro encuentro con un jefe se avanza a la siguiente pista de combate. El modo manual sigue sonando al cruzar de mapa. Para activarlo, desmarca «Música por zona» o busca y elige una canción ajena a esa lista.
+
+| Entorno | Selección |
+|---|---|
+| Plaza de Prontera | 08 Theme of Prontera · 04 I Miss You · 30 One Step Closer |
+| Campos de Prontera | 12 Streamside · 03 Peaceful Forest · 128 Splendide Dreams |
+| Bosque de Payon | 14 Theme of Payon · 20 Ancient Groover · 99 Uncanny Lake |
+| Jefes | 06 Risk Your Life · 22 Backattack!! · 102 Erebos’ Prelude |
+
+El reproductor superior arranca con **08 · Theme of Prontera** al interactuar. Haz clic sobre el título o el engranaje para buscar entre las 174 pistas por título o número, saltar a un punto, activar el orden aleatorio y ajustar los volúmenes por separado. Recuerda la pista y las preferencias en el navegador. Los botones de transporte funcionan sin abrir el menú. Al ocultar la pestaña, la reproducción se suspende. Al añadir MP3 en `Survivors/BGM`, regenerar la lista con `node Survivors/indexar-bgm.cjs` desde data.
+
+Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una vez el perfil anterior `prontera-inventory-v1` y conserva esa copia. Las partidas nuevas usan `prontera-inventory-v2`. Se mantienen las almas, Zeny, materiales, cartas, equipo, clases, sellos, garantía y récords. El antiguo sello Hyper da acceso a Expanded Super Novice. La clave interna sigue siendo `hyper`.
+
+### Niveles y equipo
+
+- **CL 1–100** pertenece a cada familia y se guarda al ganar experiencia, incluso al perder la aventura. Se obtiene por tiempo de combate activo, bajas e hitos. La curva acumulada es `redondear(100 × (CL−1)^1,8)`. El personaje rezagado recibe hasta un 50 % adicional según la diferencia con el más avanzado al salir.
+- **BL 1–99** corresponde a la aventura. Da puntos de atributo. El equipo se prepara en Prontera y se activa por CL y oficio. Al salir queda fijado el CL de acceso para esa partida. Las reservas de un oficio avanzado se activan al evolucionar.
+- **JL 1–20** corresponde al oficio actual. Empieza de nuevo en 1 al evolucionar. La experiencia de Job sobrante se reinicia. Conservas las técnicas elegidas y sus rangos. Al regresar a la ciudad se reinician BL, JL, habilidades y atributos de la salida.
+- Cada pieza equipada pertenece a una sola familia. Retírala en la ciudad con su dueño para transferirla. Si dos familias compartían una pieza en v1, tiene prioridad la seleccionada y la otra recibe equipo básico cuando lo necesita. Consulta el detalle de las reasignaciones en P.
+
+## Invocaciones y economía
+
+La [tabla de Kachua de RO LATAM](https://ro.gnjoyamericas.com/es/news/probability/34) sirve de referencia para combinar un premio fijo con uno aleatorio. La [edición de iRO](https://renewal.playragnarok.com/news/eventdetail.aspx?id=2039&p=1) incluye premios de refinamiento y álbumes de cartas. Aquí se juega con almas obtenidas en el campo. El precio, los porcentajes y la garantía se eligieron para este juego.
+
+Cada caja cuesta **28 almas** en Prontera o se encuentra gratis en un cofre. Siempre entrega **50 Zeny** y un premio. Cada opción dentro de su categoría tiene la misma probabilidad.
+
+| Categoría | Probabilidad normal | Opciones |
+|---|---:|---|
+| Materiales | 47 % | Hierro ×5, trébol ×7, pelusa ×8, pluma ×2, raíz ×6, esporas ×7 o mucosidad ×5 |
+| Refinamiento | 32 % | Phracon ×4, Emveretarcon ×2, Elunium ×1 u Oridecon ×1 |
+| Clase base | 20 % | Un desbloqueo elegible que falte en el perfil |
+| Carta | 1 % | Una de las 25 especies, incluidos Mimic y los ocho jefes |
+
+- Empiezas con Novice. El primer premio de personaje se sortea entre Swordsman, Archer, Mage y Thief. Los sellos de profesiones avanzadas se consiguen en el gremio.
+- Tras cuatro cajas seguidas sin clase base, la quinta garantiza un desbloqueo. Cuentan las gratuitas. Con la colección completa el refinamiento pasa al 52 %. La ventana P muestra la distribución efectiva antes de gastar.
+- Por baja hay tiradas independientes de alma (15 %) y carta de la especie (0,03 %). La media es una carta por unas 3333 bajas, sin garantía por monstruos. El equipo tiene 0,3 % en Prontera y 0,45 % en Payon. Los jefes hacen una tirada de equipo garantizada y entregan Elunium y Oridecon.
+- La mochila no tiene límite de peso ni espacio. Los materiales se apilan por tipo. La forja permite +10 desde CL 1. Las mejoras antiguas se conservan. El 20 % de los fallos en armas rompe la pieza y devuelve la carta. Los demás fallos restan un nivel. El arma inicial se repone sin mejoras. Véanse [refinamiento clásico](https://irowiki.org/classic/Refinement_System) y [peso](https://irowiki.org/wiki/Weight_Limit).
+
+### Objetos en el suelo y curación
+
+La EXP, las almas, el Zeny y el vale se acreditan al derrotar al enemigo. Los materiales, los potenciadores, las pociones, las piezas y las cartas caen al suelo. Tras un rebote de 0,28 s se recogen en un radio de 63 unidades. Permanecen en ese mapa. El radar marca equipo en dorado y cartas en rosa. El cambio automático de mapa y la victoria recuperan todas las cartas, piezas y premios de jefe que faltan. La derrota o retirada conserva solo lo recogido.
+
+La tercera baja y cada jefe de tramo dejan una poción roja. Se usa al recogerla y cura un 25 % de HP más 3 % por rango de Recolector. La miel recupera 25 HP y 16 SP. El [medallón de autoridad](https://ratemyserver.net/index.php?iname=Authoritative+Badge&isearch=Search&page=item_db) aumenta el movimiento un 25 % durante 20 s. La [poción de concentración](https://irowiki.org/wiki/ASPD_Potion) reduce el intervalo de ataque un 10 % durante 30 s. Repetir un potenciador renueva su duración.
+
+## Evolución durante la partida
+
+En **P** puedes conseguir una clase base por 60 almas, mediante caja o con un vale del primer minijefe. Los vales excedentes se canjean por 28 almas al tener todas las bases. Los sellos existentes se conservan.
+
+En **J** el gremio registra automáticamente tu récord de Job por oficio a partir de esta versión. Para conseguir un sello entrega materiales de la mochila y de Kafra. Los sellos usan el mejor Job histórico, 10 o 15 según la misión. Ambas misiones de Thief piden 15. [Tabla de misiones](docs/REFERENCIA.md#misiones-y-comercio). Las búsquedas se adaptaron a los objetos locales tomando como referencia las misiones de [Super Novice](https://ratemyserver.net/quest_db.php?qid=60025&type=60000), [Knight](https://ratemyserver.net/quest_db.php?qid=60010&type=60000), [Hunter](https://ratemyserver.net/quest_db.php?qid=60014&type=60000) y [Wizard](https://ratemyserver.net/quest_db.php?qid=60013&type=60000).
+
+Con el sello y Job 15 puedes aceptar el cambio, aplazarlo o quedarte hasta Job 20. No se piden atributos. Recuperas SP y recibes la habilidad de firma de rango 1 sin gastar puntos ni exigir requisitos adicionales.
+
+| Familia | Firma inicial | Primer cambio | Segundo cambio disponible |
+|---|---|---|---|
+| Novice | Basic Skill | Super Novice · Heal | Expanded Super Novice · Sanctuary |
+| Thief | Double Attack | Assassin · Sonic Blow | Assassin Cross · Soul Breaker |
+| Swordsman | Bash | Knight · Bowling Bash o Pierce con lanza | Lord Knight · Aura Blade |
+| Archer | Double Strafe | Hunter · Falconry Mastery | Sniper · True Sight |
+| Mage | Fire Bolt | Wizard · Jupitel Thunder | High Wizard · Amplify Magic Power |
+
+### Puntos y selección de habilidades
+
+Cada nivel par de Job da un punto. Job 20 es el máximo y entrega dos puntos. Elige entre hasta cuatro opciones, cinco con LUK 15. Las opciones respetan los requisitos de arma, rangos y oficio. Una elección aporta +1, +2 o +3 rangos según el marco gris, azul o dorado, hasta el máximo de la técnica. Si cruzas varios hitos de golpe, las elecciones se resuelven antes del cambio de oficio. El árbol K permite consultar requisitos y alternar las técnicas automáticas. Volver a la oferta conserva las opciones.
+
+- Puedes aprender cualquier cantidad de habilidades compatibles. Las firmas siguen siendo gratuitas.
+- Cada salida empieza con dos usos de **Renovar** para renovar la oferta, una **Exclusión** para sustituir una técnica nueva y quitarla del resto de la partida, y un **Salto** que sacrifica esa elección y recupera 25 % de HP y SP. Si se excluye un requisito se bloquea su rama. Si faltan alternativas, una renovación mantiene las opciones imprescindibles.
+- En Prontera, abre **P → Mejoras permanentes**. Cada herramienta admite dos compras de un uso adicional por 60 y 120 almas. Los usos se comparten entre etapas y se recuperan al iniciar otra salida.
+- Novice se centra en sobrevivir hasta el cambio con Basic Skill (+2 VIT y +4 % de ATQ y MATK por rango) y First Aid. Las cartas pueden conceder técnicas adicionales.
+- [Thief](https://ratemyserver.net/index.php?jid=6&page=skill_db) escala con STR y AGI. En el gremio puedes conseguir un katar para Assassin. [Sonic Blow](https://ratemyserver.net/index.php?page=skill_db&skid=136) da ocho golpes y permite usar daga en esta adaptación. [Assassin Cross](https://ratemyserver.net/index.php?jid=4013&page=skill_db) puede combinar daño físico y mágico o especializarse en katar.
+
+| Línea | Básicas | Avanzadas |
+|---|---|---|
+| Thief | Double Attack, Improve Dodge, Steal, Hiding, Envenom, Detoxify, Recolector, Throw Stone y Rebote | Assassin incorpora Sonic Blow, Katar Mastery, Grimtooth, Enchant Poison, Venom Dust, Venom Knife y Cloaking. Assassin Cross añade Soul Breaker, Enchant Deadly Poison, Meteor Assault y Advanced Katar Mastery. |
+| Novice | Basic Skill y First Aid | Super aprende Play Dead, Increase HP Recovery, Heal, Blessing, Increase AGI, Fire Bolt, Cold Bolt, Increase SP Recovery y Holy Light. Expanded añade Sanctuary, Double Bowling Bash, Meteor Storm Buster, Jack Frost Nova, Fire Ball y Energy Coat. |
+| Swordsman | Bash, Sword Mastery, Magnum Break, Provoke, Endure, Fatal Blow, Two-Handed Sword Mastery, Increase HP Recovery | Bowling Bash, Pierce, Brandish Spear, Auto Counter, Two-Hand Quicken, Spear Mastery, Spear Boomerang |
+| Archer | Double Strafe, Owl's Eye, Arrow Shower, Vulture's Eye, Improve Concentration, Charge Arrow, Arrow Crafting, Phantasmic Arrow | Falconry Mastery, Blitz Beat, Steel Crow, Land Mine, Claymore Trap, Ankle Snare, Freezing Trap |
+| Mage | Fire Bolt, Cold Bolt, Lightning Bolt, Thunderstorm, Fire Ball, Napalm Beat, Increase SP Recovery, Energy Coat | Jupitel Thunder, Lord of Vermilion, Storm Gust, Meteor Storm, Quagmire, Fire Wall, Safety Wall |
+
+### Habilidades de la tercera etapa
+
+- **Lord Knight** gana Aura Blade para sus ataques básicos. Concentration cambia defensa por precisión y ataque. Spiral Pierce requiere Pierce 2 y reparte el daño en cinco golpes. Head Crush causa sangrado y Joint Beat ralentiza. Berserk se usa con F o su icono, dura seis segundos y cuesta 20 % del SP máximo. Aumenta la velocidad de ataque y el ATQ. Durante el efecto se pierde un 2 % de HP máximo por segundo, se bloquean las curaciones y solo se pueden iniciar ataques básicos.
+- **Sniper** recibe True Sight. Falcon Assault requiere Blitz Beat 2 y prioriza jefes y élites. Sharp Shooting atraviesa hasta ocho enemigos y Wind Walk aumenta velocidad y esquiva. Las trampas aprendidas siguen funcionando, con un máximo de cuatro colocadas.
+- **High Wizard** recibe Amplify Magic Power. La carga se consume en el siguiente hechizo ofensivo y se aplica a todo el lanzamiento. Napalm Vulcan requiere Napalm Beat 2. Gravitation Field requiere Quagmire 1. Ganbantein disipa una zona cercana de aceite, veneno o niebla.
+
+**Ruta de relámpago.** Lightning Bolt 2 permite aprender Thunderstorm. Wizard recibe Jupitel Thunder al evolucionar. Con Jupitel Thunder 2 y Thunderstorm 1 se habilita Lord of Vermilion. Conservas todas las técnicas y puedes cambiar su automatización desde K. Las cartas también abren alternativas.
+
+| Carta o combinación | Efecto en la aventura |
+|---|---|
+| Poison Spore | Concede Envenom 1 o mejora en un rango el aprendido, hasta el máximo. |
+| Poporing | Habilita Detoxify contra veneno o lentitud. [Referencia de la carta](https://ragnarokclassic.com/item/4033). |
+| Mastering + Poring o Eclipse + Lunatic | Cada pareja completa da 18 de FLEE. |
+| Eddga | Endure permanente e inmunidad a ralentización a cambio de 20 % de HP. |
+| Mimic | 2 % de obtener materiales adicionales por baja. |
+
+### Cambios de combate y exploración
+
+- Los enemigos tienen velocidad, preparación del golpe y recuperación diferenciadas en `enemyBook`. Por ejemplo, Fabre avanza a 36 unidades/s, Poring a 53, Lunatic a 101 y Hornet a 139 antes de variantes. Los intervalos de ataque toman como referencia los [datos de rAthena pre-renewal](https://github.com/rathena/rathena/blob/master/db/pre-re/mob_db.yml). Los tiempos de anticipación y movimiento se ajustaron para este campo.
+- El Novice empieza con 12 HP base menos, 24 unidades menos de alcance con arco, 0,23 s extra entre ataques antes de modificadores y menor regeneración. La diferencia se reduce hasta desaparecer en Base 15 o al cambiar de oficio. Cada entrega de atributos recupera 5 % de HP. Envenom sube de dos a tres pulsos en rango 3 y gana radio por rango.
+- El reloj del combate separa las flechas de Double Strafe, los Bolt, Blitz Beat, los impactos físicos y la caída de meteoritos. Los menús detienen este reloj y el cambio de zona limpia los impactos pendientes. Storm Gust requiere Cold Bolt 2 y genera una ráfaga por rango, de una a cinco. Reparte entre ellas el daño total de 320–480 % de MATK. Jupitel Thunder distribuye 280–440 % entre tres a siete golpes. Double Strafe reparte 220–300 % de ATQ entre dos flechas.
+- La cámara de campo se alejó ligeramente. El radar cubre 795 unidades desde el personaje. Solo señala enemigos comunes cercanos y mantiene la dirección de los jefes y cofres distantes.
+
+### Atributos, experiencia y daño
+
+- EXP Base acumulada de nivel n igual a `redondear(10 × (n−1)^2,2)`. EXP Job acumulada igual a `redondear(40 × etapa × (n−1)^1,6)`, con factores 1, 1,25 y 1,5. Las bajas conceden EXP de forma automática. El valor por especie se ajusta según el tramo. El primer miniboss otorga 300 EXP Job extra. Rush comprime la curva con EXP doble.
+- Los 98 tramos mantienen la fórmula `3 + piso(n/20)` para n de 1 a 98. Se entregan cinco juntos en Base 5, 10 y así hasta 95. Base 99 paga los tres últimos. Son 490 puntos más los 48 iniciales. Solo suena un aviso al entregar puntos, aunque se crucen varios hitos de una vez. Subir un atributo desde v cuesta `2 + piso((v−1)/10)`. [Referencia de atributos](https://irowiki.org/classic/Stats).
+- Para calcular ATQ y MATK se usa el valor completo del atributo principal hasta 40. Sobre ese umbral se usa `40 + 0,68 × (valor − 40)`. HIT, ASPD, SP y casteo conservan el valor completo.
+- **Daño físico.** El atributo principal P es DEX con arco y STR con las demás armas. S es el otro atributo. El ataque de atributos vale `P + piso(P/10)² + piso(S/5) + piso(LUK/5)`. Se añade la tirada del arma, estabilizada por DEX y refinado. Después se aplican multiplicadores de equipo, habilidades y defensa. El ataque físico puede fallar. El crítico básico ignora DEF y multiplica por 1,4.
+- **Magia.** El golpe básico de vara es físico, corto y débil sin STR. Los hechizos usan MATK entre `INT + piso(INT/7)²` e `INT + piso(INT/5)²`, multiplicado por el foco de la vara `1 + ATK del arma/65` y bonificaciones. El tiempo de casteo se multiplica por `máx(0,2, 1 − DEX/150)`. MDEF reduce la magia.
+- **Ritmo.** El intervalo del oficio y arma se multiplica por `1 − (4 × AGI + DEX)/1000` y modificadores, con mínimo de 0,2 s. AGI también sube FLEE, DEX aumenta HIT, VIT da resistencia, INT mejora SP y recuperación, y LUK ayuda al crítico. [Referencia de ASPD](https://irowiki.org/classic/ASPD).
+
+## Propiedades y cacerías
+
+La [tabla elemental clásica](https://ratemyserver.net/index.php?page=misc_table_attr) se adapta a defensa de nivel 1. Usa fuego contra Tierra, viento contra Agua y sagrado contra los muertos vivientes. Las absorciones pasan a inmunidad. La ficha de cada carta indica si altera el arma o la armadura. El álbum del herrero muestra debilidades y resistencias y el menú C resume las propiedades activas.
+
+Cada tramo tiene una ★ violeta opcional. [Vocal](https://ratemyserver.net/index.php?page=mob_db&mob_id=1088) y cuatro Rockers esperan en Prontera. [Vagabond Wolf](https://ratemyserver.net/index.php?page=mob_db&mob_id=1092) y cuatro Wolves esperan en Payon. Al vencerlos, recoge una pieza de equipo y ambos potenciadores. El jefe del reloj sigue siendo quien abre el portal.
+
+## Mapas y presión
+
+[Atlas de los ocho sectores](recursos/tramos.html) · [Población por tramo](docs/REFERENCIA.md#regiones)
+
+| Región | Jefes en orden |
+| --- | --- |
+| Prontera | Mastering, Eclipse, Angeling, King Poring |
+| Payon | Poison Spore, Elder Willow, Bigfoot, Eddga |
+
+En Clásico los hitos son 5, 10, 15 y 20 minutos. En Rush son 2:30, 5, 7:30 y 10. Cada minijefe abre un portal de la misma región. Acércate o espera 15 segundos de juego. Si se supera el hito siguiente, su jefe espera a que cruces. Derrota a los cuatro para ganar.
+
+Cada tramo reparte patrullas por una cuadrícula de 6 × 5, con espacio libre al entrar. Se suman refuerzos lejanos y oleadas que pueden cortar la trayectoria. El límite de población sube de 135 a 280. Con p igual a la fracción de tiempo transcurrida, la vida común antes de multiplicadores es `HP de especie + 46 × p^1,34 + 35 × t²`, donde `t = máx(0, 2p − 1)`. En Prontera el factor parte en 1 y sube 0,045 por tramo. En Payon es 1,34. Las variantes resistentes multiplican por `1,55 + 0,45 × t` y los élites por `2,4 + 0,6 × t`. Los jefes parten de 410, 805, 1630 y 3600 HP antes de los factores del mapa.
+
+Cada tramo arranca con cuatro cofres repartidos entre una invocación gratis, suministros, un Mimic y uno aleatorio. Se intenta reponer uno cada doceava parte de la duración hasta cinco simultáneos. Los aleatorios tienen 54 % de suministros, 28 % de invocación y 18 % de Mimic. Los suministros recuperan 18 % de HP y 12 SP. El Mimic entrega su tesoro al morir.
+
+Las amenazas combinan ataques cercanos, habilidades rápidas, lanzamientos anunciados y patrones de área. Se busca que el jugador pueda reconocer el peligro y dejarse una ruta de escape. Fichas consultadas de [Elder Willow](https://ratemyserver.net/index.php?m_id=1033&m_name=Elder+Willow&page=mob_skill_analysis), [Eddga](https://ratemyserver.net/index.php?m_id=1115&m_name=Eddga&page=mob_skill_analysis) y [King Poring](https://ratemyserver.net/index.php?m_id=3810&m_name=King+Poring&page=re_mob_skill_analysis).
+
+## Cómo ampliar el contenido
+
+| Para modificar | Dónde empezar | Qué revisar |
+|---|---|---|
+| Clases y sorteos | [catalog.js](catalog.js) y [progression.js](progression.js) | En `jobs` se definen familia, predecesor, alcance, ritmo, HP y SP. `gates` define los requisitos de cada destino y `from` indica el origen. Para el sorteo, mantener la suma de `draws.weights` en 100 y definir cantidades en `drawPools`. |
+| Habilidades | [skills.js](skills.js) | Definir la activa o pasiva, incluirla en `paths`, declarar requisitos en `need` y firmas en `signatures`. Añadir icono y comprobar que exista una secuencia alcanzable desde Job 1. |
+| Monstruos | [catalog.js](catalog.js) y [enemies.js](enemies.js) | Usar la misma clave en `monsters`, `enemyBook`, `rewards`, `cardTable` y el mapa de `regions`. Asociar animaciones y revisar alcance, intervalo, daño y avisos. |
+| Equipo | [catalog.js](catalog.js), [equipment.js](equipment.js) e [inventory.js](inventory.js) | Añadir un modelo en `equipment` con `place`, nivel CL `min`, restricción `job` y atributos. En armas incluir `type`, `weapon` y `attack`. Añadir icono y origen en `extraDrops`. Conservar claves de piezas que existen en guardados. |
+| Economía y daño | [adventure.js](adventure.js), [drops.js](drops.js) y [game.js](game.js) | Costes, estadísticas, mochila, botín, tiradas de daño y ciclo de partida. |
+| Ritmo, mapas y sonido | [world.js](world.js), [enemies.js](enemies.js) [effects.js](effects.js) y [music.js](music.js) | Revisar patrullas, jefes, cofres, transición, pistas y efectos. Al añadir un mapa, actualizar también el itinerario y la carga de recursos. |
+
+Ejecutar `node Survivors/tests.cjs` desde la carpeta de datos con un perfil simulado. Si cambia la cantidad de clases, habilidades o especies, actualizar también las expectativas en [tests.cjs](tests.cjs).
