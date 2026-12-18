@@ -1,0 +1,185 @@
+'use strict';
+
+// Coste clásico y puntos de la expedición. Los 48 puntos de creación se pueden redistribuir en Prontera.
+function statCost(value) { return 2+Math.floor((value-1)/10); }
+function levelPoints(level) { return 3+Math.floor(level/20); }
+// Se pagan cinco tramos juntos. En Base 99 solo quedan los últimos tres.
+function earnedPoints(level) {
+  const paid=level>=limits.base ? limits.base-1 : 5*Math.floor(level/5);
+  let sum=0;
+  for(let i=1;i<=paid;i++)sum+=levelPoints(i);
+  return sum;
+}
+function nextGrant(level) {
+  if(level>=limits.base)return 'Base máxima';
+  const next=Math.min(limits.base,5*(1+Math.floor(level/5)));
+  return 'Base '+next+' · +'+(earnedPoints(next)-earnedPoints(level))+' pts';
+}
+function remainingPoints(powers,level) {
+  let n = 48+earnedPoints(level);
+  for (const k of Object.keys(attributes)) {
+    if (!Number.isInteger(powers[k]) || powers[k]<1 || powers[k]>99) return -1;
+    for (let v=1;v<powers[k];v++) n-=statCost(v);
+  }
+  return n;
+}
+function startingStats(job) {
+  const keys = jobs[job].from && jobs[job].family==='novice' ? ['dex','vit','int'] : {sword:['str','vit','dex'],novice:['dex','agi','vit'],
+    thief:['str','agi','dex'],mage:['int','dex','agi'],archer:['dex','agi','int']}[jobs[job].family];
+  return Object.fromEntries(Object.keys(attributes).map(k=>[k,keys.includes(k)?9:1]));
+}
+function emptyProfile() {
+  const basic = {plus:0,slot:false,card:null};
+  return {soul:0,iron:0,ore:0,zeny:0,storage:{},gear:{training:{...basic},shirt:{...basic}},cards:{},records:{}};
+}
+function statsFor(hero, profile) {
+  const job = jobs[hero.job], gear = gearModifiers(profile,hero.job,hero.level);
+  const bonus = skillBonuses(hero,gear);
+  const stats = {...hero.powers};
+  for (const key of Object.keys(stats)) stats[key] += gear.stats[key] + (bonus[key] || 0);
+  const {str,agi,vit,int,dex,luck} = stats;
+  const {weaponType,weaponLevel,attack} = gear;
+  const bow = weaponType==='bow', rod = weaponType==='rod';
+  // Suaviza el término cuadrático al especializarse, sin reducir HIT, SP ni velocidad.
+  const offense=n=>n<=40?n:40+.68*(n-40);
+  const intellect=offense(int);
+  const main = offense(bow ? dex : str), secondary = bow ? str : dex;
+  const base = main+Math.floor(main/10)**2+Math.floor(secondary/5)+Math.floor(luck/5);
+  // DEX estabiliza el daño de arma. El refinado queda fuera de esa tirada.
+  const weaponMin = Math.min(attack,gear.refineAttack+Math.floor(dex*(.8+.2*weaponLevel)));
+  // Las varas convierten el ATK del arma en un multiplicador de MATK.
+  const focus = (rod ? 1+attack/65 : 1)*(bonus.magic ?? 1);
+  const magicLow = (intellect+Math.floor(intellect/7)**2)*focus;
+  const magic = (intellect+Math.floor(intellect/5)**2)*focus;
+  const power = (base+attack)*(bonus.power ?? 1)*(1+gear.damage/100);
+  const powerLow = (base+weaponMin)*(bonus.power ?? 1)*(1+gear.damage/100);
+  // El aprendizaje se completa en Base 15 o al cambiar de oficio.
+  const learning = hero.job==='novice' ? Math.max(0,(15-hero.level)/14) : 0;
+  const delay = (job.delay+.23*learning) * ({spear:1.13,twoHandSword:1.09,dagger:.87,katar:.95}[weaponType] || 1);
+  const interval = Math.max(.2,delay*(1-(4*agi+dex)/1000)*(bonus.interval ?? 1));
+  // El componente de nivel de combate se comprime para BL 99.
+  const growth = Math.min(24,(hero.level-1)*.30);
+  const hp = Math.floor(((job.hp-12*learning+growth*(job.family==='sword'?5:3.8))*(1+vit/100)+gear.hp)*(bonus.hp ?? 1)*(gear.cards.has('eddga')?.8:1));
+  const sp = gear.sp+Math.floor((job.sp+growth*(rod?2.4:1.55))*(1+int/100)*(bonus.sp ?? 1));
+  return {
+    weaponElement:hero.buffs?.as_enchantpoison>run?.time?'poison':gear.weaponElement,
+    armorElement:gear.armorElement,
+    stats,cards:gear.cards,dodge:gear.dodge/100,weaponType,hp,sp,power,powerLow,magic,magicLow,interval,
+    aspd:Math.floor(200-50*interval),hit:1+Math.floor(growth)+dex+(bonus.hit||0),flee:1+Math.floor(growth)+agi+gear.flee+(bonus.flee||0),
+    range:weaponType==='fist' ? 49 : (weaponType==='dagger'?65:job.range)+(weaponType==='spear'?22:0)+(bonus.range||0)-(bow?24*learning:0),
+    crit:Math.min(.75,((1+gear.crit+Math.floor(luck*.3))/100+(bonus.crit||0))*(weaponType==='katar'?2:1)),
+    def:Math.min(75,(gear.def+(bonus.def||0))*(bonus.armor??1)),mdef:gear.mdef,
+    speed:123*(bonus.speed ?? 1), cast:Math.max(.2,1-dex/150),
+    regen:(rod?3.4:job.family==='archer'?2.65:2.15)+Math.floor(int/6)*.42+sp/100+(bonus.regen||0),
+    recovery:Math.max(1,1+Math.floor(hp/100)+Math.floor(vit/4)-Math.round(2*learning))
+  };
+}
+// Costes incrementales a partir de las curvas acumuladas de la propuesta.
+const baseXP=n=>Math.round(10*(n-1)**2.2);
+const jobXP=(n,stage)=>Math.round(40*[1,1.25,1.5][stage]*(n-1)**1.6);
+const characterXP=n=>Math.round(100*(n-1)**1.8);
+function baseCost(n){return n>=limits.base?Infinity:baseXP(n+1)-baseXP(n)}
+function jobCost(job,n){
+  const stage=lineage(job).length-1;
+  return n>=limits.job?Infinity:jobXP(n+1,stage)-jobXP(n,stage);
+}
+function career(p,job){
+  return p.characters[jobs[job].family];
+}
+function characterLevel(p,job){
+  let n=1;
+  const xp=career(p,job).xp;
+  while(n<limits.character && xp>=characterXP(n+1))n++;
+  return n;
+}
+function careerText(p,job){
+  const n=characterLevel(p,job);
+  return 'CL '+n+' · '+(n===limits.character?'Máx.':(career(p,job).xp-characterXP(n))+' / '+(characterXP(n+1)-characterXP(n))+' EXP');
+}
+function gainCharacterXP(amount){
+  const c=career(profile,hero.job);
+  const before=c.xp;
+  c.xp=Math.min(characterXP(limits.character),before+Math.round(amount*run.catchUp));
+  run.clEarned+=c.xp-before;
+  unsavedLoot=true;
+  const level=characterLevel(profile,hero.job);
+  if(level!==run.clLevel){
+    run.clLevel=level;
+    notify(jobs[profile.selected].name+' · Nivel de personaje '+level);
+    updateCharacter();
+  }
+}
+
+const pickups = {
+  potion:{name:'Poción roja',hpPercent:25},
+  honey:{name:'Miel',hp:25,sp:16},
+  badge:{name:'Medallón de autoridad',duration:20,bonus:'Movimiento +25 %'},
+  concentration:{name:'Poción de concentración',duration:30,bonus:'Intervalo de ataque −10 %'}
+};
+const supplies = {
+  iron:   {name:'Hierro',price:30},
+  ore:    {name:'Oridecon',price:100},
+  jelly:  {name:'Jellopy',price:3},
+  fluff:  {name:'Pelusa',price:6},
+  clover: {name:'Trébol',price:5},
+  feather:{name:'Pluma',price:12},
+  sting:  {name:'Aguijón',price:9},
+  root:   {name:'Raíz de árbol',price:11},
+  spores: {name:'Esporas',price:12},
+  mucus:  {name:'Mucosidad',price:13},
+  claw:   {name:'Garra de lobo',price:22}
+};
+function receive(p,key,count) {
+  p[key]=(p[key]||0)+count;
+  return count;
+}
+function loadProfile(saved) {
+  const fresh = emptyProfile();
+  const p = {...fresh,...saved,storage:{...saved.storage},gear:{...fresh.gear,...saved.gear}};
+  // Liquida el stock anterior al precio de venta de la antigua tienda.
+  for (const stock of [p,p.storage]) {
+    for (const [id,price] of Object.entries({potion:12,apple:5,carrot:7,honey:25})) {
+      if (stock[id]>0) p.zeny+=stock[id]*price;
+      delete stock[id];
+    }
+  }
+  // Los minerales de las partidas antiguas podían superar cualquier límite.
+  if (!saved.storage) {
+    p.iron = p.ore = 0;
+    for (const key of ['iron','ore']) receive(p,key,saved[key] || 0);
+  }
+  return p;
+}
+function manageSupply(p,key,operation,count,inTown) {
+  if (!Object.hasOwn(supplies,key) || !Number.isSafeInteger(count) || count<1) return false;
+  const item = supplies[key];
+  const store = operation==='withdraw' ? p.storage : p;
+  if (!(store[key] >= count)) return false;
+  if (!inTown) return false;
+  else if (operation==='sell') p.zeny += item.price*count;
+  else if (operation==='deposit') p.storage[key] = (p.storage[key]||0)+count;
+  else if (operation!=='withdraw') return false;
+  store[key] -= count;
+  if (operation==='withdraw') return receive(p,key,count)>0;
+  return true;
+}
+
+function rollLoot(mob,random=Math.random) {
+  const pool = rewards[mob.kind];
+  const earned = {soul:0,iron:0,ore:0,gear:null,card:null,items:[]};
+  const bonus = mob.forest ? 1.5 : 1;
+  if (random()<.15) earned.soul++;
+  if (random()<.016*bonus) earned.iron++;
+  if (random()<.0035*bonus || mob.king) earned.ore++;
+  rollEquipment(mob,earned,random);
+  if (random()<.0003) {
+    earned.card = mob.kind;
+  }
+  if (random()<.069 || mob.elite || mob.king) earned.items.push(pool.misc);
+  if (mob.huntLeader || random()<.004) earned.items.push('badge');
+  if (mob.huntLeader || random()<.004) earned.items.push('concentration');
+  if (pool.food && random()<.016) earned.items.push(pool.food);
+  earned.zeny = mob.king ? 180*mob.stage : (mob.elite?15:2) + Math.ceil(pool.base/3);
+  if(random()<(mob.elite?.10:.012)||mob.king)earned.items.push('potion');
+  return earned;
+}
