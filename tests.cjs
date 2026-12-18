@@ -39,17 +39,13 @@ function checks() {
   const prizes=new Set();
   assert.equal(awardDraw(profile,true,()=>.9999).kind,'card');
   assert.equal(profile.soul,2300);
-  for(let i=0;i<65&&possibleJobs(profile).length;i++) {
+  for(const id of baseMissionIds){
     const options=possibleJobs(profile),initial=profile.soul;
-    const table=drawTable(profile);
-    assert.equal(Object.values(table).reduce((a,b)=>a+b),100);
-    const draw=awardDraw(profile,false,()=>.52);
-    if(draw.kind==='job') {
-      assert(options.includes(draw.id));
-      assert.equal(table.job,100);
-      assert(!prizes.has(draw.id));
-      prizes.add(draw.id);
-    }
+    const draw=awardDraw(profile,false,()=>.995);
+    assert.equal(draw.kind,'job');
+    assert(options.includes(draw.id));
+    assert(!prizes.has(draw.id));
+    prizes.add(draw.id);
     assert.equal(profile.soul,initial-draws.price);
   }
   assert.deepEqual([...profile.unlocked].sort(),[...baseJobs,'knight'].sort());
@@ -80,7 +76,7 @@ function checks() {
   assert.notEqual(mixed.loadouts.novice.body,'shirt');
   assert(mixed.unlocked.includes('hyper'));
   assert.deepEqual(initRoster(loadProfile(JSON.parse(JSON.stringify(mixed)))),mixed);
-  assert.equal(mixed.misses,3);
+  assert(!('misses' in mixed));
   assert(!equipGear(mixed,'novice',1,'shirt','body'));
   const p=profile;
   p.gear.gakkung=newGear('gakkung');
@@ -459,7 +455,7 @@ function checks() {
   }
   assert(exists('advanced'));
   console.log('OK · Lord Knight, Sniper, High Wizard, sellos, acciones manuales y amplificación');
-  // Cuenta nueva y coste del canje de vales.
+  // Cuenta nueva, misiones de clase y entregas del gremio.
   start('town');
   profile=initRoster(emptyProfile());
   assert(!possibleJobs(profile).includes('super'));
@@ -467,30 +463,23 @@ function checks() {
   run.time=300;
   const firstMvp=spawn(1,0,55);
   damageMob(firstMvp,1e6,0,true);
-  assert.equal(profile.vouchers,1);
+  assert(!('vouchers' in profile));
   assert.equal(characterLevel(profile,'sword'),2);
   assert.equal(characterLevel(profile,'archer'),1);
   assert.equal(gearLevel(profile,'sword'),1);
   start('town');
   assert.equal(gearLevel(profile,'sword'),2);
-  roster();
-  redeemJob('hyper');
-  assert.equal(profile.vouchers,1);
-  redeemJob('super');
-  assert.equal(profile.vouchers,1);
-  redeemJob('archer');
+  guildMenu();
+  completeQuest('archer');
   assert(!profile.unlocked.includes('archer'));
-  profile.vouchers=draws.voucherCost;
-  redeemJob('archer');
-  assert.equal(profile.vouchers,0);
-  assert(profile.unlocked.includes('archer'));
+  for(const id of ['archer','mage','novice']){
+    profile.baseProgress[id]=baseQuests[id].goal;
+    completeQuest(id);
+    completeQuest(id);
+    assert.equal(profile.unlocked.filter(job=>job===id).length,1);
+    assert(profile.loadouts[id].weapon);
+  }
   assert(!profile.unlocked.includes('super'));
-  profile.soul=draws.basePrice;
-  redeemJob('mage','souls');
-  assert.equal(profile.soul,0);
-  assert(profile.unlocked.includes('mage'));
-  profile.soul=draws.basePrice;
-  redeemJob('novice','souls');
   profile.selected='novice';
   guildMenu();
   completeQuest('super');
@@ -557,6 +546,10 @@ function checks() {
   start('town');
   profile.soul=200;
   roster();
+  buyTalent('reroll');
+  assert.equal(profile.soul,200);
+  kafraMenu();
+  upgradesMenu();
   buyTalent('reroll');buyTalent('reroll');buyTalent('reroll');buyTalent('banish');
   assert.equal(profile.soul,20);
   profile=initRoster(loadProfile(JSON.parse(JSON.stringify(profile))));
@@ -749,7 +742,7 @@ function checks() {
   console.log('OK · bloques de Base, elecciones y exclusiones, mejoras, botín en suelo, pociones y recuperación');
   assert.equal(playlist.length,new Set(playlist.map(t=>t.file)).size);
   assert(playlist.some(t=>t.file==='08.mp3'&&t.title==='Theme of Prontera'));
-  console.log('OK · v2, vales de oficio, CL 100, Base 99, Job 20 y lista musical');
+  console.log('OK · v2, misiones de clase, CL 100, Base 99, Job 20 y lista musical');
   console.log('OK · impactos por rango, intervalos, baja única, cambio de mapa y linajes');
   console.log('OK · progreso, mochila, herrero, 5 líneas, '+Object.keys(monsters).length+' monstruos, '+Object.keys(regions).length+' mapas y 2 modos');
 }

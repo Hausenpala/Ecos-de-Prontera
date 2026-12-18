@@ -125,13 +125,25 @@ function lineage(job) {
   return chain;
 }
 const limits = {base:99,job:20,character:100};
-const draws = {basePrice:240,voucherCost:3,price:65,guarantee:7,zeny:40,
-  weights:{material:54,refine:35.7,job:10,card:.3},field:{material:74,refine:24.95,job:1,card:.05}};
+const draws = {price:65,zeny:40,
+  weights:{material:60,refine:39.2,job:.5,card:.3},field:{material:74,refine:25.85,job:.1,card:.05}};
 const dropRates={soul:.055,iron:.006,ore:.001,phracon:.003,emveretarcon:.0015,elunium:.001,
   gear:.0009,card:.0001,misc:.026,special:.022,boost:.0015,honey:.008,potion:.012};
 const drawPools = {
   material:[['iron',2],['clover',2],['fluff',2],['feather',1],['root',2],['spores',2],['mucus',2]],
   refine:[['phracon',2],['emveretarcon',1],['elunium',1],['ore',1]]
+};
+
+// Las bajas suman entre aventuras. Las victorias se registran solo al finalizar la ruta.
+const baseQuests={
+  archer:{title:'Blancos en vuelo',goal:120,objective:'Derrota a Hornet o Creamy en los Campos de Prontera.',
+    matches:({route,mob})=>route==='campo'&&(mob?.kind==='hornet'||mob?.kind==='creamy')},
+  thief:{title:'Tras la pista',goal:3,objective:'Derrota a los líderes de las cacerías ★ en cualquier región.',
+    matches:({mob})=>mob?.huntLeader},
+  mage:{title:'El bosque encantado',goal:300,objective:'Derrota enemigos en el Bosque de Payon.',
+    matches:({route,mob})=>route==='payon'&&!!mob},
+  novice:{title:'Vuelta al origen',goal:1,objective:'Completa los cuatro tramos de los Campos de Prontera en una aventura.',
+    matches:({route,won})=>route==='campo'&&won}
 };
 
 // Pruebas del gremio. El oficio anterior se obtiene de jobs[id].from.

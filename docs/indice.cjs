@@ -9,8 +9,8 @@ const entries=Object.entries, keys=Object.keys;
 const html=read('index.html');
 const files=[...html.matchAll(/script defer src="(.+?)"/g)].map(m=>m[1]);
 const src=Object.fromEntries(files.filter(f=>!f.startsWith('assets/') && f!=='playlist.js').map(f=>[f,read(f)]));
-const {jobs,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,guildQuests}=
-  get('({jobs,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,guildQuests})');
+const {jobs,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,baseQuests,guildQuests}=
+  get('({jobs,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,baseQuests,guildQuests})');
 // Extraer el catálogo privado con sus ajustes finales sin exponer otra API en el navegador.
 const skills=src['skills.js'], start=skills.indexOf('const book ='), end=skills.indexOf('function grantSignature(');
 assert(start>=0 && end>start,'Revisar límites del catálogo de habilidades');
@@ -66,6 +66,8 @@ table(['Ruta','Dificultad','HP inicial','HP extra por tramo','Daño','Densidad',
 table(['Ruta','Tramo','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[id,s.name,s.code,s.boss,r.mobs.join(', '),s.featured.join(', '),s.trees.length])));
 write('Cada región conserva su itinerario. La vida de jefes se calcula por etapa en spawn.');
 title('Misiones y comercio');
+write('Warrior empieza con el sello de Knight. Las misiones de clase se acumulan sin inscripción. Las de ascenso requieren el Job previo y los materiales indicados.','');
+table(['Clase base','Misión','Objetivo','Cantidad'],entries(baseQuests).map(([id,q])=>[id,q.title,q.objective,q.goal]));
 table(['Sello','Profesión previa','Job histórico','Entrega','Arma recibida'],entries(guildQuests).map(([id,q])=>[id,jobs[id].from,q.job,compact(q.items),q.weapon]));
 table(['Sombrerería','Ingredientes en mochila'],entries(hatRecipes).map(([id,cost])=>[equipment[id].name,compact(cost)]));
 const {soulStats,dropRates,sectorLoot}=get('({soulStats,dropRates,sectorLoot})');

@@ -69,12 +69,11 @@
 .need img {width:28px}
 .quest button.secondary,.sale button.secondary {padding:7px;font-size:13px;min-height:34px}
 .quest button {margin-top:auto}
-#dialog .vouchers button:disabled,.sale button:disabled,.quest button:disabled {opacity:.58;cursor:default;filter:grayscale(1)}
+.sale button:disabled,.quest button:disabled {opacity:.58;cursor:default;filter:grayscale(1)}
 .sale {display:grid;grid-template-columns:40px 1fr 135px 125px;align-items:center;text-align:left;gap:10px;border-bottom:1px solid #bfd1e4;padding:14px 0;color:#325996}
 .sale img {width:38px}
 @media(max-width:880px){
   .questGrid {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .town #shortcuts {display:grid;grid-template-columns:repeat(3,max-content)}
 }
 @media(max-width:610px){
   .sale {grid-template-columns:1fr 1fr;text-align:center}

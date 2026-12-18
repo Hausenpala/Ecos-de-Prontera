@@ -12,17 +12,16 @@ const radio=(()=>{
   const scoreIds=Object.fromEntries(Object.entries(scores).map(([id,[,nums]])=>[id,nums.map(n=>
     playlist.findIndex(t=>t.file===String(n).padStart(2,'0')+'.mp3')).filter(i=>i>=0)]));
   const all=playlist.map((_,i)=>i);
-  let sceneId='town',auto=saved.auto!==false,brightness=Number.isFinite(saved.brightness)?Math.min(140,Math.max(60,saved.brightness)):100;
+  // La clave anterior «auto» se guardaba incluso sin haber elegido música por zona.
+  let sceneId='town',auto=saved.musicByArea===true,brightness=Number.isFinite(saved.brightness)?Math.min(140,Math.max(60,saved.brightness)):100;
   let map=saved.map!==false,numbers=saved.numbers!==false,shake=saved.shake!==false;
-  let index=Math.max(0,playlist.findIndex(t=>t.file===(saved.file||'08.mp3')));
-  if(auto&&scoreIds.town.length)index=scoreIds.town[0];
-  let volume=Number.isFinite(saved.volume)?Math.max(0,Math.min(1,saved.volume)):.32;
+  let index=Math.max(0,playlist.findIndex(t=>t.file==='08.mp3'));
+  let volume=.16;
   let fx=Number.isFinite(saved.fx)?Math.max(0,Math.min(1,saved.fx)):1;
-  if(saved.paused===undefined){try{saved.paused=localStorage.getItem('prontera-music-off')==='1';}catch{}}
-  let shuffle=!!saved.shuffle,paused=!!saved.paused,player,started=false,playing=false,lastSecond=-1;
+  let shuffle=!!saved.shuffle,paused=false,player,started=true,playing=false,lastSecond=-1;
   const history=[],failed=new Set(),lastTrack={};
   function persist(){
-    try {localStorage.setItem('prontera-player',JSON.stringify({file:playlist[index]?.file,volume,fx,paused,shuffle,auto,map,numbers,shake,brightness}));}catch{}
+    try {localStorage.setItem('prontera-player',JSON.stringify({fx,shuffle,musicByArea:auto,map,numbers,shake,brightness}));}catch{}
   }
   function resizeTitle(){
     const song=$('song');
@@ -71,7 +70,7 @@ const radio=(()=>{
       player.pause();
     }else if(player.paused){
       player.play().catch(err=>{
-        if(err.name==='NotAllowedError')started=false;
+        if(err.name==='NotAllowedError'&&player.paused)started=false;
       });
     }
     paint();
@@ -120,7 +119,7 @@ const radio=(()=>{
     if(!player)return;
     if(muted) {paused=false;started=true;toggleSound();}
     else {paused=started&&!paused;started=true;}
-    persist();sync();
+    sync();
   }
   function mount(){
     display();
@@ -142,11 +141,12 @@ const radio=(()=>{
     $('nextSong').onclick=()=>step(1);
     $('playSong').onclick=toggle;
     const wake=event=>{
-      if(started || event.target.closest?.('#playSong,#prevSong,#nextSong') || ['KeyB','KeyN'].includes(event.code))return;
+      if((started&&!player.paused) || paused || muted || event.target.closest?.('#playSong,#prevSong,#nextSong,#radioPlay') || ['KeyB','KeyN'].includes(event.code))return;
       started=true;sync();
     };
     window.addEventListener('resize',resizeTitle);
     window.addEventListener('pointerdown',wake);
+    window.addEventListener('pointerup',wake);
     window.addEventListener('keydown',wake);
     document.addEventListener('visibilitychange',sync);
     sync();
@@ -165,11 +165,11 @@ const radio=(()=>{
           <label><input type="checkbox" id="shake" ${shake?'checked':''}> Vibración de cámara</label>
         </div>
       </section>
-      <div class="musicMode"><label><input id="byArea" type="checkbox"> Música por zona</label><b id="areaMusic"></b></div>
+      <div class="musicMode"><label><input id="byArea" type="checkbox"> Cambiar música según la zona</label><b id="areaMusic"></b></div>
       <div class="radioDisplay"><b id="radioTitle"></b><span id="radioTime"></span>
       <input id="seekSong" type="range" min="0" max="1000" aria-label="Posición de la canción"></div>
       <div class="radioButtons"><button id="radioPrev" aria-label="Anterior">◀◀</button><button id="radioPlay"></button><button id="radioNext" aria-label="Siguiente canción">▶▶</button><button id="radioShuffle"></button></div>
-      <div class="mix"><label>Música <input id="musicVolume" type="range" min="0" max="100" value="${Math.round(volume*100)}"></label>
+      <div class="mix"><label title="Al abrir el juego, la música vuelve al 16 %">Música <input id="musicVolume" type="range" min="0" max="100" value="${Math.round(volume*100)}"></label>
       <label>Efectos <input id="fxVolume" type="range" min="0" max="100" value="${Math.round(fx*100)}"></label>
       <button id="radioMute"></button></div>
       <input type="search" id="searchSong" placeholder="Buscar en las ${playlist.length} pistas por título o número" aria-label="Buscar canción">
@@ -209,7 +209,7 @@ const radio=(()=>{
       paint();
     };
     $('searchSong').oninput=filter;
-    $('musicVolume').oninput=e=>{volume=e.target.value/100;player.volume=volume;persist()};
+    $('musicVolume').oninput=e=>{volume=e.target.value/100;player.volume=volume};
     $('fxVolume').oninput=e=>{fx=e.target.value/100;persist()};
     $('fxVolume').onchange=()=>play('poring_attack');
     $('seekSong').oninput=e=>{if(player.duration)player.currentTime=e.target.value*player.duration/1000};

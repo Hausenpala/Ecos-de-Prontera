@@ -232,16 +232,19 @@ kbd { font:600 12px/1.25 "Segoe UI",sans-serif; padding:2px 5px; border:1px soli
 #xp { background:linear-gradient(#c4ffe2,#55ca81 49%,#2c9b6b 50%,#35a873) }
 #sp { background:linear-gradient(#c5eaff,#53abff 48%,#317add 50%,#58a3ed) }
 #jobXp { background:linear-gradient(#f2d2ff,#b790f5 48%,#825fca 50%,#9d7de7) }
-#shortcuts, #loot {
-  position:absolute; display:flex; gap:6px; left:var(--inset); top:calc(var(--inset) + 131px);
+#shortcuts, #loot { position:absolute; display:flex; gap:6px }
+#shortcuts {
+  left:50%; transform:translateX(-50%); width:max-content; max-width:96vw;
+  justify-content:center; flex-wrap:wrap; pointer-events:none;
 }
+#shortcuts button { pointer-events:auto }
 #shortcuts button, #loot {
   display:flex; align-items:center; gap:6px; font-weight:650; font-size:13px; padding:4px 10px;
   background:linear-gradient(#fcfdff,#d7e6f6); border:1px solid #455c80; border-radius:8px;
   box-shadow:inset 0 0 0 1px #fff,0 2px 5px #18233b59;
 }
 #shortcuts img, #loot img, .materials img { width:24px; height:24px; image-rendering:pixelated }
-#loot { top:auto; bottom:var(--inset); pointer-events:none; padding:6px 11px }
+#loot { left:var(--inset); bottom:var(--inset); pointer-events:none; padding:6px 11px }
 #loot b + img { margin-left:7px }
 #dialog .destinations, .statGrid {
   display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:15px;
@@ -291,12 +294,11 @@ kbd { font:600 12px/1.25 "Segoe UI",sans-serif; padding:2px 5px; border:1px soli
 .attributes .choice kbd { justify-self:center; grid-row:2; grid-column:1 }
 .attributes .choice span { grid-row:1/3; grid-column:2 }
 @media(max-width:960px) {
-  #shortcuts { top:calc(var(--inset) + 105px) }
   #shortcuts button { padding:3px 6px; gap:3px }
   #shortcuts img { width:19px; height:19px }
 }
 @media(max-width:730px) {
-  #shortcuts { top:calc(var(--inset) + 93px); flex-direction:column; gap:3px }
+  #shortcuts { gap:4px }
   #shortcuts button { font-size:11px; padding:4px }
   #location { top:133px; transform:translateX(-50%) scale(.62) }
   #clock { top:112px; transform:translateX(-50%) scale(.75) }
@@ -317,9 +319,6 @@ kbd { font:600 12px/1.25 "Segoe UI",sans-serif; padding:2px 5px; border:1px soli
   #loot { padding:3px 7px; gap:4px; font-size:11px }
   #loot img { width:18px; height:18px }
   #skills { bottom:49px }
-}
-@media(max-width:380px), (max-height:560px) {
-  #shortcuts { top:calc(var(--inset) + 85px) }
 }
 @media(max-height:560px) {
   #clock, #location { top:8px }
@@ -386,9 +385,14 @@ kbd { font:600 12px/1.25 "Segoe UI",sans-serif; padding:2px 5px; border:1px soli
   #shortcuts button { font-size:12px; padding-inline:5px }
 }
 
-#rosterButton { color:#204978; text-shadow:none; padding:7px 14px; min-height:38px; font-size:15px; box-shadow:var(--shadow) }
-#rosterButton span { padding-left:11px; border-left:1px solid #98b4d6; color:#4c6180; font-size:14px }
-#rosterButton img { width:24px }
+.townActions { display:flex; align-items:center; gap:8px }
+.townActions button { color:#204978; text-shadow:none; padding:7px 14px; min-height:38px; font-size:15px; box-shadow:var(--shadow) }
+#kafraButton span { padding-left:11px; border-left:1px solid #98b4d6; color:#4c6180; font-size:14px }
+.townActions img { width:24px }
+@media(max-width:430px) {
+  .townActions button { padding:5px 8px; gap:5px; font-size:13px }
+  #kafraButton span { padding-left:5px; font-size:12px }
+}
 #statsButton { position:relative }
 #statPoints { position:absolute; top:-8px; right:-5px; min-width:19px; padding:2px 4px; font-size:11px; background:#ffd968; color:#623e13; border:1px solid #a56d1e; border-radius:10px }
 .summonLine, .summonLine div { display:flex; align-items:center; justify-content:center; gap:12px }

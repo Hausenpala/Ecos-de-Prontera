@@ -2,7 +2,7 @@
 
 // La posición representa los pies del NPC, igual que la del protagonista.
 const townServices = [
-  {name:'Kafra',sprite:'kafra',x:605,y:500,key:'E',open:guide},
+  {name:'Kafra',sprite:'kafra',x:605,y:500,key:'E',open:kafraMenu},
   {name:'Herrero',sprite:'smith',x:1027,y:500,key:'H',open:smithMenu,icon:'anvil'},
   {name:'Sombrerería',sprite:'vendor',x:1082,y:683,key:'T',open:hatMenu,icon:'poringhat'},
   {name:'Gremio',sprite:'knight',clip:'idle7',x:550,y:683,key:'J',open:guildMenu,icon:'skills'},
@@ -32,16 +32,29 @@ function recordJobPeak(){
 function materialSources(key){
   return Object.keys(rewards).filter(k=>rewards[k].misc===key||rewards[k].special===key);
 }
+const baseMissionIds=Object.keys(baseQuests);
+const missionIds=[...baseMissionIds,...Object.keys(guildQuests)];
+function creditBaseQuests(p,event){
+  if(event.mob?.summoned)return;
+  for(const id of baseMissionIds){
+    const q=baseQuests[id];
+    if(p.baseProgress[id]<q.goal&&!p.unlocked.includes(id)&&q.matches(event))p.baseProgress[id]++;
+  }
+}
 function questState(p,id) {
-  const {job,items}=guildQuests[id],from=jobs[id].from;
   const owned=p.unlocked.includes(id);
+  if(Object.hasOwn(baseQuests,id)){
+    const count=p.baseProgress[id],goal=baseQuests[id].goal;
+    return {owned,count,goal,ready:!owned&&count>=goal,needs:[]};
+  }
+  const {job,items}=guildQuests[id],from=jobs[id].from;
   const allowed=p.unlocked.includes(from);
   const peak=Math.max(allowed?1:0,p.jobPeak[from]||0);
   const needs=Object.entries(items).map(([key,n])=>({key,n,have:(p[key]||0)+(p.storage[key]||0)}));
   return {owned,allowed,from,peak,needs,ready:!owned&&allowed&&peak>=job&&needs.every(t=>t.have>=t.n)};
 }
 function completeQuest(id) {
-  if(zone!=='town'||dialog!=='guild'||!Object.hasOwn(guildQuests,id))return;
+  if(zone!=='town'||dialog!=='guild'||!missionIds.includes(id))return;
   const state=questState(profile,id);
   if(!state.ready)return;
   for(const {key,n} of state.needs){
@@ -51,22 +64,33 @@ function completeQuest(id) {
   }
   profile.unlocked.push(id);
   ensureEquipment(profile);
-  const weapon=guildQuests[id].weapon;
+  const weapon=guildQuests[id]?.weapon;
   if(weapon) equipGear(profile,id,1,storeEquipment(profile,weapon),'weapon',true);
   saveInventory();
   play('st_job_level_up',.22);
   updateCharacter();
+  if(!state.from)return guildMenu(jobs[id].name+' disponible. Elige tu nueva clase en Personajes (P).');
   guildMenu('Sello de '+jobs[id].name+' obtenido. Evoluciona desde '+jobs[state.from].name+' en Job '+gates[id].job+'.'+(weapon?' Recibes un '+equipment[weapon].name+' equipado para el ascenso.':''));
 }
 function guildMenu(message=''){
   if(zone!=='town')return;
+  const bases=baseMissionIds.map(id=>{
+    const q=baseQuests[id],{owned,count,goal,ready}=questState(profile,id);
+    return `<article class="quest ${owned?'finished':ready?'ready':''}">
+      <div class="questTitle"><canvas data-job="${id}" width="50" height="68"></canvas>
+        <div><b>${jobs[id].name}</b><small>${q.title}</small>
+        ${owned?'<strong>Clase disponible</strong>':`<strong>${count} / ${goal}</strong>`}</div></div>
+      ${q.objective}
+      ${owned?'':`<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Desbloquear '+jobs[id].name:'En curso'}</button>`}
+    </article>`;
+  }).join('');
   const ids=Object.keys(guildQuests);
   const lines=ids.map(id=>{
     const q=guildQuests[id],{owned,allowed,from,peak,needs,ready}=questState(profile,id);
     const items=needs.map(({key,n,have})=>{
       const sources=materialSources(key);
       const origin=key==='ore'?'Jefes finales y otros enemigos':key==='iron'?'Monstruos y cofres':
-        sources.map(k=>monsters[k].name).join(' / ')||'Enemigos y cofres';
+        sources.map(k=>monsters[k].name+' ('+Object.keys(habitats(k,false)).map(r=>regions[r].origin).join(', ')+')').join(' / ')||'Enemigos y cofres';
       return `<div class="need ${have>=n?'met':''}">${icon(key)} <span>${supplies[key].name} · ${have}/${n}<small>${origin}</small></span></div>`;
     }).join('');
     return `<article class="quest ${owned?'finished':ready?'ready':''}">
@@ -81,10 +105,14 @@ function guildMenu(message=''){
   }).join('');
   showDialog('guild',`
     ${heading('Prontera · Gremio de aventureros','Misiones de oficio')}
-    <p class="record">Alcanza el Job indicado con el oficio anterior. Guardamos tu mejor nivel entre aventuras. Al entregar, se consumen los materiales de la mochila y luego los de Kafra.</p>
     ${message?`<p class="townNotice" role="status">${message}</p>`:''}
+    <h2>Clases base</h2>
+    <p class="record">Las misiones empiezan solas. Tus bajas se suman entre aventuras en Clásico y Rush. Vuelve aquí a reclamar tu clase.</p>
+    <div class="questGrid">${bases}</div>
+    <h2>Profesiones avanzadas</h2>
+    <p class="record">Alcanza el Job indicado con la profesión anterior y busca los materiales. Se conserva tu mejor Job. Al reclamar el sello se usa primero la mochila y luego el almacén de Kafra.</p>
     <div class="questGrid">${lines}</div>
-    <div class="actions">${action('roster','Personajes')}${action('close','Volver',true)}</div>`,true);
+    <div class="actions">${action('album','Bestiario')}${action('roster','Personajes')}${action('close','Volver',true)}</div>`,true);
   for(const el of $('dialog').querySelectorAll('[data-job]')){
     sprite(el.getContext('2d'),el.dataset.job,'idle7',0,25,64,.65);
   }

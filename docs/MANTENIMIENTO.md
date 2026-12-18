@@ -76,7 +76,7 @@ En el navegador abrir las herramientas de desarrollo sobre index.html. Las expre
 | Falta un premio | `[run.drops,run.loot,bagLoad(profile),profile.storage]` | rollLoot, collectLoot, updateDrops, takeDrop, recoverDrops, saveWarning |
 | El jefe o mapa no coincide | `[run.route,mapId,run.stage,run.cleared,run.bosses,enemies.filter(m=>m.king)]` | itinerary, spawn, crossMap, finish |
 | Hay una amenaza invisible | `run.marks.map(m=>[m.key,m.age,m.zones,m.released])` | markGround, releaseSpell, insideThreat, drawThreats y drawSpell |
-| Falta música | `[muted,playlist.length,document.hidden]` | Gesto inicial, preferencias de radio, cola automática, archivo y evento error de Audio. |
+| Falta música | `[muted,playlist.length,document.hidden]` | Permiso de audio o gesto inicial, BGM/08.mp3 y evento error de Audio. La lista por zona es opcional. |
 | Bajos cuadros por segundo | `[enemies.length,run.drops.length,run.marks.length,effects.length,numbers.length,view.ratio]` | Medir con Performance. Comparar moveEnemies, ordenación por Y, ctx.filter de variantes, drawField y HUD antes de ajustar población. |
 
 ## Recetas de extensión
@@ -89,7 +89,7 @@ Los pasos indican dependencias y verificaciones para desarrollo futuro. Consulta
 2. Para familia nueva completar starterWeapons, modelo del arma, startingStats en adventure.js, apertura de drawOptions, crecimiento y atributos del bot. Revisar initRoster, starterWeapon y ensureEquipment con un perfil v2 existente y uno nuevo.
 3. Definir paths y técnicas alcanzables. Probar firma gratuita, ranuras llenas, cambio de oficio y conservación de rangos. Una rama hermana puede compartir técnicas. Revisar la primera coincidencia de tier y la aparición de duplicados al aplanar trees. Para más de un ascenso posible, el bot actual llama a promote sin destino y requiere estrategia de selección.
 4. Preparar atlas con idle, walk, cast y attack en ocho orientaciones. drawHero busca primero una animación con nombre de arma y cae a attack. El puño usa cast. Probar vistas de roster, menú de ascenso, maniquí y sombreros.
-5. Revisar candidatos de gacha y vales, restricciones de equipo, pruebas que enumeren familias y textos que supongan tres etapas. Cambiar solo el sprite no crea una profesión jugable.
+5. Toda clase base adicional necesita una entrada en baseQuests con title, objective, goal y matches. El gacha toma sus candidatas de esa misma tabla. Las avanzadas nuevas necesitan una entrega en guildQuests y una profesión previa en jobs. Revisar restricciones de equipo, pruebas que enumeren familias y textos que supongan tres etapas. Cambiar solo el sprite no crea una profesión jugable.
 
 ### Añadir o ajustar una habilidad
 

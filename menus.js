@@ -56,6 +56,21 @@ function expedition() {
     drawPortrait(context,boss,128,128);
   });
 }
+function kafraMenu(){
+  if(zone!=='town')return;
+  showDialog('kafra',`
+    ${heading('Prontera · Plaza central','Kafra')}
+    <div class="kafraServices">
+      ${icon('kafra')}
+      <div>
+        <div class="summonLine">${icon('soul')} <b>${profile.soul} almas</b></div>
+        ${action('guide',icon('guide')+'Introducción')}
+        ${action('gacha',icon('soul')+'Gacha')}
+        ${action('upgrades',icon('stats')+'Mejoras permanentes')}
+      </div>
+    </div>
+    <div class="actions">${action('close','Volver a Prontera')}</div>`);
+}
 function guide() {
   showDialog('guide',`
     ${heading('Prontera · Kafra','Antes de salir')}
@@ -65,10 +80,10 @@ function guide() {
       <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
       <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
-      <p><b>De vuelta en Prontera.</b> Elige clases base con almas o vales en Personajes (P). Entrega materiales al gremio (J) para desbloquear evoluciones. Refina tu equipo en la forja (H) y fabrica sombreros en la sombrerería (T). Mejora todos tus personajes con almas en Personajes (P).</p>
+      <p><b>De vuelta en Prontera.</b> En el Gremio (J) reclama nuevas clases por tus hazañas y entrega materiales para conseguir los sellos de ascenso. Selecciona tu clase en Personajes (P). En Kafra (E) puedes gastar almas en mejoras permanentes o en el gacha. Refina equipo en la forja (H) y fabrica sombreros en la sombrerería (T).</p>
       <p><b>Opciones (O).</b> Ajusta brillo, minimapa, vibración y sonido. Pulsa N para cambiar de canción.</p>
     </div></div>
-    <div class="actions">${action('close','Volver')}${action('guild','Gremio')}${action('expedition','Elegir aventura',true)}</div>`,true);
+    <div class="actions">${action('close','Volver a Kafra')}${action('guild','Gremio')}${action('expedition','Elegir aventura',true)}</div>`,true);
 }
 let editingStats;
 function showStats(keep=false) {
@@ -137,7 +152,7 @@ function drawPortrait(context,id,w,h){
   const scale=Math.min(1.4,(w-4)/width,(h-4)/height);
   sprite(context,id,pose,0,w/2-(dx+width/2)*scale,h/2-(dy+height/2)*scale,scale);
 }
-function habitats(id){
+function habitats(id,includeSummons=true){
   const found={};
   for(const [key,r] of Object.entries(regions)){
     const clues=[];
@@ -149,7 +164,7 @@ function habitats(id){
       const area=(i+1)+' · '+s.name;
       if(s.boss===id)clues.push('Jefe '+area);
       if(s.featured.includes(id))clues.push('Frecuente en '+area);
-      if(id==='poporing'&&enemyCycles[s.boss]?.includes('angels'))clues.push('Invocado por '+monsters[s.boss].name);
+      if(includeSummons&&id==='poporing'&&enemyCycles[s.boss]?.includes('angels'))clues.push('Invocado por '+monsters[s.boss].name);
     });
     if(clues.length)found[key]=clues;
   }
@@ -179,7 +194,7 @@ function album(filter='all'){
       ${known||total?`<small><strong>Carta ×${total}</strong>${equipped?' · '+equipped+' en uso':''} · ${cardEffect(id)}</small>`:''}</span>
     </div>`;
   });
-  const label=albumFrom==='hats'?'Volver al taller':albumFrom==='smith'?'Volver a la forja':albumFrom==='pause'?'Volver a pausa':zone==='field'?'Continuar':'Cerrar';
+  const label=albumFrom==='guild'?'Volver al gremio':albumFrom==='hats'?'Volver al taller':albumFrom==='smith'?'Volver a la forja':albumFrom==='pause'?'Volver a pausa':zone==='field'?'Continuar':'Cerrar';
   showDialog('album',`
     <div class="bookHead"><h1 id="heading">Bestiario</h1><strong>${seen} / ${list.length} vistos</strong>${action('close',label,true)}</div>
     <div class="bookTabs">${tabs}</div>
@@ -201,7 +216,10 @@ function pause() {
     <div class="actions">${action('close','Continuar',true)}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat','Volver a Prontera')}</div>`);
 }
 function finish(won) {
-  if(won)recoverDrops();
+  if(won){
+    creditBaseQuests(profile,{route:run.route,won:true});
+    recoverDrops();
+  }
   const record = run.route+'-'+modeId;
   profile.records[record] = Math.max(profile.records[record] || 0,run.kills);
   saveInventory();
@@ -223,11 +241,13 @@ function finish(won) {
 function showSummary(){
   if(dialog!=='tally')return;
   const won=run.won,record=run.route+'-'+modeId;
+  const available=baseMissionIds.filter(id=>questState(profile,id).ready).map(id=>jobs[id].name);
   const items = run.loot.gear.map(id=>equipment[id].name).concat(run.loot.cards.map(id=>'Carta de '+monsters[id].name));
   showDialog('end',`
     ${heading(regions[mapId].name+' · '+modes[modeId].name,won?'¡Aventura completada!':'Fin de la aventura')}
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel}</p>
-    <p class="careerGain">${careerText(profile,hero.job)} · +${run.clEarned} EXP${run.voucher?' · +1 vale de oficio':''}</p>
+    <p class="careerGain">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
+    ${available.length?`<p class="townNotice">Reclama en el Gremio (J) · ${available.join(' · ')}</p>`:''}
     <div class="results"><span>${formatTime(run.time)}</span><span>${run.kills} bajas</span><span>${run.cleared} / ${run.bosses.length} jefes</span></div>
     ${bag(run.loot)}<p>Cofres abiertos · ${run.opened}</p><p>${items.join(' · ')}</p>
     <p class="record">${zenyLabel(run.loot.zeny)} · Objetos y materiales ×${run.loot.items} · Enviados a Kafra ×${run.loot.stored}</p>
@@ -254,9 +274,11 @@ function back() {
   if(dialog==='music'&&$('dialog').dataset.fromPause==='1'){closeDialog();return pause()}
   if (dialog==='level') return;
   if (dialog==='skills' && hero.offers) return chooseSkill();
-  if (dialog==='draw'&&zone==='town') return roster();
+  if (dialog==='draw'&&zone==='town') return gachaMenu();
+  if (['guide','gacha','upgrades'].includes(dialog)) return kafraMenu();
   if (dialog==='promotion') { hero.delayPromotion=true; closeDialog(); return progress(); }
   if(dialog==='album'){
+    if(albumFrom==='guild')return guildMenu();
     if(albumFrom==='hats')return hatMenu();
     if(albumFrom==='smith')return smithMenu(smithUid);
     closeDialog();
@@ -272,7 +294,6 @@ function onMenuClick(event) {
   const data = button.dataset;
   if (dialog==='bag' && (data.tab || data.slot!==undefined || data.supply)) return inventoryAction(data);
   if(data.talent)return buyTalent(data.talent);
-  if(data.unlock)return redeemJob(data.unlock,data.method);
   if(data.quest)return completeQuest(data.quest);
   if (handleSkillMenu(data)) return;
   if (data.gearAction) return onGearClick(data);
@@ -287,6 +308,9 @@ function onMenuClick(event) {
     case 'settings': radio.open();break;
     case 'askReset': confirmReset();break;
     case 'reset': resetProgress();break;
+    case 'guide': guide(); break;
+    case 'gacha': gachaMenu(); break;
+    case 'upgrades': upgradesMenu(); break;
     case 'summon': revealDraw(); break;
     case 'promote': promote(data.to); break;
     case 'skills': showSkills();break;

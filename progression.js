@@ -14,7 +14,7 @@ const soulRank=(p,id)=>p.talents?.[id]||0;
 const soulBonus=(p,id)=>soulRank(p,id)*soulStats[id][1]/100;
 const talentLimit=id=>Object.hasOwn(soulStats,id)?5:2;
 function buyTalent(id) {
-  if(zone!=='town'||dialog!=='roster'||!(Object.hasOwn(talents,id)||Object.hasOwn(soulStats,id)))return;
+  if(zone!=='town'||dialog!=='upgrades'||!(Object.hasOwn(talents,id)||Object.hasOwn(soulStats,id)))return;
   const price=talentPrice(profile,id);
   if(profile.talents[id]>=talentLimit(id)||profile.soul<price)return;
   profile.soul-=price;
@@ -22,9 +22,7 @@ function buyTalent(id) {
   recalculate();
   saveInventory();
   updateCharacter();
-  roster();
-  $('dialog').querySelector('.talents').open=true;
-  $('dialog').querySelector('.talents').scrollIntoView?.({block:'nearest'});
+  upgradesMenu(id);
 }
 function talentPrice(p,id){return (Object.hasOwn(soulStats,id)?35:60)*(soulRank(p,id)+1)}
 function talentMenu(){
@@ -36,6 +34,42 @@ function talentMenu(){
     return `<button class="secondary" data-talent="${id}" ${max||profile.soul<price?'disabled':''}>
       ${name} +${n*step} % · ${n}/5<br><small>${max?'Máximo':'+'+step+' % por '+price+' almas'}</small></button>`;
   }).join('');
+}
+function upgradesMenu(focusId){
+  if(zone!=='town')return;
+  const scroll=focusId?$('dialog').scrollTop:0;
+  showDialog('upgrades',`
+    ${heading('Kafra · '+profile.soul+' almas','Mejoras permanentes')}
+    <p class="record">Se aplican a todos tus personajes. Las cargas de Renovar, Excluir y Saltar se recuperan al iniciar cada aventura.</p>
+    <div class="talents"><div class="actions">${talentMenu()}</div></div>
+    <p class="record">Botín aumenta la probabilidad de objetos y cartas. La resistencia elemental reduce el daño de los ataques con elemento distinto de Neutral.</p>
+    <div class="actions">${action('close','Volver a Kafra')}</div>`,true);
+  if(focusId){
+    $('dialog').scrollTop=scroll;
+    $('dialog').querySelector('[data-talent="'+focusId+'"]')?.focus({preventScroll:true});
+  }
+}
+function gachaMenu(){
+  if(zone!=='town')return;
+  const pool=possibleJobs(profile);
+  const weights=drawTable(profile);
+  const percent=n=>n.toLocaleString('es-CL')+' %';
+  showDialog('gacha',`
+    ${heading('Kafra · Gacha','Caja de almas')}
+    <p>Recibes un premio al azar y ${draws.zeny} Zeny por caja.</p>
+    <div class="summonLine"><div>${icon('soul')} <b>${profile.soul} almas</b></div>
+      <button data-action="summon" class="primary" ${profile.soul<draws.price?'disabled':''}>Abrir · ${draws.price} almas</button>
+    </div>
+    <div class="gachaOdds">
+      ${Object.entries({material:'Materiales',refine:'Refinamiento',job:'Clase base',card:'Carta'}).map(([k,label])=>
+        '<div>'+label+'<strong>'+percent(weights[k])+'</strong></div>').join('')}
+    </div>
+    <p class="record">${pool.length?'Clases posibles · '+pool.map(id=>jobs[id].name).join(', ')+'. Todas tienen la misma probabilidad. Cada caja es independiente.':'Ya tienes todas las clases o puedes reclamarlas en el Gremio. Su probabilidad pasa a refinamiento.'}</p>
+    <details class="poolInfo"><summary>Ver premios y cajas de campo</summary>
+      ${Object.entries(drawPools).map(([k,entries])=>'<p><b>'+(k==='material'?'Materiales':'Refinamiento')+'</b> · '+entries.map(([id,n])=>supplies[id].name+' ×'+n).join(' · ')+'</p>').join('')}
+      <p>Las cartas se sortean entre todas las especies por igual. Probabilidad de clase base en una caja de campo · ${percent(drawTable(profile,true).job)}.</p>
+    </details>
+    <div class="actions">${action('close','Volver a Kafra')}</div>`);
 }
 function initRoster(p) {
   p.talents=Object.fromEntries(Object.keys({...talents,...soulStats}).map(id=>[id,clamp(Math.trunc(p.talents?.[id])||0,0,talentLimit(id))]));
@@ -49,7 +83,12 @@ function initRoster(p) {
   for(const id of Object.keys(jobs)){
     if(Number.isInteger(peaks?.[id]))p.jobPeak[id]=clamp(peaks[id],1,limits.job);
   }
-  p.vouchers=Math.max(0,Math.trunc(p.vouchers)||0);
+  // Migración única al antiguo valor de canje. Las cajas ya no acumulan garantía.
+  if(Number.isSafeInteger(p.vouchers)&&p.vouchers>0)p.soul+=65*p.vouchers;
+  delete p.vouchers;
+  delete p.misses;
+  p.baseProgress=Object.fromEntries(Object.entries(baseQuests).map(([id,q])=>
+    [id,clamp(Math.trunc(p.baseProgress?.[id])||0,0,q.goal)]));
   const owned = new Set(['sword','knight']);
   for (const id of p.unlocked||[]) {
     if (!Object.hasOwn(jobs,id)) continue;
@@ -58,57 +97,38 @@ function initRoster(p) {
   p.unlocked=[...owned];
   p.selected = owned.has(p.selected) ? jobs[p.selected].family : 'sword';
   p.initialStats ||= {};
-  p.misses = Math.max(0,Math.min(draws.guarantee-1,Math.trunc(p.misses)||0));
   ensureEquipment(p);
   p.version=2;
   return p;
 }
 function possibleJobs(p) {
-  return baseJobs.filter(id=>!p.unlocked.includes(id));
-}
-function redeemJob(id,method='voucher'){
-  if(zone!=='town'||dialog!=='roster')return;
-  const pool=possibleJobs(profile);
-  if(method==='exchange' && !pool.length && profile.vouchers>0){
-    profile.vouchers--;
-    profile.soul+=draws.price;
-  } else {
-    if(!pool.includes(id))return;
-    if(method==='voucher' && profile.vouchers>=draws.voucherCost)profile.vouchers-=draws.voucherCost;
-    else if(method==='souls' && profile.soul>=draws.basePrice)profile.soul-=draws.basePrice;
-    else return;
-    profile.unlocked.push(id);
-    ensureEquipment(profile);
-  }
-  saveInventory();
-  play('st_job_level_up',.23);
-  updateCharacter();
-  roster();
+  // Una clase lista para reclamar en el Gremio ya está ganada.
+  return baseMissionIds.filter(id=>!p.unlocked.includes(id)&&(p.baseProgress?.[id]||0)<baseQuests[id].goal);
 }
 function drawTable(p,free=false) {
   const weights = {...(free?draws.field:draws.weights)};
   if (!possibleJobs(p).length) {
     weights.refine += weights.job;
     weights.job=0;
-  } else if (!free && p.misses>=draws.guarantee-1) return {material:0,refine:0,job:100,card:0};
+  }
   return weights;
 }
 function awardDraw(p,free=false,random=Math.random) {
   if (!free && p.soul<draws.price) return null;
   const pick=list=>list[Math.floor(random()*list.length)];
-  let roll=random()*100;
+  let roll=Math.floor(random()*10000);
   const pool=possibleJobs(p);
-  const kind=Object.entries(drawTable(p,free)).find(([,weight])=>(roll-=weight)<0)[0];
+  // Los límites enteros en centésimas de porcentaje evitan errores en los premios raros.
+  const table=drawTable(p,free);
+  const kind=Object.keys(table).find(key=>(roll-=Math.round(table[key]*100))<0);
   if (!free) p.soul-=draws.price;
   p.zeny+=draws.zeny;
   if (kind==='job') {
     const id=pick(pool);
-    if(!free)p.misses=0;
     p.unlocked.push(id);
     ensureEquipment(p);
     return {kind,id,label:jobs[id].name,tag:'Clase base desbloqueada'};
   }
-  if (!free && pool.length) p.misses++;
   if (kind==='card') {
     const id=pick(Object.keys(monsters));
     p.cards[id]=(p.cards[id]||0)+1;
@@ -120,7 +140,7 @@ function awardDraw(p,free=false,random=Math.random) {
     tag:(kind==='refine'?'Mineral de refinamiento':'Material')+(stored?' · Kafra guardó '+stored:'')};
 }
 function revealDraw(free=false) {
-  if (free ? zone!=='field' : zone!=='town'||!['roster','draw'].includes(dialog)) return;
+  if (free ? zone!=='field' : zone!=='town'||!['gacha','draw'].includes(dialog)) return;
   const reward=awardDraw(profile,free);
   if (!reward) return;
   saveInventory();
@@ -137,7 +157,7 @@ function revealDraw(free=false) {
   const character=reward.kind==='job';
   const info=character?'Ya puedes elegir esta clase en Prontera.':'';
   showDialog('draw',`
-    ${heading(free?'Tesoro encontrado':'Prontera · Invocación','Caja de almas')}
+    ${heading(free?'Tesoro encontrado':'Kafra · Gacha','Caja de almas')}
     <div class="reveal ${reward.kind}">
       <div class="burst"></div>
       <div class="lid">${icon('soul')}</div>
@@ -145,7 +165,7 @@ function revealDraw(free=false) {
     </div>
     <div class="prizeText"><b>${reward.label}</b><p>${reward.tag}<br>${info}</p></div>
     <div class="results">+${draws.zeny} Zeny · Saldo de ${profile.soul} almas</div>
-    <div class="actions">${free ? action('close','Continuar',true) : action('roster','Personajes')+
+    <div class="actions">${free ? action('close','Continuar',true) : action('gacha','Volver al gacha')+
       (profile.soul>=draws.price?action('summon','Otra caja · '+draws.price,true):'')}</div>`);
   if (character) sprite($('dialog').querySelector('canvas').getContext('2d'),reward.id,'idle7',0,56,105,1.06);
   const panel=$('dialog').querySelector('.prize');
@@ -196,8 +216,6 @@ function promote(destination) {
 }
 function roster() {
   if (zone!=='town') return;
-  const pool=possibleJobs(profile);
-  const weights=drawTable(profile);
   const list=['sword',...baseJobs.filter(id=>id!=='sword')].map(id=>{
     const job=jobs[id],owned=profile.unlocked.includes(id);
     const paths=[];
@@ -210,34 +228,15 @@ function roster() {
     }
     return `<div class="career"><button data-character="${id}" aria-pressed="${id===profile.selected}" ${owned?'':'disabled'}>
       <canvas data-model="${id}" width="54" height="82"></canvas>
-      <span><b>${job.name}</b><small>${id==='novice'?'Difícil · ':''}${owned?'CL '+characterLevel(profile,id):'Por obtener'}</small></span>
+      <span><b>${job.name}</b><small>${id==='novice'?'Difícil · ':''}${owned?'CL '+characterLevel(profile,id):questState(profile,id).ready?'Reclamar en J':'Misión en J'}</small></span>
     </button><div class="careerPath">${paths.join('')}</div></div>`;
   }).join('');
-  const voucher=profile.vouchers>=draws.voucherCost;
-  const available=pool.map(id=>jobs[id].name).join(' · ');
   showDialog('roster',`
-    ${heading('Prontera · '+profile.unlocked.length+' / '+Object.keys(jobs).length,'Personajes y evoluciones')}
-    <p class="record">${careerText(profile,profile.selected)} · El nivel de personaje (CL) se conserva. Completa las misiones del gremio y evoluciona desde Job 15 en cada aventura.</p>
+    ${heading('Prontera · '+profile.unlocked.length+' / '+Object.keys(jobs).length,'Personajes')}
+    <p class="record">${careerText(profile,profile.selected)} · Elige tu clase inicial. El nivel de personaje (CL) se conserva entre aventuras.</p>
     <div class="careers">${list}</div>
-    ${profile.transfers.length?`<details class="poolInfo"><summary>Piezas compartidas del guardado anterior</summary>
-      <p>${profile.transfers.map(t=>jobs[t.from].name+' → '+jobs[t.to].name+' · '+(profile.gear[t.uid]?itemLabel(t.uid):'Pieza transferida')).join('<br>')}</p></details>`:''}
-    <div class="vouchers">${pool.length?`<b>Elige tu clase · ${profile.vouchers} vales</b><br>Gana un vale al vencer al primer minijefe. Elige una clase por ${draws.voucherCost} vales o ${draws.basePrice} almas.
-      <div>${pool.map(k=>`<button data-unlock="${k}" data-method="${voucher?'voucher':'souls'}" ${!voucher&&profile.soul<draws.basePrice?'disabled':''}>${jobs[k].name} · ${voucher?draws.voucherCost+' vales':draws.basePrice+' almas'}</button>`).join('')}</div>`:
-      `Todas las clases base disponibles. ${profile.vouchers?`<button data-unlock="exchange" data-method="exchange">Cambiar 1 de ${profile.vouchers} vales por ${draws.price} almas</button>`:''}`}
-      <button data-action="guild">Misiones de oficio (J)</button></div>
-    <div class="summonLine"><div>${icon('soul')} <b>${profile.soul} almas</b></div>
-      <button data-action="summon" class="primary" ${profile.soul<draws.price?'disabled':''}>Invocar · ${draws.price} almas</button></div>
-    <p class="record">${pool.length ? 'Clase base '+weights.job+' % · Clase garantizada en '+(draws.guarantee-profile.misses)+(draws.guarantee-profile.misses===1?' caja':' cajas') : 'Clases base completas'} · Material ${weights.material} % · Refinamiento ${weights.refine} % · Carta ${weights.card} %</p>
-    <details class="poolInfo talents"><summary>Mejoras con almas · Todos los personajes</summary>
-      <p>El botín mejora la probabilidad de objetos y cartas. No afecta a las almas ni a las pociones. La resistencia solo afecta al daño no neutral. Renovar, Excluir y Saltar modifican tus opciones de Job. Los usos se recargan al iniciar una aventura y se comparten entre todos los oficios de esa partida.</p>
-      <div class="actions">${talentMenu()}</div>
-    </details>
-    <details class="poolInfo"><summary>Premios posibles · +${draws.zeny} Zeny siempre</summary>
-      ${available?'<p>Igual probabilidad entre '+available+'.</p>':''}
-      ${Object.entries(drawPools).map(([k,entries])=>'<p><b>'+(k==='material'?'Materiales':'Refino')+'</b> · '+entries.map(([id,n])=>supplies[id].name+' ×'+n).join(' · ')+'</p>').join('')}
-      <p>Las cartas se sortean entre todas las especies por igual. Las cajas de campo tienen un 1 % de clase y no afectan la garantía de las invocaciones.</p>
-    </details>
-    <div class="actions">${action('close','Volver')}${action('equipment','Equipo')}${action('expedition','Elegir aventura con '+jobs[hero.job].name,true)}</div>`,true);
+    <p class="record">Consulta tus misiones en el Gremio (J). Con el sello de una profesión puedes ascender desde Job 15 durante la aventura.</p>
+    <div class="actions">${action('close','Volver a Prontera',true)}</div>`,true);
   for(const el of $('dialog').querySelectorAll('[data-model]')) {
     sprite(el.getContext('2d'),el.dataset.model,'idle7',0,el.width/2,el.height-8,el.height/105);
   }

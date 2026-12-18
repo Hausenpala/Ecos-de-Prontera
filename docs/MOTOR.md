@@ -63,7 +63,7 @@ Orden de `update(dt)` en [game.js](../game.js), relevante para depurar eventos s
 | --- | --- |
 | WASD, flechas, arrastre | Movimiento. El joystick supera un umbral de 9 píxeles, cuantiza el ángulo y toma prioridad. Se libera al perder la captura. |
 | T, R | Sombrerería en Prontera y viaje manual en campo cuando el Warp está listo. |
-| Enter, E, H, P, J | En ciudad abren aventura, guía de Kafra, herrero, personajes y gremio. Enter respeta el foco en botones. |
+| Enter, E, H, P, J | En ciudad abren aventura, servicios de Kafra, herrero, personajes y gremio. Enter respeta el foco en botones. |
 | C, K, I o Alt+E | Atributos, habilidades, mochila. K permite consultar el árbol durante una elección y volver a la oferta pendiente. |
 | F | Habilidad manual disponible. Las pociones y mieles se aplican al recogerlas. |
 | 1 a 6 | Pulsa el botón .choice de ese índice si existe en el diálogo level. La cantidad de teclas admitidas no determina la cantidad de ofertas. |
@@ -74,14 +74,15 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 
 **Ruta de un clic.** Un botón fijo usa onclick en game.js o radio.mount. Los diálogos se reconstruyen con showDialog. El listener permanente de #dialog llama a [onMenuClick](../menus.js), obtiene el botón más cercano y despacha su dataset. Primero procesa acciones específicas de mochila, talento, vale, habilidades, equipo, personaje, atributos y ruta. Luego el switch de data-action. Una acción que vuelva a generar HTML invalida los nodos interiores. El arrastre se vuelve a enlazar con bindGearDrag.
 
-`showDialog` limpia entrada, marca inert los elementos hermanos del overlay, reemplaza innerHTML, reinicia scroll y enfoca el primer botón. Incluir al menos un botón en cada panel. Usar datos controlados y escapar textos de origen externo. `closeDialog` vacía el contenedor, restaura interacción y limpia entrada. No hay una pila general de ventanas. [back](../menus.js) resuelve los retornos explícitos.
+`showDialog` limpia entrada, marca inert los elementos hermanos del overlay, reemplaza innerHTML, reinicia scroll y enfoca el primer botón habilitado. Incluir al menos un botón en cada panel. Usar datos controlados y escapar textos de origen externo. `closeDialog` vacía el contenedor, restaura interacción y limpia entrada. No hay una pila general de ventanas. [back](../menus.js) resuelve los retornos explícitos.
 
 | Panel | Al volver |
 | --- | --- |
 | tally | Esc y Ver resumen pasan al balance final. |
 | level, end | level obliga a resolver la elección. Esc se ignora en end. |
 | skills con ofertas | chooseSkill reutiliza el borrador. |
-| draw en ciudad | Vuelve a personajes. |
+| guide, gacha, upgrades | Vuelven al menú de Kafra (E). Personajes (P) reúne la selección de clase y su línea de evolución. |
+| draw | En ciudad vuelve a gacha. En campo cierra el premio y reanuda la aventura. |
 | V, album | El bestiario pausa el combate y vuelve al origen al cerrar. habitats cruza regiones, tramos, cacerías, cofres e invocaciones. |
 | promotion | Marca delayPromotion, cierra y vuelve a evaluar progress. |
 | retreat, music desde pausa | Regresan a pause. |
@@ -94,12 +95,12 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 - Ciudad limita X a 365…1267 y calcula Y según el borde de la plaza y la fuente. pushFrom separa al jugador de los tres NPC de townServices.
 - Campo limita X a 183…2985 e Y a 173…2258. pushFrom aplica radio 45 por obstáculo de currentSector().trees. Los enemigos tienen límites y separación propios. El motor no interpreta GAT ni calcula rutas alrededor de los árboles.
 - resize limita devicePixelRatio a 2 y calcula zoom por zona. follow suaviza el seguimiento y restringe la vista al tamaño del fondo. En ciudad ancha centra townFocus. En campo el centro vertical va 35 unidades por encima del héroe.
-- draw transforma el contexto a escala física y aplica sacudida opcional. Suaviza el fondo y desactiva el suavizado para sprites. drawField pinta cofres, botín, amenazas, campos de habilidad, actores por Y, efectos y textos. El joystick se pinta en pantalla. miniMap usa prontera-map en ciudad y [drawRadar](../world.js) centrado en el héroe en campo. HUD y paneles usan DOM.
+- draw transforma el contexto a escala física y aplica sacudida opcional. Suaviza el fondo y desactiva el suavizado para sprites. drawField pinta cofres, botín, amenazas, campos de habilidad, actores por Y, efectos y textos. El joystick se pinta en pantalla. miniMap usa prontera-map en ciudad y [drawRadar](../world.js) centrado en el héroe en campo. HUD y paneles usan DOM. El eje horizontal de #shortcuts es el centro del viewport en style.css. sprint.css ubica la barra bajo el título en ciudad y encima de #skills en combate. Revisar los cortes de ancho y altura al añadir accesos.
 - `sprite(context,name,clip,tick,x,y,scale,mirror)` usa spriteAtlas(name), que consulta regionalFrames, advancedFrames y atlasFrames en ese orden. En reposo drawEnemy busca idle por orientación y, si falta, la secuencia común idle. Resuelve `clips[name][clip][floor(tick) % longitud]` a `[index,dx,dy,action,anchorX,anchorY]`. La caja `[sx,sy,w,h,extra]` corresponde a regional.png si extra=3, advanced.png si extra=2, field.png si es otro valor verdadero y sprites.png en el resto. action permite buscar un sombrero activo en `atlasFrames.headgear[id][action][frame]`. Su tupla es `[left,width,height,ox,oy,flip]`. Los cinco sombreros adicionales usan workshopFrames y workshop.png con desplazamientos relativos al ancla del cuerpo. Mantener PNG, cajas y anclas de la misma exportación.
 
 ## Música y efectos sonoros
 
-[radio](../music.js) mantiene un reproductor para BGM. mount prepara metadatos y escucha reproducción, pausa, fin, errores, visibilidad y primera interacción. sync coordina volumen, silencio, visibilidad y permiso de reproducción. La cola automática se arma buscando nombres exactos de MP3 en [playlist.js](../playlist.js). environment cambia la lista al entrar en escena. El modo manual permite recorrer el catálogo completo. Las pistas fallidas se excluyen durante la sesión.
+[radio](../music.js) mantiene un reproductor para BGM. mount prepara 08.mp3 al 16 % con el sonido habilitado e intenta reproducir al cargar. Si el navegador lo bloquea, vuelve a intentar tras un gesto. Escucha reproducción, pausa, fin, errores, visibilidad y primera interacción. sync coordina volumen, silencio, visibilidad y permiso de reproducción. La cola automática se arma buscando nombres exactos de MP3 en [playlist.js](../playlist.js). environment registra la escena y cambia la lista solo si el jugador activó «Cambiar música según la zona». La preferencia musicByArea requiere true explícito. El antiguo valor auto se ignora. El modo manual permite recorrer el catálogo completo. Las pistas fallidas se excluyen durante la sesión.
 
 | Escena | IDs actualmente configurados en scores |
 | --- | --- |
@@ -110,6 +111,6 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 | geffen | 13, 48, 44 |
 | boss | 06, 22, 102 |
 
-Estos grupos son la selección actual del prototipo. La revisión musical está pendiente. Editar regions[id].music en catalog.js para una ruta y scores en music.js para ciudad o jefes. Para cambiar archivos reconstruir la lista según [Mantenimiento](MANTENIMIENTO.md). El brillo se aplica al lienzo, mientras minimapa, números y sacudida se consultan al dibujar. La pausa por menú y la pausa del reproductor son independientes.
+Estos grupos son la selección actual del prototipo. La revisión musical sigue pendiente. Editar regions[id].music en catalog.js para una ruta y scores en music.js para ciudad o jefes. Para cambiar archivos reconstruir la lista según [Mantenimiento](MANTENIMIENTO.md). El brillo se aplica al lienzo, mientras minimapa, números y sacudida se consultan al dibujar. La pausa por menú y la pausa del reproductor son independientes.
 
 `play` en game.js crea un Audio por nombre de WAV y lo guarda en sounds. Reutiliza el canal desde cero y suprime repeticiones dentro de 90 ms de la misma muestra en reproducción. El volumen efectivo multiplica la ganancia de la llamada por radio.fx. Las promesas fallidas se silencian. Si falta un efecto revisar la ruta y la consola de red antes de cambiar el ataque.

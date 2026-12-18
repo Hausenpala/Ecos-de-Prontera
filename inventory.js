@@ -243,6 +243,8 @@ function openBag(tab='all',index=0,message='',selling=false) {
       ${mannequin(slots[selectedSlot])}
     </div>
     <p class="record" role="status">${message||help}</p>
+    ${zone==='town'&&profile.transfers.length?`<details class="poolInfo"><summary>Piezas compartidas del guardado anterior</summary>
+      <p>${profile.transfers.map(t=>jobs[t.from].name+' → '+jobs[t.to].name+' · '+(profile.gear[t.uid]?itemLabel(t.uid):'Pieza transferida')).join('<br>')}</p></details>`:''}
     <div class="actions">${zone==='town'?action('forge',icon('anvil')+' Herrero'):''}
     ${action('close',zone==='town'?'Volver':'Continuar',true)}</div>`,selectedSlot);
   const ctx = $('dialog').querySelector('.gearAvatar canvas').getContext('2d');

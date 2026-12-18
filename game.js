@@ -20,7 +20,6 @@ let muted = false, persistent = true;
 let profile = emptyProfile();
 const saveKey='prontera-inventory-v2',legacyKey='prontera-inventory-v1';
 try {
-  muted=localStorage.getItem('prontera-muted')==='1';
   const current=localStorage.getItem(saveKey);
   const saved=JSON.parse(current??localStorage.getItem(legacyKey));
   if(saved)profile=loadProfile(saved);
@@ -128,10 +127,6 @@ function earnExperience(mob) {
   const seconds=Math.min(12,Math.floor(run.time)-run.lastActive);
   run.lastActive=Math.floor(run.time);
   gainCharacterXP(seconds+(run.kills%2===0?1:0)+(mob.king?150:0)+(mob.stage===4?250:0));
-  if(mob.stage===1 && !run.voucher && possibleJobs(profile).length*draws.voucherCost>profile.vouchers){
-    profile.vouchers++;
-    run.voucher=true;
-  }
 }
 function progress() {
   const baseBefore = hero.level, jobBefore = hero.jobLevel;
@@ -189,7 +184,6 @@ function toggleSound() {
   muted = !muted;
   if (muted) sounds.forEach(audio => audio.pause());
   else play('poring_attack');
-  try { localStorage.setItem('prontera-muted', muted ? '1' : '0'); } catch {}
   updateSound();
   radio.sync();
 }
@@ -212,7 +206,7 @@ function showDialog(mode, content, wide = false) {
   $('dialog').innerHTML = content;
   $('overlay').hidden = false;
   $('dialog').scrollTop = 0;
-  $('dialog').querySelector('button').focus({preventScroll:true});
+  $('dialog').querySelector('button:not(:disabled)')?.focus({preventScroll:true});
 }
 function closeDialog() {
   dialog = '';
@@ -226,7 +220,7 @@ function closeDialog() {
 $('start').onclick = expedition;
 $('warp').onclick = useWarp;
 $('rosterButton').onclick = () => roster();
-$('guide').onclick = guide;
+$('guide').onclick = $('kafraButton').onclick = kafraMenu;
 $('bestiaryButton').onclick = ()=>album();
 $('sound').onclick = toggleSound;
 $('pause').onclick = pause;
@@ -415,6 +409,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   run.kills++;
   run.tally[mob.kind]=(run.tally[mob.kind]||0)+1;
   if(!mob.summoned){
+    creditBaseQuests(profile,{route:run.route,mob});
     earnExperience(mob);
     collectLoot(mob);
   }
@@ -426,7 +421,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
     hero.sp=hero.maxSp;
     if(!berserk())hero.invincible=Math.max(hero.invincible,1.5);
     play('king_poring_die',.23);
-    notify(monsters[mob.kind].name+' derrotado'+(run.portal?' · Warp listo (R)':'')+(heal?' · +'+heal+' HP':'')+(mob.stage===1&&run.voucher?' · +1 vale de oficio (P)':''),4);
+    notify(monsters[mob.kind].name+' derrotado'+(run.portal?' · Warp listo (R)':'')+(heal?' · +'+heal+' HP':''),4);
     run.boss = enemies.find(enemy=>enemy.king && enemy.hp>0) || null;
   } else if(mob.huntLeader){
     notify(monsters[mob.kind].name+' derrotado · Recoge tu equipo y los dos potenciadores.',4);
@@ -609,7 +604,7 @@ function updateCharacter() {
   setText('statPoints',hero.points);
   setText('townSouls',profile.soul);
   if(zone==='town'){
-    guildReady=Object.keys(guildQuests).some(id=>questState(profile,id).ready);
+    guildReady=missionIds.some(id=>questState(profile,id).ready);
     $('questBadge').hidden=!guildReady;
   }
 }

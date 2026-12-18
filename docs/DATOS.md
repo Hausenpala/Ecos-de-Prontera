@@ -11,9 +11,8 @@ La única base de datos es localStorage del navegador. Cada guardado de inventar
 | prontera-inventory-v2 | Perfil JSON vigente | [game.js](../game.js), inicio y saveInventory |
 | prontera-inventory-v1 | Inventario antiguo | Alternativa solo si la clave v2 es nula o ausente |
 | prontera-best | Récord numérico inicial | Si el número es verdadero se copia a records.prototype al cargar |
-| prontera-muted | Texto 1 o 0 | Silencio general mediante toggleSound |
-| prontera-player | JSON con file, volume, fx, paused, shuffle, auto, map, numbers, shake, brightness | [music.js](../music.js), inicialización de radio y persist. Volúmenes 0…1, brillo 60…140 |
-| prontera-music-off | Texto 1 para pausa | Compatibilidad cuando falta paused en preferencias |
+| prontera-player | JSON con fx, shuffle, musicByArea, map, numbers, shake, brightness | [music.js](../music.js) guarda volumen de efectos 0…1, orden, cambio de música por zona y ajustes de pantalla. |
+| prontera-muted y prontera-music-off | Claves antiguas | Se ignoran al arrancar. La sesión empieza con música activa al 16 %. |
 
 La aventura en memoria tiene sus propios contadores. Al volver a ciudad o recargar desaparecen Base, Job, habilidades, temporizadores, enemigos y objetos del suelo. Sí persisten EXP de personaje, profesiones disponibles, atributos de creación confirmados, posesiones, talentos y récords. Las opciones de audio y visualización se escriben por separado.
 
@@ -95,14 +94,18 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
     }
   },
   "jobPeak": {},
-  "vouchers": 0,
+  "baseProgress": {
+    "archer": 0,
+    "thief": 0,
+    "mage": 0,
+    "novice": 0
+  },
   "unlocked": [
     "sword",
     "knight"
   ],
   "selected": "sword",
   "initialStats": {},
-  "misses": 0,
   "phracon": 0,
   "emveretarcon": 0,
   "elunium": 0,
@@ -138,7 +141,7 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | initialStats | Familia → {str,agi,vit,int,dex,luck}. Al faltar, startingStats decide los valores. |
 | talents | Renovar, Excluir y Saltar de 0 a 2. Ocho atributos de soulStats de 0 a 5. |
 | jobPeak | Mejor Job observado por ID de profesión desde el sprint 6. Se inicializa vacío en perfiles anteriores. |
-| misses, vouchers | Sorteos sin profesión que cuentan para garantía y vales de desbloqueo disponibles. |
+| baseProgress | ID de clase base con misión → contador entero entre 0 y baseQuests[id].goal. La propiedad unlocked determina si ya se reclamó. |
 | records | Máximo de bajas por clave ruta-modo, por ejemplo campo-normal. prototype conserva el récord histórico. |
 
 ## Carga y migración
@@ -147,18 +150,19 @@ Opciones → Borrar progreso solicita confirmación. resetProgress borra v1 y pr
 
 1. [emptyProfile y loadProfile](../adventure.js) crean el inventario inicial. game.js lee v2 o v1 con el operador de coalescencia nula. Un JSON v2 roto impide llegar a la alternativa v1. La lectura está protegida por try/catch.
 2. loadProfile hace una mezcla superficial con los valores iniciales y mezcla gear un nivel adicional. Si falta storage, reinicia iron y ore y los vuelve a pasar por receive, sin límite de cantidad. Las pociones, manzanas, zanahorias y mieles antiguas de mochila y Kafra se convierten a Zeny a su precio de venta.
-3. [initRoster](../progression.js) limita talentos, normaliza XP de cada familia hasta characterXP(100), vales y garantía. Asegura Warrior (sword) y Knight, conserva Novice en perfiles que ya lo tenían y en perfiles antiguos sin lista, filtra IDs desconocidos de unlocked, incorpora ancestros siguiendo from y reduce selected a su familia. Restaura initialStats si falta.
+3. [initRoster](../progression.js) limita talentos y contadores de misión. Normaliza la EXP de cada familia hasta characterXP(100). Canjea cada vale anterior por 65 almas y elimina vouchers y misses. La siguiente carga ya no repite ese abono. Asegura Warrior (sword) y Knight, conserva Novice en perfiles que ya lo tenían y en perfiles antiguos sin lista, filtra IDs desconocidos de unlocked, incorpora ancestros siguiendo from y reduce selected a su familia. Restaura initialStats si falta.
 4. [ensureEquipment](../equipment.js) completa minerales, adapta el formato antiguo que usaba el modelo como clave, limita plus, normaliza grade y garantiza slot si hay carta. Crea piezas iniciales y reservas por familia desbloqueada. Descarta referencias incompatibles, repetidas o mal colocadas del conjunto. Cuando dos familias reclaman el mismo UID, gana la seleccionada y se anota la transferencia. En perfiles anteriores a v2 completa arma y camisa de conjuntos base vacíos. Elimina escudos incompatibles y recalcula propietarios.
 5. initRoster sella version=2. init guarda el resultado después de cargar las imágenes. Las claves históricas permanecen. La normalización posterior a la lectura ocurre fuera del catch inicial. No cubre cualquier JSON arbitrario ni arregla todas las referencias corruptas.
 
-**Cuándo se guarda.** El arranque, recogidas, cambios confirmados de equipo o perfil, sorteos, ascensos, recuperación, salida y resultado llaman a saveInventory. gainCharacterXP y collectLoot marcan unsavedLoot. Las monedas y EXP se consolidan cada diez bajas y al recibir pagehide si siguen pendientes. Una terminación abrupta puede perder el último lote. Ante un error de escritura se desactiva persistent para la sesión y aparece saveWarning. Las opciones musicales manejan sus propios errores silenciosamente.
+**Cuándo se guarda.** El arranque, recogidas, cambios confirmados de equipo o perfil, sorteos, ascensos, recuperación, salida y resultado llaman a saveInventory. gainCharacterXP y collectLoot marcan unsavedLoot. Las monedas, EXP y bajas de misiones se consolidan cada diez bajas y al recibir pagehide si siguen pendientes. Una terminación abrupta puede perder el último lote. Ante un error de escritura se desactiva persistent para la sesión y aparece saveWarning. Las opciones musicales manejan sus propios errores silenciosamente.
 
 **Extender el esquema.** Mantener valores por omisión para perfiles anteriores. Para renombrar un ID persistente migrar todas sus referencias antes de validar, incluidas cartas insertadas, reservas y propietarios. Probar carga de un perfil limpio, uno con propiedades ausentes y uno con duplicados. Ejecutar dos veces la normalización y comprobar que no regala otro inicial, consume recursos ni duplica transferencias. Si se añade una versión nueva, actualizar lectura, escritura, respaldo y pruebas de regreso con copia. Evitar guardar Set, Map, funciones o referencias a hero en profile.
 
 ## De la baja a la mochila
 
 ```text
-damageMob → earnExperience → gainCharacterXP
+damageMob → creditBaseQuests → baseProgress
+          → earnExperience → gainCharacterXP
           → collectLoot → rollLoot → rollEquipment
                         → zeny y soul a profile
                         → run.drops → updateDrops → takeDrop
@@ -222,10 +226,12 @@ El fallo consume el coste. En armas hay una segunda tirada del 20 % de rotura. b
 
 ## Desbloqueos permanentes
 
-[progression.js](../progression.js) limita possibleJobs a bases pendientes. redeemJob admite tres vales o 240 almas. El primer jefe entrega un vale mientras falten vales para cubrir las clases pendientes. Con todas las clases, cada vale sobrante se convierte en 65 almas.
+Las misiones de [catalog.js](../catalog.js) se registran automáticamente. Para clases base, creditBaseQuests recibe {route,mob} en damageMob antes de collectLoot, o {route,won:true} en finish al ganar. Se excluyen invocaciones, clases obtenidas y objetivos ya completos. Los contadores se comparten entre personajes y modos. Los récords antiguos solo reflejan máximos de bajas. Las nuevas misiones empiezan en cero.
+
+El Gremio (J) usa questState para mostrar el avance y completeQuest para reclamar. Una misión base lista no cobra nada. El desbloqueo añade el ID a unlocked, prepara el equipo inicial y permite elegir la clase en Personajes (P).
 
 [town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState y entrega el sello una sola vez en completeQuest. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
 
-awardDraw cobra 65 almas y añade 40 Zeny. La caja de ciudad reparte materiales, refinamiento, clase y carta con pesos 54, 35,7, 10 y 0,3 %. Siete cajas pagadas sin clase activan la garantía en la séptima. La caja de campo usa 74, 24,95, 1 y 0,05 % respectivamente y no cambia la garantía. Sin clases pendientes, su peso pasa a refinamiento.
+[progression.js](../progression.js) limita possibleJobs a clases base pendientes sin misión lista. Las compras se hacen en Kafra (E). awardDraw cobra 65 almas en ciudad y entrega siempre 40 Zeny. La caja de ciudad reparte materiales, refinamiento, clase y carta con pesos de 60 %, 39,2 %, 0,5 % y 0,3 %. La de campo es gratuita y usa 74 %, 25,85 %, 0,1 % y 0,05 %. Cada tirada utiliza 10.000 intervalos equiprobables y no depende de tiradas anteriores. Si faltan candidatas, el peso de clase pasa a refinamiento. Las profesiones avanzadas quedan fuera del sorteo.
 
-En P, las tres mejoras de ofertas cuestan 60 y 120 almas. Los ocho atributos compartidos cuestan 35 × nivel comprado hasta 5. Por rango otorgan daño +2 %, resistencia no neutral +2 %, movimiento +1,5 %, velocidad de ataque +1,5 %, daño crítico +3 %, probabilidad relativa de botín +4 %, EXP Base y Job +3 % o radio de recogida +8 %. El coste total por atributo es 525 almas.
+En Kafra → Mejoras permanentes, las tres mejoras de ofertas cuestan 60 y 120 almas. Los ocho atributos compartidos cuestan 35 × nivel comprado hasta 5. Por rango otorgan daño +2 %, resistencia no neutral +2 %, movimiento +1,5 %, velocidad de ataque +1,5 %, daño crítico +3 %, probabilidad relativa de botín +4 %, EXP Base y Job +3 % o radio de recogida +8 %. El coste total por atributo es 525 almas.

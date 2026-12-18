@@ -6,12 +6,20 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
+## Prontera, clases y Kafra
+
+- [x] Centrar accesos de la plaza y de combate. Mantener el Warp y el reloj libres.
+- [x] Abrir con Theme of Prontera al 16 %. Dejar las listas por zona como opción.
+- [x] Separar Personajes (P), Kafra (E) y Gremio (J). Añadir objetivos acumulables de clase y pistas de búsqueda para los sellos.
+- [x] Retirar canje directo y garantía de clase. Migrar vales y excluir del gacha las clases listas para reclamar.
+- [ ] El jugador evalúa la legibilidad del HUD y cuántas aventuras necesita para desbloquear cada clase.
+
 ## Balance y mejoras de la aventura
 
 - [x] Warrior inicial con Knight disponible. Novice desbloqueable. Preservar partidas anteriores.
 - [x] Separar cajas gratuitas y pagadas, reducir el botín por tramo, añadir 18 materiales exclusivos y revisar las nueve misiones.
 - [x] Menor presión inicial, ajuste de velocidad y casteos, ventana de 510 ms y alternativas al daño de área desde rango 2.
-- [x] Mantener los bonos de Job al ascender y añadir ocho mejoras permanentes en Personajes.
+- [x] Mantener los bonos de Job al ascender y añadir ocho mejoras permanentes, ahora en Kafra.
 - [x] Reloj por tramo y Warp manual sin nuevas oleadas durante la espera.
 - [ ] El jugador evalúa la dificultad inicial, el primer ascenso, el ritmo de obtención de armas y misiones, la presión final y las cinco apariencias nuevas.
 

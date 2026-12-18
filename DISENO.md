@@ -15,7 +15,8 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 | Tecla o acción | Uso |
 |---|---|
 | J en Prontera | Misiones del gremio y sellos de ascenso. |
-| P en Prontera | Seleccionar clase base, revisar sellos, comprar usos de las herramientas de Job y ver los premios de la próxima caja. |
+| P en Prontera | Elegir personaje y consultar sus evoluciones. |
+| E en Prontera | Kafra ofrece Introducción, Gacha y Mejoras permanentes. |
 | C | Redistribuir los 48 puntos iniciales de cada clase en la ciudad. En el campo, asignar los que ganas con Base. |
 | K | Consultar el árbol, requisitos y coste de SP. Retomar un cambio de oficio aplazado. |
 | 1, 2, 3 en la elección | Aprender o mejorar una de las opciones ofrecidas. Las habilidades automáticas se pueden encender y apagar desde la barra o desde K. |
@@ -32,7 +33,7 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 
 En **O** o en Pausa → Opciones puedes elegir brillo de 60 % a 140 %, minimapa, números de daño y vibración de cámara. Se conservan en este navegador. El brillo afecta al escenario y a los personajes, sin alterar los menús.
 
-La selección automática usa doce canciones del usuario. Se eligieron por ambiente para las zonas actuales. En cada zona, N y el modo aleatorio recorren únicamente su lista. En otro encuentro con un jefe se avanza a la siguiente pista de combate. El modo manual sigue sonando al cruzar de mapa. Para activarlo, desmarca «Música por zona» o busca y elige una canción ajena a esa lista.
+Por defecto, la biblioteca completa sigue sonando al cambiar de zona o enfrentarse a un jefe. Para usar las listas de abajo, activa **Cambiar música según la zona** en Opciones. El juego recuerda esa elección. N y el modo aleatorio recorren la lista de la zona activa. Elegir una pista fuera de ella desactiva el cambio automático.
 
 | Entorno | Selección |
 |---|---|
@@ -43,29 +44,29 @@ La selección automática usa doce canciones del usuario. Se eligieron por ambie
 | Tierras de Geffen | 13 Theme of Geffen · 48 Help Yourself · 44 TeMP It Up |
 | Jefes | 06 Risk Your Life · 22 Backattack!! · 102 Erebos’ Prelude |
 
-El reproductor superior arranca con **08 · Theme of Prontera** al interactuar. Haz clic sobre el título o el engranaje para buscar entre las 174 pistas por título o número, saltar a un punto, activar el orden aleatorio y ajustar los volúmenes por separado. Recuerda la pista y las preferencias en el navegador. Los botones de transporte funcionan sin abrir el menú. Al ocultar la pestaña, la reproducción se suspende. Al añadir MP3 en `Survivors/BGM`, regenerar la lista con `node Survivors/indexar-bgm.cjs` desde data.
+Al abrir el juego suena **08 · Theme of Prontera** al 16 %. Si el navegador bloquea la reproducción automática, pulsa una tecla o haz clic. Haz clic sobre el título o el engranaje para buscar entre las 174 pistas por título o número, saltar a un punto, activar el orden aleatorio y ajustar los volúmenes por separado. La pista, el volumen musical, la pausa y el silencio se reinician al recargar. Se conservan el volumen de efectos y el modo aleatorio. Los botones de transporte funcionan sin abrir el menú. Al ocultar la pestaña, la reproducción se suspende. Al añadir MP3 en `Survivors/BGM`, regenerar la lista con `node Survivors/indexar-bgm.cjs` desde data.
 
-Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una vez el perfil anterior `prontera-inventory-v1` y conserva esa copia. Las partidas nuevas usan `prontera-inventory-v2`. Se mantienen las almas, Zeny, materiales, cartas, equipo, clases, sellos, garantía y récords. El antiguo sello Hyper da acceso a Expanded Super Novice. La clave interna sigue siendo `hyper`.
+Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una vez el perfil anterior `prontera-inventory-v1` y conserva esa copia. Las partidas nuevas usan `prontera-inventory-v2`. Se mantienen las almas, Zeny, materiales, cartas, equipo, clases, sellos y récords. Cada vale anterior se convierte una sola vez en 65 almas. El antiguo sello Hyper da acceso a Expanded Super Novice. La clave interna sigue siendo `hyper`.
 
 ### Niveles y equipo
 
 - **CL 1–100** pertenece a cada familia y se guarda al ganar experiencia, incluso al perder la aventura. Se obtiene por tiempo de combate activo, bajas e hitos. La curva acumulada es `redondear(100 × (CL−1)^1,8)`. El personaje rezagado recibe hasta un 50 % adicional según la diferencia con el más avanzado al salir.
 - **BL 1–99** corresponde a la aventura. Da puntos de atributo. El equipo se prepara en Prontera y se activa por CL y oficio. Al salir queda fijado el CL de acceso para esa partida. Las reservas de un oficio avanzado se activan al evolucionar.
 - **JL 1–20** corresponde al oficio actual. Empieza de nuevo en 1 al evolucionar. La experiencia de Job sobrante se reinicia. Conservas las técnicas elegidas y sus rangos. Al regresar a la ciudad se reinician BL, JL, habilidades y atributos de la salida.
-- Cada pieza equipada pertenece a una sola familia. Retírala en la ciudad con su dueño para transferirla. Si dos familias compartían una pieza en v1, tiene prioridad la seleccionada y la otra recibe equipo básico cuando lo necesita. Consulta el detalle de las reasignaciones en P.
+- Cada pieza equipada pertenece a una sola familia. Retírala en la ciudad con su dueño para transferirla. Si dos familias compartían una pieza en v1, tiene prioridad la seleccionada y la otra recibe equipo básico cuando lo necesita. Consulta el detalle de las reasignaciones en la mochila (I).
 
 ## Invocaciones y economía
 
-La [tabla de Kachua de RO LATAM](https://ro.gnjoyamericas.com/es/news/probability/34) sirve de referencia para combinar un premio fijo con uno aleatorio. La [edición de iRO](https://renewal.playragnarok.com/news/eventdetail.aspx?id=2039&p=1) incluye premios de refinamiento y álbumes de cartas. Aquí se juega con almas obtenidas en el campo. El precio, los porcentajes y la garantía se eligieron para este juego.
+La [tabla de Kachua de RO LATAM](https://ro.gnjoyamericas.com/es/news/probability/34) sirve de referencia para combinar un premio fijo con uno aleatorio. La [edición de iRO](https://renewal.playragnarok.com/news/eventdetail.aspx?id=2039&p=1) incluye premios de refinamiento y álbumes de cartas. Aquí se juega con almas obtenidas en el campo. El precio y los porcentajes se eligieron para este juego.
 
 Los personajes nuevos salen como **Warrior** (sword) y tienen Knight desbloqueado desde el inicio. El ascenso ocurre en partida desde Job 15. Novice es una opción de dificultad alta con un inicio restringido y potencial al evolucionar. Los perfiles existentes conservan sus desbloqueos.
 
 | Caja | Materiales | Refinamiento | Clase | Carta |
 | --- | --- | --- | --- | --- |
-| Prontera · 65 almas | 54 % | 35,7 % | 10 % | 0,3 % |
-| Cofre de campo | 74 % | 24,95 % | 1 % | 0,05 % |
+| Kafra · 65 almas | 60 % | 39,2 % | 0,5 % | 0,3 % |
+| Caja de campo | 74 % | 25,85 % | 0,1 % | 0,05 % |
 
-La séptima caja de ciudad garantiza clase si fallaron las seis anteriores. Las gratuitas no modifican el contador. Si ya están todas, el peso de clase pasa a refinamiento. Cada caja añade 40 Zeny.
+Cada caja añade 40 Zeny. Las tiradas son independientes. El porcentaje de clase se reparte entre las bases pendientes. Se excluyen las clases disponibles y las que ya puedes reclamar en el gremio. Al agotar las candidatas la probabilidad pasa a refinamiento.
 
 La tasa de almas parte en 5,5 %, las cartas en 0,01 % y el equipo común en 0,09 %. Los cuatro tramos aplican factores de 1, 0,90, 0,79 y 0,70 para compensar el aumento de densidad. Con 1.500 bajas repartidas por igual, la esperanza es de unas 70 almas. El equipo y los minerales tienen además un factor regional. Hay 18 materiales ligados a especies concretas. Ver [probabilidades y excepciones](docs/DATOS.md#de-la-baja-a-la-mochila).
 
@@ -73,13 +74,22 @@ La tasa de almas parte en 5,5 %, las cartas en 0,01 % y el equipo común en 0,09
 
 ### Objetos en el suelo y curación
 
-La EXP, las almas, el Zeny y el vale se acreditan al derrotar al enemigo. Los materiales, los potenciadores, las pociones, las piezas y las cartas caen al suelo. Tras un rebote de 0,28 s se recogen en un radio de 63 unidades. Permanecen en ese mapa. El radar marca equipo en dorado y cartas en rosa. El viaje manual y la victoria recuperan todas las cartas, piezas y premios de jefe que faltan. La derrota o retirada conserva solo lo recogido.
+La EXP, las almas y el Zeny se acreditan al derrotar al enemigo. Los materiales, los potenciadores, las pociones, las piezas y las cartas caen al suelo. Tras un rebote de 0,28 s se recogen en un radio de 63 unidades. Permanecen en ese mapa. El radar marca equipo en dorado y cartas en rosa. El viaje manual y la victoria recuperan todas las cartas, piezas y premios de jefe que faltan. La derrota o retirada conserva solo lo recogido.
 
 La tercera baja y cada jefe de tramo dejan una poción roja. Se usa al recogerla y cura un 20 % de HP más 3 % por rango de Recolector. La miel recupera 25 HP y 16 SP. El [medallón de autoridad](https://ratemyserver.net/index.php?iname=Authoritative+Badge&isearch=Search&page=item_db) aumenta el movimiento un 25 % durante 20 s. La [poción de concentración](https://irowiki.org/wiki/ASPD_Potion) reduce el intervalo de ataque un 10 % durante 30 s. Repetir un potenciador renueva su duración.
 
 ## Evolución durante la partida
 
-En **P** puedes conseguir una clase base por 240 almas, mediante caja o con tres vales. Cada aventura puede dar un vale al vencer al primer minijefe. Los vales excedentes se canjean por 65 almas al tener todas las bases. Los sellos existentes se conservan.
+Las misiones de clase se registran desde la primera baja y se reclaman en el **Gremio (J)**. Se puede usar cualquier personaje en Clásico o Rush. Las bajas se acumulan entre partidas. Las invocaciones de los jefes quedan excluidas.
+
+| Clase | Objetivo |
+| --- | --- |
+| Archer | Derrotar 120 Hornet o Creamy en total en los Campos de Prontera. |
+| Thief | Vencer a tres líderes de cacería (★ violeta) en cualquier región. |
+| Mage | Derrotar 300 enemigos en el Bosque de Payon. |
+| Novice | Completar los Campos de Prontera en una sola aventura. |
+
+Las profesiones avanzadas se consiguen mediante búsquedas de materiales. Knight es el sello inicial de Warrior.
 
 En **J** el gremio registra automáticamente tu récord de Job por oficio a partir de esta versión. Para conseguir un sello entrega materiales de la mochila y de Kafra. Los sellos usan el mejor Job histórico, 10 o 15 según la misión. Ambas misiones de Thief piden 15. [Tabla de misiones](docs/REFERENCIA.md#misiones-y-comercio). Las búsquedas se adaptaron a los objetos locales tomando como referencia las misiones de [Super Novice](https://ratemyserver.net/quest_db.php?qid=60025&type=60000), [Knight](https://ratemyserver.net/quest_db.php?qid=60010&type=60000), [Hunter](https://ratemyserver.net/quest_db.php?qid=60014&type=60000) y [Wizard](https://ratemyserver.net/quest_db.php?qid=60013&type=60000).
 
@@ -99,7 +109,7 @@ Cada nivel par de Job da un punto. Job 20 es el máximo y entrega dos puntos. El
 
 - Puedes aprender cualquier cantidad de habilidades compatibles. Las firmas siguen siendo gratuitas.
 - Cada salida empieza con dos usos de **Renovar** para renovar la oferta, una **Exclusión** para sustituir una técnica nueva y quitarla del resto de la partida, y un **Salto** que sacrifica esa elección y recupera 25 % de HP y SP. Si se excluye un requisito se bloquea su rama. Si faltan alternativas, una renovación mantiene las opciones imprescindibles.
-- En Prontera, abre **P → Mejoras con almas**. Cada herramienta admite dos compras de un uso adicional por 60 y 120 almas. Los usos se comparten entre etapas y se recuperan al iniciar otra salida.
+- En Prontera, abre **Kafra (E) → Mejoras permanentes**. Cada herramienta admite dos compras de un uso adicional por 60 y 120 almas. Los usos se comparten entre etapas y se recuperan al iniciar otra salida.
 - Hay ocho [mejoras compartidas](docs/DATOS.md#desbloqueos-permanentes) de cinco rangos. Cuestan 35, 70, 105, 140 y 175 almas.
 - Cada nivel ganado de Job aporta 0,4 % de daño y cada tres niveles se gana 1 HIT. Los bonos se conservan al ascender. En C se consultan alcance, esquiva perfecta y crítico perfecto.
 - Los golpes básicos cuerpo a cuerpo anuncian su arco 115 ms antes del impacto. Las armas de dos manos tienen mayor radio. A partir de rango 2, Bash salpica, Double Strafe atraviesa y Fire Bolt salta a enemigos cercanos. Los dos últimos añaden otro objetivo a rango 4.

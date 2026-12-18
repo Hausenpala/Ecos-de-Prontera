@@ -17,11 +17,43 @@ function audit(){
   for(const id of Object.keys(jobs)){
     if(jobs[id].from&&!p.unlocked.includes(id))assert(guildQuests[id],id);
   }
-  for(const free of [false,true])for(const misses of [0,draws.guarantee-1]){
-    const table=drawTable({...p,misses},free);
-    assert(Math.abs(Object.values(table).reduce((a,b)=>a+b,0)-100)<1e-8);
-    if(free)assert.equal(table.job,draws.field.job);
-    else if(misses)assert.equal(table.job,100);
+  // Las cuatro bases pendientes tienen una vía determinista. Knight es el sello inicial.
+  assert.deepEqual([...baseMissionIds].sort(),baseJobs.filter(id=>id!=='sword').sort());
+  const migrated=initRoster(loadProfile({unlocked:['sword'],soul:17,vouchers:2,misses:6,
+    baseProgress:{archer:119,thief:-8,mage:9999,invalid:1}}));
+  assert.equal(migrated.soul,147);
+  assert(!('misses' in migrated||'vouchers' in migrated));
+  assert.deepEqual(migrated.baseProgress,{archer:119,thief:0,mage:300,novice:0});
+  assert.deepEqual(initRoster(loadProfile(JSON.parse(JSON.stringify(migrated)))),migrated);
+  creditBaseQuests(migrated,{route:'campo',mob:{kind:'creamy',summoned:true}});
+  creditBaseQuests(migrated,{route:'payon',won:true});
+  assert(!questState(migrated,'archer').ready&&!questState(migrated,'novice').ready);
+  creditBaseQuests(migrated,{route:'campo',mob:{kind:'hornet'}});
+  creditBaseQuests(migrated,{route:'campo',mob:{kind:'creamy'}});
+  creditBaseQuests(migrated,{route:'campo',won:true});
+  assert.equal(migrated.baseProgress.archer,120);
+  assert.deepEqual(possibleJobs(migrated),['thief']);
+  const progress=initRoster(emptyProfile());
+  creditBaseQuests(progress,{route:'payon',mob:{kind:'wolf',hunt:{}}});
+  creditBaseQuests(progress,{route:'payon',mob:{kind:'wolf',summoned:true}});
+  assert.equal(progress.baseProgress.mage,1);
+  assert.equal(progress.baseProgress.thief,0);
+  for(let i=0;i<3;i++)creditBaseQuests(migrated,{route:'campo',mob:{huntLeader:true}});
+  for(const id of baseMissionIds)assert(questState(migrated,id).ready);
+  for(const free of [false,true]){
+    const table=drawTable({...p,misses:6},free);
+    assert.equal(Object.values(table).reduce((n,w)=>n+Math.round(w*100),0),10000);
+    assert.equal(table.job,free ? .1 : .5);
+    const full=drawTable(migrated,free);
+    assert.equal(full.job,0);
+    assert.equal(full.refine,table.refine+table.job);
+    const roll=initRoster({...emptyProfile(),soul:650});
+    for(let i=0;i<7;i++)assert.equal(awardDraw(roll,free,()=>.2).kind,'material');
+    const prize=awardDraw(roll,free,()=>free ? .999 : .995);
+    assert.equal(prize.kind,'job');
+    assert(baseMissionIds.includes(prize.id)&&!possibleJobs(roll).includes(prize.id));
+    assert(roll.loadouts[prize.id].weapon);
+    assert.equal(roll.soul,free?650:130);
   }
   // Límites aritméticos del reloj, sin ejecutar update, IA ni renderizado.
   const savedRun=run;
@@ -71,11 +103,13 @@ function audit(){
     assert(rollLoot({kind:id,sector:3,stage:4,king:true},()=>.9999).gear,id);
     assert(!rollLoot({kind:id,sector:0},()=>.9999).gear,id);
   }
+  assert(playlist.some(t=>t.file==='08.mp3'&&t.title==='Theme of Prontera'));
   assert.equal(pickups.potion.hpPercent,20);
   assert.equal(dropRates.potion,.012);
-  console.log('Contratos OK · perfil, sellos, botín, '+materials.length+' exclusivos, '+Object.keys(hatRecipes).length+' recetas y '+Object.keys(soulStats).length+' mejoras.');
+  console.log('Contratos OK · perfil, misiones, gacha, sellos, botín, '+materials.length+' exclusivos, '+Object.keys(hatRecipes).length+' recetas y '+Object.keys(soulStats).length+' mejoras.');
 }
 vm.runInContext('('+audit.toString()+')()',env);
+if(!fs.statSync(path.join(__dirname,'BGM','08.mp3')).size)throw Error('Falta Theme of Prontera');
 const png=fs.readFileSync(path.join(__dirname,'assets','workshop.png'));
 for(const [x,y,w,h] of vm.runInContext('workshopFrames.boxes',env)){
   if(x<0||y<0||w<=0||h<=0||x+w>png.readUInt32BE(16)||y+h>png.readUInt32BE(20))throw Error('Caja fuera del atlas');

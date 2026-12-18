@@ -40,7 +40,7 @@
     <section id="status" class="panel" aria-label="Personaje">
       <div id="portrait"><canvas id="face" width="70" height="70"></canvas></div>
       <div class="stats">
-        <div class="name"><b id="job">Novice</b> <span id="level">Job 1</span></div>
+        <div class="name"><b id="job">Warrior</b> <span id="level">Job 1</span></div>
         <div class="stat"><label>HP</label><div class="track"><i id="hp"></i><strong id="hpText">100 / 100</strong></div></div>
         <div class="stat"><label>SP</label><div class="track"><i id="sp"></i><strong id="spText"></strong></div></div>
         <div class="stat"><label id="baseLabel">Base 1</label><div class="track"><i id="xp"></i><strong id="xpText"></strong></div></div>
@@ -71,23 +71,26 @@
       <div class="tools">
         <button id="music" class="square" aria-label="Opciones" title="Opciones de sonido (O)">⚙</button>
         <button id="sound" class="square" aria-label="Silenciar" title="Silenciar (M)"><span class="speaker"></span></button>
-        <button id="guide" class="square townOnly" title="Guía de Kafra (E)" aria-label="Guía de Kafra"><img src="assets/guide.png" alt=""></button>
+        <button id="guide" class="square townOnly" title="Kafra (E) · Introducción, gacha y mejoras" aria-label="Kafra (E)"><img src="assets/guide.png" alt=""></button>
         <button id="pause" class="square fieldOnly" title="Pausa (Esc)" aria-label="Pausa"><span class="bars"></span></button>
       </div>
       <div class="panel map"><canvas id="map" width="208" height="208" aria-label="Minimapa"></canvas><span>N</span></div>
     </aside>
     <nav id="shortcuts" aria-label="Personaje y oficio">
-      <button id="statsButton" title="Atributos (C)"><img src="assets/stats.png" alt="">Atributos<b id="statPoints" hidden></b></button>
-      <button id="skillsButton" title="Habilidades (K)"><img src="assets/skills.png" alt="">Habilidades</button>
-      <button id="bagButton" title="Inventario (I o Alt + E)"><img src="assets/pack.png" alt="">Mochila</button>
+      <button id="statsButton" title="Atributos (C)" aria-label="Atributos (C)"><img src="assets/stats.png" alt="">Atributos<b id="statPoints" hidden></b></button>
+      <button id="skillsButton" title="Habilidades (K)" aria-label="Habilidades (K)"><img src="assets/skills.png" alt="">Habilidades</button>
+      <button id="bagButton" title="Inventario (I o Alt + E)" aria-label="Inventario (I o Alt + E)"><img src="assets/pack.png" alt="">Mochila</button>
       <button id="bestiaryButton" title="Bestiario (V)" aria-label="Bestiario (V)"><img src="assets/card.png" alt="">Bestiario</button>
-      <button id="forgeButton" class="townOnly" title="Herrero (H)"><img src="assets/anvil.png" alt="">Forja</button>
+      <button id="forgeButton" class="townOnly" title="Herrero (H)" aria-label="Herrero (H)"><img src="assets/anvil.png" alt="">Forja</button>
       <button id="hatButton" class="townOnly" title="Sombrerería (T)" aria-label="Sombrerería (T)"><img src="assets/poringhat.png" alt="">Sombreros</button>
       <button id="guildButton" class="townOnly" title="Misiones de oficio (J)" aria-label="Misiones de oficio (J)"><img src="assets/skills.png" alt="">Gremio<b id="questBadge" hidden>!</b></button>
     </nav>
     <div id="departure" class="townOnly">
       <span id="saveWarning" role="alert" hidden>Guardado local bloqueado. El progreso durará hasta cerrar la pestaña.</span>
-      <button id="rosterButton" class="secondary" title="Personajes (P)"><img src="assets/soul.png" alt="">Personajes <span><b id="townSouls">0</b> almas</span></button>
+      <div class="townActions">
+        <button id="rosterButton" class="secondary" title="Personajes (P)"><img src="assets/stats.png" alt="">Personajes</button>
+        <button id="kafraButton" class="secondary" title="Kafra (E) · Introducción, gacha y mejoras"><img src="assets/soul.png" alt="">Kafra <span><b id="townSouls">0</b> almas</span></button>
+      </div>
       <div class="departureActions">
         <button id="start" class="primary"><img src="assets/bow.png" alt="">Elegir aventura <kbd>Enter</kbd></button>
         <button id="departureBag" class="secondary" title="Mochila (I)" aria-label="Abrir mochila"><img src="assets/pack.png" alt=""></button>
