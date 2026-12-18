@@ -1,0 +1,111 @@
+/* Skill selection and the skills window share the inventory's Prontera colors. */
+#skills {
+  max-width:min(96vw,calc(100vw - 420px));
+  width:max-content;
+  overflow-x:auto;
+  pointer-events:auto;
+  scrollbar-width:thin;
+  scrollbar-color:#c1d6f1 #1e3e60;
+}
+#skills .skill { flex-shrink:0; padding:0; color:white }
+#skills .skill[aria-pressed=false] { background:#667894; border-color:#657ba7 }
+#skills .skill[aria-pressed=false] img { filter:grayscale(1); opacity:.5 }
+#skills .skill[aria-pressed=false]::after {
+  content:""; position:absolute; width:130%; height:3px; background:#ff897d;
+  box-shadow:0 0 0 1px #863228; transform:rotate(-45deg);
+}
+#skills .skill.lowSP[aria-pressed=true] b { background:#a54430 }
+#skills .skill.empowered { box-shadow:inset 0 0 0 2px #ffdb67,0 0 5px #ffdf55; border-color:#ffda60 }
+#skills .skill:hover[aria-pressed=true] { border-color:#fff }
+.skillDraft .choice { min-width:0; padding:16px 13px 12px }
+.skillDraft .choice span { display:flex; flex-direction:column; align-items:inherit; width:100%; line-height:1.35 }
+.skillDraft .choice .skillKind { font:700 11px/1.2 "Segoe UI",sans-serif; color:#2d639a; margin-bottom:5px; text-transform:uppercase; letter-spacing:.45px }
+.skillDraft .choice .skillKind.passive { color:#32744b }
+.skillDraft .choice small, .treeSkill small { color:#365e90; display:block; font-size:12px; line-height:1.3; margin-top:6px }
+.skillDraft .choice .learnNext, .treeSkill .learnNext { color:#7c5524; font-weight:600 }
+.skillDraft .choice b { line-height:1.2 }
+#dialog:has(.skillBook) { padding:16px 18px 22px; background:#edf3fa }
+.skillBook { text-align:left }
+.skillHead {
+  display:flex; justify-content:space-between; align-items:center; padding:4px 3px 8px;
+  background:#edf3fa; position:sticky; top:-16px; z-index:1; border-bottom:1px solid #c4d4e7;
+}
+#dialog .skillHead h1 { font:700 21px "Segoe UI",sans-serif; margin:0 }
+.skillHead button { font-size:14px; padding:8px 18px }
+#dialog .skillBook p { font-size:13px; margin:7px 3px 11px }
+.skillBook h2 { font-size:14px; color:#3b5982; margin:12px 2px 6px }
+.treeGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+.treeSkill {
+  background:#fff; border:1px solid #bfd0e5; border-radius:7px; padding:10px 9px;
+  display:flex; align-items:flex-start; gap:9px; font-size:13px; line-height:1.3;
+}
+.treeSkill b { font-size:14px; display:block; margin-bottom:4px; color:#224f88 }
+.treeSkill b span { font-weight:600; white-space:nowrap; font-size:12px; color:#617894 }
+.treeSkill img { image-rendering:pixelated; width:32px; flex:none }
+.treeSkill small { margin-top:4px }
+.treeSkill.locked { background:#e1e9f2; color:#4c5e70 }
+.treeSkill.locked img { filter:grayscale(.8); opacity:.75 }
+.treeSkill.learned { border-left:3px solid #4585c5 }
+.treeSkill button {
+  font:700 12px "Segoe UI",sans-serif; margin-left:auto; padding:6px 5px;
+  border:1px solid #a2b4c6; border-radius:5px; background:#eff2f7; min-width:60px;
+}
+@media (max-width:850px) {
+  #skills { max-width:95vw; gap:4px; padding:4px }
+  #skills .skill { width:35px; height:35px }
+  #skills .skill img { width:29px; height:29px }
+}
+@media (max-width:690px) {
+  .treeGrid { grid-template-columns:1fr }
+  .skillHead button { padding:8px 12px }
+  .skillDraft .choice span { align-items:flex-start }
+  .skillDraft .choice .skillKind { margin-bottom:3px }
+  .skillDraft .choice small { margin-top:3px }
+  .skillDraft .choice { padding:9px 10px }
+  #dialog:has(.skillBook) { padding:12px }
+  .skillHead { top:-12px }
+}
+@media (max-height:510px) and (orientation:landscape) {
+  #skills { max-width:58vw }
+  #skills .skill { width:31px; height:31px }
+  .skillDraft .choice img { width:29px; height:29px }
+  .skillDraft .choice { gap:4px; padding:7px }
+  .skillDraft .choice span { font-size:12px }
+  .skillDraft .choice b { font-size:14px }
+}
+.draftSlot {display:flex; flex-direction:column; gap:6px; min-width:0}
+.draftSlot .choice {flex:1}
+.skillDraft .choice[data-gain] {border:3px solid #94a3b4}
+.skillDraft .choice[data-gain="2"] {border-color:#2574dc; background:linear-gradient(#fff,#d7edff)}
+.skillDraft .choice[data-gain="3"] {border-color:#d58a08; background:linear-gradient(#fff,#ffe8aa); box-shadow:0 0 8px #e3a32280}
+.draftSlot .banish {align-self:center; border:1px solid #b4c5d6; background:#f5f9ff; color:#814429; font-size:12px; padding:5px 14px; border-radius:6px}
+.draftSlot .banish:disabled {color:#60758d; opacity:.65}
+#dialog:has(.skillDraft) .actions button:disabled,.talents button:disabled {opacity:.56}
+#dialog:has(.skillDraft) .actions, .talents .actions {flex-wrap:wrap}
+@media (max-width:690px){
+  .draftSlot {gap:3px}
+  .draftSlot .banish {align-self:flex-end}
+  #dialog:has(.skillDraft) .actions button {padding:7px; font-size:13px}
+}
+/* Cuatro cartas de oficio, una quinta para personajes con suerte. */
+.jobSummary {background:#e3effb;border:1px solid #a7bfda;border-radius:8px;padding:9px 12px;margin:10px 0 13px;color:#355880;font-size:13px}
+.jobSummary>div {display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.jobSummary>div+div {margin-top:6px}
+#dialog:has(.skillDraft) {width:min(1020px,100%)}
+#dialog .skillDraft {grid-template-columns:repeat(var(--options),minmax(0,1fr));gap:9px;margin-top:10px}
+.skillDraft .choice {padding:12px 8px;overflow-wrap:anywhere}
+#dialog .skillDraft .choice img {width:38px;height:38px}
+#dialog .skillDraft .choice b {font-size:16px}
+@media(max-width:930px){
+  #dialog .skillDraft {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .skillDraft .choice {flex-direction:row;text-align:left;gap:7px}
+  .skillDraft .choice span {align-items:flex-start}
+  .skillDraft .choice kbd {display:none}
+}
+@media(max-width:690px){
+  #dialog .skillDraft {grid-template-columns:1fr}
+  .jobSummary {font-size:12px;padding:6px}
+  .jobSummary li {font-size:11px}
+  .jobSummary ol {gap:2px}
+  .skillDraft .choice {padding:7px}
+}
