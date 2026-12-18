@@ -1,0 +1,148 @@
+# Guía de mantenimiento y pruebas
+
+[Manual](../README.md) · [Índice generado](REFERENCIA.md) · [Motor](MOTOR.md) · [Combate](COMBATE.md) · [Perfil](DATOS.md)
+
+Todos los comandos parten del directorio **data**. Usar Node 24. Los archivos .cjs son herramientas locales de Node. El navegador solo carga los scripts indicados por [index.html](../index.html). Mantener los archivos de texto en UTF-8 y respetar la ortografía de los nombres de archivo originales.
+
+## Qué ejecutar
+
+| Objetivo | Comando | Alcance |
+| --- | --- | --- |
+| Regresión funcional | `node Survivors/tests.cjs` | Aserciones con perfil, DOM, reloj y lienzos simulados. Un error de aserción detiene el proceso. |
+| Curvas y probabilidades | `node Survivors/evaluar.cjs` | Verifica umbrales y muestra presupuestos de EXP y economía. |
+| Comparar inicio con y sin movimiento | `node Survivors/evaluar.cjs --inicio` | Novice sin mejoras, seis semillas por condición, hasta 180 segundos. |
+| Comparar familias | `node Survivors/evaluar.cjs --partidas` | Cuatro familias con equipo mejorado y CL20, ruta campo en Clásico. Se pueden combinar ambas banderas. |
+| Detectar índice desactualizado | `node Survivors/docs/indice.cjs` | Lee tablas, verifica referencias de iconos y cajas y compara el Markdown generado. |
+| Actualizar índice tras cambios | `node Survivors/docs/indice.cjs --actualizar` | Reemplaza exclusivamente [REFERENCIA.md](REFERENCIA.md). Revisar las diferencias. |
+
+### Qué se está probando
+
+[tests.cjs](../tests.cjs) extrae con una expresión regular las etiquetas que siguen exactamente la convención `script defer src="archivo"`. Ejecuta en orden en una única VM. Recorta game.js desde la cadena literal `init().catch`. Una modificación de ese patrón, del orden de atributos o del sistema de módulos requiere adaptar el cargador. Al importar tests.cjs se obtiene el contexto sin ejecutar checks. Al invocarlo directamente se ejecutan las aserciones dentro de ese contexto.
+
+La suite ejercita perfiles antiguos, equipo, habilidades y linajes, acciones manuales, daño por impacto, enemigos, botín, mochila, forja, progresión, cambio de mapa y ambos modos. La VM usa nodos simulados, métodos vacíos, canvas de prueba, almacenamiento sin persistencia y dimensiones sintéticas. No comprueba el foco real, disposición visual, arrastre nativo, carga de imágenes, reproducción ni persistencia real entre recargas.
+
+[docs/indice.cjs](indice.cjs) reutiliza esa VM y vuelve a evaluar el fragmento de registro privado de skills entre `const book =` y `function grantSignature(`. Cambiar los delimitadores si se reorganiza el archivo. Los costes por rango se evalúan en sus extremos salvo los dependientes de hero, que se imprimen como expresión. Los enlaces de DOM son coincidencias de texto, no un análisis de flujo. El índice puede seguir al día aunque haya cambiado el cuerpo de una función. Revisar siempre el capítulo correspondiente.
+
+### Reproducir una elección sin tocar el perfil del jugador
+
+Desde data ejecutar `node` y pegar estas líneas en el intérprete. Usar un proceso nuevo para una prueba independiente. Los objetos no pasan por localStorage del navegador.
+
+```js
+const vm = require('node:vm')
+const env = require('./Survivors/tests.cjs')
+const runJS = code => vm.runInContext(code, env)
+runJS("ready=muted=true;for(const key of ['prontera','campo','payon'])images[key]={width:3168,height:2484};start('field')")
+runJS("hero.jobXp=jobXP(2,0);progress();[dialog,hero.jobLevel,hero.offers,hero.draftOptions]")
+runJS("handleSkillMenu({learn:hero.draftOptions[0]});[dialog,hero.offers,hero.skills]")
+```
+
+La primera consulta devuelve level, 2, 1 y las alternativas. La segunda debe cerrar el panel, agotar la oferta y mostrar los rangos. El conjunto concreto de alternativas es aleatorio. Para reproducir una tirada económica pasar una función constante como argumento random de rollLoot, forge o awardDraw, o aplicar el generador con semilla de trial antes de iniciar. No interpolar entradas ajenas en vm.runInContext.
+
+### Cómo interpretar el laboratorio
+
+[evaluar.cjs](../evaluar.cjs) exporta baseXP, characterXP, jobXP y simulate(job, gear=true, move=true, seed=2177). Por ejemplo, `node -e "console.log(require('./Survivors/evaluar.cjs').simulate('archer'))"`. Las tres curvas se vuelven a declarar allí. Al cambiar una fórmula en adventure.js, contrastar los dos archivos y los umbrales de tests.cjs.
+
+trial fija una secuencia pseudoaleatoria, reemplaza temporalmente earnExperience para medir EXP, reconstruye el perfil, equipa al jugador, concede atributos, elige técnicas por prioridad y acepta ascensos. El desplazamiento intenta seguir un círculo de radio 430. Avanza en pasos de 0,05 s, más grandes que los subpasos del navegador. La prueba mejorada se detiene al final o 140 s después del tiempo nominal. La opción sin equipo corta a los tres minutos. simulate fija campo y normal. Para otra ruta o modo hay que parametrizar esa llamada al trial y ajustar los hitos del informe.
+
+**Referencia histórica del sprint 5.** Node 24.24.0, --partidas, semilla 2177. Los tiempos de ascenso del informe se expresan en minutos decimales. La siguiente tabla usa segundos enteros de duración.
+
+| Familia | Segundos simulados | Bajas | Jefes derrotados |
+| --- | ---: | ---: | ---: |
+| novice | 1340 | 2692 | 3 |
+| sword | 1263 | 2736 | 4 |
+| archer | 1246 | 2913 | 4 |
+| mage | 1213 | 2591 | 4 |
+
+Novice alcanzó el corte. El laboratorio no demuestra que fuera a perder. En --inicio las semillas 2177, 14, 370, 651, 4 y 52 alcanzaron en movimiento 180, 103, 180, 180, 180 y 180 s. Sin movimiento alcanzaron 23, 28, 24, 42, 23 y 42 s. Sirven como referencia para detectar cambios y repetirlos, sin convertir estos valores en objetivos obligatorios de balance. Un cambio en el orden de llamadas aleatorias puede alterar toda la trayectoria.
+
+## Diagnóstico rápido
+
+En el navegador abrir las herramientas de desarrollo sobre index.html. Las expresiones siguientes solo leen estado. Usar puntos de interrupción dentro de las funciones para observar los valores previos a la mutación.
+
+| Síntoma | Primera comprobación | Seguir en orden |
+| --- | --- | --- |
+| Pantalla de carga fija | Primera excepción, rutas relativas y archivos faltantes | index.html, inicialización de profile, initRoster, init, Promise.all de imágenes, radio.mount |
+| Parece congelado | `({ready,zone,dialog,tiempo:run?.time})` | showDialog, back, animate. Verificar el foco al ocultar una pestaña. |
+| No aparece la elección | `[hero.job,hero.jobLevel,hero.offers,hero.draftOptions,hero.skills]` | earnExperience, progress, jobChoices, canLearn, drawOptions, chooseSkill |
+| No puede ascender | `[profile.unlocked,hero.delayPromotion,promotionOptions(hero.job)]` | from, gates, ofertas pendientes, destino del botón y promoción |
+| La técnica no sale | `[hero.sp,hero.maxSp,hero.cast,hero.disabledSkills,hero.skillReady,hero.skillCursor]` | syncSkills, weaponNeeded, costFor, targetFor, ready, updateSkills, release |
+| El daño parece duplicado | `[hero.stats,hero.strikes.length,hero.fields.length]` | skillOnBasic, later, barrage, tickFields, damageMob. Separar números dibujados de pérdidas de HP. |
+| La pieza figura pero no da bonos | `[outfit(profile,hero.job),activeGear(profile,hero.job),run.startCL]` | gearInfo, owner, fitsJob, tipo de arma, CL al salir, pieceStats, recalculate |
+| Falta un premio | `[run.drops,run.loot,bagLoad(profile),profile.storage]` | rollLoot, collectLoot, updateDrops, takeDrop, recoverDrops, saveWarning |
+| El jefe o mapa no coincide | `[run.route,mapId,run.stage,run.cleared,run.bosses,enemies.filter(m=>m.king)]` | itinerary, spawn, crossMap, finish |
+| Hay una amenaza invisible | `run.marks.map(m=>[m.key,m.age,m.zones,m.released])` | markGround, releaseSpell, insideThreat, drawThreats y drawSpell |
+| Falta música | `[muted,playlist.length,document.hidden]` | Gesto inicial, preferencias de radio, cola automática, archivo y evento error de Audio. |
+| Bajos cuadros por segundo | `[enemies.length,run.drops.length,run.marks.length,effects.length,numbers.length,view.ratio]` | Medir con Performance. Comparar moveEnemies, ordenación por Y, ctx.filter de variantes, drawField y HUD antes de ajustar población. |
+
+## Recetas de extensión
+
+Los pasos indican dependencias y verificaciones para desarrollo futuro. Consultar primero el [índice de funciones](REFERENCIA.md#funciones) y buscar el ID de un caso similar.
+
+### Añadir una familia o una rama
+
+1. Registrar ID estable, name, family, from, range, delay, hp, sp, sound y style en [catalog.js](../catalog.js). La raíz tiene family igual a su ID y carece de from. Verificar que el grafo sea acíclico y que todos los ancestros existan. Comprobar heirs, descendants, lineage, gates y signatures.
+2. Para familia nueva completar starterWeapons, modelo del arma, startingStats en adventure.js, apertura de drawOptions, crecimiento y atributos del bot. Revisar initRoster, starterWeapon y ensureEquipment con un perfil v2 existente y uno nuevo.
+3. Definir paths y técnicas alcanzables. Probar firma gratuita, ranuras llenas, cambio de oficio y conservación de rangos. Una rama hermana puede compartir técnicas. Revisar la primera coincidencia de tier y la aparición de duplicados al aplanar trees. Para más de un ascenso posible, el bot actual llama a promote sin destino y requiere estrategia de selección.
+4. Preparar atlas con idle, walk, cast y attack en ocho orientaciones. drawHero busca primero una animación con nombre de arma y cae a attack. El puño usa cast. Probar vistas de roster, menú de ascenso, maniquí y sombreros.
+5. Revisar candidatos de gacha y vales, restricciones de equipo, pruebas que enumeren familias y textos que supongan tres etapas. Cambiar solo el sprite no crea una profesión jugable.
+
+### Añadir o ajustar una habilidad
+
+1. En [skills.js](../skills.js) registrar passive(id,name,max,describe,need) o active(id,name,max,describe,cost,delay,cast,use,options). describe recibe el rango. use recibe objetivo y rango. cost y cast pueden depender del rango. delay se usa numéricamente. Añadir icono por ID o alias de icon.
+2. Incluir el ID en paths o definir otra fuente explícita, como la carta de Poporing para detox. Declarar need y revisar reasignaciones posteriores. Resolver arma en weaponNeeded, blanco en targetFor, condiciones en ready y la marca manual si procede. Una pasiva necesita además un consumidor real.
+3. Para golpes múltiples decidir si el coeficiente indicado es total o por impacto y distribuir el daño de acuerdo con ello. Usar later, barrage, field o meteors. Mantener sincronizados interrupción, muerte del objetivo, efecto, sonido y devolución de control. Añadir representación en effects.js o drawSkillEffects según corresponda.
+4. Probar rango 1 y máximo, botón de activación, SP justo e insuficiente, falta de arma, ascenso, préstamo por carta, interrupción, cambio de mapa y baja única. Para cambiar la cantidad de alternativas revisar drawOptions, replaceDraft, chooseSkill, CSS de .skillDraft y teclas numéricas juntos.
+
+### Añadir una especie o un ataque enemigo
+
+- Compartir el mismo ID en monsters, enemyBook, rewards, cardTable y regions. Revisar equipo base y extraDrops. Mantener únicos los IDs internos aunque la etiqueta tenga una ortografía distinta, como wilow. La gacha de cartas usa todas las claves de monsters.
+- Preparar walk y hit por orientación. drawEnemy consulta attack si existe. Las previsualizaciones pueden solicitar idle. spriteAtlas resuelve el atlas en drawEnemy, sprite y el álbum. Añadir la propiedad en mobElements de elements.js y decidir si la carta cambia el arma o la armadura. Las pruebas comprueban las afinidades y que ninguna carta deje al jugador sin daño básico contra un jefe de ruta.
+- Para comunes, revisar meleeProcs, meleeImpact, fieldSpells y pickEnemySkill. Para jefes definir enemyCycles. Una acción nueva necesita nombre, cast y potencia en enemySpells, zonas en markGround, ejecución en releaseSpell o updateMarks, clasificación de daño y visual en drawThreats o monsterVisual. Verificar qué pasa al morir o quedar aturdido el emisor.
+- Probar contra un héroe inmóvil y uno que abandona el área durante windup. Comprobar contacto una sola vez y comparar alcance visual con insideThreat. Validar recompensa, carta y efecto de la variante.
+
+### Añadir región, fondo o ruta
+
+Mantener las zonas de regions[id].sectors en [catalog.js](../catalog.js). Cada una aporta code, name, boss, featured, trees y, para fondos nuevos, tint. La ruta tiene cuatro hitos y requiere al menos cuatro especies para las formaciones. [Recursos](../ASSETS.md) explica el compilador. Verificar zonas de llegada y colisión en el [atlas](../recursos/tramos.html).
+
+Para cambiar el viaje seguir openPortal, update, crossMap, fieldImage, paintSector y drawRadar. El identificador de región rige música, dificultad y objetos. La posición del tramo es run.sector. La superficie de ejecución es 3168 × 2484. Revisar límites de movimiento, oleadas y cofres si cambia el tamaño.
+
+### Añadir equipo, suministros o cartas
+
+- Registrar un modelo en equipment con name, place, min y opcionalmente job, icon, stats, def, hp o mdef. Un arma requiere type, weapon y attack. Revisar twoHanded, fitsJob, gearIcon, pieceStats y restricciones de habilidades. Añadir una fuente a rewards, extraDrops o hatRecipes. Probar dos copias con refinados distintos.
+- Para un suministro usar una clave libre en la raíz de profile, definir peso positivo, pila, precio, icono y efecto. Actualizar la fuente y las vistas de inventorySlots y slotDetails. Probar peso lleno, última pila incompleta, envío a Kafra y retiro parcial.
+- Para cartas revisar cardTable, pieza, agregación en gearModifiers y consumidor del efecto. skill requiere una definición en book. Probar inserción, retirada, duplicados, parejas y vigencia tras recargar. Los cambios en precios y límites pertenecen a equipment.js. El panel debe mostrar lo mismo que forge acepta.
+
+### Añadir un NPC, botón o preferencia
+
+Registrar los NPC en townServices de town.js con sprite, posición, icono, atajo y función. game.js consulta esa tabla para los clics, las colisiones y la carga. Dar al servicio una entrada por teclado o botón además del clic. Usar showDialog, heading y botones con dataset. Conectar onMenuClick o un despachador específico. Definir back, foco, pausa y retorno al origen. Para transacciones validar zona, diálogo, cantidad, saldo y espacio antes de alterar el perfil. Guardar una vez y refrescar el panel.
+
+Para una opción revisar valores iniciales, normalización del valor leído, persist, display, open y la fachada de radio en music.js. Conectar el lector en el punto de dibujo o audio. Probar valor por omisión, persistencia al recargar y uso desde pausa. Verificar las reglas CSS al final de la cascada, con teclado, pantalla angosta y zoom.
+
+## Recursos y regeneración
+
+Los originales viven en data, como carpetas hermanas de Survivors. Ver [inventario de formatos](../ASSETS.md), [visor de recursos](../recursos/index.html) e [índice de clips efectivos](REFERENCIA.md#animaciones). Los comandos de esta tabla **escriben archivos**. Ejecutar solo el productor del recurso cambiado, conservar una copia previa y validar su salida en conjunto.
+
+| Comando desde data | Entrada y salida |
+| --- | --- |
+| `node Survivors/recursos/indexar.cjs` | Recorre data, omite entradas ocultas por nombre, enlaces simbólicos y Survivors. Escribe recursos/indice.js y hojas spr-N.png para el visor. Usa nombres originales, decodificación de latin1 a euc-kr y lectura parcial de formatos. Una miniatura no valida toda la animación. |
+| `node Survivors/recursos/habilidades.cjs` | Cruza las tablas Markdown de propuestas/ECOS_DE_PRONTERA_FINAL.md con definiciones de skills.js, BMP y PNG. Escribe recursos/habilidades.json, un inventario de candidatos. Depende del formato del documento y alias propios. |
+| `node Survivors/recursos/profesiones.cjs` | Lee sprite/Main Hands y bitmaps de texture. Combina cuerpo, pelo y arma según acción y dirección para lord, sniper y high. Escribe assets/advanced.png, advanced.js e iconos. Requiere zlib.crc32. |
+| `node Survivors/indexar-bgm.cjs` | Lee MP3 de Survivors/BGM, ordena numéricamente e intenta obtener TIT2 en los primeros 65536 bytes. Si falta usa BGM y el nombre base. Reemplaza playlist.js. Revisar títulos y los archivos esperados por scores. |
+
+**Conservar los archivos sin productor local identificado.** Los scripts disponibles no reconstruyen el atlas base completo, headgear, todos los fondos WebP ni los WAV originales de ejecución. Preservar frames.js, sprites.png, field.png y headgear.png juntos. El atlas avanzado tiene su propia pareja de PNG y JS. No renombrar archivos de data al corregir sus etiquetas visibles. En nombres con codificación histórica la comparación debe respetar el nombre real en disco.
+
+### Distribución local
+
+Una copia jugable incluye index.html, todos los JS de ejecución y CSS que enlaza, assets completo y BGM junto a ellos. En la revisión inicial hay 187 archivos en assets (164 PNG, 17 WAV, 3 WebP y 3 JS) y 174 MP3 en BGM. Los originales, propuestas, visor, documentos y herramientas de Node pueden permanecer en desarrollo. Entregar el conjunto de scripts, índices e imágenes de la misma versión. Abrir una copia en otra ruta puede usar otro almacén. No copiar perfiles de usuario con la distribución.
+
+## Verificación antes de entregar cambios de juego
+
+1. Guardar una copia recuperable del perfil de prueba. Ejecutar tests, informe y verificación de índice. Si se alteró combate, ejecutar muestras de inicio y partidas. Registrar semilla, ruta, modo, CL inicial, equipo, elecciones y cambio observado.
+2. Abrir en navegador con consola visible. Comprobar carga sin errores, primer gesto de audio, foco, teclado y arrastre. Revisar ventanas grandes y pequeñas, minimapa, brillo y canción al cambiar de escena.
+3. Probar selección, atributos, inventario, una reserva, venta, ranura, carta y refinado. Recargar, comparar saldos y propietarios. Repetir con perfil antiguo aislado si hubo migración.
+4. En campo probar elección, K y vuelta a las mismas tarjetas, promoción aplazada y aceptada, SP, cura, golpe múltiple, recogida y cofre. Revisar que pausa y cambio de pestaña detengan la simulación.
+5. Verificar transición con un jefe vivo, fin en victoria y derrota, retirada y reintento. Comprobar ruta, recompensas, récord y que no reaparezcan proyectiles del tramo anterior. Conservar capturas o pasos reproducibles del fallo.
+
+## Trabajo pendiente
+
+El sprint 6 incorporó ofertas, gremio, tienda, forja y rutas. Consultar [backlog](../BACKLOG.md) y [tabla de contenido](REFERENCIA.md). Pendientes de decisión tras las pruebas del jugador quedan la economía de las misiones, la dificultad de cada región y la siguiente familia o rama de profesiones. La selección musical queda para otra revisión.
