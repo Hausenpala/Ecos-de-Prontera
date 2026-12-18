@@ -6,9 +6,11 @@ const root=path.resolve(__dirname,'../..'),out=path.join(__dirname,'../assets');
 const read=filename=>fs.readFileSync(path.join(root,filename));
 const selections={
   prt_fild07:[122,142],prt_fild06:[12,80],prt_fild05:[116,122],
-  pay_fild02:[62,46],pay_fild03:[146,30],pay_fild06:[110,114]
+  pay_fild02:[62,46],pay_fild03:[146,30],pay_fild06:[110,114],
+  moc_fild11:[23,134],moc_fild07:[110,11],moc_fild14:[32,92],moc_fild17:[35,125],
+  gef_fild07:[20,68],gef_fild05:[38,62],gef_fild12:[41,62],gef_fild10:[35,53]
 };
-const cols=44, rows=36, tileSize=64, stride=32, width=stride*tileSize;
+const cols=44, rows=36, tileSize=64, stride=64, width=stride*tileSize;
 const tiles=[],textures=new Map(),indices=new Map(),grounds={};
 function bitmap(name){
   if(textures.has(name))return textures.get(name);
@@ -70,11 +72,14 @@ for(const [name,[left,top]] of Object.entries(selections)){
   }
   const connected=connectivity(name,left,top);
   console.log(name,left,top,connected+' % área conexa');
+  assert(connected>=80,'Conectividad insuficiente en '+name);
   grounds[name]={left,top,connected,grid};
 }
-const foliage=['prt-leaf1','prt-leaf2','prt-fie-tree2','pay-bamboo2'];
+const foliage=['prt-leaf1','prt-leaf2','prt-fie-tree2','pay-bamboo2',
+  'des_cactus','desert_branches','desert_tree02','moro_tree1_01','newtree_02','gl_di_tree.01','rachel_rock01','mo-leaves3'];
 const first= Math.ceil(tiles.length/stride)*tileSize;
 const height=first+256, pitch=width*4+1, raw=Buffer.alloc(pitch*height);
+assert(height<=4096 && foliage.length*256<=width,'El atlas de suelo supera el límite de textura');
 function paint(x,y,r,g,b,transparent=false){
   const k=pitch*y+1+x*4;
   raw[k]=r;raw[k+1]=g;raw[k+2]=b;
@@ -102,5 +107,5 @@ const header=Buffer.alloc(13);
 header.writeUInt32BE(width);header.writeUInt32BE(height,4);header[8]=8;header[9]=6;
 fs.writeFileSync(path.join(out,'terrain.png'),Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),
   chunk('IHDR',header),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]));
-fs.writeFileSync(path.join(out,'terrain.js'),'const terrainAtlas='+JSON.stringify({cols,rows,tileSize,stride,first,grounds})+';\n');
+fs.writeFileSync(path.join(out,'terrain.js'),'const terrainAtlas='+JSON.stringify({cols,rows,tileSize,stride,first,grounds,foliage})+';\n');
 console.log(tiles.length,'baldosas en el atlas');

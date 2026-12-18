@@ -89,10 +89,10 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 `moveHero` normaliza la dirección para que las diagonales no aporten velocidad, interpola velocidad con `1 − exp(−dt × k)`, k=21 al caminar y 29 al soltar. En ciudad usa 155. En campo usa stats.speed, factor 0,78 durante cast y 0,72 bajo ralentización. No hay dash.
 
 - Ciudad limita X a 365…1267 y calcula Y según el borde de la plaza y la fuente. pushFrom separa al jugador de los tres NPC de townServices.
-- Campo limita X a 183…2985 e Y a 173…2258. pushFrom aplica radio 45 por árbol de currentSector().trees. Los enemigos tienen límites y separación propios. El motor no interpreta GAT ni calcula rutas alrededor de los árboles.
+- Campo limita X a 183…2985 e Y a 173…2258. pushFrom aplica radio 45 por obstáculo de currentSector().trees. Los enemigos tienen límites y separación propios. El motor no interpreta GAT ni calcula rutas alrededor de los árboles.
 - resize limita devicePixelRatio a 2 y calcula zoom por zona. follow suaviza el seguimiento y restringe la vista al tamaño del fondo. En ciudad ancha centra townFocus. En campo el centro vertical va 35 unidades por encima del héroe.
 - draw transforma el contexto a escala física y aplica sacudida opcional. Suaviza el fondo y desactiva el suavizado para sprites. drawField pinta cofres, botín, amenazas, campos de habilidad, actores por Y, efectos y textos. El joystick se pinta en pantalla. miniMap usa prontera-map en ciudad y [drawRadar](../world.js) centrado en el héroe en campo. HUD y paneles usan DOM.
-- `sprite(context,name,clip,tick,x,y,scale,mirror)` usa spriteAtlas(name), que prefiere advancedFrames para las seis profesiones y ocho especies de ese atlas. Resuelve `clips[name][clip][floor(tick) % longitud]` a `[index,dx,dy,action,anchorX,anchorY]`. La caja `[sx,sy,w,h,extra]` corresponde a advanced.png si extra=2, field.png si es otro valor verdadero y sprites.png en el resto. action permite buscar un sombrero activo en `atlasFrames.headgear[id][action][frame]`. Su tupla es `[left,width,height,ox,oy,flip]`. Mantener PNG, cajas y anclas de la misma exportación.
+- `sprite(context,name,clip,tick,x,y,scale,mirror)` usa spriteAtlas(name), que consulta regionalFrames, advancedFrames y atlasFrames en ese orden. En reposo drawEnemy busca idle por orientación y, si falta, la secuencia común idle. Resuelve `clips[name][clip][floor(tick) % longitud]` a `[index,dx,dy,action,anchorX,anchorY]`. La caja `[sx,sy,w,h,extra]` corresponde a regional.png si extra=3, advanced.png si extra=2, field.png si es otro valor verdadero y sprites.png en el resto. action permite buscar un sombrero activo en `atlasFrames.headgear[id][action][frame]`. Su tupla es `[left,width,height,ox,oy,flip]`. Mantener PNG, cajas y anclas de la misma exportación.
 
 ## Música y efectos sonoros
 
@@ -103,8 +103,10 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 | town | 08, 04, 30 |
 | campo | 12, 03, 128 |
 | payon | 14, 20, 99 |
+| morroc | 11, 38, 46 |
+| geffen | 13, 48, 44 |
 | boss | 06, 22, 102 |
 
-Estos grupos son la selección actual del prototipo. La revisión musical está pendiente. Para cambiar una selección existente editar scores. Para cambiar archivos reconstruir la lista según [Mantenimiento](MANTENIMIENTO.md). El brillo se aplica al lienzo, mientras minimapa, números y sacudida se consultan al dibujar. La pausa por menú y la pausa del reproductor son independientes.
+Estos grupos son la selección actual del prototipo. La revisión musical está pendiente. Editar regions[id].music en catalog.js para una ruta y scores en music.js para ciudad o jefes. Para cambiar archivos reconstruir la lista según [Mantenimiento](MANTENIMIENTO.md). El brillo se aplica al lienzo, mientras minimapa, números y sacudida se consultan al dibujar. La pausa por menú y la pausa del reproductor son independientes.
 
 `play` en game.js crea un Audio por nombre de WAV y lo guarda en sounds. Reutiliza el canal desde cero y suprime repeticiones dentro de 90 ms de la misma muestra en reproducción. El volumen efectivo multiplica la ganancia de la llamada por radio.fx. Las promesas fallidas se silencian. Si falta un efecto revisar la ruta y la consola de red antes de cambiar el ataque.

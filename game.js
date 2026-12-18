@@ -100,7 +100,7 @@ function start(zoneName) {
   initSkills();
   if(!town)grantSignature();
   initEnemies();
-  if(!town) seedField();
+  if(!town){loadSector();seedField()}
   recalculate();
   $('toast').hidden = true;
   $('bossBar').hidden = true;
@@ -362,7 +362,7 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   const affinity=elementRate(element,s.armorElement);
   if(!affinity){floatText('Inmune',hero.x,hero.y-76,'#adcfff',15);return}
   if (magic && s.cards.has('angeling')) damage*=.75;
-  if (s.cards.has('bigfoot') && ['hornet','fabre','rocker','creamy','vocal'].includes(mob.kind)) damage*=.7;
+  if (s.cards.has('bigfoot') && ['hornet','fabre','rocker','creamy','vocal','scorpion'].includes(mob.kind)) damage*=.7;
   const hard = magic ? s.mdef : s.def;
   const soft = magic ? s.stats.int : s.stats.vit;
   damage = skillGuard(Math.max(1,(damage*(1-hard/100)-Math.floor(soft/7))*affinity));
@@ -527,7 +527,7 @@ function update(dt) {
   progress();
 }
 
-function spriteAtlas(name){return advancedFrames.clips[name]?advancedFrames:atlasFrames}
+function spriteAtlas(name){return regionalFrames.clips[name]?regionalFrames:advancedFrames.clips[name]?advancedFrames:atlasFrames}
 function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false) {
   const atlas=spriteAtlas(name),sheet=atlas.clips[name];
   const frames = sheet[clip];
@@ -538,7 +538,7 @@ function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false) {
   context.save();
   context.translate(Math.round(x),Math.round(y));
   if (mirror) context.scale(-1,1);
-  context.drawImage(extra===2?images.advanced:extra?images.field:images.sprites,sx,sy,w,h,Math.round(dx*scale),Math.round(dy*scale),
+  context.drawImage(extra===3?images.regional:extra===2?images.advanced:extra?images.field:images.sprites,sx,sy,w,h,Math.round(dx*scale),Math.round(dy*scale),
     Math.round(w*scale),Math.round(h*scale));
   if (action!==undefined) {
     const head = profile.gear[jobs[name]?activeGear(profile,name).head:null];
@@ -633,7 +633,7 @@ function resize() {
 }
 function follow(dt) {
   const town = zone === 'town';
-  const terrain = town ? images.prontera : images[mapId];
+  const terrain = town ? images.prontera : fieldImage();
   const track = town && view.w > 910 ? townFocus : hero;
   const centerY = town ? townFocus.y : hero.y-35;
   const left = clamp(track.x-view.w/2,0,terrain.width-view.w);
@@ -907,7 +907,7 @@ function animate(now) {
   requestAnimationFrame(animate);
 }
 async function init() {
-  const files = ['terrain.png','advanced.png','sprites.png','prontera.webp','campo.webp','prontera-map.png','angel.png','anvil.png','payon.webp','cast.png','headgear.png','field.png','icicle.png','ice.png','bolt.png'];
+  const files = ['terrain.png','regional.png','advanced.png','sprites.png','prontera.webp','campo.webp','prontera-map.png','angel.png','anvil.png','payon.webp','cast.png','headgear.png','field.png','icicle.png','ice.png','bolt.png'];
   const icons=['card',...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
   files.push(...icons.map(id=>id+'.png'));
   const pending=[...new Set(files)];

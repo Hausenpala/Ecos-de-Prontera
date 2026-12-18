@@ -23,6 +23,10 @@ function elementRate(attack='neutral',defense='neutral'){
   return elementChart[attack][elementIndex[defense]]/100;
 }
 const mobElements={
+  picky:'fire',desert_wolf_b:'fire',muka:'earth',scorpion:'fire',pecopeco:'fire',
+  hode:'earth',sand_man:'earth',golem:'neutral',phreeoni:'neutral',desert_wolf:'fire',
+  orc_baby:'earth',kobold_1:'wind',ork_warrior:'earth',orc_lady:'earth',orc_archer:'earth',
+  orc_zombie:'undead',high_orc:'fire',ork_hero:'earth',orc_lord:'earth',kobold_leader:'wind',
   poring:'water',fabre:'earth',lunatic:'neutral',hornet:'wind',mimic:'neutral',
   rocker:'earth',creamy:'wind',roda_frog:'water',vocal:'earth',
   spore:'water',wilow:'earth',poporing:'poison',wolf:'earth',
@@ -39,13 +43,14 @@ const skillElements={
   tf_invenom:'poison',as_venomdust:'poison',as_venomknife:'poison',tf_throwstone:'neutral'
 };
 const enemyElements={
+  quake:'earth',heavensDrive:'earth','Fire Attack':'fire',
   roots:'earth',earth:'earth',ghost:'ghost',bolt:'fire',flame:'fire',oil:'fire',fire:'fire',
   magnum:'fire',crossfire:'fire',water:'water',holy:'holy',venom:'poison',poison:'poison',mist:'poison',
   'Water Attack':'water','Wind Attack':'wind','Earth Attack':'earth','Poison Attack':'poison','Dark Attack':'shadow'
 };
 // Solo estas cartas cambian la afinidad del arma o de la armadura principal.
 // Una infusión permanente de veneno o sagrado podría impedir derrotar a un jefe.
-const weaponCards=new Set(['poring','fabre','hornet','elder_wilow','creamy','roda_frog']);
+const weaponCards=new Set(['poring','fabre','hornet','elder_wilow','creamy','roda_frog','desert_wolf','sand_man','kobold_leader']);
 const armorCards=new Set([...weaponCards,'zombie','angeling','poison_spore']);
 function pieceElement(item){
   if(!item)return 'neutral';

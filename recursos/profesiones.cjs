@@ -2,6 +2,7 @@
 // Empaqueta las capas de los SPR/ACT locales, sin tocar el atlas original.
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
 const root=path.join(__dirname,'..','..'),out=path.join(__dirname,'..','assets');
+const regionsOnly=process.argv.includes('--regiones');
 const files=new Map();
 const kr=new TextDecoder('euc-kr');
 const bases=path.join(root,'sprite','Main Hands');
@@ -40,7 +41,7 @@ function read(name){
   if(!file)throw Error(name);
   const b=fs.readFileSync(file),rle=b.readUInt16LE(2)>=513;
   let n=b.readUInt16LE(2)>=512?8:6;
-  const frames=Array.from({length:b.readUInt16LE(4)},()=>{
+  const frames=Array.from({length:b.readUInt16LE(4)},(_,frameId)=>{
     const w=b.readUInt16LE(n),h=b.readUInt16LE(n+2);
     n+=4;
     const end=rle?n+2+b.readUInt16LE(n):n+w*h;
@@ -52,7 +53,7 @@ function read(name){
       const start=b.length-1024+color*4;
       b.copy(data,4*j,start,start+3);data[j++*4+3]=255;
     }
-    return {w,h,data};
+    return {w,h,data,frameId};
   });
   const a=fs.readFileSync(file.replace(/\.spr$/i,'.act')),version=a.readUInt16LE(2);
   let pos=16;
@@ -82,9 +83,10 @@ function paint(layers){
     const src=(j*frame.w+(flip?frame.w-i-1:i))*4;
     if(frame.data[src+3])frame.data.copy(buf,4*((v+y-top+j)*width+u+x-left+i),src,src+4);
   }
-  boxes.push([u,v,w,h,2]);u+=w+2;rowHeight=Math.max(rowHeight,h);
+  boxes.push([u,v,w,h,regionsOnly?3:2]);u+=w+2;rowHeight=Math.max(rowHeight,h);
   return [boxes.length-1,left,top];
 }
+if(!regionsOnly){
 const hair=read('1_남');
 for(const [id,body,weapon,attack] of [['lord','로드나이트','기사_남_검',80],['sniper','스나이퍼','헌터_남_활',88],['high','하이위저드','위저드_남_롯드',80],
   ['thief','도둑','도둑_남_단검',80],['assassin','어세신','어세신_남_단검',80],['cross','어쌔신크로스','어세신_남_단검',80]]){
@@ -112,24 +114,48 @@ for(const [id,body,weapon,attack] of [['lord','로드나이트','기사_남_검'
     }
   }
 }
-// Los monstruos comparten el atlas. Muestrea el ciclo completo sin repetir poses.
-for(const id of ['rocker','roda_frog','creamy','vocal','smokie','yoyo','zombie','vagabond_wolf']){
+}
+// Con --regiones se escribe un atlas independiente para las dos rutas nuevas.
+const regionalMobs=['picky','desert_wolf_b','muka','scorpion','pecopeco','hode','sand_man','golem','phreeoni','desert_wolf',
+  'orc_baby','kobold_1','ork_warrior','orc_lady','orc_archer','orc_zombie','high_orc','ork_hero','orc_lord','kobold_leader'];
+const originalMobs=['rocker','roda_frog','creamy','vocal','smokie','yoyo','zombie','vagabond_wolf'];
+// Compartir poses idénticas y empaquetar las más altas primero evita huecos grandes.
+const poses=new Map();
+function regionFrame(id,layers){
+  const key=id+JSON.stringify(layers.map(l=>[l.frame.frameId,l.x,l.y,l.flip]));
+  if(!poses.has(key)){
+    const height=Math.max(...layers.map(l=>l.y+l.frame.h))-Math.min(...layers.map(l=>l.y));
+    poses.set(key,{height,layers,box:[]});
+  }
+  return poses.get(key).box;
+}
+const counts=[1,8,8,3];
+for(const id of regionsOnly?regionalMobs:originalMobs){
   files.set(id,path.join(root,'sprite','Monstruos y Pjs',id+'.spr'));
   const act=read(id);
   clips[id]={};
-  for(const [key,offset,max] of [['idle',0,1],['walk',8,8],['attack',16,8],['hit',24,3]]){
+  for(const [index,key] of ['idle','walk','attack','hit'].entries()){
+    const offset=index*8,max=counts[index];
     for(let d=0;d<8;d++){
       const seq=act[offset+d],count=Math.min(seq.length,max);
+      if(!count)throw Error('Falta animación '+id+' '+key+d);
       clips[id][key+d]=Array.from({length:count},(_,i)=>{
         const part=seq[Math.floor(i*seq.length/count)];
-        return paint(part.layers.map(l=>({...l,x:l.x-Math.floor(l.frame.w/2),y:l.y-Math.floor(l.frame.h/2)})));
+        const layers=part.layers.map(l=>({...l,x:l.x-Math.floor(l.frame.w/2),y:l.y-Math.floor(l.frame.h/2)}));
+        return regionsOnly?regionFrame(id,layers):paint(layers);
       });
     }
   }
 }
+if(regionsOnly){
+  for(const {box,layers} of [...poses.values()].sort((a,b)=>b.height-a.height))box.push(...paint(layers));
+  png('regional',width,v+rowHeight+1,buf);
+  fs.writeFileSync(path.join(out,'regional.js'),'const regionalFrames='+JSON.stringify({clips,boxes})+';\n');
+}else{
 png('advanced',width,v+rowHeight+1,buf);
 fs.writeFileSync(path.join(out,'advanced.js'),'const advancedFrames='+JSON.stringify({clips,boxes})+';\n');
 for(const id of 'lk_aurablade lk_concentration lk_spiralpierce lk_headcrush lk_jointbeat lk_berserk sn_sight sn_falconassault sn_sharpshooting sn_windwalk hw_magicpower hw_napalmvulcan hw_gravitation hw_ganbantein'.split(' '))icon(id);
 for(const id of 'tf_steal tf_hiding tf_detoxify as_katar as_sonicblow as_grimtooth as_enchantpoison as_venomdust as_venomknife as_cloaking asc_edp asc_breaker asc_meteorassault asc_katar'.split(' '))icon(id);
 for(const [id,name] of Object.entries({badge:'마패',concentration:'집중포션',stiletto:'스틸레토',katar:'카타르',firekatar:'불의카타르'}))icon(id,name);
+}
 console.log(boxes.length,'fotogramas',width,v+rowHeight+1);

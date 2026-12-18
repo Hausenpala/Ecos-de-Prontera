@@ -1,0 +1,189 @@
+'use strict';
+// Node 24. Perfil temporal independiente, sin instalar paquetes ni leer datos del jugador.
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {spawn}=require('node:child_process');
+const {pathToFileURL}=require('node:url');
+const assert=require('node:assert/strict');
+const {setTimeout:wait}=require('node:timers/promises');
+const browser=[process.env.BROWSER_EXE,'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium','/usr/bin/google-chrome'].find(s=>s&&fs.existsSync(s));
+if(!browser)throw Error('Define BROWSER_EXE con la ruta a Edge o Chrome.');
+async function check(){
+  const started=Date.now();
+  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'ecos-prueba-'));
+  const child=spawn(browser,['--headless=new','--disable-gpu','--no-first-run','--disable-sync','--disable-features=msEdgeFirstRunExperience,msEdgeStartupBoost,msEdgeSidebarV2','--disable-extensions','--disable-background-mode',
+    '--no-default-browser-check','--disable-background-networking','--window-size=1366,768',
+    '--user-data-dir='+folder,'--remote-debugging-port=0','about:blank'],{windowsHide:true,stdio:['ignore','ignore','pipe']});
+  let log='',socket,call,error;
+  child.stderr.on('data',data=>log=(log+data).slice(-1300));
+  child.on('error',e=>error=e);
+  try{
+    const portFile=path.join(folder,'DevToolsActivePort');
+    for(let i=0;i<120&&!fs.existsSync(portFile)&&!error;i++)await wait(100);
+    if(error)throw error;
+    if(!fs.existsSync(portFile))throw Error('No inició el navegador (código '+child.exitCode+'). '+log);
+    const port=Number(fs.readFileSync(portFile,'utf8').split('\n')[0]);
+    const pages=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+    const page=pages.find(p=>p.type==='page'&&p.url==='about:blank')||pages.find(p=>p.type==='page');
+    socket=new WebSocket(page.webSocketDebuggerUrl);
+    await new Promise((ok,fail)=>{socket.onopen=ok;socket.onerror=fail});
+    const pending=new Map(),errors=[];
+    let seq=0;
+    socket.onclose=event=>{
+      for(const {reject,timer} of pending.values()){
+        clearTimeout(timer);
+        reject(Error('Se cerró Edge tras '+Math.round((Date.now()-started)/1000)+' s · '+event.code+' '+event.reason+' '+child.exitCode+' '+errors.join('\n')+' '+log));
+      }
+      pending.clear();
+    };
+    socket.onmessage=({data})=>{
+      const {id,method,result,params,error}=JSON.parse(data);
+      if(method==='Inspector.targetCrashed'||method==='Inspector.detached')errors.push(method+JSON.stringify(params));
+      if(method==='Runtime.exceptionThrown'){
+        const d=params.exceptionDetails;
+        errors.push((d.exception?.description||d.text)+' '+(d.stackTrace?.callFrames||[]).slice(0,5).map(f=>f.functionName+' '+f.url.split('/').pop()+':'+(f.lineNumber+1)).join(' ← '));
+      }
+      if(id&&pending.has(id)){
+        const {resolve,reject,timer}=pending.get(id);
+        clearTimeout(timer);pending.delete(id);
+        if(error)reject(Error(error.message));else resolve(result);
+      }
+    };
+    call=(method,params={})=>new Promise((resolve,reject)=>{
+      const id=++seq;
+      const timer=setTimeout(()=>{pending.delete(id);reject(Error('Sin respuesta de '+method+' '+(params.expression||'').slice(0,65)+' '+log))},30000);
+      pending.set(id,{resolve,reject,timer});
+      socket.send(JSON.stringify({id,method,params}));
+    });
+    async function js(expression){
+      const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+      if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
+      return r.result.value;
+    }
+    async function capture(){
+      if(!process.argv.includes('--capturas'))return;
+      await wait(190);
+      const {data}=await call('Page.captureScreenshot',{format:'jpeg',quality:55});
+      console.log('CAPTURA '+data);
+    }
+    await call('Inspector.enable');
+    await call('Runtime.enable');
+    await call('Page.enable');
+    await call('Page.navigate',{url:pathToFileURL(path.join(__dirname,'index.html')).href});
+    for(let i=0;i<150;i++){
+      if(await js("document.getElementById('loading')?.hidden"))break;
+      if(errors.length)throw Error(errors.join('\n'));
+      await wait(100);
+    }
+    assert(await js("document.getElementById('loading')?.hidden"),await js("document.body.innerText.slice(-240)"));
+    await js("muted=true;document.getElementById('start').click()");
+    if(errors.length)throw Error(errors.join('\n'));
+    assert.equal(await js("document.querySelectorAll('[data-map]').length"),4);
+    async function checkStart(){
+      assert(await js(`(()=>{
+        const d=document.getElementById('dialog').getBoundingClientRect();
+        const b=document.querySelector('[data-action="start"]').getBoundingClientRect();
+        return b.top>=d.top&&b.bottom<=d.bottom;
+      })()`),'El botón de inicio queda fuera de pantalla');
+    }
+    await checkStart();
+    await capture();
+    await js(`document.querySelector('[data-map="payon"]').click();
+      document.querySelector('[data-action="start"]').click();hero.invincible=90`);
+    console.log('Payon',await js("({zona:zone,ruta:mapId,reloj:run.time,objetivo:run.quarry.kind})"));
+    await js(`(()=>{const m=enemies.find(m=>m.hunt&&!m.huntLeader);
+      hero.x=m.x+(m.x<1584?470:-470);hero.y=m.y;follow(1);})()`);
+    for(let i=0;i<130;i++){
+      await wait(200);
+      if(errors.length)throw Error(errors.join('\n'));
+      const status=await js("({t:run.time,menu:dialog})");
+      if(status.menu==='level')await js("document.querySelector('[data-learn]').click()");
+      if(status.t>=12)break;
+    }
+    const time=await js('run.time');
+    console.log('Reloj real de Payon',time.toFixed(2),'s');
+    assert(time>=12,'El reloj dejó de avanzar');
+    // Avanza el reloj a cada hito. Se mantienen el dibujo, el botín y los portales reales.
+    for(const id of ['payon','morroc','geffen','campo']){
+      await js(`start('town');document.getElementById('start').click();
+        document.querySelector('[data-map="${id}"]').click();
+        document.querySelector('[data-action="start"]').click();
+        hero.invincible=run.duration+90;`);
+      if(id==='geffen'||id==='morroc')await capture();
+      const seen=[];
+      for(let n=0;n<4;n++){
+        const step=await js(`(()=>{
+          if(dialog||run.sector!==${n})throw Error('Tramo inesperado '+run.sector+' '+dialog);
+          const q=run.quarry;
+          hero.x=q.x+(q.x<1584?430:-430);hero.y=q.y;follow(1);
+          draw();
+          hero.x=1584;hero.y=1242;follow(1);
+          run.time=run.duration*(run.sector+1)/4;
+          update(.01);draw();updateHUD();
+          return [run.route,currentSector().code,run.boss.kind,currentSector().boss];
+        })()`);
+        assert.equal(step[0],id);
+        assert.equal(step[2],step[3]);
+        seen.push(step[1]);
+        if(n===3&&(id==='geffen'||id==='morroc'))await capture();
+        await js(`(()=>{
+          damageMob(run.boss,1e6,0,true);
+          if(run.portal){
+            if(run.sector===1)run.time=run.portal.until;
+            else {hero.x=run.portal.x;hero.y=run.portal.y}
+          }
+          update(.02);
+          for(let i=0;i<20&&dialog==='level';i++)document.querySelector('[data-learn]').click();
+          draw();
+        })()`);
+      }
+      assert.equal(await js("dialog"),'end');
+      assert.equal(await js("run.cleared"),4);
+      assert.equal(new Set(seen).size,4);
+      console.log(id,seen.join(' → '),'OK');
+    }
+    await js("start('town');album()");
+    assert.equal(await js("document.querySelectorAll('[data-monster]').length"),await js('Object.keys(monsters).length'));
+    await js("closeDialog();expedition()");
+    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await wait(150);
+    await checkStart();
+    await capture();
+    assert(await js("document.querySelector('#dialog').scrollWidth<=document.querySelector('#dialog').clientWidth+1"),'Desborde en móvil');
+    await call('Emulation.clearDeviceMetricsOverride');
+    await call('Page.navigate',{url:pathToFileURL(path.join(__dirname,'recursos','tramos.html')).href});
+    for(let i=0;i<100;i++){
+      if(await js("document.querySelectorAll('#areas button').length===4"))break;
+      if(errors.length)throw Error(errors.join('\n'));
+      await wait(100);
+    }
+    const atlas=await js(`(()=>{
+      const ids=[],selector=document.getElementById('regions');
+      document.getElementById('collisions').click();
+      for(const opt of selector.options){
+        selector.value=opt.value;
+        selector.dispatchEvent(new Event('change'));
+        for(let i=0;i<4;i++){
+          document.querySelectorAll('#areas button')[i].click();
+          ids.push(document.querySelector('#detail b').textContent.split(' ')[0]);
+        }
+      }
+      return ids;
+    })()`);
+    assert.equal(new Set(atlas).size,16);
+    console.log('Selector, álbum y atlas de colisiones OK');
+    if(errors.length)throw Error(errors.join('\n'));
+  } finally{
+    if(call&&socket.readyState===1){
+      socket.send(JSON.stringify({id:999999,method:'Browser.close'}));
+      for(let i=0;i<40&&socket.readyState===1;i++)await wait(100);
+    }
+    socket?.close();
+    for(let i=0;i<40&&child.exitCode===null&&!error;i++)await wait(100);
+    if(child.exitCode===null&&!error)child.kill();
+    if(path.dirname(folder)===path.resolve(os.tmpdir())&&path.basename(folder).startsWith('ecos-prueba-')){
+      try{fs.rmSync(folder,{recursive:true,force:true,maxRetries:5,retryDelay:250})}catch(e){console.warn(e.message)}
+    }
+  }
+}
+check().catch(e=>{console.error(e);process.exitCode=1});

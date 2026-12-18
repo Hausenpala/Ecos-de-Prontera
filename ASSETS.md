@@ -37,9 +37,13 @@ Se encontraron SPR con ACT de 104 acciones en ambos géneros para Novice, Super 
 
 Para regenerar [advanced.png](assets/advanced.png), [advanced.js](assets/advanced.js) y los iconos de profesiones, armas y potenciadores, ejecutar `node Survivors/recursos/profesiones.cjs` desde data con Node 24. El compilador espera los SPR indexados y ACT 2.3 a 2.5 de esta instalación. El cuerpo aporta la posición de la cabeza y el juego superpone los sombreros según la acción. Regenerar después el manifiesto con `node Survivors/recursos/habilidades.cjs`.
 
-### Tramos del sprint 6
+### Criaturas regionales
 
-[Atlas interactivo](recursos/tramos.html). Se mantienen los dos WebP iniciales. Las continuaciones de Prontera usan prt_fild07, 06 y 05. Payon usa pay_fild02, 03 y 06. Ejecutar `node Survivors/recursos/terrenos.cjs` para generar assets/terrain.png y assets/terrain.js juntos. El compilador toma 44 × 36 celdas de suelo GND 1.7, coordenadas UV y texturas BMP del cliente. Registra la mayor área conexa del GAT como referencia. terrain.js compone un plano 2D de 3168 × 2484 con árboles y colisiones simplificadas. El GAT completo y modelos RSW no se cargan en ejecución.
+`node Survivors/recursos/profesiones.cjs --regiones` genera [regional.png](assets/regional.png) y [regional.js](assets/regional.js) sin tocar el atlas avanzado. Son 1216 cajas compartidas entre las animaciones de 20 especies, con `extra=3`. Las secuencias de reposo, marcha, ataque e impacto se extraen del par SPR/ACT del mismo nombre en `sprite/Monstruos y Pjs`. Las especies antiguas pueden tener una sola secuencia de reposo, como Wolf. [Índice de clips](docs/REFERENCIA.md#animaciones).
+
+### Tramos de las cuatro regiones
+
+[Atlas interactivo](recursos/tramos.html). Se mantienen los dos WebP iniciales. Las continuaciones de Prontera usan prt_fild07, 06 y 05. Payon usa pay_fild02, 03 y 06. Los cuatro tramos de Morroc usan moc_fild11, 07, 14 y 17. Los de Geffen usan gef_fild07, 05, 12 y 10. Ejecutar `node Survivors/recursos/terrenos.cjs` para generar assets/terrain.png y assets/terrain.js juntos. El compilador toma 44 × 36 celdas de suelo GND 1.7, coordenadas UV y texturas BMP del cliente. Registra la mayor área conexa del GAT como referencia. terrain.js compone un plano 2D de 3168 × 2484 con árboles, rocas, cactus y palmeras. La tabla trees de cada tramo da los centros de colisión. Las 2724 baldosas de 64 × 64 se reutilizan en catorce recortes. Las texturas de decoración van debajo de la cuadrícula en la misma imagen. El GAT completo y modelos RSW no se cargan en ejecución.
 
 ### Evaluación inicial de zonas candidatas
 

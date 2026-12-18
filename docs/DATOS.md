@@ -152,7 +152,7 @@ damageMob → earnExperience → gainCharacterXP
                                                └─ cards[especie]
 ```
 
-[rollLoot](../adventure.js) y rollEquipment aceptan una fuente de azar inyectable. Los chequeos son independientes, una baja puede dar varios premios. El factor de bosque b vale 1,5 si mob.forest estaba activo al crearse el enemigo y 1 en los demás casos.
+[rollLoot](../adventure.js) y rollEquipment aceptan una fuente de azar inyectable. Los chequeos son independientes, una baja puede dar varios premios. El factor b se obtiene de regions[mob.route].loot. Vale 1 en Prontera, 1,5 en Payon, 1,7 en Morroc y 1,9 en Geffen.
 
 | Premio | Regla ordinaria | Excepciones |
 | --- | --- | --- |
@@ -160,7 +160,7 @@ damageMob → earnExperience → gainCharacterXP
 | Alma | 15 % | Una unidad por acierto |
 | Hierro y ore | 1,6 % × b y 0,35 % × b | Jefe garantiza ore |
 | Phracon, Emveretarcon, Elunium | 0,9 %, 0,4 %, 0,35 %, cada una × b | Jefe garantiza Elunium |
-| Equipo | 0,3 % × b, selección uniforme de gearSources | Jefe intenta siempre si hay modelos. En bosque se crea con grade 1. |
+| Equipo | 0,3 % × b, selección uniforme de gearSources | Jefe intenta siempre si hay modelos. Fuera de Prontera se crea con grade 1. |
 | Carta | 0,03 % de la especie | Misma tirada para jefes |
 | Material y recuperación | 6,9 % para misc, 1,6 % para food si existe | Élite y jefe garantizan misc |
 | Medallón de autoridad | 0,4 % | Movimiento ×1,25 durante 20 s |
@@ -169,7 +169,7 @@ damageMob → earnExperience → gainCharacterXP
 
 El líder de cacería garantiza los dos potenciadores y una pieza de su tabla. Los potenciadores se activan en el suelo. Cada nueva copia renueva la duración desde run.time y los dos efectos pueden coexistir. La caducidad en updateSkills recalcula atributos. Steal añade otra tirada de material de la especie con probabilidad de 2 % por rango.
 
-[drops.js](../drops.js) agrega materiales al derrotar un Mimic y también con una probabilidad del 2 % al llevar su carta. Cada caída contiene kind (supply, gear, card), id, n, x, y, icon, name, color, forest, boss y at. Se dispersa alrededor del enemigo, con límites de mapa. Tras 0,28 s entra si la distancia es como máximo 63 + 24 × rango aprendido de tf_pickstone. No hay caducidad por tiempo. updateDrops compacta el arreglo y guarda una vez por lote. run.loot contabiliza la aventura para el resumen.
+[drops.js](../drops.js) agrega materiales al derrotar un Mimic y también con una probabilidad del 2 % al llevar su carta. Cada caída contiene kind (supply, gear, card), id, n, x, y, icon, name, color, route, boss y at. Se dispersa alrededor del enemigo, con límites de mapa. Tras 0,28 s entra si la distancia es como máximo 63 + 24 × rango aprendido de tf_pickstone. No hay caducidad por tiempo. updateDrops compacta el arreglo y guarda una vez por lote. run.loot contabiliza la aventura para el resumen.
 
 Al cruzar de mapa o vencer, recoverDrops recoge equipo, cartas y materiales soltados por jefes, descarta el resto del suelo y guarda. Derrota y retirada conservan lo recogido. finish actualiza el récord tanto en victoria como derrota. La retirada omite finish. Los cofres de [world.js](../world.js) tienen su propio flujo de entrega.
 
@@ -181,7 +181,7 @@ manageSupply valida ID, entero positivo y existencias. En ciudad permite sell, d
 
 ## Equipo, cartas y herrero
 
-Una copia obtenida por storeEquipment recibe el ID de modelo si está disponible o un UID con sufijo. Lleva origin campo o payon. Para la UI usar gearInfo(p,uid), para leer la ficha usar equipment[item.id]. El inventario permite reservar equipo en ciudad. modifyEquipment → equipBlock → equipGear → refreshOwners → saveGear. Al retirar, eliminar la posición del conjunto y recalcular propietarios. Guardar y refrescar atributos y HUD juntos.
+Una copia obtenida por storeEquipment recibe el ID de modelo si está disponible o un UID con sufijo. Conserva la procedencia de la caída en origin, que puede ser campo, payon, morroc o geffen. Las piezas antiguas de grado 1 sin procedencia muestran Payon. Para la UI usar gearInfo(p,uid), para leer la ficha usar equipment[item.id]. El inventario permite reservar equipo en ciudad. modifyEquipment → equipBlock → equipGear → refreshOwners → saveGear. Al retirar, eliminar la posición del conjunto y recalcular propietarios. Guardar y refrescar atributos y HUD juntos.
 
 - Las posiciones son weapon, shield, head, body, cloak, feet, ring y ring2. Un accesorio de tipo ring cabe en ambas. Arco, espada a dos manos y lanza excluyen escudo.
 - fitsJob permite una pieza sin restricción o con profesión presente en lineage. El UID solo puede pertenecer a una familia. outfit superpone conjuntos. activeGear hace el filtrado final por propietario, compatibilidad y CL, con posibles reemplazos iniciales. Una reserva y el equipo que da estadísticas pueden diferir.

@@ -37,6 +37,8 @@ La selección automática usa doce canciones del usuario. Se eligieron por ambie
 | Plaza de Prontera | 08 Theme of Prontera · 04 I Miss You · 30 One Step Closer |
 | Campos de Prontera | 12 Streamside · 03 Peaceful Forest · 128 Splendide Dreams |
 | Bosque de Payon | 14 Theme of Payon · 20 Ancient Groover · 99 Uncanny Lake |
+| Desierto de Morroc | 11 Theme of Morroc · 38 Hamatan · 46 An Ant-lion's Pit |
+| Tierras de Geffen | 13 Theme of Geffen · 48 Help Yourself · 44 TeMP It Up |
 | Jefes | 06 Risk Your Life · 22 Backattack!! · 102 Erebos’ Prelude |
 
 El reproductor superior arranca con **08 · Theme of Prontera** al interactuar. Haz clic sobre el título o el engranaje para buscar entre las 174 pistas por título o número, saltar a un punto, activar el orden aleatorio y ajustar los volúmenes por separado. Recuerda la pista y las preferencias en el navegador. Los botones de transporte funcionan sin abrir el menú. Al ocultar la pestaña, la reproducción se suspende. Al añadir MP3 en `Survivors/BGM`, regenerar la lista con `node Survivors/indexar-bgm.cjs` desde data.
@@ -61,11 +63,11 @@ Cada caja cuesta **28 almas** en Prontera o se encuentra gratis en un cofre. Sie
 | Materiales | 47 % | Hierro ×5, trébol ×7, pelusa ×8, pluma ×2, raíz ×6, esporas ×7 o mucosidad ×5 |
 | Refinamiento | 32 % | Phracon ×4, Emveretarcon ×2, Elunium ×1 u Oridecon ×1 |
 | Clase base | 20 % | Un desbloqueo elegible que falte en el perfil |
-| Carta | 1 % | Una de las 25 especies, incluidos Mimic y los ocho jefes |
+| Carta | 1 % | Una de las 45 especies, incluidos Mimic y los jefes |
 
 - Empiezas con Novice. El primer premio de personaje se sortea entre Swordsman, Archer, Mage y Thief. Los sellos de profesiones avanzadas se consiguen en el gremio.
 - Tras cuatro cajas seguidas sin clase base, la quinta garantiza un desbloqueo. Cuentan las gratuitas. Con la colección completa el refinamiento pasa al 52 %. La ventana P muestra la distribución efectiva antes de gastar.
-- Por baja hay tiradas independientes de alma (15 %) y carta de la especie (0,03 %). La media es una carta por unas 3333 bajas, sin garantía por monstruos. El equipo tiene 0,3 % en Prontera y 0,45 % en Payon. Los jefes hacen una tirada de equipo garantizada y entregan Elunium y Oridecon.
+- Por baja hay tiradas independientes de alma (15 %) y carta de la especie (0,03 %). La media es una carta por unas 3333 bajas, sin garantía por monstruos. La probabilidad de obtener equipo por baja común es del 0,3 % en Prontera, 0,45 % en Payon, 0,51 % en Morroc y 0,57 % en Geffen. Los jefes hacen una tirada de equipo garantizada y entregan Elunium y Oridecon.
 - La mochila no tiene límite de peso ni espacio. Los materiales se apilan por tipo. La forja permite +10 desde CL 1. Las mejoras antiguas se conservan. El 20 % de los fallos en armas rompe la pieza y devuelve la carta. Los demás fallos restan un nivel. El arma inicial se repone sin mejoras. Véanse [refinamiento clásico](https://irowiki.org/classic/Refinement_System) y [peso](https://irowiki.org/wiki/Weight_Limit).
 
 ### Objetos en el suelo y curación
@@ -144,20 +146,24 @@ Cada nivel par de Job da un punto. Job 20 es el máximo y entrega dos puntos. El
 
 La [tabla elemental clásica](https://ratemyserver.net/index.php?page=misc_table_attr) se adapta a defensa de nivel 1. Usa fuego contra Tierra, viento contra Agua y sagrado contra los muertos vivientes. Las absorciones pasan a inmunidad. La ficha de cada carta indica si altera el arma o la armadura. El álbum del herrero muestra debilidades y resistencias y el menú C resume las propiedades activas.
 
-Cada tramo tiene una ★ violeta opcional. [Vocal](https://ratemyserver.net/index.php?page=mob_db&mob_id=1088) y cuatro Rockers esperan en Prontera. [Vagabond Wolf](https://ratemyserver.net/index.php?page=mob_db&mob_id=1092) y cuatro Wolves esperan en Payon. Al vencerlos, recoge una pieza de equipo y ambos potenciadores. El jefe del reloj sigue siendo quien abre el portal.
+Cada tramo tiene una ★ violeta opcional. [Vocal](https://ratemyserver.net/index.php?page=mob_db&mob_id=1088) y cuatro Rockers esperan en Prontera. [Vagabond Wolf](https://ratemyserver.net/index.php?page=mob_db&mob_id=1092) y cuatro Wolves esperan en Payon. Desert Wolf protege a sus cuatro crías en Morroc y Kobold Leader dirige a cuatro kobolds en Geffen. Al vencerlos, recoge una pieza de equipo y ambos potenciadores. El jefe del reloj sigue siendo quien abre el portal.
 
 ## Mapas y presión
 
-[Atlas de los ocho sectores](recursos/tramos.html) · [Población por tramo](docs/REFERENCIA.md#regiones)
+[Atlas de los 16 sectores](recursos/tramos.html) · [Población por tramo](docs/REFERENCIA.md#regiones)
 
 | Región | Jefes en orden |
 | --- | --- |
 | Prontera | Mastering, Eclipse, Angeling, King Poring |
 | Payon | Poison Spore, Elder Willow, Bigfoot, Eddga |
+| Morroc | Peco Peco, Sandman, Golem, [Phreeoni](https://ratemyserver.net/index.php?mob_id=1159&page=re_mob_db) |
+| Geffen | Orc Lady, High Orc, Orc Hero, [Orc Lord](https://ratemyserver.net/mapinfo.php?map=gef_fild10&re_mob=0) |
+
+Los itinerarios y la fuerza de las criaturas se adaptan a una partida corta. En Morroc los cactus, las rocas y las palmeras recortan las rutas de escape. En Geffen hay más árboles y más presión de las oleadas. La ★ violeta no sustituye a los jefes de tramo.
 
 En Clásico los hitos son 5, 10, 15 y 20 minutos. En Rush son 2:30, 5, 7:30 y 10. Cada minijefe abre un portal de la misma región. Acércate o espera 15 segundos de juego. Si se supera el hito siguiente, su jefe espera a que cruces. Derrota a los cuatro para ganar.
 
-Cada tramo reparte patrullas por una cuadrícula de 6 × 5, con espacio libre al entrar. Se suman refuerzos lejanos y oleadas que pueden cortar la trayectoria. El límite de población sube de 135 a 280. Con p igual a la fracción de tiempo transcurrida, la vida común antes de multiplicadores es `HP de especie + 46 × p^1,34 + 35 × t²`, donde `t = máx(0, 2p − 1)`. En Prontera el factor parte en 1 y sube 0,045 por tramo. En Payon es 1,34. Las variantes resistentes multiplican por `1,55 + 0,45 × t` y los élites por `2,4 + 0,6 × t`. Los jefes parten de 410, 805, 1630 y 3600 HP antes de los factores del mapa.
+Cada tramo reparte patrullas por una cuadrícula de 6 × 5, con espacio libre al entrar. Se suman refuerzos lejanos y oleadas que pueden cortar la trayectoria. El límite de población sube de 135 a 280. Con p igual a la fracción de tiempo transcurrida, la vida común antes de multiplicadores es `HP de especie + 46 × p^1,34 + 35 × t²`, donde `t = máx(0, 2p − 1)`. En Prontera el factor parte en 1 y sube 0,045 por tramo. En Payon es 1,34, en Morroc 1,51 y en Geffen 1,68. Las variantes resistentes multiplican por `1,55 + 0,45 × t` y los élites por `2,4 + 0,6 × t`. Los jefes parten de 410, 805, 1630 y 3600 HP antes de los factores del mapa.
 
 Cada tramo arranca con cuatro cofres repartidos entre una invocación gratis, suministros, un Mimic y uno aleatorio. Se intenta reponer uno cada doceava parte de la duración hasta cinco simultáneos. Los aleatorios tienen 54 % de suministros, 28 % de invocación y 18 % de Mimic. Los suministros recuperan 18 % de HP y 12 SP. El Mimic entrega su tesoro al morir.
 

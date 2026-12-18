@@ -9,6 +9,7 @@ Todos los comandos parten del directorio **data**. Usar Node 24. Los archivos .c
 | Objetivo | Comando | Alcance |
 | --- | --- | --- |
 | Regresión funcional | `node Survivors/tests.cjs` | Aserciones con perfil, DOM, reloj y lienzos simulados. Un error de aserción detiene el proceso. |
+| Navegador | `node Survivors/navegador.cjs` | Abre el juego local con Edge o Chrome en un perfil temporal. |
 | Curvas y probabilidades | `node Survivors/evaluar.cjs` | Verifica umbrales y muestra presupuestos de EXP y economía. |
 | Comparar inicio con y sin movimiento | `node Survivors/evaluar.cjs --inicio` | Novice sin mejoras, seis semillas por condición, hasta 180 segundos. |
 | Comparar familias | `node Survivors/evaluar.cjs --partidas` | Cuatro familias con equipo mejorado y CL20, ruta campo en Clásico. Se pueden combinar ambas banderas. |
@@ -16,6 +17,8 @@ Todos los comandos parten del directorio **data**. Usar Node 24. Los archivos .c
 | Actualizar índice tras cambios | `node Survivors/docs/indice.cjs --actualizar` | Reemplaza exclusivamente [REFERENCIA.md](REFERENCIA.md). Revisar las diferencias. |
 
 ### Qué se está probando
+
+[navegador.cjs](../navegador.cjs) usa el protocolo de depuración en un puerto local aleatorio. Define `BROWSER_EXE` si el ejecutable está en una ruta distinta de las detectadas. Con el héroe invulnerable deja pasar 12 s en Payon al lado de los lobos en reposo. Adelanta el reloj a los jefes de las cuatro rutas y les asesta un golpe letal para comprobar los portales por contacto y tiempo, el cierre de la partida, el álbum, el selector móvil y el atlas con colisiones. Detecta excepciones de ejecución. La prueba de navegación no evalúa el balance de una partida completa. El parámetro `--capturas` envía imágenes JPEG en base64 a la salida estándar.
 
 [tests.cjs](../tests.cjs) extrae con una expresión regular las etiquetas que siguen exactamente la convención `script defer src="archivo"`. Ejecuta en orden en una única VM. Recorta game.js desde la cadena literal `init().catch`. Una modificación de ese patrón, del orden de atributos o del sistema de módulos requiere adaptar el cargador. Al importar tests.cjs se obtiene el contexto sin ejecutar checks. Al invocarlo directamente se ejecutan las aserciones dentro de ese contexto.
 
@@ -61,6 +64,7 @@ En el navegador abrir las herramientas de desarrollo sobre index.html. Las expre
 
 | Síntoma | Primera comprobación | Seguir en orden |
 | --- | --- | --- |
+| Reloj detenido al acercarse a una escolta | Ver la primera excepción en drawEnemy → sprite. Wolf comparte idle entre las ocho direcciones. Solicitar idleN solo cuando exista. | enemies.js, assets/frames.js, navegador.cjs |
 | Pantalla de carga fija | Primera excepción, rutas relativas y archivos faltantes | index.html, inicialización de profile, initRoster, init, Promise.all de imágenes, radio.mount |
 | Parece congelado | `({ready,zone,dialog,tiempo:run?.time})` | showDialog, back, animate. Verificar el foco al ocultar una pestaña. |
 | No aparece la elección | `[hero.job,hero.jobLevel,hero.offers,hero.draftOptions,hero.skills]` | earnExperience, progress, jobChoices, canLearn, drawOptions, chooseSkill |
@@ -102,6 +106,8 @@ Los pasos indican dependencias y verificaciones para desarrollo futuro. Consulta
 
 ### Añadir región, fondo o ruta
 
+Crear una entrada en `regions` con nombre, dificultad, consejo, origen de equipo, prefijo, música, multiplicadores de HP, daño, densidad y botín, población y cacería. Ver [valores por región](REFERENCIA.md#regiones). Para los fondos de atlas añadir el código y la esquina del recorte en `selections` de terrenos.cjs, comprobar la conexión en GAT y regenerar los dos archivos de terreno. Usar el mismo código en el catálogo. Las miniaturas se pintan directamente en Canvas para que funcionen al abrir el HTML como archivo local. Evitar leer los píxeles con toDataURL.
+
 Mantener las zonas de regions[id].sectors en [catalog.js](../catalog.js). Cada una aporta code, name, boss, featured, trees y, para fondos nuevos, tint. La ruta tiene cuatro hitos y requiere al menos cuatro especies para las formaciones. [Recursos](../ASSETS.md) explica el compilador. Verificar zonas de llegada y colisión en el [atlas](../recursos/tramos.html).
 
 Para cambiar el viaje seguir openPortal, update, crossMap, fieldImage, paintSector y drawRadar. El identificador de región rige música, dificultad y objetos. La posición del tramo es run.sector. La superficie de ejecución es 3168 × 2484. Revisar límites de movimiento, oleadas y cofres si cambia el tamaño.
@@ -126,10 +132,20 @@ Los originales viven en data, como carpetas hermanas de Survivors. Ver [inventar
 | --- | --- |
 | `node Survivors/recursos/indexar.cjs` | Recorre data, omite entradas ocultas por nombre, enlaces simbólicos y Survivors. Escribe recursos/indice.js y hojas spr-N.png para el visor. Usa nombres originales, decodificación de latin1 a euc-kr y lectura parcial de formatos. Una miniatura no valida toda la animación. |
 | `node Survivors/recursos/habilidades.cjs` | Cruza las tablas Markdown de propuestas/ECOS_DE_PRONTERA_FINAL.md con definiciones de skills.js, BMP y PNG. Escribe recursos/habilidades.json, un inventario de candidatos. Depende del formato del documento y alias propios. |
-| `node Survivors/recursos/profesiones.cjs` | Lee sprite/Main Hands y bitmaps de texture. Combina cuerpo, pelo y arma según acción y dirección para lord, sniper y high. Escribe assets/advanced.png, advanced.js e iconos. Requiere zlib.crc32. |
+| `node Survivors/recursos/profesiones.cjs` | Lee sprite/Main Hands y bitmaps de texture. Combina cuerpo, pelo y arma según acción y dirección para lord, sniper, high, thief, assassin y cross, además de las ocho criaturas del atlas avanzado. Escribe assets/advanced.png, advanced.js e iconos. Requiere zlib.crc32. |
+| `node Survivors/recursos/profesiones.cjs --regiones` | Compone los 20 enemigos de Morroc y Geffen en assets/regional.png y regional.js a partir de sus SPR y ACT. |
+| `node Survivors/recursos/terrenos.cjs` | Regenera assets/terrain.js y terrain.png con GND, GAT y texturas de las cuatro rutas. |
 | `node Survivors/indexar-bgm.cjs` | Lee MP3 de Survivors/BGM, ordena numéricamente e intenta obtener TIT2 en los primeros 65536 bytes. Si falta usa BGM y el nombre base. Reemplaza playlist.js. Revisar títulos y los archivos esperados por scores. |
 
 **Conservar los archivos sin productor local identificado.** Los scripts disponibles no reconstruyen el atlas base completo, headgear, todos los fondos WebP ni los WAV originales de ejecución. Preservar frames.js, sprites.png, field.png y headgear.png juntos. El atlas avanzado tiene su propia pareja de PNG y JS. No renombrar archivos de data al corregir sus etiquetas visibles. En nombres con codificación histórica la comparación debe respetar el nombre real en disco.
+
+### Publicación en GitHub Pages
+
+La raíz de [Ecos de Prontera](https://github.com/Hausenpala/Ecos-de-Prontera) es la carpeta `Survivors`. El material fuente de la carpeta superior queda fuera del repositorio. Todo lo que se envía a las ramas públicas es visible, incluidos los archivos de `develop`.
+
+1. Trabajar en `develop`. Revisar los cambios y las altas de archivos con `git -C Survivors status`. Incluir los PNG y sus tablas JS en el mismo commit.
+2. Enviar la revisión a `origin/develop`. El jugador realiza las pruebas de juego. Para publicar la revisión elegida, integrar esos cambios en `main` conservando el historial. Volver a `develop` para el siguiente sprint.
+3. Verificar el despliegue en [Actions](https://github.com/Hausenpala/Ecos-de-Prontera/actions) y comprobar [el sitio público](https://hausenpala.github.io/Ecos-de-Prontera/). Conservar el archivo vacío `.nojekyll` en la raíz para que Pages incluya también sonidos como `assets/_heal_effect.wav`. Usar rutas relativas y respetar las mayúsculas de los nombres.
 
 ### Distribución local
 

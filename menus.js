@@ -13,14 +13,24 @@ function bag(items) {
   return `<div class="materials"><span>${icon('soul')}${items.soul} almas</span>
     <span>${icon('iron')}${items.iron} hierro</span><span>${icon('ore')}${items.ore} oridecon</span></div>`;
 }
+// Conserva solo miniaturas. Cada tramo jugable usa un único lienzo grande.
+const routePreviews=new Map();
+function routePreview(id,region){
+  if(!terrainAtlas.grounds[region.sectors[0].code])return images[id];
+  if(!routePreviews.has(id)){
+    const canvas=paintSector(document.createElement('canvas'),images.terrain,region.sectors[0],.25);
+    routePreviews.set(id,canvas);
+  }
+  return routePreviews.get(id);
+}
 function expedition() {
   const maps = Object.entries(regions).map(([id,region])=>`
     <button data-map="${id}" aria-pressed="${mapId===id}" class="destination">
-      <img class="landscape" src="assets/${id}.webp" alt="">
+      <canvas class="landscape" width="400" height="260" aria-hidden="true"></canvas>
       <b>${region.name}</b>
-      <small class="difficulty">${id==='campo'?'I · Inicial':'II · Difícil'}</small>
+      <small class="difficulty">${region.difficulty}</small>
       <small>4 tramos · ${monsters[region.sectors.at(-1).boss].name}</small>
-      <canvas width="128" height="128"></canvas>
+      <canvas class="bossPreview" width="128" height="128" aria-hidden="true"></canvas>
     </button>`).join('');
   const buttons = Object.entries(modes).map(([id,mode])=>`
     <button class="secondary" data-mode="${id}" aria-pressed="${modeId===id}">${mode.name} · ${mode.seconds/60} min</button>`).join('');
@@ -31,17 +41,19 @@ function expedition() {
   showDialog('expedition',`
     ${heading('Prontera · '+jobs[hero.job].name,'Elige tu aventura')}
     <div class="destinations">${maps}</div>
-    <p class="mapAdvice"><b>${region.sectors.map(s=>s.code).join(' → ')}</b><br>${mapId==='campo'?'Ideal para empezar. Muévete para esquivar y recoge los objetos del suelo.':
-      'Los enemigos resisten más. Recomendamos un arma +3 y una armadura +2.'}</p>
+    <p class="mapAdvice"><b>${region.sectors.map(s=>s.code).join(' → ')}</b><br>${region.advice}</p>
     <div class="actions">${buttons}</div>
     <p class="record">Derrota a cada jefe para abrir el portal al siguiente tramo. Entra o espera 15 segundos. Busca la ★ violeta para desafiar a ${monsters[region.hunt.leader].name} y su escolta. Es opcional.</p>
     <div class="milestones">${milestones}</div>
     <p class="record">${modeId==='rush'?'EXP Base y Job ×2':'EXP Base y Job ×1'}${record?' · Récord de '+record+' bajas':''}</p>
     <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>`,true);
   $('dialog').querySelectorAll('.destination').forEach(button=>{
-    const boss = itinerary(button.dataset.map)[3];
-    const context = button.querySelector('canvas').getContext('2d');
-    sprite(context,boss,'idle',0,62,105,boss==='king' ? .58 : 1.04);
+    const id=button.dataset.map;
+    const boss=itinerary(id).at(-1);
+    const landscape=button.querySelector('.landscape');
+    landscape.getContext('2d').drawImage(routePreview(id,regions[id]),0,0,landscape.width,landscape.height);
+    const context=button.querySelector('.bossPreview').getContext('2d');
+    drawPortrait(context,boss,128,128);
   });
 }
 function guide() {
@@ -113,6 +125,13 @@ function applyStats() {
   updateHUD();
   closeDialog();
 }
+function drawPortrait(context,id,w,h){
+  const atlas=spriteAtlas(id),pose=atlas.clips[id].idle?'idle':'idle0';
+  const [index,dx,dy]=atlas.clips[id][pose][0];
+  const [,,width,height]=atlas.boxes[index];
+  const scale=Math.min(1.4,(w-4)/width,(h-4)/height);
+  sprite(context,id,pose,0,w/2-(dx+width/2)*scale,h/2-(dy+height/2)*scale,scale);
+}
 function album() {
   const entries = Object.entries(monsters).map(([id,mob])=>{
     const equipped = Object.values(profile.gear).filter(item=>item.card===id).length;
@@ -128,16 +147,11 @@ function album() {
     ${heading('Prontera · Herrero','Cartas y botín')}
     <p>Cada enemigo tiene un <b>0,03 %</b> de probabilidad de soltar su carta. Crea una ranura en la forja para usarla.</p>
     <div class="results">Almas 15 % · Hierro 1,6 % · Oridecon 0,35 % · Equipo 0,3 %</div>
-    <p class="record">Valores de referencia antes de los multiplicadores de tramo y modo. Payon aumenta un 50 % las probabilidades de hierro, oridecon y equipo. Los jefes dan Oridecon, Elunium y una pieza. Cada pieza se guarda por separado.</p>
+    <p class="record">Valores de referencia antes de los multiplicadores de tramo y modo. El hierro, el oridecon y el equipo son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %). Los jefes dan Oridecon, Elunium y una pieza. Cada pieza se guarda por separado.</p>
     <div class="statGrid album">${entries.join('')}</div>
     <div class="actions">${action('forge','Volver a la forja',true)}</div>`,true);
   for (const canvas of $('dialog').querySelectorAll('[data-monster]')) {
-    const id = canvas.dataset.monster;
-    const atlas=spriteAtlas(id),pose=atlas.clips[id].idle?'idle':'idle0';
-    const [index,dx,dy] = atlas.clips[id][pose][0];
-    const [, ,width,height] = atlas.boxes[index];
-    const scale = Math.min(1.25,50/width,50/height);
-    sprite(canvas.getContext('2d'),id,pose,0,26-(dx+width/2)*scale,26-(dy+height/2)*scale,scale);
+    drawPortrait(canvas.getContext('2d'),canvas.dataset.monster,canvas.width,canvas.height);
   }
 }
 function pause() {

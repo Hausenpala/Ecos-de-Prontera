@@ -21,7 +21,7 @@ function collectLoot(mob,loot=rollLoot(mob)){
     const color=kind==='card'?'#ffaaff':kind==='gear'?'#ffdc68':id==='potion'?'#ff9992':id==='honey'?'#ffcf59':pickups[id]?.duration?'#b8ff83':'#c4fcff';
     const name=kind==='card'?'Carta de '+monsters[id].name:kind==='gear'?equipment[id].name:(pickups[id]||supplies[id]).name;
     const icon=kind==='card'?'card':kind==='gear'?gearIcon({id}):id;
-    run.drops.push({kind,id,n,x,y,icon,name,color,forest:mob.forest,boss:mob.king,at:run.time});
+    run.drops.push({kind,id,n,x,y,icon,name,color,route:mob.route,boss:mob.king,at:run.time});
   }
   for(const key of items)drop('supply',key);
   if(mob.kind==='mimic'||hero.stats.cards.has('mimic')&&Math.random()<.02)drop('supply',...randomMaterials());
@@ -52,7 +52,7 @@ function takeDrop(d,quiet=false){
     return;
   }
   if(kind==='gear'){
-    storeEquipment(profile,id,d.forest);
+    storeEquipment(profile,id,d.route);
     run.loot.gear.push(id);
     if(!quiet)notify(d.name+' · '+gearJobs(id),3);
   }else if(kind==='card'){

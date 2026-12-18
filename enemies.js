@@ -17,7 +17,7 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
     angle += 2.4;
   }
   const progress = Math.min(1,run.time/run.duration);
-  const region = regions[mapId], forest = mapId==='payon', king = stage>0;
+  const region=regions[run.route],king=stage>0;
   const pool=region.mobs.concat(currentSector().featured);
   const variety = progress<.07 ? 3 : pool.length;
   const kind = forcedKind || (king ? run.bosses[stage-1] : pool[Math.floor(Math.random()*variety)]);
@@ -29,13 +29,13 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
   // En la segunda mitad resisten más los grupos, sobre todo los de aura violeta.
   const late=Math.max(0,2*progress-1);
   const baseHp = king ? [0,410,805,1630,3600][stage] : info.hp + 46*progress**1.34 + 35*late**2;
-  const regionalHp=forest?1.34:1+run.sector*.045;
+  const regionalHp=region.hp+run.sector*(region.sectorHp||0);
   const hp = Math.round(baseHp*regionalHp*(elite ? 2.4+.6*late : variant==='sturdy' ? 1.55+.45*late : 1));
   const mob = {
-    ...stats,kind,x,y,king,stage,elite,forest,variant,hp,maxHp:hp,
+    ...stats,kind,x,y,king,stage,elite,route:run.route,variant,hp,maxHp:hp,
     face:0,hit:0,step:Math.random()*10,kx:0,ky:0,slowUntil:0,stunUntil:0,
     speed:stats.speed*(king ? 1 : (1+.13*progress)*(elite ? 1.09 : variant==='swift' ? 1.24 : 1)),
-    scale:info.size*(king ? .83 : .77*factor),radius:king ? 34+stage*6 : info.radius*.77*factor,
+    scale:king ? (info.bossSize||info.size)*.83 : info.size*.77*factor,radius:king ? 34+stage*6 : info.radius*.77*factor,
     nextHit:0,procReady:0,attack:null,cast:null,cycle:0,nextSkill:run.time+(king ? 1.4 : 1+Math.random()*3)
   };
   run.order++;
@@ -63,7 +63,7 @@ function enemyFormation() {
     const unit = spawn(0,bearing,distance,kind);
     // Un único líder abre la formación con un ataque evitable. Lunatic sólo muerde.
     if (i===Math.floor(count/2)) {
-      unit.opening = {poring:'water',spore:'water',poporing:'poison',wolf:'earth',hornet:'pierce'}[kind];
+      unit.opening = {poring:'water',spore:'water',poporing:'poison',wolf:'earth',hornet:'pierce',picky:'flame',desert_wolf_b:'pierce',scorpion:'poison',orc_baby:'earth',ork_warrior:'bash',orc_archer:'arrows'}[kind];
       unit.nextSkill = run.time+1;
     }
   }
@@ -73,7 +73,7 @@ function enemyDamage(mob,multiplier=1) {
   const attack = mob.min+Math.random()*(mob.max-mob.min);
   const base = mob.king ? (10+3*mob.stage)*attack*2/(mob.min+mob.max) :
     4.2+.73*Math.sqrt(attack)+2.85*Math.min(1,run.time/run.duration);
-  return Math.round(base*multiplier*(mob.forest?1.14:1)*(mob.elite?1.5:1)*(mob.enraged?1.32:1));
+  return Math.round(base*multiplier*regions[mob.route].attack*(mob.elite?1.5:1)*(mob.enraged?1.32:1));
 }
 
 // Los estados se aplican sólo si conectó el golpe. Dormir/aturdir ralentiza
@@ -86,7 +86,7 @@ function enemyHit(mob,power,magic=false,slow=0,drain=0,element='neutral') {
     hero.slow = Math.max(hero.slow,slow);
     floatText('Lento',hero.x,hero.y-116,'#b2ddff',16);
   }
-  if (mob.kind==='poison_spore'||mob.kind==='poporing'||mob.kind==='king'&&slow) hero.poison=4;
+  if (mob.kind==='scorpion'&&element==='poison'||mob.kind==='poison_spore'||mob.kind==='poporing'||mob.kind==='king'&&slow) hero.poison=4;
   if (drain) {
     const lost = Math.min(Math.floor(hero.sp),drain);
     hero.sp -= lost;
@@ -96,6 +96,10 @@ function enemyHit(mob,power,magic=false,slow=0,drain=0,element='neutral') {
 
 // Las habilidades elementales sin casteo coinciden con el fotograma de impacto.
 const meleeProcs = {
+  picky:'Fire Attack',muka:'Earth Attack',desert_wolf_b:'Lick',scorpion:'Poison Attack',
+  sand_man:'Sleep Attack',pecopeco:'Piercing Attack',desert_wolf:'Fire Attack',hode:'Earth Attack',
+  kobold_1:'Wind Attack',orc_zombie:'Dark Attack',ork_warrior:'Earth Attack',
+  orc_lady:'Piercing Attack',high_orc:'Fire Attack',ork_hero:'Earth Attack',orc_lord:'Piercing Attack',
   rocker:'Earth Attack',creamy:'Wind Attack',roda_frog:'Water Attack',
   smokie:'Lick',yoyo:'Piercing Attack',zombie:'Dark Attack',
   vocal:'Earth Attack',vagabond_wolf:'Piercing Attack',
@@ -116,6 +120,11 @@ function meleeImpact(mob) {
 }
 
 const enemyCycles = {
+  desert_wolf:['pierce','flame','charge'],kobold_leader:['arrows','bash','spray'],
+  pecopeco:['charge','spray','bash'],sand_man:['earth','roots','stun'],golem:['stun','wall','earth'],
+  phreeoni:['hodes','heavensDrive','leap','stun','lick'],
+  orc_lady:['bash','arrows','charge'],high_orc:['flame','charge','magnum'],
+  ork_hero:['charge','stun','crossfire','bash'],orc_lord:['quake','charge','bolt','orcs','magnum'],
   vocal:['earth','spray','roots'],vagabond_wolf:['charge','pierce','bash'],
   mastering:['water','porings','spray'],
   eclipse:['leap','rabbits','lick','crossfire'],
@@ -127,6 +136,10 @@ const enemyCycles = {
   eddga:['fire','oil','magnum','spray','crossfire']
 };
 const enemySpells = {
+  quake:   ['Earthquake',1.65,1.17],
+  heavensDrive:["Heaven's Drive",1.35,1.35],
+  hodes:   ['Nido de Hodes',1.5,0],
+  orcs:    ['Refuerzos orcos',1.6,0],
   spray:   ['Onda radial',1.12,1.13],
   roots:   ['Raíces',1.3,1.07],
   crossfire:['Fuego cruzado',1.15,1.14],
@@ -170,6 +183,17 @@ function markGround(mob,key) {
   const lane = (cx,cy,a,w,h) => zones.push({x:cx,y:cy,a,w,h});
   const line = (a,reach,width) => lane(mob.x+Math.cos(a)*reach/2,mob.y+Math.sin(a)*reach/2,a,reach,width);
   switch (key) {
+    case 'quake':
+      // Tres ondas alrededor del punto de lanzamiento, con huecos entre anillos.
+      for(let i=0;i<3;i++)circle(mob.x,mob.y,80+115*i,115*i);
+      break;
+    case 'heavensDrive':
+      circle(x,y,66);
+      for(let i=0;i<6;i++){
+        const a=angle+i*Math.PI/3;
+        circle(x+Math.cos(a)*185,y+Math.sin(a)*185,58);
+      }
+      break;
     case 'spray': {
       for(let i=0;i<10;i++) {
         const a=angle+TAU*i/10;
@@ -263,6 +287,16 @@ function releaseSpell(mark) {
     mob.def = 65;
   } else if (key==='lick') {
     if (dist(mob,hero)<mob.radius+59) enemyHit(mob,mark.power,false,0,7);
+  } else if (key==='hodes'||key==='orcs'){
+    for(let i=0;i<5&&enemies.length<mobLimit();i++){
+      const kind=key==='hodes'?'hode':i===0?'orc_archer':'ork_warrior';
+      const guard=spawn(0,mark.angle+i*TAU/5,304,kind);
+      guard.nextHit=run.time+.8;
+      ring(guard.x,guard.y,42,'#fbc477');
+    }
+  } else if (key==='quake'||key==='heavensDrive'){
+    for(const z of mark.zones)ring(z.x,z.y,z.r,'#ffc570',.38);
+    run.shake=Math.max(run.shake,.16);
   } else if (['porings','rabbits','angels'].includes(key)) {
     const kind = {porings:'poring',rabbits:'lunatic',angels:'poporing'}[key];
     for (let i=0;i<5 && enemies.length<mobLimit();i++) spawn(0,mark.angle+i*TAU/5,255,kind);
@@ -305,7 +339,7 @@ function updateMarks(dt) {
       zones[0].inner = Math.max(0,zones[0].r-36);
     }
     if (mark.age<mark.arming || mark.age<mark.nextCheck) return true;
-    const magic = ['fire','flame','bolt','ghost','holy','oil','decrease','mist'].includes(key);
+    const magic = ['quake','heavensDrive','fire','flame','bolt','ghost','holy','oil','decrease','mist'].includes(key);
     const slow = key==='decrease'?3:key==='stun'||key==='roots'?1.6:0;
     if (zones.some(insideThreat)) {
       enemyHit(mob,mark.power,magic,slow,0,enemyElements[key]);
@@ -319,6 +353,10 @@ function updateMarks(dt) {
 
 // El Willow prepara magia a distancia. Los perseguidores rara vez dejan de correr.
 const fieldSpells = {
+  scorpion:{id:'poison',cast:1.12,chance:.18,range:155,cooldown:7},
+  sand_man:{id:'earth',cast:1.22,chance:.21,range:180,cooldown:6},
+  orc_archer:{id:'arrows',cast:1.05,chance:1,range:255,cooldown:5},
+  high_orc:{id:'flame',cast:1.18,chance:.18,range:180,cooldown:6},
   roda_frog:{id:'water',cast:1.45,chance:.12,range:154,cooldown:8},
   rocker:{id:'earth',cast:1.25,chance:.16,range:165,cooldown:6},
   yoyo:{id:'bash',cast:.9,chance:.1,range:140,cooldown:7},
@@ -401,7 +439,7 @@ function moveEnemies(dt) {
       if (attack.age>=attack.duration) mob.attack = null;
     } else if (!mob.cast) {
       mob.face = direction(dx,dy);
-      if (mob.kind==='eddga' && !mob.enraged && mob.hp<mob.maxHp*.3) {
+      if (['eddga','phreeoni','orc_lord'].includes(mob.kind) && !mob.enraged && mob.hp<mob.maxHp*.3) {
         mob.enraged = true;
         mob.speed *= 1.18;
         floatText('Power Up',mob.x,mob.y-130,'#ffd08d',21);
@@ -528,13 +566,16 @@ function drawEnemy(mob) {
     ctx.filter = 'hue-rotate('+hue+'deg) saturate(1.7)';
   }
   const clip = 'attack'+mob.face;
-  const frames = spriteAtlas(mob.kind).clips[mob.kind][clip];
+  const clips = spriteAtlas(mob.kind).clips[mob.kind];
+  const frames = clips[clip];
   if (attack && frames?.length) {
     const tick = Math.min(frames.length-1,frames.length*attack.age/attack.duration);
     sprite(ctx,mob.kind,clip,tick,x,y,mob.scale);
   } else {
-    const pose=mob.hit?'hit':mob.hunt&&!mob.hunt.awake?'idle':'walk';
-    sprite(ctx,mob.kind,pose+mob.face,mob.step,x,y,mob.scale);
+    // Wolf solo tiene la pose compartida idle. Rocker y los líderes tienen ocho.
+    const idle=clips['idle'+mob.face]?'idle'+mob.face:'idle';
+    const pose=mob.hit?'hit'+mob.face:mob.hunt&&!mob.hunt.awake?idle:'walk'+mob.face;
+    sprite(ctx,mob.kind,pose,mob.step,x,y,mob.scale);
   }
   if (elite || variant) ctx.restore();
   const top = y-(mob.kind==='king' ? 198 : king ? 141 : mob.huntLeader ? 142 : elite ? 96 : 73);

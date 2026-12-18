@@ -6,8 +6,7 @@ const radio=(()=>{
   try { saved=JSON.parse(localStorage.getItem('prontera-player'))||{}; }catch{}
   const scores={
     town:['Prontera',[8,4,30]],
-    campo:['Campos de Prontera',[12,3,128]],
-    payon:['Bosque de Payon',[14,20,99]],
+    ...Object.fromEntries(Object.entries(regions).map(([id,r])=>[id,[r.name,r.music]])),
     boss:['Jefes',[6,22,102]]
   };
   const scoreIds=Object.fromEntries(Object.entries(scores).map(([id,[,nums]])=>[id,nums.map(n=>

@@ -1,6 +1,12 @@
 'use strict';
 function itinerary(id) {return regions[id].sectors.map(s=>s.boss)}
 function currentSector() {return regions[run.route].sectors[run.sector]}
+function loadSector(){
+  const area=currentSector();
+  if(terrainAtlas.grounds[area.code] && images.terrain){
+    run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area);
+  }else run.background=null;
+}
 function fieldImage() {return run.background || images[run.route]}
 function portalSeconds() {return Math.max(0,Math.ceil(run.portal.until-run.time))}
 function openPortal(stage) {
@@ -110,7 +116,7 @@ function fieldWaves(dt) {
   run.spawn-=dt;
   if(run.spawn>0) return;
   const wave=1+.24*Math.sin(run.time*TAU/38);
-  const rate=(.65+1.2*p+1.45*p**4)*wave*(run.route==='payon'?1.1:1)*(run.boss ? .29 : 1);
+  const rate=(.65+1.2*p+1.45*p**4)*wave*regions[run.route].density*(run.boss ? .29 : 1);
   if(enemies.length<mobLimit()) {
     const angle=hero.moving && Math.random()<.35?Math.atan2(hero.vx,hero.vy)+(Math.random()-.5)*1.55:Math.random()*TAU;
     spawn(0,angle,650+Math.random()*355);
@@ -123,7 +129,7 @@ function crossMap() {
   recoverDrops();
   run.sector++;
   const area=currentSector();
-  if(images.terrain)run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area);
+  loadSector();
   enemies=enemies.filter(m=>m.kind==='mimic'&&m.hp>0);
   for (const mob of enemies) {
     mob.cast=mob.attack=null;

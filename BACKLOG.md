@@ -6,6 +6,13 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
+## Payon, Morroc y Geffen
+
+- [x] Corregir el bloqueo al dibujar lobos en reposo y cubrir las ocho orientaciones de las escoltas.
+- [x] Añadir cuatro tramos en Morroc y cuatro en Geffen, con 20 especies, cartas, escoltas, música y jefes.
+- [x] Comprobar el selector local, las dos variantes del portal, el álbum y el atlas en [navegador](navegador.cjs).
+- [ ] Comparar derrotas por tramo y equipo obtenido por minuto en partidas completas de Morroc y Geffen.
+
 ## Thief y cacerías
 
 - [x] Novice con dos habilidades de base, rama Thief → Assassin → Assassin Cross, misiones, equipo y animaciones.
@@ -81,10 +88,10 @@ Con equipo inicial, 5 de 6 Novice en movimiento alcanzaron tres minutos y ningun
 | P0 | Último cuarto de la partida con equipo inicial y refinado | Comprobar que el personaje preparado pueda sobrevivir identificando huecos. Medir si se distingue el ataque del jefe entre patrullas y efectos. Revisar el rendimiento con el mapa lleno. |
 | P1 | Varias expediciones de una misma cuenta | Revisar frecuencia de sellos, cartas y excedentes en Kafra. Comparar cuánto aporta buscar cofres frente a permanecer en una zona segura. |
 | P1 | Música y efectos durante un combate largo | Comprobar con altavoces y audífonos que sigan oyéndose los avisos de ataque y que el motivo de jefe no canse. |
-| P2 | Ampliación del contenido | Evaluar nuevas regiones después de estabilizar Prontera y Payon. |
+| P2 | Ampliación del contenido | Comparar la curva de las cuatro regiones antes de añadir otra. |
 
 Para comparar partidas, registrar modo, ruta, clase, refinado, cartas, tiempo, Base, Job, habilidades, cofres y causa de muerte o victoria. Cambiar una variable por prueba.
 
 ## Verificación técnica
 
-Desde la carpeta de datos se puede ejecutar `node Survivors/tests.cjs`. Las pruebas usan un perfil aislado. Cubren sorteos, progresión, las cuatro líneas de habilidades, mochila, herrero, cartas, monstruos, cofres y rutas. Para comparar las cuatro familias en Clásico y el arranque del Novice, ejecutar `node Survivors/evaluar.cjs --partidas --inicio`. Las simulaciones aceleradas ayudan a detectar errores y picos de dificultad. La sensación de control y el equilibrio entre clases quedan para partidas humanas.
+Desde la carpeta de datos se puede ejecutar `node Survivors/tests.cjs`. Las pruebas usan un perfil aislado. Cubren sorteos, progresión, las cinco líneas de habilidades, mochila, herrero, cartas, monstruos, cofres y rutas. Para comparar las cuatro familias en Clásico y el arranque del Novice, ejecutar `node Survivors/evaluar.cjs --partidas --inicio`. Las simulaciones aceleradas ayudan a detectar errores y picos de dificultad. La sensación de control y el equilibrio entre clases quedan para partidas humanas.

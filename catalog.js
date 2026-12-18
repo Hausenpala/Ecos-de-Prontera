@@ -5,6 +5,9 @@
 // ciertas especies sin excluir los materiales básicos en los tramos avanzados.
 const regions = {
   campo: {
+    difficulty:'I · Inicial',origin:'Prontera',prefix:'prt',music:[12,3,128],
+    advice:'Ideal para empezar. Muévete para esquivar y recoge los objetos del suelo.',
+    hp:1,sectorHp:.045,attack:1,density:1,loot:1,
     name:'Campos de Prontera',mobs:['poring','fabre','lunatic','hornet','rocker','roda_frog','creamy'],
     hunt:{leader:'vocal',guard:'rocker'},
     sectors:[
@@ -19,6 +22,9 @@ const regions = {
     ]
   },
   payon: {
+    difficulty:'II · Difícil',origin:'Payon',prefix:'pay',music:[14,20,99],
+    advice:'Los enemigos resisten más. Recomendamos un arma +3 y una armadura +2.',
+    hp:1.34,attack:1.14,density:1.1,loot:1.5,
     name:'Bosque de Payon',mobs:['spore','wilow','poporing','wolf','smokie','yoyo','zombie'],
     hunt:{leader:'vagabond_wolf',guard:'wolf'},
     sectors:[
@@ -30,6 +36,40 @@ const regions = {
         tint:'#4b38772b',trees:[[500,688],[700,725],[920,729],[1110,800],[1880,585],[2010,715],[2140,800],[2490,1290],[2230,1440],[2040,1570],[780,1700],[850,1840],[1575,1605],[1460,1645],[1640,1820]]},
       {code:'pay_fild06',name:'Guarida de Eddga',boss:'eddga',featured:['wolf','poporing','wilow'],
         tint:'#a04c2833',trees:[[605,625],[888,745],[1030,690],[1130,775],[730,1340],[815,1480],[945,1520],[1540,850],[2080,980],[2240,850],[2560,850],[2120,1450],[2180,1640],[2470,1610],[1430,1780],[1680,1750]]}
+    ]
+  },
+  morroc: {
+    name:'Desierto de Morroc',difficulty:'III · Experto',origin:'Morroc',prefix:'moc',music:[11,38,46],
+    advice:'Usa Agua contra los lobos y Fuego contra los Hode. Deja una salida entre los cactus.',
+    hp:1.51,attack:1.22,density:1.14,loot:1.7,
+    mobs:['picky','muka','desert_wolf_b','scorpion','pecopeco','hode','sand_man'],
+    hunt:{leader:'desert_wolf',guard:'desert_wolf_b'},
+    sectors:[
+      {code:'moc_fild11',name:'Ruta de las caravanas',boss:'pecopeco',featured:['picky','pecopeco','muka'],
+        tint:'#ffc16a12',trees:[[480,760],[790,595],[920,705],[1320,1750],[1450,1850],[2180,910],[2330,790],[2590,1570],[2700,1700],[730,1610],[1810,440],[2040,2060]]},
+      {code:'moc_fild07',name:'Mar de arena',boss:'sand_man',featured:['scorpion','hode','sand_man'],
+        tint:'#ffad3715',trees:[[571,557],[670,650],[760,770],[1250,920],[1460,970],[2000,920],[2240,580],[2510,960],[1050,1450],[990,1650],[770,1770],[1740,1615],[1940,1780],[2180,1880],[2670,1570]]},
+      {code:'moc_fild14',name:'Garganta de piedra',boss:'golem',featured:['hode','muka','scorpion'],
+        tint:'#cc682522',trees:[[560,490],[1090,445],[1200,570],[1260,695],[1290,840],[1230,1035],[1940,655],[2050,800],[2250,935],[2510,1020],[810,1690],[1140,1580],[1270,1680],[1370,1810],[1430,1980],[1890,1500],[1980,1650],[2060,1880],[2340,1810]]},
+      {code:'moc_fild17',name:'Nido de Phreeoni',boss:'phreeoni',featured:['sand_man','scorpion','hode','hode'],
+        tint:'#c44c3133',trees:[[890,550],[995,685],[710,1085],[920,1560],[975,1680],[1280,1910],[1690,1880],[1870,2010],[2200,1580],[2350,1480],[2540,1030],[1950,880],[1750,655],[1510,595],[1290,875],[410,1610],[2710,650]]}
+    ]
+  },
+  geffen: {
+    name:'Tierras de Geffen',difficulty:'IV · Maestro',origin:'Geffen',prefix:'gef',music:[13,48,44],
+    advice:'Los orcos embisten y disparan a distancia. Busca espacios abiertos y guarda SP para las oleadas.',
+    hp:1.68,attack:1.32,density:1.19,loot:1.9,
+    mobs:['orc_baby','kobold_1','ork_warrior','orc_archer','orc_lady','orc_zombie','high_orc'],
+    hunt:{leader:'kobold_leader',guard:'kobold_1'},
+    sectors:[
+      {code:'gef_fild07',name:'Llanura de los kobolds',boss:'orc_lady',featured:['kobold_1','kobold_1','orc_baby'],
+        tint:'#7dafa816',trees:[[520,540],[760,775],[900,870],[1100,965],[1270,580],[1790,830],[2050,715],[2400,735],[2570,965],[2170,1610],[2315,1760],[1990,1870],[1600,1660],[1310,1855],[680,1790],[520,1500]]},
+      {code:'gef_fild05',name:'Paso de los arqueros',boss:'high_orc',featured:['orc_archer','ork_warrior','orc_archer'],
+        tint:'#6979cb23',trees:[[480,690],[635,790],[920,1050],[1080,1020],[1250,1060],[1530,685],[1590,540],[1940,830],[2120,920],[2380,1050],[2640,1150],[720,1740],[1010,1470],[1450,1540],[1620,1640],[1800,1560],[2200,1830],[2570,1660]]},
+      {code:'gef_fild12',name:'Bosque del héroe',boss:'ork_hero',featured:['orc_lady','high_orc','orc_zombie'],
+        tint:'#53327732',trees:[[450,740],[680,900],[820,975],[750,1210],[830,1490],[760,1600],[1000,1800],[1310,840],[1460,700],[1760,655],[1930,845],[2270,790],[2380,900],[2540,1280],[2350,1470],[2270,1630],[1810,1710],[1670,1830],[1350,1570],[1300,1980]]},
+      {code:'gef_fild10',name:'Aldea de los orcos',boss:'orc_lord',featured:['ork_warrior','high_orc','orc_archer'],
+        tint:'#ad512933',trees:[[500,460],[750,590],[1070,590],[1300,540],[1500,820],[1680,820],[2200,620],[2510,550],[2710,950],[2250,1050],[2160,1195],[2410,1750],[2070,1630],[1910,1820],[1580,1940],[1200,1670],[1130,1560],[930,1170],[645,1470],[760,1920]]}
     ]
   }
 };
@@ -107,6 +147,26 @@ const guildQuests={
 
 // Monstruos. Datos de combate en el orden de enemyStats, HP y escala en monsters.
 const monsters = {
+  picky:{name:'Picky',hp:12,size:1.68,radius:17},
+  desert_wolf_b:{name:'Baby Desert Wolf',hp:17,size:1.25,radius:20},
+  muka:{name:'Muka',hp:24,size:1.08,radius:23},
+  scorpion:{name:'Scorpion',hp:23,size:1.08,radius:24},
+  pecopeco:{name:'Peco Peco',hp:29,size:.98,bossSize:1.8,radius:28},
+  hode:{name:'Hode',hp:30,size:1.16,radius:21},
+  sand_man:{name:'Sandman',hp:35,size:1.17,bossSize:2.36,radius:24},
+  golem:{name:'Golem',size:1.59},
+  phreeoni:{name:'Phreeoni',size:1.66},
+  desert_wolf:{name:'Desert Wolf',hp:270,size:1.73,radius:39},
+  orc_baby:{name:'Orc Baby',hp:16,size:1.12,radius:20},
+  kobold_1:{name:'Kobold',hp:20,size:1.04,radius:23},
+  ork_warrior:{name:'Orc Warrior',hp:26,size:.93,radius:26},
+  orc_lady:{name:'Orc Lady',hp:25,size:.95,bossSize:1.85,radius:24},
+  orc_archer:{name:'Orc Archer',hp:18,size:.9,radius:23},
+  orc_zombie:{name:'Orc Zombie',hp:36,size:.95,radius:24},
+  high_orc:{name:'High Orc',hp:35,size:1.05,bossSize:1.86,radius:29},
+  ork_hero:{name:'Orc Hero',size:1.18},
+  orc_lord:{name:'Orc Lord',size:1.91},
+  kobold_leader:{name:'Kobold Leader',hp:285,size:1.73,radius:37},
   rocker:{name:'Rocker',hp:21,size:.84,radius:23},
   roda_frog:{name:'Roda Frog',hp:19,size:1.13,radius:21},
   creamy:{name:'Creamy',hp:15,size:1.03,radius:19},
@@ -144,6 +204,27 @@ function enemyStats(level,agi,dex,def,mdef,delay,min,max,speed,windup,recovery) 
   return {level,flee:level+agi,hitRate:level+dex,def,mdef,delay,min,max,speed,windup,recovery};
 }
 const enemyBook = {
+  // Morroc y Geffen usan valores adaptados al combate de veinte minutos.
+  picky:        enemyStats( 3, 3,10, 0, 0,1.46,  9, 12, 97,.14,.22),
+  desert_wolf_b:enemyStats( 9, 9,21, 0, 0,1.21, 30, 36,124,.12,.21),
+  muka:         enemyStats(17,15,20, 5, 5,1.83, 40, 49, 56,.35,.35),
+  scorpion:     enemyStats(24,24,32,12, 5,1.17, 80, 91,105,.16,.25),
+  pecopeco:     enemyStats(19,13,27, 0, 0,1.32, 50, 64,123,.18,.25),
+  hode:         enemyStats(26,26,49, 0,30,1.76, 86,104, 65,.26,.33),
+  sand_man:     enemyStats(34,34,38,10,15,1.67,103,126, 75,.29,.34),
+  golem:        enemyStats(25,15,15,35, 0,2.28,175,187, 60,.52,.43),
+  phreeoni:     enemyStats(69,35,65,10,20,1.11,880,1030,98,.24,.25),
+  desert_wolf:  enemyStats(27,27,56, 0,10,1.02,112,134,151,.12,.18),
+  orc_baby:     enemyStats(21,12,24, 5, 5,1.38, 31, 37,105,.14,.21),
+  kobold_1:     enemyStats(27,26,40,10, 5,1.27, 57, 81,112,.16,.21),
+  ork_warrior:  enemyStats(24,24,34,10, 5,1.63, 68, 82, 94,.29,.31),
+  orc_lady:     enemyStats(31,28,49,10,10,1.05, 85,105,117,.15,.2),
+  orc_archer:   enemyStats(39,31,65, 5, 5,1.94, 90,118, 78,.35,.31),
+  orc_zombie:   enemyStats(24,12,24, 5,10,2.42, 90,110, 42,.55,.44),
+  high_orc:     enemyStats(52,46,58,15, 5,1.13,134,166,104,.21,.24),
+  ork_hero:     enemyStats(77,50,80,25,20,1.08,810,1110,112,.21,.22),
+  orc_lord:     enemyStats(74,55,75,20,25,1.01,930,1250,118,.18,.23),
+  kobold_leader:enemyStats(45,43,65,15,10,1.02,160,190,128,.14,.23),
   rocker:       enemyStats( 9, 9,14, 5,10,1.86, 24,29,63,.34,.30),
   roda_frog:    enemyStats( 5, 5,10, 0, 5,2.02, 11,14,49,.33,.40),
   creamy:       enemyStats(16,40,16, 0,30,1.14, 53,64,143,.13,.18),
@@ -172,6 +253,26 @@ const enemyBook = {
 };
 
 const rewards = {
+  picky:        {base:6,job:4,misc:'feather',gear:'coat'},
+  desert_wolf_b:{base:8,job:5,misc:'fluff',gear:'boots'},
+  muka:         {base:9,job:5,misc:'root',gear:'wand',food:'honey'},
+  scorpion:     {base:12,job:8,misc:'sting',gear:'stiletto'},
+  pecopeco:     {base:13,job:8,misc:'feather',gear:'lance'},
+  hode:         {base:14,job:9,misc:'mucus',gear:'muffler'},
+  sand_man:     {base:16,job:9,misc:'iron',gear:'staff'},
+  golem:        {base:265,job:185,misc:'iron',gear:'guard'},
+  phreeoni:     {base:760,job:410,misc:'ore',gear:'survivalrod'},
+  desert_wolf:  {base:260,job:185,misc:'claw',gear:'firekatar'},
+  orc_baby:     {base:8,job:5,misc:'fluff',gear:'boots',food:'potion'},
+  kobold_1:     {base:10,job:6,misc:'claw',gear:'clip'},
+  ork_warrior:  {base:13,job:8,misc:'iron',gear:'katana'},
+  orc_lady:     {base:14,job:9,misc:'clover',gear:'gakkung'},
+  orc_archer:   {base:12,job:9,misc:'feather',gear:'orcbow'},
+  orc_zombie:   {base:15,job:9,misc:'spores',gear:'helm'},
+  high_orc:     {base:18,job:12,misc:'iron',gear:'mail'},
+  ork_hero:     {base:340,job:220,misc:'ore',gear:'excalibur'},
+  orc_lord:     {base:900,job:475,misc:'ore',gear:'lance'},
+  kobold_leader:{base:290,job:186,misc:'claw',gear:'katar'},
   rocker:       {base:8,  job:5,  misc:'clover',gear:'stiletto'},
   roda_frog:    {base:6,  job:5,  misc:'mucus',gear:'guard'},
   creamy:       {base:11, job:7,  misc:'feather',gear:'muffler'},
@@ -242,6 +343,12 @@ const equipment = {
   clip:{name:'Broche', min:5, place:'ring', stats:{int:1}}
 };
 const extraDrops = {
+  scorpion:['crossbow','staff'],pecopeco:['applearcher','stiletto','crossbow'],muka:['gladius','katar'],
+  sand_man:['muffler','helm','katar'],golem:['mail','survivalrod','orcbow'],
+  desert_wolf:['gladius','gakkung','katana','staff'],phreeoni:['firekatar','excalibur','gakkung','gladius'],
+  kobold_1:['stiletto','boots'],orc_lady:['muffler','clip','circlet'],high_orc:['orcbow','lance','gakkung'],
+  ork_hero:['angelguard','survivalrod','orcbow','firekatar'],orc_lord:['firekatar','excalibur','survivalrod','orcbow','gladius'],
+  kobold_leader:['helm','staff','lance','gakkung'],
   vocal:['boots','katana','crossbow','staff'],vagabond_wolf:['gakkung','survivalrod','lance','gladius'],
   creamy:['clip','stiletto'],yoyo:['katar','muffler'],zombie:['firekatar','lance'],
   mimic:['guard','gladius','boots'],
@@ -256,6 +363,26 @@ const extraDrops = {
 
 // Efectos clásicos a escala de expedición. Los efectos únicos no se acumulan.
 const cardTable = {
+  picky:{stats:{str:1},attack:2,text:'STR +1 · daño físico +2 %'},
+  desert_wolf_b:{stats:{int:2},text:'INT +2'},
+  muka:{hp:18,stats:{vit:1},text:'HP +18 · VIT +1'},
+  scorpion:{skill:'tf_invenom',text:'Concede Envenom 1'},
+  pecopeco:{hp:25,text:'HP +25'},
+  hode:{stats:{vit:2},sp:5,text:'VIT +2 · SP +5'},
+  sand_man:{stats:{int:2},sp:8,text:'INT +2 · SP +8'},
+  golem:{stats:{vit:3},hp:16,text:'VIT +3 · HP +16'},
+  phreeoni:{stats:{dex:6},crit:3,text:'DEX +6 · crítico +3 %'},
+  desert_wolf:{attack:7,stats:{str:1},text:'Daño físico +7 % · STR +1'},
+  orc_baby:{dodge:3,hp:10,text:'Esquiva perfecta +3 % · HP +10'},
+  kobold_1:{crit:4,stats:{str:1},text:'Crítico +4 % · STR +1'},
+  ork_warrior:{stats:{str:2,vit:1},text:'STR +2 · VIT +1'},
+  orc_lady:{attack:5,stats:{agi:1},text:'Daño físico +5 % · AGI +1'},
+  orc_archer:{stats:{dex:3},text:'DEX +3'},
+  orc_zombie:{skill:'detox',text:'Concede Detoxify'},
+  high_orc:{skill:'sm_magnum',text:'Concede Magnum Break 1'},
+  ork_hero:{stats:{vit:4},dodge:3,text:'VIT +4 · esquiva perfecta +3 %'},
+  orc_lord:{stats:{str:3},attack:9,text:'STR +3 · daño físico +9 %'},
+  kobold_leader:{pair:'kobold_1',crit:5,text:'Crítico +5 % · con Kobold, FLEE +18'},
   rocker:{stats:{dex:1},attack:2,text:'DEX +1 · daño físico +2 %'},
   roda_frog:{hp:15,sp:5,text:'HP +15 · SP +5'},
   creamy:{stats:{agi:2},text:'AGI +2'},

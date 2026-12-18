@@ -15,7 +15,7 @@ const node={dataset:{},children:[],getContext:()=>canvas,style:{},classList:{tog
 node.querySelector=()=>node;
 const env=vm.createContext({
   assert,console,innerWidth:1200,innerHeight:800,window:node,
-  document:{...node,getElementById:()=>node},localStorage:{setItem:noop,getItem:()=>null},
+  document:{...node,getElementById:()=>node,createElement:()=>({...node})},localStorage:{setItem:noop,getItem:()=>null},
   exists:name=>fs.existsSync(path.join(__dirname,'assets',name+'.png'))
 });
 for (const [,file] of read('index.html').matchAll(/script defer src="(.+?)"/g)) {
@@ -27,6 +27,7 @@ function checks() {
   ready=muted=true;
   let seed=31;
   Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  images.terrain={};
   for (const name of ['campo','payon','prontera']) images[name]={width:3168,height:2484};
   assert.deepEqual(profile.unlocked,['novice']);
   assert.deepEqual(Object.keys(profile.gear),['training','shirt']);
@@ -108,7 +109,7 @@ function checks() {
   assert.equal(p.cards.poring,1);
   while(item.plus<10) assert(forge(p,'training','upgrade',null,()=>0));
   assert(!forge(p,'training','upgrade'));
-  const testWeapon=storeEquipment(p,'blade',false);
+  const testWeapon=storeEquipment(p,'blade');
   Object.assign(p.gear[testWeapon],{plus:7,slot:true,card:'poring'});
   const rolls=[.99,.01];
   assert.equal(forge(p,testWeapon,'upgrade',null,()=>rolls.shift()),'broken');
@@ -293,9 +294,10 @@ function checks() {
         assert.equal(run.boss.kind,itinerary(id)[stage-1]);
         assert.equal(mapId,id);
         assert.equal(run.sector,stage-1);
-        assert(currentSector().code.startsWith(id==='campo'?'prt_fild':'pay_fild'));
+        assert(currentSector().code.startsWith(regions[id].prefix+'_fild'));
         assert.equal(currentSector().boss,run.boss.kind);
-        if(stage>1){
+        if(stage>1||regions[id].prefix==='moc'||regions[id].prefix==='gef'){
+          assert(run.background&&run.background.width===3168);
           const ground=terrainAtlas.grounds[currentSector().code];
           assert(ground.connected>=80);
           assert.equal(ground.grid.length,terrainAtlas.cols*terrainAtlas.rows);
@@ -548,7 +550,7 @@ function checks() {
   profile=initRoster(loadProfile(JSON.parse(JSON.stringify(profile))));
   start('field');
   assert.deepEqual(hero.charges,{reroll:4,banish:1,skip:1});
-  const enemy={kind:'poring',x:hero.x+360,y:hero.y,forest:true};
+  const enemy={kind:'poring',x:hero.x+360,y:hero.y,route:'payon'};
   const loot={card:'poring',gear:'bow',items:['potion'],zeny:30,soul:1,iron:1,ore:1};
   collectLoot(enemy,loot);
   assert.equal(profile.zeny,30);
@@ -612,7 +614,11 @@ function checks() {
     assert(elements[mobElements[id]],id);
     assert(cardTable[id]&&rewards[id]&&enemyBook[id]);
     const atlas=spriteAtlas(id);
-    assert((atlas.clips[id].idle||atlas.clips[id].idle0).length);
+    const clips=atlas.clips[id];
+    for(let face=0;face<8;face++){
+      assert((clips['idle'+face]||clips.idle)?.length,id+' idle '+face);
+      for(const act of ['walk','hit'])assert(clips[act+face]?.length,id+' '+act+' '+face);
+    }
   }
   for(const id of Object.keys(elements))assert.equal(elementChart[id].length,10);
   assert.equal(elementRate('poison','undead'),0);
@@ -631,9 +637,26 @@ function checks() {
     assert(regions[route].mobs.length>=7);
     for(let sector=0;sector<4;sector++){
       const m=run.quarry;
+      const startX=hero.x,startY=hero.y;
+      for(const [x,y] of currentSector().trees){
+        assert(Math.hypot(startX-x,startY-y)>45,currentSector().code+' llegada bloqueada');
+        hero.x=x;hero.y=y;
+        moveHero(0);
+        assert(Math.hypot(hero.x-x,hero.y-y)>=44.99,currentSector().code+' obstáculo sin colisión');
+      }
+      hero.x=startX;hero.y=startY;
       assert.equal(m.kind,regions[route].hunt.leader);
       assert(!m.king&&!run.boss&&m.huntLeader);
       assert.equal(enemies.filter(e=>e.hunt===m.hunt&&dist(e,m)<90).length,5);
+      // En Payon el primer lobo visible usaba idleN aunque solo tenía idle.
+      hero.x=m.x+(m.x<1584?470:-470);hero.y=m.y;
+      follow(1);
+      for(const guard of enemies.filter(e=>e.hunt===m.hunt)){
+        for(let face=0;face<8;face++){
+          guard.face=face;
+          drawEnemy(guard);
+        }
+      }
       const x=m.x,y=m.y;
       moveEnemies(.05);
       assert.equal(m.x,x);assert.equal(m.y,y);
@@ -642,7 +665,15 @@ function checks() {
       m.nextSkill=0;pickEnemySkill(m,dist(m,hero));assert(m.cast);
       damageMob(m,1e6,0,true);
       assert.equal(run.cleared,0);assert(!run.boss&&!run.portal);
-      assert(run.drops.some(d=>d.kind==='gear'));
+      const piece=run.drops.find(d=>d.kind==='gear');
+      assert.equal(piece.route,route);
+      const before=new Set(Object.keys(profile.gear));
+      takeDrop(piece,true);
+      run.drops.splice(run.drops.indexOf(piece),1);
+      const uid=Object.keys(profile.gear).find(id=>!before.has(id));
+      assert.equal(profile.gear[uid].origin,route);
+      assert.equal(profile.gear[uid].grade,route==='campo'?0:1);
+      if(route!=='campo')assert(itemLabel(uid).includes(regions[route].origin));
       assert(run.drops.some(d=>d.id==='badge')&&run.drops.some(d=>d.id==='concentration'));
       if(sector<3){openPortal(sector+1);crossMap()}
     }
@@ -705,7 +736,7 @@ function checks() {
   assert(playlist.some(t=>t.file==='08.mp3'&&t.title==='Theme of Prontera'));
   console.log('OK · v2, vales de oficio, CL 100, Base 99, Job 20 y lista musical');
   console.log('OK · impactos por rango, intervalos, baja única, cambio de mapa y linajes');
-  console.log('OK · progreso, mochila, herrero, 5 líneas, 25 monstruos, 2 mapas y 2 modos');
+  console.log('OK · progreso, mochila, herrero, 5 líneas, '+Object.keys(monsters).length+' monstruos, '+Object.keys(regions).length+' mapas y 2 modos');
 }
 module.exports=env;
 if(require.main===module) vm.runInContext('('+checks.toString()+')()',env,{filename:'checks'});

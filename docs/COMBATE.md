@@ -103,21 +103,21 @@ Job llega a 20 por etapa. Cada nivel par da un punto y Job 20 da dos, para un to
 
 ## Enemigos
 
-[spawn](../enemies.js) copia las estadísticas de enemyBook. enemyStats deriva flee = nivel + AGI y hitRate = nivel + DEX. La especie proporciona dimensiones y HP ordinario. El mapa define forest al nacer. El primer 7 % del tiempo usa las tres primeras especies para el sorteo corriente. Las apariciones forzadas y jefes siguen otras reglas.
+[spawn](../enemies.js) copia las estadísticas de enemyBook. enemyStats deriva flee = nivel + AGI y hitRate = nivel + DEX. La especie proporciona dimensiones y HP ordinario. Cada enemigo conserva en route la región en que nació. El primer 7 % del tiempo usa las tres primeras especies para el sorteo corriente. Las apariciones forzadas y jefes siguen otras reglas.
 
 ### Cacerías opcionales
 
-seedHunt elige un lugar alejado entre los sitios de tesoro libres en cada tramo. run.quarry apunta al objetivo. Vocal aparece con cuatro Rockers y Vagabond Wolf con cuatro Wolves. Comparten hunt.awake y se activan al entrar a 255 unidades de cualquier miembro o dañarlo. La estrella violeta del radar marca al líder hasta su muerte. huntLeader habilita enemyCycles y premios propios. No modifica run.boss, run.stage, run.cleared ni abre portales. crossMap renueva el encuentro.
+seedHunt elige un lugar alejado entre los sitios de tesoro libres en cada tramo. run.quarry apunta al objetivo. Vocal, Vagabond Wolf, Desert Wolf y Kobold Leader aparecen con cuatro escoltas de su región. Comparten hunt.awake y se activan al entrar a 255 unidades de cualquier miembro o dañarlo. La estrella violeta del radar marca al líder hasta su muerte. huntLeader habilita enemyCycles y premios propios. No modifica run.boss, run.stage, run.cleared ni abre portales. crossMap renueva el encuentro.
 
 ### Escalado y densidad
 
 Sea t = max(0, 2p−1). HP ordinario antes de factores = HP de especie + 46 × p^1,34 + 35 × t². Un jefe usa 410, 805, 1630 o 3600 según etapa. Multiplicar por el factor territorial y por variante, luego redondear. Estos valores se fijan al nacer.
 
-Prontera usa 1 + 0,045 × run.sector. Payon usa 1,34. El grupo de aparición combina mobs de la región con featured de cada tramo, lo que añade peso a las especies destacadas.
+Prontera usa 1 + 0,045 × run.sector. Payon usa 1,34, Morroc 1,51 y Geffen 1,68. Ver [multiplicadores regionales](REFERENCIA.md#regiones). El grupo de aparición combina mobs de la región con featured de cada tramo, lo que añade peso a las especies destacadas.
 
 Cada orden de aparición múltiplo de 19 después de 12 puede ser élite si la aparición es normal y sin especie forzada. HP élite × (2,4 + 0,6t). Para ordinarios tras los primeros ocho, una tirada bajo 0,08 + 0,08p produce sturdy, con HP × (1,55 + 0,45t). Si no, bajo 0,15 + 0,12p produce swift. La velocidad de base de los comunes se multiplica por 1 + 0,13p y luego por 1,09 para élite o 1,24 para swift. Los jefes reciben persecución adicional de hasta 100 unidades/s al rezagarse.
 
-[seedField y fieldWaves](../world.js) distribuyen patrullas en 6 × 5 celdas, excluyendo un radio inicial de 480. Se reponen desde el segundo 24 cada 10 s lejos del jugador. Una patrulla intacta marcha al 13 % hasta acercarse, recibir daño o alcanzar wake. mobLimit es redondeo(135 + 145p). Las oleadas regulares añaden un enemigo a distancia 650…1005, con sesgo delantero al moverse. La tasa usa (0,65 + 1,2p + 1,45p⁴) × oscilación de 38 s, × 1,1 si la ruta sale de Payon y × 0,29 con jefe. El límite orienta oleadas y patrullas. Jefes e invocaciones pueden superarlo.
+[seedField y fieldWaves](../world.js) distribuyen patrullas en 6 × 5 celdas, excluyendo un radio inicial de 480. Se reponen desde el segundo 24 cada 10 s lejos del jugador. Una patrulla intacta marcha al 13 % hasta acercarse, recibir daño o alcanzar wake. mobLimit es redondeo(135 + 145p). Las oleadas regulares añaden un enemigo a distancia 650…1005, con sesgo delantero al moverse. La tasa usa (0,65 + 1,2p + 1,45p⁴) × oscilación de 38 s, × regions[run.route].density y × 0,29 con jefe. El límite orienta oleadas y patrullas. Jefes e invocaciones pueden superarlo.
 
 enemyFormation intenta anillo abierto, cuña y flancos alternos desde el segundo 33, cada 34 − 16p s. Omite el intento si hay jefe o poco espacio. Toma índices 0, 2 y 3 de la lista regional. Un líder puede tener apertura especial.
 
@@ -129,7 +129,7 @@ pickEnemySkill usa fieldSpells, distancia, probabilidad y recarga para comunes. 
 
 `markGround` convierte enemySpells[key] en una marca con zonas, multiplicador y age negativo. Los comunes multiplican el cast base por fieldSpells[kind].cast. El fuego de Eddga es instantáneo. La marca queda vinculada a mob.cast. updateMarks la descarta si el lanzador muere o el cast se interrumpe antes de liberar. Al cruzar cero llama una vez a releaseSpell. Después actualiza proyectiles o anillos y comprueba arming, linger y nextCheck. insideThreat evalúa geometría. Las marcas breves comprueban una vez, oil, mist y venom pueden repetir al segundo. Mantener drawThreats y la colisión coordinados.
 
-`enemyDamage` sortea ATK entre min y max. Para comunes usa 4,2 + 0,73 × raíz(ATK) + 2,85p. Para jefe usa (10 + 3 × etapa) × 2 ATK / (min + max). Aplica multiplicador de técnica, bosque (1,14), élite (1,5) y furia (1,32). hurt ignora daño durante invencibilidad. Un físico evitable pasa esquiva perfecta y precisión limitada al 15…98 %. Tras cartas, resta defensa porcentual y piso(VIT/7) o piso(INT/7) en magia. skillGuard resuelve pared, contraataque, Endure, evasión y modificadores. Un bloqueo puede dar 0,32 s de invencibilidad. Un daño efectivo da 0,62 s. enemyHit aplica estados y drenaje solo si el HP bajó.
+`enemyDamage` sortea ATK entre min y max. Para comunes usa 4,2 + 0,73 × raíz(ATK) + 2,85p. Para jefe usa (10 + 3 × etapa) × 2 ATK / (min + max). Aplica multiplicador de técnica, región (regions[mob.route].attack), élite (1,5) y furia (1,32). hurt ignora daño durante invencibilidad. Un físico evitable pasa esquiva perfecta y precisión limitada al 15…98 %. Tras cartas, resta defensa porcentual y piso(VIT/7) o piso(INT/7) en magia. skillGuard resuelve pared, contraataque, Endure, evasión y modificadores. Un bloqueo puede dar 0,32 s de invencibilidad. Un daño efectivo da 0,62 s. enemyHit aplica estados y drenaje solo si el HP bajó.
 
 ## Rutas y jefes
 

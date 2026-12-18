@@ -1,6 +1,6 @@
 # Ecos de Prontera · Manual de ingeniería
 
-Juego local para una persona en HTML, JavaScript clásico y Canvas 2D. Este es el punto de entrada técnico del proyecto. La referencia corresponde al estado tras incorporar Thief, las cacerías y los elementos. Las ideas para el próximo sprint están [separadas de las reglas vigentes](docs/MANTENIMIENTO.md#trabajo-pendiente).
+Juego local para una persona en HTML, JavaScript clásico y Canvas 2D. Este es el punto de entrada técnico del proyecto. Hay cuatro rutas de dificultad creciente, con cuatro tramos cada una. Prontera, Payon, Morroc y Geffen se eligen en la plaza. Las ideas para el próximo sprint están [separadas de las reglas vigentes](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 ## Arranque en cinco minutos
 
@@ -14,6 +14,8 @@ node Survivors/tests.cjs
 node Survivors/evaluar.cjs
 node Survivors/docs/indice.cjs
 ```
+
+Para reproducir el bloqueo de los lobos en Payon o tocar el dibujo de mapas, ejecutar también `node Survivors/navegador.cjs`. Abre el HTML local en un perfil temporal de Edge o Chrome y prueba las cuatro rutas. Ver [alcance de la prueba](docs/MANTENIMIENTO.md#qué-se-está-probando).
 
 ## Dónde buscar
 

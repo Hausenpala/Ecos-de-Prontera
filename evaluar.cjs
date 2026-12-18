@@ -17,7 +17,7 @@ function trial(job,mapid,mode,gear=true,move=true,seed=2177) {
   ready=muted=true;
   zone='town';
   keys.clear();
-  for(const name of ['campo','payon','prontera'])images[name]={width:3168,height:2484};
+  for(const name of [...Object.keys(regions),'prontera'])images[name]={width:3168,height:2484};
   let base=0,jl=0;
   const gain=earnExperience;
   earnExperience=mob=>{
@@ -38,7 +38,7 @@ function trial(job,mapid,mode,gear=true,move=true,seed=2177) {
     p.gear[id].plus=4;
     equipGear(p,job,1,id,info.place,true);
   }
-  if(gear&&job==='thief')equipGear(p,'assassin',1,storeEquipment(p,'katar',false),'weapon',true);
+  if(gear&&job==='thief')equipGear(p,'assassin',1,storeEquipment(p,'katar'),'weapon',true);
   start('field');
   const family=jobs[job].family;
   const main=family==='mage'?'int':['sword','thief'].includes(family)?'str':'dex';

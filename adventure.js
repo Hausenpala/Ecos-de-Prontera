@@ -167,11 +167,11 @@ function manageSupply(p,key,operation,count,inTown) {
 function rollLoot(mob,random=Math.random) {
   const pool = rewards[mob.kind];
   const earned = {soul:0,iron:0,ore:0,gear:null,card:null,items:[]};
-  const bonus = mob.forest ? 1.5 : 1;
+  const bonus = regions[mob.route||'campo'].loot;
   if (random()<.15) earned.soul++;
   if (random()<.016*bonus) earned.iron++;
   if (random()<.0035*bonus || mob.king) earned.ore++;
-  rollEquipment(mob,earned,random);
+  rollEquipment(mob,earned,random,bonus);
   if (random()<.0003) {
     earned.card = mob.kind;
   }

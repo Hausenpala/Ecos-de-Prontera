@@ -48,7 +48,7 @@ function completeQuest(id) {
   profile.unlocked.push(id);
   ensureEquipment(profile);
   const weapon=guildQuests[id].weapon;
-  if(weapon) equipGear(profile,id,1,storeEquipment(profile,weapon,false),'weapon',true);
+  if(weapon) equipGear(profile,id,1,storeEquipment(profile,weapon),'weapon',true);
   saveInventory();
   play('st_job_level_up',.22);
   updateCharacter();

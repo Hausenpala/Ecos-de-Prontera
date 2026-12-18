@@ -41,7 +41,7 @@ function gearInfo(p,uid) {
 }
 function itemLabel(uid) {
   const item = profile.gear[uid];
-  return '+'+item.plus+' '+equipment[item.id].name+(item.grade?' de Payon':'');
+  return '+'+item.plus+' '+equipment[item.id].name+(item.grade?' de '+(regions[item.origin]?.origin||'Payon'):'');
 }
 function newGear(id,grade=0) {
   return {id,grade,plus:0,slot:false,card:null};
@@ -107,8 +107,7 @@ function ensureEquipment(p) {
   refreshOwners(p);
   return p;
 }
-function rollEquipment(mob,earned,random=Math.random) {
-  const bonus = mob.forest ? 1.5 : 1;
+function rollEquipment(mob,earned,random=Math.random,bonus=regions[mob.route||'campo'].loot) {
   if (random()<.009*bonus) earned.items.push('phracon');
   if (random()<.004*bonus) earned.items.push('emveretarcon');
   if (random()<.0035*bonus || mob.king) earned.items.push('elunium');
@@ -117,12 +116,12 @@ function rollEquipment(mob,earned,random=Math.random) {
   if (!pool.length) return;
   earned.gear = pool[Math.floor(random()*pool.length)];
 }
-function storeEquipment(p,id,forest) {
-  const grade = forest ? 1 : 0;
+function storeEquipment(p,id,origin='campo') {
+  const grade = origin==='campo'?0:1;
   // Cada hallazgo conserva su propio refinado, carta y procedencia.
   let uid=id;
   while(p.gear[uid])uid=id+'-'+(p.nextUid=(p.nextUid||1)+1);
-  p.gear[uid]={...newGear(id,grade),origin:forest?'payon':'campo',owner:null};
+  p.gear[uid]={...newGear(id,grade),origin,owner:null};
   return uid;
 }
 function refreshOwners(p){

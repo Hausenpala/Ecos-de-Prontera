@@ -83,3 +83,35 @@ aside { top:calc(var(--inset) + 58px) }
 }
 #boostTimers {color:#c9ffb2;font-size:13px;font-weight:bold;text-shadow:0 1px 3px #142234}
 #boostTimers img {width:22px;height:22px;vertical-align:middle;image-rendering:pixelated}
+/* Cuatro destinos con el mismo orden en escritorio y móvil. */
+#dialog.wide:has(.destinations){width:min(940px,100%);max-width:940px}
+#dialog .destinations{grid-template-columns:repeat(4,minmax(0,1fr))}
+.destination .landscape{height:135px}
+.destination .bossPreview{top:29px;width:100px;height:100px;left:calc(50% - 50px)}
+.destination .difficulty{top:6px;left:6px;font-size:11px}
+.destination b{font-size:15px;margin:8px 8px 4px}
+.destination small{margin-inline:8px;font-size:12px}
+.destination[aria-pressed=true]:before{z-index:1}
+#dialog:has(.destinations) .mapAdvice{max-width:760px}
+@media(max-width:770px){
+  #dialog .destinations{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .destination{padding-bottom:6px}
+  .destination .landscape{height:85px}
+  .destination .bossPreview{top:14px;left:calc(50% - 36px);width:72px;height:72px}
+  .destination b{font-size:14px;margin-top:5px}
+  .destination .difficulty{position:static;align-self:start;padding:2px 5px;margin:4px 8px 0}
+  .destination small:not(.difficulty){display:none}
+  #dialog:has(.destinations) .actions:last-child{position:sticky;bottom:-16px;background:#edf4fd;padding:9px 0 14px;box-shadow:0 -6px 8px #edf4fdd9;z-index:2}
+  .milestones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+}
+@media(max-height:740px) and (min-width:771px){
+  #dialog:has(.destinations){padding:16px 19px}
+  #dialog:has(.destinations) :is(.actions,.record,.destinations,.mapAdvice){margin-top:9px}
+  #dialog:has(.destinations) .mapAdvice{margin-bottom:6px}
+  .milestones{margin-top:10px;padding-block:8px}
+}
+@media(max-height:660px) and (min-width:771px){
+  .destination .landscape{height:100px}
+  .destination .bossPreview{width:70px;height:70px;left:calc(50% - 35px)}
+  #dialog:has(.destinations){padding:12px}
+}
