@@ -79,7 +79,8 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 | --- | --- |
 | level, end | level obliga a resolver la elección. Esc se ignora en end. |
 | skills con ofertas | chooseSkill reutiliza el borrador. |
-| draw en ciudad, album | Vuelven a personajes y herrero respectivamente. |
+| draw en ciudad | Vuelve a personajes. |
+| V, album | El bestiario pausa el combate y vuelve al origen al cerrar. habitats cruza regiones, tramos, cacerías, cofres e invocaciones. |
 | promotion | Marca delayPromotion, cierra y vuelve a evaluar progress. |
 | retreat, music desde pausa | Regresan a pause. |
 | Demás paneles | Cierre y reanudación. |

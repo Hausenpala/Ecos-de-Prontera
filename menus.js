@@ -63,7 +63,7 @@ function guide() {
       <p><b>Tu primera aventura.</b> Elige Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Cruza o espera 15 segundos.</p>
       <p><b>Elige cómo crecer.</b> Cada cinco niveles Base, reparte puntos en Atributos (C). Cada dos niveles de Job eliges entre habilidades al azar. Puedes evolucionar desde Job 15. Job 20 da dos puntos. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con F o su icono si las aprendiste.</p>
       <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
-      <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el álbum del herrero.</p>
+      <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
       <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
       <p><b>De vuelta en Prontera.</b> Elige clases base con almas o vales en Personajes (P). Entrega materiales al gremio (J) para desbloquear evoluciones. Refina tu equipo en la forja (H).</p>
       <p><b>Opciones (O).</b> Ajusta brillo, minimapa, vibración y sonido. Pulsa N para cambiar de canción.</p>
@@ -132,27 +132,59 @@ function drawPortrait(context,id,w,h){
   const scale=Math.min(1.4,(w-4)/width,(h-4)/height);
   sprite(context,id,pose,0,w/2-(dx+width/2)*scale,h/2-(dy+height/2)*scale,scale);
 }
-function album() {
-  const entries = Object.entries(monsters).map(([id,mob])=>{
-    const equipped = Object.values(profile.gear).filter(item=>item.card===id).length;
-    const total = (profile.cards[id] || 0)+equipped;
-    return `<div class="dataRow collectible ${total?'':'missing'}">
-      <canvas width="52" height="52" data-monster="${id}"></canvas>
-      <span><b>${mob.name} ×${total}</b> ${cardEffect(id)}${equipped?' · '+equipped+' en uso':''}
-        <small>${elementSummary(mobElements[id])}</small>
-        <small>${rewards[id].base} Base · ${rewards[id].job} Job · ${supplies[rewards[id].misc].name} · ${gearSources(id).map(k=>equipment[k].name).join(', ')}</small></span>
+function habitats(id){
+  const found={};
+  for(const [key,r] of Object.entries(regions)){
+    const clues=[];
+    if(id==='mimic')clues.push('Dentro de cofres');
+    if(r.mobs.includes(id))clues.push('Todos los tramos');
+    if(id===r.hunt.leader)clues.push('★ Cacería en cada tramo');
+    if(id===r.hunt.guard)clues.push('★ Escolta de '+monsters[r.hunt.leader].name);
+    r.sectors.forEach((s,i)=>{
+      const area=(i+1)+' · '+s.name;
+      if(s.boss===id)clues.push('Jefe '+area);
+      if(s.featured.includes(id))clues.push('Frecuente en '+area);
+      if(id==='poporing'&&enemyCycles[s.boss]?.includes('angels'))clues.push('Invocado por '+monsters[s.boss].name);
+    });
+    if(clues.length)found[key]=clues;
+  }
+  return found;
+}
+let albumFrom='';
+function album(filter='all'){
+  if(dialog!=='album')albumFrom=dialog;
+  if(unsavedLoot)saveInventory();
+  const list=Object.entries(monsters).filter(([id])=>filter==='all'||habitats(id)[filter]);
+  const seen=list.filter(([id])=>profile.bestiary[id]).length;
+  const tabs=Object.entries({all:'Todas',...Object.fromEntries(Object.entries(regions).map(([id,r])=>[id,r.origin]))})
+    .map(([id,title])=>'<button data-region="'+id+'" aria-pressed="'+(id===filter)+'">'+title+'</button>').join('');
+  const entries=list.map(([id,mob])=>{
+    const known=profile.bestiary[id],reward=rewards[id];
+    const equipped=Object.values(profile.gear).filter(item=>item.card===id).length;
+    const total=(profile.cards[id]||0)+equipped;
+    const place=Object.entries(habitats(id)).filter(([key])=>filter==='all'||key===filter)
+      .map(([key,tips])=>regions[key].origin+' · '+tips.join(' · ')).join('<br>');
+    const loot=known?[supplies[reward.misc].name,reward.food&&pickups[reward.food]?.name,
+      ...gearSources(id).map(k=>equipment[k].name),id==='mimic'&&'Materiales extra'].filter(Boolean).join(', '):'???';
+    return `<div class="dataRow collectible ${known?'':'missing'}">
+      <canvas width="56" height="56" data-monster="${id}" aria-hidden="true"></canvas>
+      <span><b>${mob.name}</b><small class="habitat">${place}</small>
+      <small><strong>Botín</strong> · ${loot}</small>
+      ${known?`<small>${reward.base} Base · ${reward.job} Job · ${elementSummary(mobElements[id])}</small>`:''}
+      ${known||total?`<small><strong>Carta ×${total}</strong>${equipped?' · '+equipped+' en uso':''} · ${cardEffect(id)}</small>`:''}</span>
     </div>`;
   });
+  const label=albumFrom==='smith'?'Volver a la forja':albumFrom==='pause'?'Volver a pausa':zone==='field'?'Continuar':'Cerrar';
   showDialog('album',`
-    ${heading('Prontera · Herrero','Cartas y botín')}
-    <p>Cada enemigo tiene un <b>0,03 %</b> de probabilidad de soltar su carta. Crea una ranura en la forja para usarla.</p>
-    <div class="results">Almas 15 % · Hierro 1,6 % · Oridecon 0,35 % · Equipo 0,3 %</div>
-    <p class="record">Valores de referencia antes de los multiplicadores de tramo y modo. El hierro, el oridecon y el equipo son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %). Los jefes dan Oridecon, Elunium y una pieza. Cada pieza se guarda por separado.</p>
+    <div class="bookHead"><h1 id="heading">Bestiario</h1><strong>${seen} / ${list.length} vistos</strong>${action('close',label,true)}</div>
+    <div class="bookTabs">${tabs}</div>
+    <p class="record">Encuentra a un monstruo para descubrir su botín. Cada especie puede dejar su carta (0,03 %).</p>
+    <details class="bookInfo"><summary>Botín común y recompensas garantizadas</summary>
+      <p>Almas, pociones rojas, potenciadores y minerales. Los jefes dan Oridecon, Elunium, equipo y una poción. Las cacerías dan equipo y ambos potenciadores. El equipo y los minerales son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %).</p>
+    </details>
     <div class="statGrid album">${entries.join('')}</div>
-    <div class="actions">${action('forge','Volver a la forja',true)}</div>`,true);
-  for (const canvas of $('dialog').querySelectorAll('[data-monster]')) {
-    drawPortrait(canvas.getContext('2d'),canvas.dataset.monster,canvas.width,canvas.height);
-  }
+    <div class="actions">${action('close',label,true)}</div>`,true);
+  for(const c of $('dialog').querySelectorAll('[data-monster]'))drawPortrait(c.getContext('2d'),c.dataset.monster,c.width,c.height);
 }
 function pause() {
   if (dialog || zone!=='field') return;
@@ -161,7 +193,7 @@ function pause() {
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel} · ${formatTime(run.time)}</p>
     <p class="record">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
     ${bag(run.loot)}
-    <div class="actions">${action('close','Continuar',true)}${action('settings','Opciones')}${action('retreat','Volver a Prontera')}</div>`);
+    <div class="actions">${action('close','Continuar',true)}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat','Volver a Prontera')}</div>`);
 }
 function finish(won) {
   if(won)recoverDrops();
@@ -202,7 +234,12 @@ function back() {
   if (dialog==='skills' && hero.offers) return chooseSkill();
   if (dialog==='draw'&&zone==='town') return roster();
   if (dialog==='promotion') { hero.delayPromotion=true; closeDialog(); return progress(); }
-  if (dialog==='album') return smithMenu();
+  if(dialog==='album'){
+    if(albumFrom==='smith')return smithMenu(smithUid);
+    closeDialog();
+    if(albumFrom==='pause')pause();
+    return;
+  }
   if (dialog==='retreat') { closeDialog(); return pause(); }
   closeDialog();
 }
@@ -218,6 +255,7 @@ function onMenuClick(event) {
   if (data.gearAction) return onGearClick(data);
   if (data.character) return selectCharacter(data.character);
   if (data.stat) return editStats(data.stat,Number(data.add));
+  if(dialog==='album'&&data.region)return album(data.region);
   if (data.map) { mapId=data.map; return expedition(); }
   if (data.mode) { modeId=data.mode; return expedition(); }
   switch (data.action) {

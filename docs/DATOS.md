@@ -115,6 +115,7 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | storage | Diccionario de cantidades en Kafra, por ID de suministro. |
 | gear | UID → {id, grade, plus, slot, card, owner, origin?}. id referencia equipment. grade es 0 o 1, plus es 0…10, slot es booleano. card es ID de monstruo o null. Las piezas nuevas pueden carecer temporalmente de owner. |
 | nextUid | Contador opcional para nombres repetidos como coat-2. No representa el total de piezas. |
+| bestiary | ID de especie → true al verla en cámara o derrotarla. Los perfiles anteriores empiezan con el registro vacío. Las cartas obtenidas por otros medios se pueden consultar sin revelar el botín. |
 | cards | ID de especie → cantidad de cartas **libres**. Las insertadas se encuentran en gear[uid].card. |
 | loadouts | ID de profesión → diccionario de posición → UID. Las etapas superiores superponen reservas a su línea base. |
 | starters, transfers | UID de camisa inicial por familia y anotaciones de migración de piezas duplicadas {uid,from,to}. |

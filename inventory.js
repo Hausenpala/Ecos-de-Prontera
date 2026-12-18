@@ -416,7 +416,7 @@ function smithMenu(uid='',message='') {
       <section class="forgeWindow">${forgeDetails(smithUid)}</section>
     </div>
     <p class="record" role="status">${message||'Cada intento consume los minerales y Zeny indicados.'}</p>
-    <div class="actions">${action('inventory','Mochila')}${action('album','Cartas y botín')}${action('close','Volver',true)}</div>`,selected);
+    <div class="actions">${action('inventory','Mochila')}${action('album','Bestiario')}${action('close','Volver',true)}</div>`,selected);
 }
 function onGearClick(data) {
   const {gearAction:op,uid,place} = data;

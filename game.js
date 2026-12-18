@@ -226,6 +226,7 @@ function closeDialog() {
 $('start').onclick = expedition;
 $('rosterButton').onclick = () => roster();
 $('guide').onclick = guide;
+$('bestiaryButton').onclick = ()=>album();
 $('sound').onclick = toggleSound;
 $('pause').onclick = pause;
 $('statsButton').onclick = () => showStats();
@@ -249,6 +250,7 @@ window.addEventListener('keydown', event => {
     if (!dialog && /^(Arrow|Key[WASD])/.test(code)) keys.add(code);
     return;
   }
+  if(code==='KeyV'&&(!dialog||dialog==='pause'||dialog==='album'))return dialog==='album'?back():album();
   if (code==='KeyI' || (code==='KeyE' && event.altKey)) {
     event.preventDefault();
     if (!dialog) openBag();
@@ -404,6 +406,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   note.vy=92;
   note.life=.53;
   if (mob.hp > 0) return;
+  profile.bestiary[mob.kind]=true;
   run.kills++;
   earnExperience(mob);
   collectLoot(mob);

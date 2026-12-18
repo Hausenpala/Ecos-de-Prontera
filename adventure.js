@@ -30,7 +30,7 @@ function startingStats(job) {
 }
 function emptyProfile() {
   const basic = {plus:0,slot:false,card:null};
-  return {soul:0,iron:0,ore:0,zeny:0,storage:{},gear:{training:{...basic},shirt:{...basic}},cards:{},records:{}};
+  return {soul:0,iron:0,ore:0,zeny:0,storage:{},gear:{training:{...basic},shirt:{...basic}},cards:{},records:{},bestiary:{}};
 }
 function statsFor(hero, profile) {
   const job = jobs[hero.job], gear = gearModifiers(profile,hero.job,hero.level);
@@ -136,6 +136,7 @@ function receive(p,key,count) {
 function loadProfile(saved) {
   const fresh = emptyProfile();
   const p = {...fresh,...saved,storage:{...saved.storage},gear:{...fresh.gear,...saved.gear}};
+  p.bestiary=Object.fromEntries(Object.keys(monsters).filter(id=>saved.bestiary?.[id]===true).map(id=>[id,true]));
   // Liquida el stock anterior al precio de venta de la antigua tienda.
   for (const stock of [p,p.storage]) {
     for (const [id,price] of Object.entries({potion:12,apple:5,carrot:7,honey:25})) {

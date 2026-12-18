@@ -611,6 +611,7 @@ function checks() {
   assert.deepEqual(lineage('cross'),['thief','assassin','cross']);
   assert.equal(Object.keys(elements).length,10);
   for(const [id] of Object.entries(monsters)){
+    assert(Object.keys(habitats(id)).length,id+' sin ubicación');
     assert(elements[mobElements[id]],id);
     assert(cardTable[id]&&rewards[id]&&enemyBook[id]);
     const atlas=spriteAtlas(id);

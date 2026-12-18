@@ -115,3 +115,25 @@ aside { top:calc(var(--inset) + 58px) }
   .destination .bossPreview{width:70px;height:70px;left:calc(50% - 35px)}
   #dialog:has(.destinations){padding:12px}
 }
+/* Bestiario compartido entre la plaza y la aventura */
+#dialog.wide:has(.bookHead){width:min(890px,100%);padding:18px}
+.bookHead,.bookTabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bookHead{justify-content:space-between;color:#335b86;font-size:14px}
+.bookHead .primary{padding:7px 12px;font-size:14px}
+.bookTabs{justify-content:center;gap:5px}
+.bookTabs button{padding:6px 10px;border-radius:6px;border:1px solid #a7bfdc;background:white;color:#244870;font-weight:650}
+.bookInfo{margin-top:6px;font-size:13px;color:#305e91}
+.bookInfo summary{cursor:pointer}
+#dialog .album{gap:8px;align-items:stretch}
+.album .collectible{padding:10px;text-align:left;align-items:center;flex-direction:row;line-height:1.35}
+.album .habitat{color:#286750;font-weight:600}
+.album .missing canvas{filter:brightness(0);opacity:.38}
+@media(max-width:700px){
+  #dialog .album{grid-template-columns:1fr}
+  #dialog.wide:has(.bookHead){padding:14px 10px}
+  .bookTabs button{font-size:12px;padding:6px}
+  .bookHead strong{font-size:12px}
+}
+@media(min-width:731px) and (max-width:1160px){
+  .town #shortcuts{display:grid;grid-template-columns:repeat(3,max-content)}
+}

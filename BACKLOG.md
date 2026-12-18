@@ -6,6 +6,14 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
+## Próximo sprint · Prioridad y esfuerzo
+
+- [x] **P0 · Bestiario (V).** Disponible en Prontera y en aventura. Ubicación por región, tramos frecuentes, cacerías y jefes. Botín oculto con ??? hasta encontrar la especie. Guardar descubrimientos entre partidas.
+- [ ] **P1 · Recuento breve.** Antes del resumen final, mostrar miniaturas y bajas por especie, destacando los jefes. Reutilizar los retratos del bestiario. Dejar unos segundos de descanso con opción de continuar al instante. Guardar el resultado una sola vez.
+- [ ] **P1 · Ataque básico melee.** Acortar el alcance y anticipar el golpe con un arco breve en el suelo que coincida con la dirección, radio y área dañina. Menor radio a una mano, mayor a dos. Compensar el riesgo con daño a varios objetivos. Conservar el arco del Archer sin aviso ni área.
+- [ ] **P2 · Atributos secundarios.** Centralizar el alcance por arma en statsFor y twoHanded. Separar Perfect Dodge y Perfect Crit de FLEE y CRIT. Revisar la esquiva de cartas ya existente para evitar sumarla dos veces. Acordar topes y excepciones antes de modificar el balance.
+- [ ] **P2 · Sombrerería.** Mover las recetas desde la forja a un NPC propio en Prontera. Añadir recetas con materiales de varias regiones, mostrar faltantes y enlazar con el bestiario. Validar las nuevas anclas de sombrero en las ocho direcciones.
+
 ## Payon, Morroc y Geffen
 
 - [x] Corregir el bloqueo al dibujar lobos en reposo y cubrir las ocho orientaciones de las escoltas.

@@ -405,6 +405,12 @@ function moveEnemies(dt) {
     if (mob.hp<=0) continue;
     const dx = hero.x-mob.x, dy = hero.y-mob.y;
     const distance = Math.hypot(dx,dy) || 1;
+    // Las patrullas lejanas ya existen al entrar. Solo cuenta verlas en cámara.
+    if(!profile.bestiary[mob.kind] && mob.x>=view.x && mob.x<=view.x+view.w &&
+       mob.y>=view.y && mob.y<=view.y+view.h){
+      profile.bestiary[mob.kind]=true;
+      unsavedLoot=true;
+    }
     if(mob.hunt&&!mob.hunt.awake){
       if(distance>255 && mob.hp===mob.maxHp)continue;
       mob.hunt.awake=true;
