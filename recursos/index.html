@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archivo de Prontera · Recursos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eaf0f6;color:#142f4c;font:15px system-ui}
+header{background:#153550;color:#fff;border-bottom:4px solid #d1ab64}
+main,header>div{max-width:1210px;margin:auto;padding:22px 26px}
+header>div,nav,.filters,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:700 29px Georgia;margin:0 auto 0 0}header a{color:#ffe2a2}
+button,input,select{font:inherit;color:inherit;border:1px solid #b7c7d7;background:white;padding:9px 12px;border-radius:7px}
+button,select{cursor:pointer}button:hover,button:focus-visible{border-color:#2978be;background:#f1f9ff}
+input{flex:1;min-width:190px}nav{margin:13px 0 16px;gap:6px}nav button{font-size:13px;padding:6px 10px}
+footer{margin:8px 0 13px;justify-content:flex-end}#count{margin-right:auto}
+button:disabled{opacity:.45;cursor:default}#list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
+.tile{min-width:0;display:grid;gap:6px;justify-items:center;padding:8px 6px 12px;font-size:13px;box-shadow:0 2px 2px #183f6510}
+b,small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}small{color:#566b83}
+.art{background:#eaf1fa;display:grid;place-items:center;width:100%;height:102px;border-radius:6px;overflow:hidden}
+.art img{width:100%;height:102px;object-fit:contain;image-rendering:pixelated}
+.art i{width:48px;height:48px;transform:scale(2);image-rendering:pixelated}
+dialog{border:0;border-radius:12px;width:min(475px,95vw);padding:20px;color:inherit}
+dialog::backdrop{background:#112b46ac}dialog h2{word-break:break-word;margin:0 0 14px;font:700 22px Georgia}
+dialog .art,dialog .art img{height:220px}dialog .art i{transform:scale(4)}dialog a{color:#1863a0}
+code{display:block;overflow-wrap:anywhere;padding:10px;background:#eff3fa;user-select:all}
+audio{width:100%}form{margin-top:13px;text-align:right}
+@media(max-width:600px){main,header>div{padding:14px}select{width:100%}h1{font-size:24px}#list{gap:6px}}
+</style>
+<header><div><h1>Archivo de Prontera</h1><span id="total"></span><a href="../index.html">Volver al juego</a></div></header>
+<main>
+<div class="filters"><input type="search" id="q" placeholder="Buscar nombre, profesión o ruta…" aria-label="Buscar recursos"><select id="kind" aria-label="Tipo de recurso"></select></div>
+<nav aria-label="Accesos rápidos"></nav>
+<footer><span id="count" aria-live="polite"></span><button id="prev">←</button><span id="page"></span><button id="next">→</button></footer>
+<section id="list"></section>
+<dialog><h2></h2><div id="image"></div><p id="desc"></p><code></code><p id="open"></p><form method="dialog"><button autofocus>Cerrar</button></form></dialog>
+</main>
+<script src="indice.js"></script>
+<script>
+const $=s=>document.querySelector(s), rows=inventory.rows, modal=$('dialog');
+const alias={초보자:'Novice',슈퍼노비스:'Super Novice',검사:'Swordman',기사:'Knight',로드나이트:'Lord Knight',크루세이더:'Crusader',팔라딘:'Paladin',마법사:'Mage',위저드:'Wizard',하이위저드:'High Wizard',세이지:'Sage',프로페서:'Professor',궁수:'Archer',헌터:'Hunter',스나이퍼:'Sniper',바드:'Bard',클라운:'Clown',무희:'Dancer',집시:'Gypsy',도둑:'Thief',상인:'Merchant',성직자:'Acolyte',프리스트:'Priest',몽크:'Monk',어세신:'Assassin',로그:'Rogue',제철공:'Blacksmith',연금술사:'Alchemist'};
+const url=f=>'../../'+f.split('/').map(encodeURIComponent).join('/');
+const title=([f,k,p,d,label])=>{
+  const raw=f.split('/').pop();
+  if(!label)return raw;
+  const [base,...etc]=label.split('_');
+  if(k==='Cuerpos'||k==='Cabezas')return [alias[base]||base,...etc.map(t=>t==='남'?'M':t==='여'?'F':t)].join(' · ');
+  return label;
+};
+const fmt=n=>n.toLocaleString('es-CL');
+$('#total').textContent=fmt(rows.length)+' archivos locales';
+const kind=$('#kind'),q=$('#q'), list=$('#list'), categories=new Map();
+for(const [,k] of rows)categories.set(k,(categories.get(k)||0)+1);
+kind.add(new Option('Todos los archivos',''));
+for(const [k,n] of [...categories].sort((a,b)=>a[0].localeCompare(b[0])))kind.add(new Option(k+' · '+fmt(n),k));
+const search=rows.map(r=>(r[0]+' '+r[4]+' '+title(r)).toLowerCase());
+let hits=[],page=0;
+function art([f,k,p]){
+  const div=document.createElement('div');div.className='art';
+  if(typeof p==='number'&&p>=0){
+    const i=document.createElement('i');
+    i.style.backgroundImage='url(spr-'+Math.floor(p/1024)+'.png)';
+    i.style.backgroundPosition=-48*(p%32)+'px '+(-48*(Math.floor(p/32)%32))+'px';
+    div.append(i);
+  }else if(typeof p==='string'){
+    const img=new Image();img.loading='lazy';img.alt=k;img.src=url(p);div.append(img);
+  }else div.textContent=k==='Sonido'?'♫ WAV':f.split('.').pop().toUpperCase();
+  return div;
+}
+function show(r){
+  const [f,k,p,d]=r;
+  $('dialog h2').textContent=title(r);$('#desc').textContent=[k,d,typeof p==='number'&&p>=0?'Fotograma de referencia':''].filter(Boolean).join(' · ');
+  $('dialog code').textContent=f;$('#image').replaceChildren(art(r));$('#open').replaceChildren();
+  if(k==='Sonido'){
+    const player=new Audio(url(f));player.controls=true;$('#open').append(player);
+  }else if(typeof p==='string'){
+    const a=document.createElement('a');a.href=url(p);a.target='_blank';a.textContent='Ver imagen a tamaño completo';$('#open').append(a);
+  }
+  modal.showModal();
+}
+modal.onclose=()=>{$('#open').replaceChildren()};
+function render(){
+  list.replaceChildren();
+  for(const r of hits.slice(page*48,(page+1)*48)){
+    const tile=document.createElement('button'),name=document.createElement('b'),tag=document.createElement('small');
+    tile.className='tile';tile.title=r[0];name.textContent=title(r);tag.textContent=r[3]||r[1];
+    tile.append(art(r),name,tag);tile.onclick=()=>show(r);list.append(tile);
+  }
+  $('#prev').disabled=page===0;$('#next').disabled=(page+1)*48>=hits.length;
+  $('#count').textContent=fmt(hits.length)+' resultados';$('#page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(hits.length/48));
+  if(!hits.length)list.textContent='Prueba otra búsqueda o cambia la categoría.';
+}
+function filter(){
+  const words=q.value.toLowerCase().trim().split(/ +/);
+  hits=rows.filter((r,i)=>(!kind.value||kind.value===r[1])&&words.every(w=>search[i].includes(w)));
+  page=0;render();
+}
+for(const [name,cat,value=''] of [['Monstruos','Criaturas'],['Profesiones','Cuerpos'],['Peinados','Cabezas'],['Prontera','Mapas','prt_fild'],['Payon','Mapas','pay_fild'],['Efectos','Efectos'],['Iconos','Iconos'],['Impactos','Sonido','hit'],['Todo','']]){
+  const b=document.createElement('button');b.textContent=name;b.onclick=()=>{kind.value=cat;q.value=value;filter()};$('nav').append(b);
+}
+$('#prev').onclick=()=>{page--;render()};$('#next').onclick=()=>{page++;render()};
+kind.onchange=q.oninput=filter;kind.value='Criaturas';filter();
+</script></html>
