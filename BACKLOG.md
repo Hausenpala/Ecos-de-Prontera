@@ -1,0 +1,90 @@
+# Ecos de Prontera · Pruebas y prioridades
+
+[Manual de ingeniería](README.md) · [Índice de código y contenido](docs/REFERENCIA.md)
+
+Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
+
+[Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
+
+## Thief y cacerías
+
+- [x] Novice con dos habilidades de base, rama Thief → Assassin → Assassin Cross, misiones, equipo y animaciones.
+- [x] Seis especies comunes, dos líderes con escoltas, cartas, elementos y dos potenciadores de recogida inmediata.
+- [ ] Prueba de balance del jugador. Comparar la supervivencia del Novice al inicio con la evasión de Thief y el tiempo necesario para alcanzar cada ascenso.
+
+## Ajustes posteriores al sprint 6
+
+- [x] Mochila sin peso ni cupos, pilas sin límite. Job máximo 20, un punto cada dos niveles y dos puntos al llegar a 20. Rarezas de +1 a +3. Sin tope de técnicas. Rotura en el 20 % de fallos de armas, con devolución de carta.
+
+## Sprint 6 · Gremio y rutas regionales
+
+- [x] Hitos y cupos en K, cuatro alternativas, quinta con LUK 15, elección extra al ascender desde Job 20.
+- [x] Bases por vale, 60 almas o caja. Ocho misiones del gremio con materiales y récord de Job. Tienda y forja sin bloqueo de CL.
+- [x] Cuatro mapas por región, portales automáticos o por contacto, intervalos en Clásico y Rush. [Ver atlas](recursos/tramos.html).
+- [ ] El jugador se encarga de las pruebas de partida y balance. Revisar la carga en su instalación tras limitar la concurrencia y añadir reintentos.
+- [ ] Próxima ampliación de familias y ramas tras evaluar este ciclo.
+
+## Sprint 5 · Profesiones, música y opciones
+
+- [x] Completar Swordsman → Knight → Lord Knight, Archer → Hunter → Sniper y Mage → Wizard → High Wizard. Se conservan las elecciones aleatorias y la línea de Novice. Las cuatro familias usan tres etapas y doce profesiones en total.
+- [x] Incorporar 14 habilidades, animaciones en ocho direcciones y controles manuales con F o toque. Comprobar los dos reinicios de Job, la prioridad manual, el bloqueo de curación, los impactos de cada rango y la carga de Amplify Magic Power.
+- [x] Revisar los textos de aventura, progresión, inventario y opciones. Probar brillo, minimapa, daño, vibración y cambio de música por zona en navegador. Conservar la búsqueda en las 174 pistas.
+- [x] Simular las cuatro familias en Clásico y Rush desde Prontera con CL 20 y equipo mejorado. En la semilla 2177, los tres oficios nuevos derrotaron a los cuatro jefes en ambos modos. Cambiaron por segunda vez entre 9:11 y 10:05 en Clásico y entre 4:38 y 4:53 en Rush. Novice ganó en Rush y llegó a tres jefes al cortar Clásico en 22:20. La simulación elige técnicas automáticamente y no mide la habilidad manual del jugador.
+
+## P0 · Resuelto antes de continuar con profesiones
+
+- [x] Base entrega puntos cada cinco niveles con un solo aviso. Verificados los 490 puntos de progresión y los 48 de creación.
+- [x] Job ofrece tres opciones como máximo en seis hitos por oficio. Cupos, mejoras de rango, exclusión, renovación y salto. Novice tiene 23 técnicas entre sus tres etapas. Las herramientas se mejoran con almas en P.
+- [x] Se reduce el crecimiento ofensivo sobre 40 y aumenta la resistencia de las oleadas al final. Repetir con jugadores para decidir la intensidad del ajuste.
+- [x] Botín de enemigos en el terreno, recogida por proximidad, pociones desde I o Q y recuperación de objetos raros y premios de jefe al cruzar o ganar.
+- [x] Perfil anterior compatible. Verificados en el navegador la compra con almas, la oferta al volver de K, exclusión, consumo desde ambos accesos y persistencia tras recargar.
+
+### Comprobación anterior al sprint 5
+
+Simulación con movimiento circular desde Prontera, equipo mejorado, CL 20 y semilla 2177. El límite de observación son 140 segundos después de la aparición del jefe final. Los tiempos de victoria incluyen esa pelea.
+
+| Familia | Base al minuto 20 | Clásico | Rush |
+|---|---|---|---|
+| Novice | 79 | 3 jefes al cortar en 22:20 | Victoria en 10:44 |
+| Swordsman | 84 | Victoria en 21:32 | Victoria en 11:08 |
+| Archer | 84 | Victoria en 20:58 | Victoria en 10:36 |
+| Mage | 83 | Victoria en 20:12 | Victoria en 10:13 |
+
+Con equipo inicial, 5 de 6 Novice en movimiento alcanzaron tres minutos y ninguno quieto. En cuatro pruebas largas de Clásico con semillas 2177, 370, 651 y 4 ganó 2 de 4 veces con equipo mejorado y sellos, y 0 de 4 con equipo inicial y sin evolución. Las pruebas combinan equipo y acceso a profesiones. Son referencias para comparar iteraciones, no tasas de victoria esperadas.
+
+### Prioridad para la siguiente prueba humana
+
+- [ ] Probar dos builds de Novice con el mismo equipo y sello. Comparar la ruta de veneno con la de piedras, las elecciones descartadas y el tiempo del último jefe.
+- [ ] Revisar si compensa desviarse por el botín y cuánto pesa el límite de la mochila. Evaluar el precio en almas tras varias expediciones. Dejar los afijos para después de esta prueba.
+
+## Sprint 4 · Entregado
+
+[Plan original](PLAN.md) · [Catálogo visual](recursos/index.html) · [Inventario de recursos](ASSETS.md)
+
+- Perfil v2 con migración, CL por familia, propietario único por pieza, refinado y reservas por CL. La referencia anterior se conserva.
+- Base 99 y Job 20 por etapa. Evolución voluntaria desde Job 10, firmas y árbol de técnicas en K. Vales del primer minijefe además del sorteo de almas.
+- Reproductor de 174 MP3 con selección por nombre y número, botones superiores, mezcla de volumen, búsqueda y preferencias locales.
+
+## Plan previo al sprint 6 · Regiones y equipo
+
+1. Separar las regiones y comprobar la navegación de los campos de continuación, incluidos los obstáculos y portales.
+2. Comparar la ruta de halcón con la de trampas, y el manejo de SP en las tres profesiones finales. Ajustar con varias semillas y partidas humanas.
+3. Revisar el bestiario, el equipo, los afijos y las tasas de almas con las nuevas bajas. Sage, Professor, Bard y Dancer quedan para una ampliación posterior.
+
+## Ronda de balance propuesta antes del sprint 6
+
+| Prioridad | Partida o prueba | Qué observar antes de ajustar |
+|---|---|---|
+| P0 | Novice en Campos de Prontera con equipo inicial | Tiempo al primer cofre y a la primera invocación, causa de muerte y posibilidad de escapar de la primera oleada. Comparar con arco +3. |
+| P0 | Mage con vara básica frente a Swordman y Archer | Comparar bajas, SP restante y golpes recibidos al minuto 3. Probar una rama de control y otra de daño. Si Mage se queda sin opciones, revisar coste, recuperación y primera elección. |
+| P0 | Clásico y Rush, misma clase y equipo | Registrar Base, Job y hora de evolución al llegar al segundo mapa. Anotar si el requisito que frenó el cambio fue el sello o la EXP. |
+| P0 | Último cuarto de la partida con equipo inicial y refinado | Comprobar que el personaje preparado pueda sobrevivir identificando huecos. Medir si se distingue el ataque del jefe entre patrullas y efectos. Revisar el rendimiento con el mapa lleno. |
+| P1 | Varias expediciones de una misma cuenta | Revisar frecuencia de sellos, cartas y excedentes en Kafra. Comparar cuánto aporta buscar cofres frente a permanecer en una zona segura. |
+| P1 | Música y efectos durante un combate largo | Comprobar con altavoces y audífonos que sigan oyéndose los avisos de ataque y que el motivo de jefe no canse. |
+| P2 | Ampliación del contenido | Evaluar nuevas regiones después de estabilizar Prontera y Payon. |
+
+Para comparar partidas, registrar modo, ruta, clase, refinado, cartas, tiempo, Base, Job, habilidades, cofres y causa de muerte o victoria. Cambiar una variable por prueba.
+
+## Verificación técnica
+
+Desde la carpeta de datos se puede ejecutar `node Survivors/tests.cjs`. Las pruebas usan un perfil aislado. Cubren sorteos, progresión, las cuatro líneas de habilidades, mochila, herrero, cartas, monstruos, cofres y rutas. Para comparar las cuatro familias en Clásico y el arranque del Novice, ejecutar `node Survivors/evaluar.cjs --partidas --inicio`. Las simulaciones aceleradas ayudan a detectar errores y picos de dificultad. La sensación de control y el equilibrio entre clases quedan para partidas humanas.
