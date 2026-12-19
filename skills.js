@@ -962,15 +962,31 @@ const {
     const weapon={sword:'blade',twoHandSword:'katana',bow:'bow',spear:'lance',rod:'rod',book:'grimoire',dagger:'dagger',katar:'katar'};
     const basic=weapon[hero.stats.weaponType]||'nv_basic';
     return `<div class="skill" title="Ataque básico">${icon(basic)}<i class="recharge"></i></div>`+
-      [...hero.autoSkills].sort((a,b)=>Number(!!book[b].manual)-Number(!!book[a].manual)).map(id=>{
+      [...hero.autoSkills].sort((a,b)=>Number(!!book[b].manual)-Number(!!book[a].manual)).map((id,i)=>{
         const skill=book[id], enabled=!hero.disabledSkills[id];
-        const title=(skill.manual?'Usar (F) ':enabled?'Desactivar ':'Activar ')+skill.name+' · '+details(skill,rank(id));
+        const key=hudBars.label(i);
+        const title=(key?key+' · ':'')+(skill.manual?'Usar (F) ':enabled?'Desactivar ':'Activar ')+skill.name+' · '+details(skill,rank(id));
         return `<button class="skill" data-auto="${id}" aria-pressed="${enabled}" title="${title}" aria-label="${title}">
-          ${icon(skill.icon)}<i class="recharge"></i><b>${skill.manual?'F':rank(id)}</b>
+          ${icon(skill.icon)}<i class="recharge"></i>${key?'<kbd>'+key+'</kbd>':''}<b>${skill.manual?'F':rank(id)}</b>
         </button>`;
       }).join('');
   }
+  function updateBuffTimers(){
+    const timers=$('boostTimers');
+    const active=Object.entries(hero.buffs).filter(([,end])=>end>run.time)
+      .map(([id,end])=>[id,Math.ceil(end-run.time)]);
+    if(hero.amplify)active.push(['hw_magicpower','']);
+    const value=active.join('|');
+    if(timers.dataset.value===value)return;
+    timers.dataset.value=value;
+    timers.hidden=!active.length;
+    timers.innerHTML=active.map(([id,seconds])=>{
+      const effect=book[id]||pickups[id],duration=seconds?seconds+' s':'1 uso';
+      return '<span title="'+effect.name+' · '+duration+'" aria-label="'+effect.name+' · '+duration+'">'+icon(effect.icon||id)+duration+'</span>';
+    }).join('');
+  }
   function updateSkillHUD() {
+    updateBuffTimers();
     const buttons=$('skills').children;
     for(let i=0;i<buttons.length;i++) {
       const btn=buttons[i], id=btn.dataset.auto, skill=book[id];

@@ -1,0 +1,49 @@
+/* Una empuñadura independiente permite deslizar los iconos sin arrastrar la barra. */
+#skillDock {
+  position:absolute; display:flex; align-items:stretch; gap:3px; width:max-content;
+  max-width:calc(100vw - 12px); left:50%; bottom:var(--inset); transform:translateX(-50%);
+}
+#skillDock #skills { position:static; transform:none; min-width:0; max-width:calc(100vw - 440px) }
+#skillDock[data-dock=top] { top:calc(var(--inset) + 164px); bottom:auto }
+#game #skillDock.placed[style] {
+  position:absolute; left:var(--bar-x); top:var(--bar-y); bottom:auto; transform:none; z-index:1;
+}
+.barGrip {
+  border-radius:5px; border:1px solid #a2bce1; background-color:#243956;
+  background-image:radial-gradient(circle,#d9e6ff 1.1px,transparent 1.4px);
+  background-size:6px 6px;background-position:center;box-shadow:0 1px 3px #10233890;
+  flex:none; width:20px; min-height:30px; touch-action:none; cursor:grab; pointer-events:auto;
+}
+.barGrip:hover,.barGrip:active {background-color:#406395;border-color:#ffde93}
+.barGrip:active {cursor:grabbing}
+#skills .skill kbd {
+  position:absolute;top:0;right:0;padding:1px 3px;border:none;border-radius:0 0 0 4px;
+  font:bold 11px/1.1 Tahoma,sans-serif;background:#14233de8;color:#fff4bd;text-shadow:none;
+}
+.barPrefs {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.barPrefs label {flex:1}
+.barPrefs select {min-width:80px}
+.barPrefs button.secondary {font-size:12px;padding:5px 7px}
+@media(max-width:850px) {
+  #skillDock{bottom:49px}
+  #skillDock #skills {max-width:calc(100vw - 44px)}
+}
+@media(max-width:730px) {
+  #skillDock[data-dock=top]{top:28%}
+}
+@media(max-height:560px) and (min-width:561px) {
+  #skillDock{bottom:7px}
+  #skillDock #skills{max-width:58vw}
+  #skillDock[data-dock=top]{top:30%}
+}
+@media(pointer:coarse) {#skillDock .barGrip{width:28px}}
+#boostTimers {
+  display:flex;flex-wrap:wrap;justify-content:center;gap:3px;
+  max-width:min(320px,55vw);margin:4px auto 0;
+}
+#boostTimers span {
+  display:inline-flex;align-items:center;gap:3px;white-space:nowrap;
+  padding:2px 5px 2px 2px;border:1px solid #98b9ee;border-radius:6px;
+  background:#142943ec;color:#e2ffca;font:700 12px Tahoma,sans-serif;
+  font-variant-numeric:tabular-nums;pointer-events:auto;
+}

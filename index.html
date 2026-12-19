@@ -31,6 +31,8 @@
   <script defer src="world.js"></script>
   <link rel="stylesheet" href="sprint.css">
   <link rel="stylesheet" href="basic.css">
+  <link rel="stylesheet" href="bars.css">
+  <script defer src="bars.js"></script>
   <script defer src="playlist.js"></script>
   <script defer src="music.js"></script>
   <script defer src="effects.js"></script>
@@ -103,7 +105,10 @@
       <div class="hint keys"><kbd>WASD</kbd> o <kbd>↑ ← ↓ →</kbd> para moverte</div>
       <div class="hint touch">Arrastra para moverte</div>
     </div>
-    <section id="skills" class="fieldOnly" aria-label="Habilidades"></section>
+    <div id="skillDock" class="fieldOnly">
+      <span class="barGrip" title="Arrastra para mover las habilidades" aria-hidden="true"></span>
+      <section id="skills" aria-label="Habilidades"></section>
+    </div>
     <div id="loot" class="fieldOnly" aria-label="Botín de la aventura">
       <img src="assets/soul.png" alt="Almas"><b id="soulCount">0</b>
       <img src="assets/iron.png" alt="Hierro"><b id="ironCount">0</b>

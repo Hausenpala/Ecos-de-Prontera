@@ -1,0 +1,101 @@
+'use strict';
+
+// Coordenadas relativas al espacio libre. La barra puede crecer al aprender técnicas.
+const hudBars=(()=>{
+  const key='prontera-bars',ids=['skills'];
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+  let mode=['numbers','function','off'].includes(saved.mode)?saved.mode:'numbers';
+  let dock=saved.dock==='top'?'top':'bottom',drag=null,mounted=false;
+  const positions={};
+  const fraction=n=>Math.max(0,Math.min(1,n));
+  for(const id of ids){
+    const p=saved.positions?.[id];
+    if(Number.isFinite(p?.x)&&Number.isFinite(p?.y))positions[id]={x:fraction(p.x),y:fraction(p.y)};
+  }
+  function persist(){
+    try{localStorage.setItem(key,JSON.stringify({mode,dock,positions}))}catch{}
+  }
+  function label(i){
+    return i>=9||mode==='off'?'':(mode==='function'?'F':'')+(i+1);
+  }
+  function keyIndex(code){
+    if(mode==='off')return -1;
+    const match=code.match(mode==='function'?/^F([1-9])$/:/^(?:Digit|Numpad)([1-9])$/);
+    return match?Number(match[1])-1:-1;
+  }
+  function shortcut(event){
+    if(dialog||zone!=='field'||event.shiftKey||event.altKey||event.ctrlKey||event.metaKey)return false;
+    const i=keyIndex(event.code);
+    if(i<0)return false;
+    event.preventDefault();
+    if(!event.repeat)$('skills').querySelectorAll('button[data-auto]')[i]?.click();
+    return true;
+  }
+  function space(bar){
+    return {w:Math.max(0,innerWidth-bar.offsetWidth-8),h:Math.max(0,innerHeight-bar.offsetHeight-8)};
+  }
+  function position(bar,p){
+    bar.classList.toggle('placed',!!p);
+    if(!p){bar.style.removeProperty('--bar-x');bar.style.removeProperty('--bar-y');return;}
+    const {w,h}=space(bar);
+    bar.style.setProperty('--bar-x',Math.round(4+w*p.x)+'px');
+    bar.style.setProperty('--bar-y',Math.round(4+h*p.y)+'px');
+  }
+  function layout(){
+    if(!mounted||drag)return;
+    $('skillDock').dataset.dock=dock;
+    position($('skillDock'),positions.skills);
+  }
+  function bind(bar,id){
+    const grip=bar.querySelector('.barGrip');
+    grip.onpointerdown=e=>{
+      if(dialog||drag||e.button!==0)return;
+      e.preventDefault();
+      const r=bar.getBoundingClientRect();
+      drag={bar,id:id||zone,pointer:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};
+      grip.setPointerCapture(e.pointerId);
+    };
+    grip.onpointermove=e=>{
+      if(drag?.bar!==bar||e.pointerId!==drag.pointer)return;
+      const {w,h}=space(bar);
+      drag.pos={x:fraction((e.clientX-drag.dx-4)/(w||1)),y:fraction((e.clientY-drag.dy-4)/(h||1))};
+      position(bar,drag.pos);
+    };
+    grip.onlostpointercapture=e=>{
+      if(drag?.bar!==bar||e.pointerId!==drag.pointer)return;
+      if(drag.pos){positions[drag.id]=drag.pos;persist()}
+      drag=null;
+      layout();
+    };
+  }
+  function mount(){
+    mounted=true;
+    bind($('skillDock'),'skills');
+    if(typeof ResizeObserver!=='undefined'){
+      const observer=new ResizeObserver(layout);
+      observer.observe($('skillDock'));
+    }
+    window.addEventListener('resize',layout);
+    layout();
+  }
+  function options(){
+    const keys=$('barKeys'),side=$('barSide');
+    keys.value=mode;
+    side.value=positions.skills?'free':dock;
+    keys.onchange=()=>{
+      mode=keys.value;
+      $('skills').innerHTML=skillHUD();
+      updateSkillHUD();persist();
+    };
+    side.onchange=()=>{
+      dock=side.value;delete positions.skills;layout();persist();
+    };
+    $('barReset').onclick=()=>{
+      for(const id of ids)delete positions[id];
+      side.value=dock='bottom';layout();persist();
+      $('barReset').textContent='Posición restaurada';
+    };
+  }
+  return {label,keyIndex,shortcut,mount,layout,options};
+})();

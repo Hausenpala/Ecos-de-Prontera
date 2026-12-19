@@ -73,6 +73,7 @@ function start(zoneName) {
   closeDialog();
   zone = zoneName;
   $('game').className = zone;
+  hudBars.layout();
   const town = zone === 'town';
   radio.environment(town?'town':mapId);
   scene.setAttribute('aria-label', town ? townMap.name : regions[mapId].name);
@@ -241,6 +242,7 @@ window.addEventListener('keydown', event => {
   if (!ready || event.metaKey || event.ctrlKey) return;
   if (event.altKey && event.code !== 'KeyE') return;
   const code = event.code;
+  if(hudBars.shortcut(event))return;
   if(dialog&&event.target?.tagName==='SELECT'&&code!=='Escape')return;
   if(dialog==='bag'&&event.target?.id==='bagSearch'){
     if(code!=='Escape'||event.target.value)return;
@@ -677,14 +679,6 @@ function updateHUD() {
   const title = run.portal ? 'Warp listo · Sin refuerzos' : run.boss ? monsters[run.boss.kind].name+' · '+elements[mobElements[run.boss.kind]] :
     monsters[upcoming]?.name+' en '+formatTime(Math.max(0,Math.ceil(next-sectorTime())));
   setText('goal',title);
-  const timers=$('boostTimers');
-  const mov=Math.max(0,Math.ceil((hero.buffs.badge||0)-run.time));
-  const aspd=Math.max(0,Math.ceil((hero.buffs.concentration||0)-run.time));
-  if(timers.dataset.value!==mov+':'+aspd){
-    timers.dataset.value=mov+':'+aspd;
-    timers.innerHTML=[mov&&icon('badge')+' MOV '+mov+' s',aspd&&icon('concentration')+' ASPD '+aspd+' s'].filter(Boolean).join(' · ');
-    timers.hidden=!mov&&!aspd;
-  }
   setText('areaName',(run.sector+1)+'/'+run.bosses.length+' · '+currentSector().name+' · ◆ '+run.chests.length);
   $('bossBar').hidden = !run.boss;
   if (run.boss) $('bossBar').firstElementChild.style.width = 100*run.boss.hp/run.boss.maxHp+'%';
@@ -1011,6 +1005,7 @@ async function init() {
   ready = true;
   if(persistent)saveInventory();
   radio.mount();
+  hudBars.mount();
   $('saveWarning').hidden=persistent;
   updateSound();
   start('town');
