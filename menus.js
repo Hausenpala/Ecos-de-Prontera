@@ -43,7 +43,7 @@ function expedition() {
     <div class="destinations">${maps}</div>
     <p class="mapAdvice"><b>${region.sectors.map(s=>s.code).join(' → ')}</b><br>${region.advice}</p>
     <div class="actions">${buttons}</div>
-    <p class="record">Tienes ${formatTime(modes[modeId].seconds/4)} por tramo antes de cada jefe. Tras vencerlo, pulsa R o Warp listo cuando quieras viajar. Busca la ★ violeta para desafiar a ${monsters[region.hunt.leader].name} y su escolta. Es opcional.</p>
+    <p class="record">Tienes ${formatTime(modes[modeId].seconds/4)} por tramo antes de cada jefe. Tras cada minijefe viajas en 30 s. Pulsa R para adelantar el viaje. Busca la ★ violeta para desafiar a ${monsters[region.hunt.leader].name} y su escolta. Es opcional.</p>
     <div class="milestones">${milestones}</div>
     <p class="record">${modeId==='rush'?'EXP Base y Job ×2':'EXP Base y Job ×1'}${record?' · Récord de '+record+' bajas':''}</p>
     <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>`,true);
@@ -76,7 +76,7 @@ function guide() {
   showDialog('guide',`
     ${heading('Prontera · Kafra','Antes de salir')}
     <div class="guideBody">${icon('kafra')}<div>
-      <p><b>Tu primera aventura.</b> Elige Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Viaja con R o Warp listo. El tiempo de combate con el jefe no se descuenta del tramo siguiente.</p>
+      <p><b>Tu primera aventura.</b> Elige Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Viaja con R o Warp listo, o espera 30 s. El tiempo de combate con el jefe no se descuenta del tramo siguiente.</p>
       <p><b>Elige cómo crecer.</b> Cada cinco niveles Base, reparte puntos en Atributos (C). Cada dos niveles de Job eliges entre habilidades al azar. Puedes evolucionar desde Job 15. Job 20 da dos puntos. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con F o su icono si las aprendiste.</p>
       <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>

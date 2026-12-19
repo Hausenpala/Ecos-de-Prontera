@@ -92,7 +92,7 @@ async function check(){
       document.querySelector('[data-action="start"]').click();hero.invincible=90`);
     console.log('Payon',await js("({zona:zone,ruta:mapId,reloj:run.time,objetivo:run.quarry.kind})"));
     await js(`(()=>{const m=enemies.find(m=>m.hunt&&!m.huntLeader);
-      hero.x=m.x+(m.x<1584?470:-470);hero.y=m.y;follow(1);})()`);
+      hero.x=m.x+(m.x<arrival[0]?470:-470);hero.y=m.y;follow(1);})()`);
     for(let i=0;i<130;i++){
       await wait(200);
       if(errors.length)throw Error(errors.join('\n'));
@@ -115,9 +115,9 @@ async function check(){
         const step=await js(`(()=>{
           if(dialog||run.sector!==${n})throw Error('Tramo inesperado '+run.sector+' '+dialog);
           const q=run.quarry;
-          hero.x=q.x+(q.x<1584?430:-430);hero.y=q.y;follow(1);
+          hero.x=q.x+(q.x<arrival[0]?430:-430);hero.y=q.y;follow(1);
           draw();
-          hero.x=1584;hero.y=1242;follow(1);
+          [hero.x,hero.y]=arrival;follow(1);
           run.time=run.sectorStart+sectorLength();
           update(.01);draw();updateHUD();
           return [run.route,currentSector().code,run.boss.kind,currentSector().boss];

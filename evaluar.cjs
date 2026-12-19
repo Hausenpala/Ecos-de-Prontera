@@ -65,7 +65,7 @@ function trial(job,mapid,mode,gear=true,move=true,seed=2177) {
     if(dialog==='draw')back();
     if(move && frame%5===0){
       const a=run.time/4.4;
-      const x=1584+Math.cos(a)*430,y=1242+Math.sin(a)*430;
+      const x=arrival[0]+Math.cos(a)*430,y=arrival[1]+Math.sin(a)*430;
       keys.clear();
       if(Math.abs(x-hero.x)>45)keys.add(x>hero.x?'KeyD':'KeyA');
       if(Math.abs(y-hero.y)>45)keys.add(y>hero.y?'KeyS':'KeyW');

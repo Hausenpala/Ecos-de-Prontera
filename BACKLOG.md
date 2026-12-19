@@ -6,6 +6,15 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
+## Arenas · rama de trabajo desde main
+
+- [x] Ampliar los dieciséis campos con bordes y conservar la plaza. Probar arboledas en las entradas de Prontera y Payon.
+- [x] Aumentar separación y detección de patrullas. Aplicar la curva 1→3, 2→4, 4→5, 5→6 en Clásico y Rush.
+- [x] Acotar las flechas para cofres lejanos y viajar con R o automáticamente a los 30 s del minijefe.
+- [ ] Jugador · revisar movilidad, aglomeración al inicio, presión al correr, rendimiento al final y tiempo para recoger botín.
+- [ ] Después · probar ríos, cruces y contrastes por región, legibilidad de copas y muertes breves. Reservar develop para campos ilimitados hasta nuevo aviso.
+- [ ] Más adelante · seguimiento de misiones y materiales, cambios de equipo y cartas en campo, contraste de Noche y textos que den pistas.
+
 ## Interfaz y almacén · develop
 
 - [x] Alejar la cámara de Prontera sin tocar la de combate.

@@ -295,8 +295,9 @@ function checks() {
         assert.equal(run.sector,stage-1);
         assert(currentSector().code.startsWith(regions[id].prefix+'_fild'));
         assert.equal(currentSector().boss,run.boss.kind);
+        assert.equal(run.background.width,3696);
+        assert.equal(run.background.height,2898);
         if(stage>1||regions[id].prefix==='moc'||regions[id].prefix==='gef'){
-          assert(run.background&&run.background.width===3168);
           const ground=terrainAtlas.grounds[currentSector().code];
           assert(ground.connected>=80);
           assert.equal(ground.grid.length,terrainAtlas.cols*terrainAtlas.rows);
@@ -318,16 +319,24 @@ function checks() {
           assert(run.portal);
           drawPortal();
           assert(dist(hero,run.portal)>54);
-          assert(!currentSector().trees.some(([x,y])=>Math.hypot(x-run.portal.x,y-run.portal.y)<100));
+          assert(!run.trees.some(([x,y])=>Math.hypot(x-run.portal.x,y-run.portal.y)<100));
           const order=run.order;
-          run.time+=45;
+          assert.equal(run.portal.deadline,run.time+30);
+          run.time+=29.98;
           fieldWaves(.04);
           assert.equal(run.order,order);
           assert.equal(run.sector,stage-1);
           assert.equal(sectorTime(),sectorLength());
           while(dialog==='level')handleSkillMenu({learn:hero.draftOptions[0]});
           if(dialog==='promotion')back();
-          useWarp();
+          if(mode==='rush'){
+            update(.01);
+            assert.equal(run.sector,stage-1);
+            while(dialog==='level')handleSkillMenu({learn:hero.draftOptions[0]});
+            if(dialog==='promotion')back();
+            assert(!dialog);
+            update(.02);
+          }else useWarp();
           assert.equal(sectorTime(),0);
           assert.equal(run.sector,stage);
           assert.equal(run.portal,null);
@@ -645,18 +654,37 @@ function checks() {
     for(let sector=0;sector<4;sector++){
       const m=run.quarry;
       const startX=hero.x,startY=hero.y;
-      for(const [x,y] of currentSector().trees){
+      const patrols=enemies.filter(e=>e.patrol);
+      assert(patrols.length>=35);
+      assert(enemies.length<=mobLimit());
+      assert.equal(startX,arena.width/2);
+      assert.equal(startY,arena.height/2);
+      assert(run.chests.every(c=>clearOfTrees(c.x,c.y,100)&&fieldX(c.x)===c.x&&fieldY(c.y)===c.y));
+      for(const point of [0,Infinity]){
+        hero.x=fieldX(point);hero.y=fieldY(point);follow(1);
+        const reinforcement=reinforcementPoint(point===0?Math.PI:0);
+        assert(reinforcement&&clearOfTrees(reinforcement.x,reinforcement.y,65));
+        const {x,y}=reinforcement;
+        assert(x<view.x||y<view.y||x>view.x+view.w||y>view.y+view.h);
+      }
+      hero.x=startX;hero.y=startY;follow(1);
+      for(const mob of patrols){
+        assert(dist(mob,hero)>patrolSight());
+        assert(clearOfTrees(mob.x,mob.y,85));
+        assert(enemies.every(m=>m===mob||dist(mob,m)>=145-sector*10));
+      }
+      for(const [x,y] of run.trees){
         assert(Math.hypot(startX-x,startY-y)>45,currentSector().code+' llegada bloqueada');
         hero.x=x;hero.y=y;
         moveHero(0);
-        assert(Math.hypot(hero.x-x,hero.y-y)>=44.99,currentSector().code+' obstáculo sin colisión');
+        assert(Math.hypot(hero.x-x,hero.y-y)>=45*arenaScale-.01,currentSector().code+' obstáculo sin colisión');
       }
       hero.x=startX;hero.y=startY;
       assert.equal(m.kind,regions[route].hunt.leader);
       assert(!m.king&&!run.boss&&m.huntLeader);
       assert.equal(enemies.filter(e=>e.hunt===m.hunt&&dist(e,m)<90).length,5);
       // En Payon el primer lobo visible usaba idleN aunque solo tenía idle.
-      hero.x=m.x+(m.x<1584?470:-470);hero.y=m.y;
+      hero.x=m.x+(m.x<arrival[0]?470:-470);hero.y=m.y;
       follow(1);
       for(const guard of enemies.filter(e=>e.hunt===m.hunt)){
         for(let face=0;face<8;face++){

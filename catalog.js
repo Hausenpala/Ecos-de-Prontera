@@ -11,7 +11,7 @@ const regions = {
     name:'Campos de Prontera',mobs:['poring','fabre','lunatic','hornet','rocker','roda_frog','creamy'],
     hunt:{leader:'vocal',guard:'rocker'},
     sectors:[
-      {code:'prt_fild08',name:'Puerta sur',boss:'mastering',featured:['roda_frog','poring'],
+      {code:'prt_fild08',groves:[[736,600],[801,741],[2081,545],[2335,1120],[2586,1004],[1123,1780],[1344,1960],[2320,1798]],name:'Puerta sur',boss:'mastering',featured:['roda_frog','poring'],
         trees:[[870,665],[1950,502],[2460,1062],[1258,1878],[620,1370],[2220,1890]]},
       {code:'prt_fild07',name:'Senda del trébol',boss:'eclipse',featured:['lunatic','rocker','fabre'],
         tint:'#d1e68118',trees:[[649,620],[839,675],[1312,830],[1326,1015],[1950,675],[2465,1120],[2140,1470],[2260,1640],[1050,1550],[740,1942]]},
@@ -28,7 +28,7 @@ const regions = {
     name:'Bosque de Payon',mobs:['spore','wilow','poporing','wolf','smokie','yoyo','zombie'],
     hunt:{leader:'vagabond_wolf',guard:'wolf'},
     sectors:[
-      {code:'pay_fild01',name:'Linde del bosque',boss:'poison_spore',featured:['smokie','spore'],
+      {code:'pay_fild01',groves:[[555,645],[749,694],[1275,650],[1505,657],[2320,610],[2505,691],[710,1735],[923,1568],[2050,1512],[2235,1460],[574,1057]],name:'Linde del bosque',boss:'poison_spore',featured:['smokie','spore'],
         trees:[[690,560],[1390,732],[2450,560],[819,1645],[1378,1910],[2128,1410],[2540,1750],[455,1136]]},
       {code:'pay_fild02',name:'Sendero de sauces',boss:'elder_wilow',featured:['wilow','zombie','poporing'],
         tint:'#127b9830',trees:[[545,860],[711,710],[866,825],[1510,802],[1560,590],[2015,1040],[2250,850],[2450,945],[1115,1520],[1140,1660],[1320,1780],[2160,1660],[2370,1870]]},
@@ -72,6 +72,13 @@ const regions = {
         tint:'#ad512933',trees:[[500,460],[750,590],[1070,590],[1300,540],[1500,820],[1680,820],[2200,620],[2510,550],[2710,950],[2250,1050],[2160,1195],[2410,1750],[2070,1630],[1910,1820],[1580,1940],[1200,1670],[1130,1560],[930,1170],[645,1470],[760,1920]]}
     ]
   }
+};
+// Reloj local de cada tramo. La dificultad de las criaturas sigue el reloj de la ruta.
+const pressure = {
+  stages:[[1,3],[2,4],[4,5],[5,6]],
+  rate:[.6,1,1.6,2.4,3.6,5],
+  limit:[55,80,120,175,240,320],
+  sight:[600,640,690,750,810,870]
 };
 const modes = {
   normal:{name:'Clásico',seconds:1200,xp:1},

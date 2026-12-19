@@ -8,13 +8,18 @@ function initEnemies() {
   run.formation = 0;
 }
 
-function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*150, forcedKind) {
-  let x,y;
-  for (let attempt=0;attempt<12;attempt++) {
-    x = clamp(hero.x+Math.sin(angle)*radius,158,3010);
-    y = clamp(hero.y+Math.cos(angle)*radius,155,2280);
-    if (Math.hypot(x-hero.x,y-hero.y)>Math.min(260,radius-1)) break;
-    angle += 2.4;
+function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*150, forcedKind, point) {
+  let x=point?.x,y=point?.y;
+  if(!point){
+    // Probar otros ángulos antes de concentrar las oleadas contra una pared.
+    let best=-Infinity;
+    for(let attempt=0;attempt<12;attempt++,angle+=2.4){
+      const u=fieldX(hero.x+Math.sin(angle)*radius,158);
+      const v=fieldY(hero.y+Math.cos(angle)*radius,155,204);
+      const score=Math.hypot(u-hero.x,v-hero.y)-(clearOfTrees(u,v,60)?0:radius);
+      if(score>best){x=u;y=v;best=score}
+      if(score>=radius-1)break;
+    }
   }
   const progress = mapProgress();
   const region=regions[run.route],king=stage>0;
@@ -284,8 +289,8 @@ function releaseSpell(mark) {
   if (!mark.max) floatText(mark.name,mob.x,mob.y-119,'#ffdabe',17);
   if (mark.destination) {
     ring(mob.x,mob.y,mob.radius+10,'#ffe384');
-    mob.x = clamp(mark.destination.x,158,3010);
-    mob.y = clamp(mark.destination.y,155,2280);
+    mob.x = fieldX(mark.destination.x,158);
+    mob.y = fieldY(mark.destination.y,155,204);
     if (key==='charge') mob.endureUntil = run.time+2;
   }
   if (key==='heal') {
@@ -414,7 +419,7 @@ function pickEnemySkill(mob,distance) {
 function moveEnemies(dt) {
   hero.slow = Math.max(0,hero.slow-dt);
   const drag = Math.exp(-dt*10);
-  const cells = new Map();
+  const cells = new Map(),sight=patrolSight();
   for (let i=0;i<enemies.length;i++) {
     const mob = enemies[i];
     if (mob.hp<=0) continue;
@@ -432,7 +437,7 @@ function moveEnemies(dt) {
       notify('Cacería · '+monsters[run.quarry.kind].name+' y su escolta',2.5);
     }
     if(mob.patrol) {
-      if(distance>440+mapProgress()*170 && run.time<mob.wake && mob.hp===mob.maxHp) {
+      if(distance>sight && run.time<mob.wake && mob.hp===mob.maxHp) {
         mob.x+=dx/distance*dt*mob.speed*.13;
         mob.y+=dy/distance*dt*mob.speed*.13;
         mob.step+=dt*mob.speed*.038;
@@ -506,8 +511,8 @@ function moveEnemies(dt) {
     }
     if(!cells.has(cell))cells.set(cell,[]);
     cells.get(cell).push(mob);
-    mob.x = clamp(mob.x,150,3020);
-    mob.y = clamp(mob.y,148,2288);
+    mob.x = fieldX(mob.x,150);
+    mob.y = fieldY(mob.y,148,196);
   }
 }
 

@@ -1,16 +1,17 @@
 'use strict';
 
 // Una superficie por tramo. El lienzo se reutiliza entre mapas y en el radar.
-function paintSector(canvas,atlas,sector,scale=1) {
+function paintSector(canvas,atlas,sector,scale=1,base=null) {
   const {cols,rows,tileSize,stride,first,grounds}=terrainAtlas;
-  const {grid}=grounds[sector.code];
+  const grid=grounds[sector.code]?.grid;
   const width=3168,height=2484;
   canvas.width=Math.round(width*scale);
   canvas.height=Math.round(height*scale);
   const g=canvas.getContext('2d');
   g.scale(canvas.width/width,canvas.height/height);
   g.imageSmoothingEnabled=scale<1;
-  for(let i=0;i<cols*rows;i++){
+  if(base)g.drawImage(base,0,0,width,height);
+  else for(let i=0;i<cols*rows;i++){
     const tile=grid[i];
     g.drawImage(atlas,tile%stride*tileSize,Math.floor(tile/stride)*tileSize,tileSize,tileSize,
       i%cols*72,Math.floor(i/cols)*69,72,69);
@@ -106,6 +107,11 @@ function paintSector(canvas,atlas,sector,scale=1) {
     bush(0,-156,146,forest);
     if(forest)g.drawImage(atlas,768,first,130,256,-58,-118,124,120);
     g.restore();
+  }
+  // Las dos entradas WebP ya tienen su borde y sus árboles originales.
+  if(base){
+    for(const [x,y] of [...(sector.groves||[])].sort((a,b)=>a[1]-b[1]))tree(x,y,.84+random()*.18);
+    return canvas;
   }
   for(let i=0;i<155;i++){
     const x=random()*width,y=random()*height;

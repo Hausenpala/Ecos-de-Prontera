@@ -81,7 +81,7 @@ function start(zoneName) {
   const job = profile.selected;
   const powers = {...(profile.initialStats[job] || startingStats(job))};
   hero = {
-    x:town ? townMap.spawn[0] : 1584, y:town ? townMap.spawn[1] : 1242, vx:0, vy:0, face:0, step:0,
+    x:town ? townMap.spawn[0] : arrival[0], y:town ? townMap.spawn[1] : arrival[1], vx:0, vy:0, face:0, step:0,
     hp:100,maxHp:100,sp:42,maxSp:42,level:1,xp:0,job,jobLevel:1,jobXp:0,
     poison:0,poisonTick:0,powers,points:remainingPoints(powers,1),cooldown:0,attack:null,cast:null,invincible:0
   };
@@ -108,7 +108,6 @@ function start(zoneName) {
   updateCharacter();
   updateHUD();
   if (!town) {
-    for (let i=0;i<3;i++) spawn(0,i*TAU/3+.27,206+i*93);
     notify(regions[mapId].name+' · '+modes[modeId].name+' · '+formatTime(run.duration),3);
     play('warp',.1);
     progress();
@@ -339,9 +338,9 @@ function moveHero(dt) {
       $('game').classList.toggle('nearSouth',hero.y>820);
     }
   } else {
-    hero.x = clamp(hero.x, 183, 2985);
-    hero.y = clamp(hero.y, 173, 2258);
-    for (const [x,y] of currentSector().trees) pushFrom(hero,x,y,45);
+    hero.x = fieldX(hero.x);
+    hero.y = fieldY(hero.y);
+    for (const [x,y] of run.trees) pushFrom(hero,x,y,45*arenaScale);
   }
   const distance = Math.hypot(oldX - hero.x,oldY - hero.y);
   hero.moving = distance > .06;
@@ -532,6 +531,7 @@ function update(dt) {
   if (zone === 'town') return;
   run.time += dt;
   updateDrops();
+  if(run.portal&&run.time>=run.portal.deadline&&hero.hp>0){useWarp();return}
   run.shake = Math.max(0,run.shake-dt);
   hero.invincible = Math.max(0,hero.invincible-dt);
   hero.sp = Math.min(hero.maxSp,hero.sp+hero.stats.regen*dt);
@@ -676,7 +676,7 @@ function updateHUD() {
   setText('kills',run.kills);
   const next = sectorLength();
   const upcoming = run.bosses[run.stage];
-  const title = run.portal ? 'Warp listo · Sin refuerzos' : run.boss ? monsters[run.boss.kind].name+' · '+elements[mobElements[run.boss.kind]] :
+  const title = run.portal ? 'Viaje automático en '+Math.ceil(Math.max(0,run.portal.deadline-run.time))+' s' : run.boss ? monsters[run.boss.kind].name+' · '+elements[mobElements[run.boss.kind]] :
     monsters[upcoming]?.name+' en '+formatTime(Math.max(0,Math.ceil(next-sectorTime())));
   setText('goal',title);
   setText('areaName',(run.sector+1)+'/'+run.bosses.length+' · '+currentSector().name+' · ◆ '+run.chests.length);

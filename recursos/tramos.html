@@ -48,18 +48,18 @@ function show(index){
     buttons.append(button);
   });
   const g=surface.getContext('2d');
-  if(!terrainAtlas.grounds[area.code])g.drawImage(sources[region.value],0,0);
-  else paintSector(surface,sources.terrain,area);
+  const obstacles=[...area.trees,...(area.groves||[])];
+  paintSector(surface,sources.terrain,area,1,terrainAtlas.grounds[area.code]?null:sources[region.value]);
   if(collision.checked){
     g.strokeStyle='#ffdf87';g.lineWidth=6;
     g.strokeRect(183,173,2802,2085);
-    for(const [x,y] of area.trees){
+    for(const [x,y] of obstacles){
       g.beginPath();g.arc(x,y,45,0,Math.PI*2);g.stroke();
     }
   }
   const ground=terrainAtlas.grounds[area.code];
   document.getElementById('detail').innerHTML='<b>'+area.code+' · '+monsters[area.boss].name+'</b><span>'+
-    area.trees.length+' obstáculos · '+(ground?ground.connected+' % de área conexa en el GAT de origen':'Punto de partida')+'</span>';
+    obstacles.length+' obstáculos · '+(ground?ground.connected+' % de área conexa en el GAT de origen':'Punto de partida')+'</span>';
 }
 Promise.all(['campo','payon','terrain'].map(name=>{
   const img=sources[name]=new Image();

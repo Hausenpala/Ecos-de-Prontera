@@ -1,11 +1,19 @@
 'use strict';
 function itinerary(id) {return regions[id].sectors.map(s=>s.boss)}
 function currentSector() {return regions[run.route].sectors[run.sector]}
+// Un solo cambio de escala para arte, posiciones, límites y radar. Ciudad independiente.
+const arenaScale=7/6;
+const arena={width:Math.round(3168*arenaScale),height:Math.round(2484*arenaScale)};
+const arenaPoint=([x,y])=>[x*arenaScale,y*arenaScale];
+const arrival=[arena.width/2,arena.height/2];
+const fieldX=(x,margin=183)=>clamp(x,margin*arenaScale,arena.width-margin*arenaScale);
+const fieldY=(y,top=173,bottom=226)=>clamp(y,top*arenaScale,arena.height-bottom*arenaScale);
+const clearOfTrees=(x,y,r)=>run.trees.every(([a,b])=>(a-x)**2+(b-y)**2>=r*r);
 function loadSector(){
   const area=currentSector();
-  if(terrainAtlas.grounds[area.code] && images.terrain){
-    run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area);
-  }else run.background=null;
+  run.trees=[...area.trees,...(area.groves||[])].map(arenaPoint);
+  const base=terrainAtlas.grounds[area.code]?null:images[run.route];
+  run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area,arenaScale,base);
 }
 function fieldImage() {return run.background || images[run.route]}
 // Tiempo real de la aventura para estados y recargas. Cada tramo tiene su propio reloj.
@@ -23,14 +31,15 @@ function openPortal(stage) {
   for(let n=0;n<16;n++){
     const angle=n*TAU/16;
     const x=hero.x+160*Math.cos(angle),y=hero.y+160*Math.sin(angle);
-    if(x<232||x>2936||y<230||y>2205)continue;
-    if(currentSector().trees.some(([tx,ty])=>Math.hypot(tx-x,ty-y)<109))continue;
+    if(fieldX(x,232)!==x||fieldY(y,230,279)!==y)continue;
+    if(!clearOfTrees(x,y,109))continue;
     if(run.chests.some(c=>Math.hypot(c.x-x,c.y-y)<90))continue;
     run.portal={x,y};
     break;
   }
   // En un rincón muy congestionado, usar la llegada central.
-  run.portal ||= {x:1584,y:1242};
+  run.portal ||= {x:arrival[0],y:arrival[1]};
+  run.portal.deadline=run.time+30;
 }
 function drawPortal(){
   if(!run.portal)return;
@@ -54,30 +63,39 @@ function drawPortal(){
   label('Warp listo · R',x,y-92,17,'#bcffff');
 }
 const mapProgress=()=>routeTime()/run.duration;
-const mobLimit=()=>Math.round(54+226*mapProgress()**1.2);
+function pressureLevel(){
+  const [from,to]=pressure.stages[run.sector];
+  return from+(to-from)*sectorTime()/sectorLength();
+}
+function pressureAt(table){
+  const level=pressureLevel()-1,lo=Math.floor(level);
+  return table[lo]+(table[Math.min(lo+1,table.length-1)]-table[lo])*(level-lo);
+}
+const mobLimit=()=>Math.round(pressureAt(pressure.limit));
+const waveRate=()=>pressureAt(pressure.rate)*regions[run.route].density;
+const patrolSight=()=>pressureAt(pressure.sight);
 const treasureSites=[[410,445],[1350,410],[2320,465],[2760,896],[495,1260],
   [910,1970],[1620,2100],[2490,1980],[1900,1050],[1020,1030],[2130,1540],[640,1660]];
 function seedField() {
   run.chests=[];
-  run.sites=treasureSites.filter(([x,y])=>!currentSector().trees.some(([tx,ty])=>Math.hypot(x-tx,y-ty)<100));
+  run.sites=treasureSites.map(arenaPoint).filter(([x,y])=>clearOfTrees(x,y,100));
   run.supplyAt=run.time+run.duration/12;
   run.stockAt=run.time+36;
   run.nextFormation=run.time+(run.sector===0?55:26);
   run.spawn=1.8;
   for (let n=0;n<4;n++) addChest(n===0?'draw':n===1?'mimic':n===2?'supply':'random');
   seedHunt();
-  // Patrullas en celdas repartidas por todo el mapa, lejos del punto de llegada.
-  for(let row=0;row<5;row++) for(let col=0;col<6;col++) {
-    const x=315+col*475+Math.random()*126,y=320+row*410+Math.random()*119;
-    if (Math.hypot(x-hero.x,y-hero.y)<480) continue;
-    makePatrol(x,y);
-  }
+  // Unos pocos exploradores se acercan. Las patrullas empiezan fuera de su radio de alerta.
+  const angle=Math.random()*TAU;
+  for(let i=0;i<3;i++)spawn(0,angle+i*TAU/3+Math.random()*.5,300+i*92);
+  const target=Math.round(mobLimit()*(.91-.05*run.sector));
+  scatterPatrols(target-enemies.length,patrolSight()+60);
 }
 // La cacería es independiente del reloj, los portales y run.boss.
 function seedHunt(){
   const {leader,guard}=regions[run.route].hunt;
   const far=run.sites.filter(([x,y])=>Math.hypot(x-hero.x,y-hero.y)>770);
-  const clear=far.filter(([x,y])=>currentSector().trees.every(([tx,ty])=>Math.hypot(x-tx,y-ty)>155));
+  const clear=far.filter(([x,y])=>clearOfTrees(x,y,155));
   const choices=clear.length?clear:far.length?far:run.sites;
   const site=choices[Math.floor(Math.random()*choices.length)];
   run.sites.splice(run.sites.indexOf(site),1);
@@ -100,14 +118,36 @@ function seedHunt(){
     }
   }
 }
-function makePatrol(x,y) {
-  const n=1+Math.floor(Math.random()*1.7+mapProgress()*4);
-  for(let i=0;i<n && enemies.length<mobLimit();i++) {
-    const mob=spawn();
-    mob.x=x+(i%3-1)*58;
-    mob.y=y+Math.floor(i/3)*52+Math.random()*17;
+// Muestreo con separación mínima. Algunas parejas comparten zona sin formar filas.
+function scatterPatrols(count,clearance){
+  const gap=145-10*run.sector,attempts=count*18;
+  let previous;
+  for(let n=0;n<attempts&&count>0&&enemies.length<mobLimit();n++){
+    const pair=previous&&Math.random()<.38;
+    const a=Math.random()*TAU,r=gap+20+Math.random()*125;
+    const x=pair?previous.x+r*Math.cos(a):300+Math.random()*(arena.width-600);
+    const y=pair?previous.y+r*Math.sin(a):295+Math.random()*(arena.height-650);
+    if(fieldX(x,221)!==x||fieldY(y,216,260)!==y||Math.hypot(hero.x-x,hero.y-y)<clearance)continue;
+    if(!clearOfTrees(x,y,85)||run.chests.some(c=>Math.hypot(c.x-x,c.y-y)<92))continue;
+    if(enemies.some(m=>(m.x-x)**2+(m.y-y)**2<gap*gap))continue;
+    const mob=spawn(0,0,0,null,{x,y});
     mob.patrol=true;
     mob.wake=run.time+55+Math.random()*104;
+    previous=pair?null:mob;
+    count--;
+  }
+}
+// El héroe puede estar lejos del centro de la cámara, sobre todo en las esquinas.
+function reinforcementPoint(angle){
+  const radius=670+Math.random()*310;
+  for(let i=0;i<12;i++,angle+=2.4){
+    const dx=Math.sin(angle),dy=Math.cos(angle);
+    const edgeX=(dx>0?view.x+view.w+60-hero.x:hero.x-view.x+60)/Math.abs(dx);
+    const edgeY=(dy>0?view.y+view.h+110-hero.y:hero.y-view.y+90)/Math.abs(dy);
+    const d=Math.max(radius,Math.min(edgeX,edgeY));
+    const x=hero.x+d*dx,y=hero.y+d*dy;
+    if(fieldX(x,158)!==x||fieldY(y,155,204)!==y||!clearOfTrees(x,y,65))continue;
+    if(!enemies.some(m=>(m.x-x)**2+(m.y-y)**2<60**2))return {x,y};
   }
 }
 function fieldWaves(dt) {
@@ -115,10 +155,7 @@ function fieldWaves(dt) {
   const p=mapProgress();
   if(run.time>=run.stockAt) {
     run.stockAt=run.time+18-9*p;
-    for(let i=0;i<(p<.35?1:2) && enemies.length<mobLimit()-9;i++) {
-      const x=290+Math.random()*2530,y=260+Math.random()*1750;
-      if(Math.hypot(x-hero.x,y-hero.y)>910) makePatrol(x,y);
-    }
+    if(enemies.length<mobLimit()-9)scatterPatrols(2+Math.floor(4*p),1150);
   }
   if(run.time>=run.supplyAt && sectorTime()<sectorLength()) {
     run.supplyAt+=run.duration/12;
@@ -126,13 +163,11 @@ function fieldWaves(dt) {
   }
   run.spawn-=dt;
   if(run.spawn>0) return;
-  const wave=1+.24*Math.sin(run.time*TAU/38);
-  const rate=(.4+1.55*p+1.42*p**4)*wave*regions[run.route].density;
   if(enemies.length<mobLimit()) {
     const angle=hero.moving && Math.random()<.35?Math.atan2(hero.vx,hero.vy)+(Math.random()-.5)*1.55:Math.random()*TAU;
-    spawn(0,angle,650+Math.random()*355);
+    spawn(0,angle,880,null,reinforcementPoint(angle));
   }
-  run.spawn+=1/rate;
+  run.spawn+=1/waveRate();
 }
 function crossMap() {
   if(!run.portal||run.sector+1>=run.bosses.length)return;
@@ -149,7 +184,7 @@ function crossMap() {
     mob.lastNumber=-1;
     mob.nextSkill=run.time+2;
   }
-  hero.x=1584;hero.y=1242;
+  [hero.x,hero.y]=arrival;
   hero.vx=hero.vy=0;
   hero.cast=hero.attack=hero.falcon=null;
   hero.fields=[];
@@ -223,7 +258,8 @@ function drawChests(){
     if (dist(chest,hero)<210) label('Tesoro',x,y+32,16,'#ffeb92');
   }
 }
-// En el borde del radar se indica la dirección de tesoros y jefes lejanos.
+// Los cofres dejan de dar pistas a larga distancia. Los jefes y el Warp siempre se ven.
+const chestInRange=(x,y)=>x*x+y*y<=1150**2;
 function drawRadar(source,size) {
   const center=size/2,radius=795,scale=center/radius;
   const dx=hero.x-radius,dy=hero.y-radius;
@@ -253,6 +289,7 @@ function drawRadar(source,size) {
   }
   for (const chest of run.chests) {
     const x=chest.x-hero.x,y=chest.y-hero.y;
+    if(!chestInRange(x,y))continue;
     const angle=Math.atan2(y,x),d=Math.hypot(x,y)*scale;
     const far=d>center-10;
     map.save();

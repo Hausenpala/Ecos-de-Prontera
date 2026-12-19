@@ -129,7 +129,18 @@ Prontera usa 1 + 0,045 × run.sector. Payon usa 1,34, Morroc 1,51 y Geffen 1,68.
 
 Cada orden de aparición múltiplo de 19 después de 12 puede ser élite si la aparición es normal y sin especie forzada. HP élite × (2,4 + 0,6t). Para ordinarios tras los primeros ocho, una tirada bajo 0,08 + 0,08p produce sturdy, con HP × (1,55 + 0,45t). Si no, bajo 0,15 + 0,12p produce swift. La velocidad de base de los comunes se multiplica por 0,92 + 0,27p y luego por 1,09 para élite o 1,24 para swift. Los jefes reciben persecución adicional de hasta 100 unidades/s al rezagarse.
 
-[seedField y fieldWaves](../world.js) distribuyen patrullas en 6 × 5 celdas, excluyendo un radio inicial de 480. Se reponen desde el segundo 36, cada 18 − 9p s. La patrulla marcha al 13 % hasta acercarse, recibir daño o alcanzar wake. El límite es redondeo(54 + 226p^1,2). La tasa base es 0,4 + 1,55p + 1,42p⁴, modulada por oleada y densidad regional. Los lanzadores ordinarios tiran 1,12 veces su probabilidad de habilidad, con tope de 1.
+[seedField y fieldWaves](../world.js) interpolan la tabla pressure de catalog.js con el reloj local. Los tramos recorren 1→3, 2→4, 4→5 y 5→6 en ambos modos. El multiplicador density de la región se aplica a la tasa. La vida y el daño conservan el progreso global de la ruta.
+
+| Nivel | Refuerzos/s antes del multiplicador | Tope ordinario | Detección |
+|---|---|---|---|
+| 1 | 0,6 | 55 | 600 |
+| 2 | 1 | 80 | 640 |
+| 3 | 1,6 | 120 | 690 |
+| 4 | 2,4 | 175 | 750 |
+| 5 | 3,6 | 240 | 810 |
+| 6 | 5 | 320 | 870 |
+
+scatterPatrols separa las patrullas al menos 145, 135, 125 o 115 unidades según el tramo. Evita cofres y árboles. Tres exploradores se acercan al entrar. Las patrullas arrancan 60 unidades más allá de la distancia de detección y marchan al 13 % hasta acercarse, sufrir daño o alcanzar wake. Hay reposición lejana desde el segundo 36, cada 18 − 9p s. Las oleadas ordinarias buscan posiciones fuera de cámara. La cacería opcional conserva su propia detección.
 
 enemyFormation intenta anillo abierto, cuña y flancos alternos desde el segundo 55 del primer tramo o 26 del resto, cada 34 − 16p s. Omite el intento si hay jefe o poco espacio. Toma índices 0, 2 y 3 de la lista regional. Un líder puede tener apertura especial.
 
@@ -149,7 +160,7 @@ King Poring abre con jellyFan de agua, cinco proyectiles o siete por debajo del 
 
 Cada jefe aparece tras 5 min de tramo en Clásico o 2 min 30 s en Rush. run.stage cuenta apariciones. run.cleared cuenta muertes. run.boss apunta al jefe destacado. La siguiente aparición espera a que concluya la transición del anterior. Al vencer uno se repone SP y, salvo Berserk, se cura el 38 % del HP máximo y se concede protección. La victoria exige cuatro muertes. El reloj puede superar la duración indicada.
 
-Ver [tramos, poblaciones y jefes](REFERENCIA.md#regiones). itinerary lee regions[id].sectors. run.sector inicia en cero. update permite la aparición si run.stage coincide con run.sector y se alcanzó el tiempo. El golpe letal abre openPortal para los tres primeros jefes. El portal se acepta con R o el botón Warp listo. sectorTime resta sectorStart a run.time y se limita a sectorLength. routeTime suma los tramos terminados y rige dificultad y progresión. run.time sigue avanzando para estados y tiempo total. Las oleadas se detienen al aparecer el jefe. Sus invocaciones no dan EXP ni botín. Mientras el portal está listo no se generan enemigos y los cofres de Mimic dan suministros.
+Ver [tramos, poblaciones y jefes](REFERENCIA.md#regiones). itinerary lee regions[id].sectors. run.sector inicia en cero. update permite la aparición si run.stage coincide con run.sector y se alcanzó el tiempo. El golpe letal abre openPortal para los tres primeros jefes. El portal se acepta con R o el botón Warp listo. Si pasan 30 s de simulación, update llama a useWarp automáticamente. sectorTime resta sectorStart a run.time y se limita a sectorLength. routeTime suma los tramos terminados y rige dificultad y progresión. run.time sigue avanzando para estados y tiempo total. Las oleadas se detienen al aparecer el jefe. Sus invocaciones no dan EXP ni botín. Mientras el portal está listo no se generan enemigos y los cofres de Mimic dan suministros.
 
 crossMap consume el portal una sola vez, recupera el botín especial, conserva Mimics vivos, limpia ataques, casteos, campos, impactos pendientes y amenazas. Centra al héroe con dos segundos de protección, actualiza el lienzo con paintSector y genera patrullas y cofres. Se conservan habilidades y estadísticas.
 

@@ -212,6 +212,23 @@ function audit(){
   }
   // Límites aritméticos del reloj, sin ejecutar update, IA ni renderizado.
   const savedRun=run;
+  assert(chestInRange(900,0)&&!chestInRange(0,-1151));
+  for(const mode of Object.values(modes))for(const route of Object.keys(regions)){
+    for(const [sector,[from,to]] of [[1,3],[2,4],[4,5],[5,6]].entries()){
+      run={route,sector,sectorStart:30,time:30,duration:mode.seconds,bosses:itinerary(route)};
+      assert.equal(pressureLevel(),from);
+      let prevRate=0,prevSight=0,prevLimit=0;
+      for(let i=0;i<=100;i++){
+        run.time=30+sectorLength()*i/100;
+        assert(waveRate()>prevRate&&patrolSight()>prevSight&&mobLimit()>=prevLimit);
+        prevRate=waveRate();prevSight=patrolSight();prevLimit=mobLimit();
+      }
+      assert.equal(pressureLevel(),to);
+      assert.equal(mobLimit(),[55,80,120,175,240,320][to-1]);
+      assert.equal(waveRate(),[.6,1,1.6,2.4,3.6,5][to-1]*regions[route].density);
+    }
+  }
+  console.log('OK · curva de densidad y alcance en 4 tramos × 4 regiones × 2 modos');
   for(const mode of Object.values(modes)){
     run={sector:1,sectorStart:451,time:451,duration:mode.seconds,bosses:itinerary('campo')};
     assert.equal(sectorTime(),0);

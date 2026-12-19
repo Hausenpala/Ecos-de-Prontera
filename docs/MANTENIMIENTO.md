@@ -119,7 +119,7 @@ Crear una entrada en `regions` con nombre, dificultad, consejo, origen de equipo
 
 Mantener las zonas de regions[id].sectors en [catalog.js](../catalog.js). Cada una aporta code, name, boss, featured, trees y, para fondos nuevos, tint. La ruta tiene cuatro hitos y requiere al menos cuatro especies para las formaciones. [Recursos](../ASSETS.md) explica el compilador. Verificar zonas de llegada y colisión en el [atlas](../recursos/tramos.html).
 
-Para cambiar el viaje seguir openPortal, update, crossMap, fieldImage, paintSector y drawRadar. El identificador de región rige música, dificultad y objetos. La posición del tramo es run.sector. La superficie de ejecución es 3168 × 2484. Revisar límites de movimiento, oleadas y cofres si cambia el tamaño.
+Para cambiar el viaje seguir openPortal, update, crossMap, fieldImage, paintSector y drawRadar. El identificador de región rige música, dificultad y objetos. La posición del tramo es run.sector. Las coordenadas de autoría siguen en 3168 × 2484. El campo se pinta a 3696 × 2898 con arenaScale en world.js. Las entradas WebP tienen árboles ya pintados y admiten árboles adicionales en groves. Las dos listas se traducen a run.trees. Comprobar los márgenes y las colisiones en recursos/tramos.html.
 
 ### Añadir equipo, suministros o cartas
 
