@@ -1,5 +1,11 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 3 · Piloto de exploración en `arenas`
+
+En [Puerta sur](recursos/tramos.html), primer tramo de Campos de Prontera, dos ríos rodean el claro de llegada. Activa **Ver colisiones** para inspeccionar los seis puentes, las rocas y los posibles destinos de exploración. [Diseño](DISENO.md#mapas-y-presión) · [Pruebas del jugador](BACKLOG.md) · [Navegación](docs/MOTOR.md#movimiento-y-dibujo).
+
+Desde la raíz de este repositorio, abre [index.html](index.html) para jugar. Para verificar solo la geometría y el atlas ejecuta `node geografia.cjs` y `node navegador.cjs --atlas`. En los comandos históricos, `Survivors/` representa la carpeta del repositorio. Omite ese prefijo si ya estás dentro.
+
 ## v0.1.0 · Archer y el regreso a Prontera
 
 Primera versión etiquetada de la rama `arenas`. Conserva los mapas clásicos ampliados y el guardado local v2.
@@ -59,6 +65,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [cities.js](cities.js) | Prontera, límites y obstáculos, distritos, habitantes y radar. [Cómo añadir otra ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad). |
 | [town.js](town.js) | Servicios de la plaza, progreso de misiones (J), entregas y registro de Job. |
 | [terrain.js](terrain.js), [assets/terrain.js](assets/terrain.js) | Fondo por sector a partir de [terrenos.cjs](recursos/terrenos.cjs) y terrain.png. |
+| [rivers.js](rivers.js), [navigation.js](navigation.js) | Cauces, puentes y senderos de Puerta sur. Colisiones y rutas compartidas. [Verificación geométrica](geografia.cjs). |
 | [world.js](world.js) | itinerary, patrullas, control de densidad, crossMap, cofres, radar. |
 | [playlist.js](playlist.js), [music.js](music.js) | Catálogo musical generado, reproductor radio, listas por escena y opciones del juego. |
 | [effects.js](effects.js) | Representación de efectos especiales. Seguir también drawEffect y drawSkillEffects. |

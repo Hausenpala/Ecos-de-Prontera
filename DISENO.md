@@ -213,6 +213,16 @@ Cada tramo tiene una ★ violeta opcional. [Vocal](https://ratemyserver.net/inde
 
 [Atlas de los 16 sectores](recursos/tramos.html) · [Población por tramo](docs/REFERENCIA.md#regiones)
 
+**Puerta sur · piloto del sprint 3.** Empiezas en el claro entre dos ríos. Los pasos centrales son más anchos. Si una patrulla corta el paso, puedes bordear el río y regresar por otro cruce.
+
+| Zona | Río oeste | Río este |
+| --- | --- | --- |
+| Norte | Puente de madera en diagonal entre la arboleda y los troncos apilados | Calzada de piedra junto a las columnas en ruinas y la ladera seca |
+| Centro | Puente recto y ancho junto al molino de agua | Puente de piedra con una estrella en el pavimento, entre los torreones de acceso |
+| Sur | Pasarela estrecha entre juncos y nenúfares | Dos tramos de madera unidos por un islote |
+
+El personaje y los enemigos cruzan por los puentes y rodean los troncos y las rocas. Los caminos orientan y conservan la velocidad habitual. El agua limita el movimiento y permite los ataques a distancia. Los cofres y la cacería se reparten entre doce lugares posibles en tierra firme. La plaza, el resto de los tramos y la curva de EXP del sprint 2.5 se conservan.
+
 | Región | Jefes en orden |
 | --- | --- |
 | Prontera | Mastering, Eclipse, Angeling, King Poring |

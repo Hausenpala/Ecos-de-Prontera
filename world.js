@@ -9,9 +9,11 @@ const arrival=[arena.width/2,arena.height/2];
 const fieldX=(x,margin=183)=>clamp(x,margin*arenaScale,arena.width-margin*arenaScale);
 const fieldY=(y,top=173,bottom=226)=>clamp(y,top*arenaScale,arena.height-bottom*arenaScale);
 const clearOfTrees=(x,y,r)=>run.trees.every(([a,b])=>(a-x)**2+(b-y)**2>=r*r);
+const clearSite=(x,y,r)=>clearOfTrees(x,y,r) && (!run.navigation || run.navigation.dry(x,y,r));
 function loadSector(){
   const area=currentSector();
-  run.trees=[...area.trees,...(area.groves||[])].map(arenaPoint);
+  run.trees=sectorObstacles(area).map(arenaPoint);
+  run.navigation=area.rivers?createNavigation(area,run.trees):null;
   const base=terrainAtlas.grounds[area.code]?null:images[run.route];
   run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area,arenaScale,base);
 }
@@ -32,7 +34,7 @@ function openPortal(stage) {
     const angle=n*TAU/16;
     const x=hero.x+160*Math.cos(angle),y=hero.y+160*Math.sin(angle);
     if(fieldX(x,232)!==x||fieldY(y,230,279)!==y)continue;
-    if(!clearOfTrees(x,y,109))continue;
+    if(!clearSite(x,y,109))continue;
     if(run.chests.some(c=>Math.hypot(c.x-x,c.y-y)<90))continue;
     run.portal={x,y};
     break;
@@ -77,7 +79,7 @@ const treasureSites=[[410,445],[1350,410],[2320,465],[2760,896],[495,1260],
   [910,1970],[1620,2100],[2490,1980],[1900,1050],[1020,1030],[2130,1540],[640,1660]];
 function seedField() {
   run.chests=[];
-  run.sites=treasureSites.map(arenaPoint).filter(([x,y])=>clearOfTrees(x,y,100));
+  run.sites=(currentSector().sites||treasureSites).map(arenaPoint).filter(([x,y])=>clearSite(x,y,100));
   run.supplyAt=run.time+run.duration/12;
   run.stockAt=run.time+36;
   run.nextFormation=run.time+(run.sector===0?55:26);
@@ -94,7 +96,7 @@ function seedField() {
 function seedHunt(){
   const {leader,guard}=regions[run.route].hunt;
   const far=run.sites.filter(([x,y])=>Math.hypot(x-hero.x,y-hero.y)>770);
-  const clear=far.filter(([x,y])=>clearOfTrees(x,y,155));
+  const clear=far.filter(([x,y])=>clearSite(x,y,155));
   const choices=clear.length?clear:far.length?far:run.sites;
   const site=choices[Math.floor(Math.random()*choices.length)];
   run.sites.splice(run.sites.indexOf(site),1);
@@ -105,6 +107,7 @@ function seedHunt(){
     const a=i*Math.PI/2+.5;
     m.x=x+(i?Math.cos(a)*82:0);
     m.y=y+(i?Math.sin(a)*82:0);
+    if(run.navigation)Object.assign(m,run.navigation.safePoint(m.x,m.y,true));
     m.hunt=hunt;
     m.face=direction(hero.x-m.x,hero.y-m.y);
     if(!i){
@@ -127,7 +130,7 @@ function scatterPatrols(count,clearance){
     const x=pair?previous.x+r*Math.cos(a):300+Math.random()*(arena.width-600);
     const y=pair?previous.y+r*Math.sin(a):295+Math.random()*(arena.height-650);
     if(fieldX(x,221)!==x||fieldY(y,216,260)!==y||Math.hypot(hero.x-x,hero.y-y)<clearance)continue;
-    if(!clearOfTrees(x,y,85)||run.chests.some(c=>Math.hypot(c.x-x,c.y-y)<92))continue;
+    if(!clearSite(x,y,85)||run.chests.some(c=>Math.hypot(c.x-x,c.y-y)<92))continue;
     if(enemies.some(m=>(m.x-x)**2+(m.y-y)**2<gap*gap))continue;
     const mob=spawn(0,0,0,null,{x,y});
     mob.patrol=true;
@@ -145,7 +148,7 @@ function reinforcementPoint(angle){
     const edgeY=(dy>0?view.y+view.h+110-hero.y:hero.y-view.y+90)/Math.abs(dy);
     const d=Math.max(radius,Math.min(edgeX,edgeY));
     const x=hero.x+d*dx,y=hero.y+d*dy;
-    if(fieldX(x,158)!==x||fieldY(y,155,204)!==y||!clearOfTrees(x,y,65))continue;
+    if(fieldX(x,158)!==x||fieldY(y,155,204)!==y||!clearSite(x,y,65))continue;
     if(!enemies.some(m=>(m.x-x)**2+(m.y-y)**2<60**2))return {x,y};
   }
 }
@@ -233,6 +236,7 @@ function checkTreasure() {
     const angle=Math.atan2(chest.y-hero.y,chest.x-hero.x);
     mob.x=hero.x+76*Math.cos(angle);
     mob.y=hero.y+76*Math.sin(angle);
+    if(run.navigation)Object.assign(mob,run.navigation.safePoint(mob.x,mob.y,true));
     mob.nextHit=run.time+.78;
     mob.nextSkill=run.time+1;
     notify('¡Mimic! Derrótalo para recuperar el tesoro.');

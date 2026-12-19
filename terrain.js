@@ -1,5 +1,9 @@
 'use strict';
 
+function sectorObstacles(area){
+  return [...area.trees,...(area.groves||[]),...(area.rocks||[]),...Object.values(area.landmarks||{}).flat()];
+}
+
 // Una superficie por tramo. El lienzo se reutiliza entre mapas y en el radar.
 function paintSector(canvas,atlas,sector,scale=1,base=null) {
   const {cols,rows,tileSize,stride,first,grounds}=terrainAtlas;
@@ -88,6 +92,10 @@ function paintSector(canvas,atlas,sector,scale=1,base=null) {
     if(desert)return dryLand(x,y,scale);
     g.save();g.translate(x,y);g.scale(scale,scale);
     shade(22,-16,138,63,.68);
+    if(sector.rivers){
+      bush(-31,0,59,true);bush(28,-9,48,true);
+      bush(-32,-80,124,false);bush(30,-79,127,false);
+    }
     g.drawImage(atlas,518,first+48,208,194,-14,-128,28,130);
     if(geffen){
       const flowers=random()>.45;
@@ -110,6 +118,12 @@ function paintSector(canvas,atlas,sector,scale=1,base=null) {
   }
   // Las dos entradas WebP ya tienen su borde y sus árboles originales.
   if(base){
+    if(sector.rivers)paintRivers(g,sector,base,random,bush,stone,shade);
+    for(const [x,y] of sector.rocks||[]){
+      shade(x+9,y,77,27,.56);
+      stone(x,y,86);stone(x-36,y+4,39);stone(x+37,y+8,31);
+      bush(x-23,y+10,28,true);
+    }
     for(const [x,y] of [...(sector.groves||[])].sort((a,b)=>a[1]-b[1]))tree(x,y,.84+random()*.18);
     return canvas;
   }

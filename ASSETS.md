@@ -75,6 +75,10 @@ Desde data, `node Survivors/recursos/profesiones.cjs --piel` convierte nueve BMP
 
 [Atlas interactivo](recursos/tramos.html). Se mantienen los dos WebP iniciales. Las continuaciones de Prontera usan prt_fild07, 06 y 05. Payon usa pay_fild02, 03 y 06. Los cuatro tramos de Morroc usan moc_fild11, 07, 14 y 17. Los de Geffen usan gef_fild07, 05, 12 y 10. Ejecutar `node Survivors/recursos/terrenos.cjs` para generar assets/terrain.png y assets/terrain.js juntos. El compilador toma 44 × 36 celdas de suelo GND 1.7, coordenadas UV y texturas BMP del cliente. Registra la mayor área conexa del GAT como referencia. terrain.js compone un plano 2D de 3168 × 2484 con árboles, rocas, cactus y palmeras. En combate se escala el plano por 7/6. trees contiene los centros de los obstáculos originales y groves añade arboledas sobre los dos fondos WebP. Los tres usos, atlas de referencia, radar y campo, conservan la misma geometría. Las 2724 baldosas de 64 × 64 se reutilizan en catorce recortes. Las texturas de decoración van debajo de la cuadrícula en la misma imagen. El GAT completo y modelos RSW no se cargan en ejecución.
 
+### Puerta sur · sprint 3
+
+[rivers.js](rivers.js) pinta los senderos con una muestra de tierra de [campo.webp](assets/campo.webp). Canvas dibuja el agua, los puentes de tablones y piedra, el molino, las ruinas y los torreones. [terrain.js](terrain.js) reutiliza la vegetación y las rocas de terrain.png en las riberas. El dibujo se realiza al componer el fondo con una semilla local. No se necesitan archivos nuevos de imagen ni regenerar el atlas de texturas. Los cauces y puentes se definen en `prt_fild08` de [catalog.js](catalog.js). [Cómo ajustar el trazado](docs/MANTENIMIENTO.md#editar-puerta-sur).
+
 ### Evaluación inicial de zonas candidatas
 
 | Región | Entrada existente | Continuación candidata | Alternativa |

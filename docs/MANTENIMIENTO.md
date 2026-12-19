@@ -8,6 +8,8 @@ Todos los comandos parten del directorio **data**. Usar Node 24. Los archivos .c
 
 | Objetivo | Comando | Alcance |
 | --- | --- | --- |
+| Geometría del piloto | `node Survivors/geografia.cjs` | Comprueba los cruces, el agua, los obstáculos, los sitios y la conectividad sin iniciar una partida. |
+| Solo atlas | `node Survivors/navegador.cjs --atlas` | Revisa los 16 tramos con colisiones en un perfil temporal, sin abrir el juego. Añadir `--capturas` para obtener el mapa piloto en JPEG base64. |
 | Datos sin partidas | `node Survivors/balance.cjs` | Perfil inicial, migración, precios, materiales, recetas, anclas de espalda y las 20.000 posibilidades de las dos tablas del gacha. No inicia el juego. |
 | Regresión funcional | `node Survivors/tests.cjs` | Aserciones con perfil, DOM, reloj y lienzos simulados. Un error de aserción detiene el proceso. |
 | Navegador | `node Survivors/navegador.cjs` | Abre el juego local con Edge o Chrome en un perfil temporal. |
@@ -119,7 +121,13 @@ Crear una entrada en `regions` con nombre, dificultad, consejo, origen de equipo
 
 Mantener las zonas de regions[id].sectors en [catalog.js](../catalog.js). Cada una aporta code, name, boss, featured, trees y, para fondos nuevos, tint. La ruta tiene cuatro hitos y requiere al menos cuatro especies para las formaciones. [Recursos](../ASSETS.md) explica el compilador. Verificar zonas de llegada y colisión en el [atlas](../recursos/tramos.html).
 
-Para cambiar el viaje seguir openPortal, update, crossMap, fieldImage, paintSector y drawRadar. El identificador de región rige música, dificultad y objetos. La posición del tramo es run.sector. Las coordenadas de autoría siguen en 3168 × 2484. El campo se pinta a 3696 × 2898 con arenaScale en world.js. Las entradas WebP tienen árboles ya pintados y admiten árboles adicionales en groves. Las dos listas se traducen a run.trees. Comprobar los márgenes y las colisiones en recursos/tramos.html.
+Para cambiar el viaje seguir openPortal, update, crossMap, fieldImage, paintSector y drawRadar. El identificador de región rige música, dificultad y objetos. La posición del tramo es run.sector. Las coordenadas de autoría siguen en 3168 × 2484. El campo se pinta a 3696 × 2898 con arenaScale en world.js. En las entradas WebP, sectorObstacles reúne los árboles ya pintados, groves y rocks en run.trees.
+
+### Editar Puerta sur
+
+1. Buscar `prt_fild08` en [catalog.js](../catalog.js). Ordenar cada `course` de norte a sur en ternas `[y, centro X, semiancho]`. Cada entrada de `bridges` contiene `[y, semiancho vertical, pendiente, tipo]`. La pendiente positiva baja hacia el este. `bridgeSpans` calcula los extremos y el eje del paso para el dibujo y la navegación. Las bases de `landmarks` son obstáculos incluidos en `run.trees`. Los senderos de `trails` son visuales.
+2. Mantener accesibles la llegada y los doce puntos de `sites`, con espacio para las escoltas. Evitar troncos o rocas sobre los accesos a un puente. En el [atlas](../recursos/tramos.html) marcar **Ver colisiones** y contrastar el agua en celeste, los obstáculos en amarillo y los posibles destinos en blanco.
+3. Desde la raíz del repositorio ejecutar `node geografia.cjs`, `node navegador.cjs --atlas` y `node docs/indice.cjs`. Si cambian las definiciones actualizar el índice con `--actualizar`. La prueba del jugador figura en el [backlog](../BACKLOG.md).
 
 ### Añadir equipo, suministros o cartas
 

@@ -341,9 +341,9 @@ function moveHero(dt) {
   hero.vx += (speed * dx / (length || 1) - hero.vx) * weight;
   hero.vy += (speed * dy / (length || 1) - hero.vy) * weight;
   const oldX = hero.x, oldY = hero.y;
-  hero.x += hero.vx * dt;
-  hero.y += hero.vy * dt;
   if (zone === 'town') {
+    hero.x += hero.vx * dt;
+    hero.y += hero.vy * dt;
     moveInCity(hero,oldX,oldY);
     if(hero.x!==oldX||hero.y!==oldY){
       setText('district',districtAt(townMap,hero.x,hero.y));
@@ -351,9 +351,12 @@ function moveHero(dt) {
       $('game').classList.toggle('nearSouth',hero.y>820);
     }
   } else {
-    hero.x = fieldX(hero.x);
-    hero.y = fieldY(hero.y);
-    for (const [x,y] of run.trees) pushFrom(hero,x,y,45*arenaScale);
+    const x=fieldX(oldX+hero.vx*dt),y=fieldY(oldY+hero.vy*dt);
+    if(run.navigation)run.navigation.move(hero,x-oldX,y-oldY);
+    else {
+      hero.x=x;hero.y=y;
+      for (const [a,b] of run.trees) pushFrom(hero,a,b,45*arenaScale);
+    }
   }
   const distance = Math.hypot(oldX - hero.x,oldY - hero.y);
   hero.moving = distance > .06;

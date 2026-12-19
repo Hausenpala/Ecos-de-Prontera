@@ -16,8 +16,9 @@ function collectLoot(mob,loot=rollLoot(mob)){
   let index=0;
   function drop(kind,id,n=1){
     const angle=(run.kills+index)*2.4,r=15+index++*6;
-    const x=fieldX(mob.x+Math.cos(angle)*r,185);
-    const y=fieldY(mob.y+Math.sin(angle)*r,175,228);
+    let x=fieldX(mob.x+Math.cos(angle)*r,185);
+    let y=fieldY(mob.y+Math.sin(angle)*r,175,228);
+    if(run.navigation)({x,y}=run.navigation.safePoint(x,y));
     const color=kind==='card'?'#ffaaff':kind==='gear'?(equipment[id].rare?'#deb0ff':'#ffdc68'):id==='potion'?'#ff9992':id==='honey'?'#ffcf59':pickups[id]?.duration?'#b8ff83':'#c4fcff';
     const name=kind==='card'?'Carta de '+monsters[id].name:kind==='gear'?(equipment[id].rare?'★ ':'')+equipment[id].name:(pickups[id]||supplies[id]).name;
     const icon=kind==='card'?'card':kind==='gear'?gearIcon({id}):id;

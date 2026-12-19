@@ -16,11 +16,12 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
     for(let attempt=0;attempt<12;attempt++,angle+=2.4){
       const u=fieldX(hero.x+Math.sin(angle)*radius,158);
       const v=fieldY(hero.y+Math.cos(angle)*radius,155,204);
-      const score=Math.hypot(u-hero.x,v-hero.y)-(clearOfTrees(u,v,60)?0:radius);
+      const score=Math.hypot(u-hero.x,v-hero.y)-(clearSite(u,v,60)?0:radius);
       if(score>best){x=u;y=v;best=score}
       if(score>=radius-1)break;
     }
   }
+  if(run.navigation)({x,y}=run.navigation.safePoint(x,y,true));
   const progress = mapProgress();
   const region=regions[run.route],king=stage>0;
   const pool=region.mobs.concat(currentSector().featured);
@@ -289,8 +290,9 @@ function releaseSpell(mark) {
   if (!mark.max) floatText(mark.name,mob.x,mob.y-119,'#ffdabe',17);
   if (mark.destination) {
     ring(mob.x,mob.y,mob.radius+10,'#ffe384');
-    mob.x = fieldX(mark.destination.x,158);
-    mob.y = fieldY(mark.destination.y,155,204);
+    const x=fieldX(mark.destination.x,158),y=fieldY(mark.destination.y,155,204);
+    if(run.navigation)run.navigation.move(mob,x-mob.x,y-mob.y);
+    else {mob.x=x;mob.y=y}
     if (key==='charge') mob.endureUntil = run.time+2;
   }
   if (key==='heal') {
@@ -416,8 +418,14 @@ function pickEnemySkill(mob,distance) {
   }
 }
 
+function shiftEnemy(mob,dx,dy){
+  if(run.navigation)run.navigation.move(mob,dx,dy);
+  else {mob.x+=dx;mob.y+=dy}
+}
+
 function moveEnemies(dt) {
   hero.slow = Math.max(0,hero.slow-dt);
+  run.navigation?.routeTo(hero);
   const drag = Math.exp(-dt*10);
   const cells = new Map(),sight=patrolSight();
   for (let i=0;i<enemies.length;i++) {
@@ -436,10 +444,12 @@ function moveEnemies(dt) {
       mob.hunt.awake=true;
       notify('Cacería · '+monsters[run.quarry.kind].name+' y su escolta',2.5);
     }
+    const target=run.navigation?.aim(mob,hero) || hero;
+    const length=target===hero?distance:dist(mob,target)||1;
+    const ux=(target.x-mob.x)/length,uy=(target.y-mob.y)/length;
     if(mob.patrol) {
       if(distance>sight && run.time<mob.wake && mob.hp===mob.maxHp) {
-        mob.x+=dx/distance*dt*mob.speed*.13;
-        mob.y+=dy/distance*dt*mob.speed*.13;
+        shiftEnemy(mob,ux*dt*mob.speed*.13,uy*dt*mob.speed*.13);
         mob.step+=dt*mob.speed*.038;
         continue;
       }
@@ -481,8 +491,7 @@ function moveEnemies(dt) {
     // El jefe recupera distancia al quedar rezagado. En contacto conserva su velocidad propia.
     const pursuit = mob.king ? clamp((distance-mob.radius-45)/100,0,1)*100 : 0;
     const speed = walking ? (mob.speed+pursuit)*(mob.slowUntil>run.time ? .45 : 1) : 0;
-    mob.x += (dx/distance*speed+mob.kx)*dt;
-    mob.y += (dy/distance*speed+mob.ky)*dt;
+    shiftEnemy(mob,(ux*speed+mob.kx)*dt,(uy*speed+mob.ky)*dt);
     mob.kx *= drag;
     mob.ky *= drag;
     mob.step += dt*(walking ? 3+speed*.115 : 0);
@@ -500,12 +509,10 @@ function moveEnemies(dt) {
         if (apart>=gap) continue;
         const push = (gap-apart)*.34/apart;
         if (!mob.cast) {
-          mob.x += ax*push;
-          mob.y += ay*push;
+          shiftEnemy(mob,ax*push,ay*push);
         }
         if (!other.cast) {
-          other.x -= ax*push;
-          other.y -= ay*push;
+          shiftEnemy(other,-ax*push,-ay*push);
         }
       }
     }

@@ -60,15 +60,16 @@ async function check(){
       if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
       return r.result.value;
     }
-    async function capture(){
+    async function capture(clip){
       if(!process.argv.includes('--capturas'))return;
       await wait(190);
-      const {data}=await call('Page.captureScreenshot',{format:'jpeg',quality:55});
+      const {data}=await call('Page.captureScreenshot',{format:'jpeg',quality:clip?90:55,clip});
       console.log('CAPTURA '+data);
     }
     await call('Inspector.enable');
     await call('Runtime.enable');
     await call('Page.enable');
+    if(process.argv.includes('--atlas'))return await checkAtlas();
     await call('Page.navigate',{url:pathToFileURL(path.join(__dirname,'index.html')).href});
     for(let i=0;i<150;i++){
       if(await js("document.getElementById('loading')?.hidden"))break;
@@ -149,28 +150,37 @@ async function check(){
     await capture();
     assert(await js("document.querySelector('#dialog').scrollWidth<=document.querySelector('#dialog').clientWidth+1"),'Desborde en móvil');
     await call('Emulation.clearDeviceMetricsOverride');
-    await call('Page.navigate',{url:pathToFileURL(path.join(__dirname,'recursos','tramos.html')).href});
-    for(let i=0;i<100;i++){
-      if(await js("document.querySelectorAll('#areas button').length===4"))break;
-      if(errors.length)throw Error(errors.join('\n'));
-      await wait(100);
-    }
-    const atlas=await js(`(()=>{
-      const ids=[],selector=document.getElementById('regions');
-      document.getElementById('collisions').click();
-      for(const opt of selector.options){
-        selector.value=opt.value;
-        selector.dispatchEvent(new Event('change'));
-        for(let i=0;i<4;i++){
-          document.querySelectorAll('#areas button')[i].click();
-          ids.push(document.querySelector('#detail b').textContent.split(' ')[0]);
-        }
+    await checkAtlas();
+    async function checkAtlas(){
+      await call('Page.navigate',{url:pathToFileURL(path.join(__dirname,'recursos','tramos.html')).href});
+      for(let i=0;i<100;i++){
+        if(await js("document.querySelectorAll('#areas button').length===4"))break;
+        if(errors.length)throw Error(errors.join('\n'));
+        await wait(100);
       }
-      return ids;
-    })()`);
-    assert.equal(new Set(atlas).size,16);
-    console.log('Selector, álbum y atlas de colisiones OK');
-    if(errors.length)throw Error(errors.join('\n'));
+      assert.match(await js("document.getElementById('detail').textContent"),/2 ríos · 6 puentes/);
+      if(process.argv.includes('--atlas') && process.argv.includes('--capturas')){
+        await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1520,deviceScaleFactor:1,mobile:false});
+        const rect=await js("document.getElementById('surface').getBoundingClientRect().toJSON()");
+        await capture({x:rect.x,y:rect.y,width:rect.width,height:rect.height,scale:1});
+      }
+      const atlas=await js(`(()=>{
+        const ids=[],selector=document.getElementById('regions');
+        document.getElementById('collisions').click();
+        for(const opt of selector.options){
+          selector.value=opt.value;
+          selector.dispatchEvent(new Event('change'));
+          for(let i=0;i<4;i++){
+            document.querySelectorAll('#areas button')[i].click();
+            ids.push(document.querySelector('#detail b').textContent.split(' ')[0]);
+          }
+        }
+        return ids;
+      })()`);
+      assert.equal(new Set(atlas).size,16);
+      if(errors.length)throw Error(errors.join('\n'));
+      console.log('Atlas de colisiones OK · 16 tramos');
+    }
   } finally{
     if(call&&socket.readyState===1){
       socket.send(JSON.stringify({id:999999,method:'Browser.close'}));

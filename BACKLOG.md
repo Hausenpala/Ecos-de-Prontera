@@ -6,10 +6,19 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
-## Sprint 2.5 · Balance de EXP Base · arenas
+## Sprint 3 · Exploración · piloto de Puerta sur en arenas
+
+- [x] Conservar la llegada central y los otros quince tramos. Incorporar dos ríos, seis cruces, senderos, rocas y vegetación en [Puerta sur](recursos/tramos.html). Diferenciar los puentes por orientación, material, construcciones y terreno.
+- [x] Compartir la geometría entre campo, radar y atlas. Guiar a los enemigos por los puentes y reservar tierra firme para cofres, cacería y Warp.
+- [x] Verificar la conectividad con `node geografia.cjs` y los 16 fondos con `node navegador.cjs --atlas` desde la raíz del repositorio.
+- [ ] Jugador · recorrer las dos orillas en Clásico y Rush. Comparar la salida por los cruces centrales y los laterales. Revisar si se reconocen los pasos en el radar y en Noche.
+- [ ] Jugador · atraer una patrulla y a Mastering a un puente. Revisar atascos, facilidad para escapar, botín junto al agua y fluidez. Probar el Warp y la llegada a Senda del trébol.
+- [ ] Decidir tras la prueba si conviene ajustar anchuras o extender el diseño a otro tramo. Para informar un problema basta con modo, clase, lugar de referencia y qué ocurrió.
+
+## Sprint 2.5 · Balance de EXP Base · aprobado en arenas
 
 - [x] Moderar la EXP Base de las oleadas por encima de la curva sin bajar la densidad. Conservar Job, CL y recompensas de jefes y líderes.
-- [ ] Jugador · comparar Base al entrar al piso 3, a 1:44 y al llegar al piso 4. Anotar región, modo y bajas.
+- [x] Balance aprobado por el jugador. Se conserva la curva durante el piloto.
 - [ ] Sprint 8 · jefes con dos barras de vida y ataques más fuertes durante la segunda.
 
 ## v0.1.0 · Archer y el regreso a Prontera · arenas
@@ -33,7 +42,7 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 - [x] Aumentar separación y detección de patrullas. Aplicar la curva 1→3, 2→4, 4→5, 5→6 en Clásico y Rush.
 - [x] Acotar las flechas para cofres lejanos y viajar con R o automáticamente a los 30 s del minijefe.
 - [ ] Jugador · revisar movilidad, aglomeración al inicio, presión al correr, rendimiento al final y tiempo para recoger botín.
-- [ ] Después · probar ríos, cruces y contrastes por región, legibilidad de copas y muertes breves. Reservar develop para campos ilimitados hasta nuevo aviso.
+- [ ] Tras el piloto · revisar contrastes por región, legibilidad de copas y muertes breves. Reservar develop para campos ilimitados hasta nuevo aviso.
 - [ ] Más adelante · seguimiento de misiones y materiales y revisión de textos para dar pistas sin revelar los secretos.
 
 ## Interfaz y almacén · develop

@@ -1,0 +1,141 @@
+'use strict';
+
+// Solo se construye al entrar en una arena con ríos. Todas las distancias aquí
+// están ya en unidades de juego, incluidos los límites muestreados por fila.
+function createNavigation(area,obstacles){
+  const radius=45*arenaScale;
+  const nearby=Array.from({length:arena.height+1},()=>[]);
+  for(const obstacle of obstacles){
+    const reach=Math.ceil(radius+16);
+    const row=Math.round(obstacle[1]);
+    for(let y=row-reach;y<=row+reach;y++)nearby[y].push(obstacle);
+  }
+  const banks=area.rivers.map(river=>{
+    const spans=bridgeSpans(river,arenaScale);
+    const rows=[];
+    for(let y=0;y<=arena.height;y++){
+      const v=y/arenaScale,[a,b]=riverBanks(river,v);
+      rows.push({left:a*arenaScale,right:b*arenaScale});
+    }
+    return {rows,spans};
+  });
+  function deckAt(spans,x,y,pad=0){
+    for(const span of spans){
+      if(x>=span.left && x<=span.right && Math.abs(y-span.at(x))<=span.half-pad+1e-6)return span;
+    }
+  }
+  // Las apariciones se reservan para tierra firme. El tránsito sí admite tableros.
+  function dry(x,y,pad=0){
+    for(const {rows} of banks){
+      const {left,right}=rows[Math.round(y)];
+      if(x>left-pad && x<right+pad)return false;
+    }
+    return true;
+  }
+  function walkable(x,y,pad=0){
+    const row=Math.round(y);
+    for(const {rows,spans} of banks){
+      const {left,right}=rows[row];
+      if(x>left-pad && x<right+pad && !deckAt(spans,x,y,pad))return false;
+    }
+    const r=radius+pad;
+    for(const [a,b] of nearby[row]){
+      if(Math.abs(a-x)<r && (a-x)**2+(b-y)**2<r*r)return false;
+    }
+    return true;
+  }
+
+  // Subdividir también las cargas y los empujes. En la orilla se desliza
+  // siguiendo el cauce. Dentro del puente se conserva el avance longitudinal.
+  function move(unit,dx,dy){
+    const steps=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/10)||1;
+    for(let i=0;i<steps;i++){
+      const oldX=unit.x,oldY=unit.y;
+      unit.x+=dx/steps;unit.y+=dy/steps;
+      for(const {rows,spans} of banks){
+        const {left,right}=rows[Math.round(unit.y)];
+        if(unit.x<=left || unit.x>=right || deckAt(spans,unit.x,unit.y))continue;
+        const bridge=deckAt(spans,oldX,oldY);
+        if(bridge){
+          const center=bridge.at(unit.x);
+          unit.y=clamp(unit.y,center-bridge.half,center+bridge.half);
+        }else unit.x=unit.x<(left+right)/2?left:right;
+      }
+      for(const [x,y] of nearby[Math.round(unit.y)]){
+        if(Math.abs(unit.x-x)<radius && Math.abs(unit.y-y)<radius)pushFrom(unit,x,y,radius);
+      }
+    }
+  }
+
+  // Una búsqueda en anchura desde la celda del héroe sirve a todos los enemigos.
+  // El margen deja espacio para redondear curvas sin cortar las esquinas.
+  const step=32,cols=Math.ceil(arena.width/step),size=cols*Math.ceil(arena.height/step);
+  const nodes=new Array(size),next=new Int32Array(size),queue=new Int32Array(size);
+  for(let i=0;i<size;i++){
+    const x=(i%cols)*step,y=Math.floor(i/cols)*step;
+    if(fieldX(x,150)===x && fieldY(y,148,196)===y && walkable(x,y,16))nodes[i]={x,y,links:[]};
+  }
+  for(let i=0;i<size;i++)if(nodes[i]){
+    for(const d of [-1,1,-cols,cols])if(nodes[i+d])nodes[i].links.push(i+d);
+    for(const h of [-1,1])for(const v of [-cols,cols]){
+      if(nodes[i+h] && nodes[i+v] && nodes[i+h+v])nodes[i].links.push(i+h+v);
+    }
+  }
+  function nearest(x,y,land=false){
+    const center=Math.round(x/step)+cols*Math.round(y/step);
+    if(!land && nodes[center])return center;
+    let best=-1,distance=Infinity;
+    for(let r=land?0:1;r<=10 && (r-.5)*step<distance;r++){
+      for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){
+        if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;
+        const i=center+a+cols*b,p=nodes[i];
+        if(!p || (land && !dry(p.x,p.y,20)))continue;
+        const d=Math.hypot(p.x-x,p.y-y);
+        if(d<distance){distance=d;best=i}
+      }
+    }
+    return best;
+  }
+  function safePoint(x,y,land=false){
+    if(walkable(x,y) && (!land || dry(x,y,12)))return {x,y};
+    const p=nodes[nearest(x,y,land)];
+    if(!p)throw Error('Sin suelo accesible en '+area.code+' ('+x+', '+y+')');
+    return {x:p.x,y:p.y};
+  }
+  let goal=-1;
+  function routeTo(target){
+    const id=nearest(target.x,target.y);
+    if(id===goal)return;
+    goal=id;next.fill(-1);
+    next[goal]=goal;queue[0]=goal;
+    let end=1;
+    for(let i=0;i<end;i++){
+      const at=queue[i];
+      for(const n of nodes[at].links)if(next[n]<0){
+        next[n]=at;queue[end++]=n;
+      }
+    }
+  }
+  function straight(a,b){
+    const dx=b.x-a.x,dy=b.y-a.y;
+    const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/12);
+    // Holgura entre muestras para no apuntar a través de la esquina del tablero.
+    for(let i=1;i<n;i++)if(!walkable(a.x+dx*i/n,a.y+dy*i/n,6))return false;
+    return true;
+  }
+  function aim(unit,target){
+    let at=nearest(unit.x,unit.y);
+    if(at===goal || next[at]<0)return target;
+    if(Math.abs(unit.x-target.x)<300 && Math.abs(unit.y-target.y)<300 && straight(unit,target))return target;
+    // Mirar varios pasos por delante para evitar el zigzag de una cuadrícula.
+    const near=next[at],mid=next[next[near]];
+    let far=mid;
+    for(let i=0;i<4;i++)far=next[far];
+    for(const id of [far,mid,near]){
+      const p=nodes[id];
+      if(straight(unit,p))return p;
+    }
+    return nodes[at];
+  }
+  return {dry,walkable,move,safePoint,routeTo,aim};
+}

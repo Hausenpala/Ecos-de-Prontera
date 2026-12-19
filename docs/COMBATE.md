@@ -166,6 +166,8 @@ King Poring abre con jellyFan de agua, cinco proyectiles o siete por debajo del 
 
 ## Rutas y jefes
 
+En Puerta sur, la aparición de enemigos, los cofres, la cacería y el Warp buscan tierra firme. Patrullas, escoltas, Mimics y Mastering comparten la [navegación](MOTOR.md#movimiento-y-dibujo). El alcance y la detección se siguen midiendo en línea recta. La colisión con las orillas se aplica a desplazamientos, empujes y cargas. Los proyectiles y efectos de área conservan sus reglas. Se mantienen la densidad, los tiempos y la EXP del sprint 2.5.
+
 Cada jefe aparece tras 5 min de tramo en Clásico o 2 min 30 s en Rush. run.stage cuenta apariciones. run.cleared cuenta muertes. run.boss apunta al jefe destacado. La siguiente aparición espera a que concluya la transición del anterior. Al vencer uno se repone SP y, salvo Berserk, se cura el 38 % del HP máximo y se concede protección. La victoria exige cuatro muertes. El reloj puede superar la duración indicada.
 
 Ver [tramos, poblaciones y jefes](REFERENCIA.md#regiones). itinerary lee regions[id].sectors. run.sector inicia en cero. update permite la aparición si run.stage coincide con run.sector y se alcanzó el tiempo. El golpe letal abre openPortal para los tres primeros jefes. El portal se acepta con R o el botón Warp listo. Si pasan 30 s de simulación, update llama a useWarp automáticamente. sectorTime resta sectorStart a run.time y se limita a sectorLength. routeTime suma los tramos terminados y rige dificultad y progresión. run.time sigue avanzando para estados y tiempo total. Las oleadas se detienen al aparecer el jefe. Sus invocaciones no dan EXP ni botín. Mientras el portal está listo no se generan enemigos y los cofres de Mimic dan suministros.

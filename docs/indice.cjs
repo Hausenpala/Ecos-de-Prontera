@@ -67,7 +67,8 @@ for(const [job,ids] of [...entries(paths),['other',other]]){
 title('Regiones');
 table(['Ruta','Dificultad','HP inicial','HP extra por tramo','Daño','Densidad','Botín','Cacería + 4 escoltas','BGM'],
   entries(regions).map(([id,r])=>[id,r.difficulty,r.hp,r.sectorHp||0,r.attack,r.density,r.loot,r.hunt.leader+' + '+r.hunt.guard,r.music.join(', ')]));
-table(['Ruta','Tramo','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[id,s.name,s.code,s.boss,r.mobs.join(', '),s.featured.join(', '),s.trees.length])));
+const obstacles=get('sectorObstacles');
+table(['Ruta','Tramo','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[id,s.name,s.code,s.boss,r.mobs.join(', '),s.featured.join(', '),obstacles(s).length])));
 write('Cada región conserva su itinerario. La vida de jefes se calcula por etapa en spawn.');
 title('Misiones y comercio');
 const {draws,drawGear,workshopFrames,hatHunts}=get('({draws,drawGear,workshopFrames,hatHunts})');
@@ -151,7 +152,7 @@ table(['ID','Etiqueta','Coincidencias JS'],[...html.matchAll(/<(\w+)\b[^>]*\bid=
 }));
 title('Funciones');
 write('En orden de carga y declaración. Funciones con nombre, constantes y variables de primer nivel, incluidas las constantes de las clausuras de skills y music. Buscar los manejadores anónimos por evento o ID de DOM.','');
-for(const f of [...keys(src),'tests.cjs','balance.cjs','navegador.cjs','evaluar.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/habilidades.cjs']){
+for(const f of [...keys(src),'tests.cjs','geografia.cjs','balance.cjs','navegador.cjs','evaluar.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/habilidades.cjs']){
   write('### ['+f+'](../'+f+')','');
   const list=[];
   read(f).split('\n').forEach((s,i)=>{
