@@ -5,6 +5,7 @@ const townServices = [
   {name:'Kafra',sprite:'kafra',x:605,y:500,key:'E',open:kafraMenu},
   {name:'Herrero',sprite:'smith',x:1027,y:500,key:'H',open:smithMenu,icon:'anvil'},
   {name:'Sombrerería',sprite:'vendor',x:1082,y:683,key:'T',open:hatMenu,icon:'poringhat'},
+  {name:'Estilista',sprite:'stylist',x:390,y:570,key:'L',open:stylistMenu,icon:'comb'},
   {name:'Gremio',sprite:'knight',clip:'idle7',x:550,y:683,key:'J',open:guildMenu,icon:'skills'},
 ];
 function drawServices() {

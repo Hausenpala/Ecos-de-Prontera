@@ -35,6 +35,7 @@ const mobElements={
   poison_spore:'poison',elder_wilow:'fire',bigfoot:'earth',eddga:'fire'
 };
 const skillElements={
+  sa_volcano:'fire',sa_deluge:'water',sa_violentgale:'wind',sa_spellbreaker:'neutral',
   mg_firebolt:'fire',mg_fireball:'fire',mg_firewall:'fire',wz_meteorstorm:'fire',buster:'fire',
   mg_lightningbolt:'wind',mg_thunderstorm:'wind',wz_jupitel:'wind',wz_vermilion:'wind',
   mg_coldbolt:'water',wz_stormgust:'water',nova:'water',mg_napalmbeat:'ghost',hw_napalmvulcan:'ghost',

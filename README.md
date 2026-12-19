@@ -5,7 +5,7 @@ Juego local para una persona en HTML, JavaScript clásico y Canvas 2D. Este es e
 ## Arranque en cinco minutos
 
 1. Desde la carpeta **data**, abrir [Survivors/index.html](index.html) en un navegador moderno con Canvas 2D, Image.decode, Pointer Events, localStorage y audio MP3/WAV. Mantener las rutas relativas. Si el navegador bloquea el inicio de Theme of Prontera, hacer clic o pulsar una tecla para habilitar el sonido.
-2. Un perfil nuevo tiene Warrior y el sello de Knight. El jugador puede ascender desde Job 15. En Prontera usar **P** para elegir personaje, **E** para abrir Kafra, **J** para reclamar clases y sellos y **Enter** para preparar la aventura. Elegir zona, modo e iniciar. Mover con WASD, flechas o arrastre. El ataque es automático. Con R viajas al derrotar al minijefe. V abre el bestiario, I la mochila con el catálogo de equipo y T la sombrerería con gorros y alas en ciudad. **Esc** pausa en el campo.
+2. Un perfil nuevo tiene Warrior y el sello de Knight. El jugador puede ascender desde Job 15. En Prontera usar **P** para elegir personaje, **L** para cambiar gratis el sexo y el peinado, **E** para abrir Kafra, **J** para reclamar clases y sellos y **Enter** para preparar la aventura. Elegir zona, modo e iniciar. Mover con WASD, flechas o arrastre. El ataque es automático. Con R viajas al derrotar al minijefe. V abre el bestiario, I la mochila con el catálogo de equipo y T la sombrerería con gorros y alas en ciudad. **Esc** pausa en el campo.
 3. Para trabajar en el código, usar Node 24 (verificado en 24.24.0). Los comandos del manual se ejecutan desde **data**, un directorio por encima de este README. Para jugar basta el navegador. No hay instalación npm, compilación, backend ni servicio de cuentas.
 4. Ejecutar la verificación de abajo. Para probar cambios que toquen el guardado usar un perfil de navegador de prueba y leer [Datos](docs/DATOS.md#respaldo-y-recuperación) primero. El arranque puede reescribir el perfil.
 
@@ -47,6 +47,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [menus.js](menus.js) | Preparación, Kafra, guía, atributos, álbum, pausa, resultado, navegación y despacho onMenuClick. |
 | [inventory.js](inventory.js) | Pestañas, catálogo, maniquí, drag and drop, sombrerería, herrería y conexión de la UI con la economía. |
 | [progression.js](progression.js) | initRoster, mejoras permanentes, gacha, selección y ascensos de profesión. |
+| [stylist.js](stylist.js) y [assets/salon.js](assets/salon.js) | Estilista, normalización del aspecto y atlas por sexo. El cuerpo, la cabeza y el arma se combinan en sprite de game.js. |
 | [town.js](town.js) | Servicios de la plaza, progreso de misiones (J), entregas y registro de Job. |
 | [terrain.js](terrain.js), [assets/terrain.js](assets/terrain.js) | Fondo por sector a partir de [terrenos.cjs](recursos/terrenos.cjs) y terrain.png. |
 | [world.js](world.js) | itinerary, patrullas, control de densidad, crossMap, cofres, radar. |
@@ -61,7 +62,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 
 ## Contratos que cruzan archivos
 
-- **Una identidad por ámbito.** Familia base en `profile.selected`, profesión de esta aventura en `hero.job`. El equipo se identifica por copia (UID) y se describe por modelo (ID). Los IDs también se guardan y se usan en rutas de imagen.
+- **Una identidad por ámbito.** Familia base en `profile.selected`, profesión de esta aventura en `hero.job`. El aspecto se guarda en `profile.characters[family].look`. El equipo se identifica por copia (UID) y se describe por modelo (ID). Los IDs también se guardan y se usan en rutas de imagen.
 - **Tres niveles.** Base (BL) y Job (JL) pertenecen a la aventura. Character Level (CL) pertenece a la familia y persiste. El CL que habilita equipo se fija al partir. [Reglas](docs/COMBATE.md#tres-progresiones).
 - **Dos coordenadas de aventura.** `run.route` identifica la ruta de salida. `mapId` mantiene la región elegida. Cada región tiene cuatro sectores. `run.sector` es el índice dentro de la ruta. [Ver atlas](recursos/tramos.html).
 - **Un reloj de simulación.** Los tiempos de combate están en segundos de juego. Un diálogo abierto detiene la simulación. La música tiene su propio reloj.

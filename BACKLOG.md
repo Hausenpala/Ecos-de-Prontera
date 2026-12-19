@@ -6,6 +6,14 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
+## Estilista y primera bifurcación de Mage · develop
+
+- [x] Añadir el Estilista (L) a la plaza. Ocho peinados por sexo, giro, vista con equipo y simulación de evoluciones. Guardar cada familia por separado.
+- [x] Dibujar los 17 oficios con ambos cuerpos, 20 gorros y cinco accesorios de espalda. Adaptar el retrato y conservar perfiles antiguos.
+- [x] Permitir elegir entre Wizard y Sage al evolucionar desde Mage en Job 15 con los sellos. Añadir dos misiones, el grimorio de Juno y 11 técnicas de Sage y Professor.
+- [ ] Jugador · revisar el ajuste de alas y gorros en marcha y al atacar, y comparar consumo de SP y control de grupos de las dos ramas de Mage.
+- [ ] Próxima ampliación propuesta · explorar las ramas musicales de Archer, con instrumentos y técnicas propias de Bard y Dancer. Mantener independientes el aspecto y los desbloqueos.
+
 ## Colección, gacha y progresión de oficios
 
 - [x] Publicar la versión de Prontera y Kafra en main con el commit ba470a5. Mantener el sprint de colección en develop.
@@ -110,7 +118,7 @@ Con equipo inicial, 5 de 6 Novice en movimiento alcanzaron tres minutos y ningun
 
 1. Separar las regiones y comprobar la navegación de los campos de continuación, incluidos los obstáculos y portales.
 2. Comparar la ruta de halcón con la de trampas, y el manejo de SP en las tres profesiones finales. Ajustar con varias semillas y partidas humanas.
-3. Revisar el bestiario, el equipo, los afijos y las tasas de almas con las nuevas bajas. Sage, Professor, Bard y Dancer quedan para una ampliación posterior.
+3. Revisar el bestiario, el equipo, los afijos y las tasas de almas con las nuevas bajas. Sage y Professor se incorporaron con el estilista. Bard y Dancer siguen pendientes.
 
 ## Ronda de balance propuesta antes del sprint 6
 

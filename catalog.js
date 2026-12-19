@@ -93,7 +93,9 @@ const jobs = {
   sniper:{name:'Sniper',family:'archer',from:'hunter',range:206,delay:.95,hp:73,sp:38,sound:'attack_bow',style:'True Sight · aumenta el daño, la precisión y los críticos'},
   mage:{name:'Mage',family:'mage',range:61,delay:1.17,hp:55,sp:43,sound:'ef_firearrow',style:'Hechizos · control'},
   wizard:{name:'Wizard',family:'mage',from:'mage',range:65,delay:1.13,hp:58,sp:48,sound:'ef_firearrow',style:'Magia de área'},
-  high:{name:'High Wizard',family:'mage',from:'wizard',range:68,delay:1.11,hp:62,sp:56,sound:'ef_firearrow',style:'Amplify Magic Power · potencia tu próximo hechizo'}
+  high:{name:'High Wizard',family:'mage',from:'wizard',range:68,delay:1.11,hp:62,sp:56,sound:'ef_firearrow',style:'Amplify Magic Power · potencia tu próximo hechizo'},
+  sage:{name:'Sage',family:'mage',from:'mage',range:68,delay:1.04,hp:63,sp:46,sound:'ef_firearrow',style:'Grimorio · conjuros en movimiento y terrenos elementales'},
+  professor:{name:'Professor',family:'mage',from:'sage',range:72,delay:1,hp:68,sp:52,sound:'ef_firearrow',style:'Double Casting · repite rayos y atrapa grupos'},
 };
 const attributes = {
   str:{name:'STR',text:'Ataque cuerpo a cuerpo'},
@@ -111,7 +113,7 @@ const signatures = {
   novice:'nv_basic', super:'al_heal', hyper:'sanctuary', sword:'sm_bash', knight:'kn_bowlingbash',
   archer:'ac_double',hunter:'ht_falcon',mage:'mg_firebolt',wizard:'wz_jupitel',
   thief:'tf_double',assassin:'as_sonicblow',cross:'asc_breaker',
-  lord:'lk_aurablade',sniper:'sn_sight',high:'hw_magicpower'
+  lord:'lk_aurablade',sniper:'sn_sight',high:'hw_magicpower',sage:'sa_autospell',professor:'pf_doublecasting'
 };
 function heirs(job) {
   return Object.keys(gates).filter(id=>jobs[id].from===job);
@@ -159,7 +161,9 @@ const guildQuests={
   hunter:{title:'El señuelo de Sherin',job:17,items:{fluff:12,clover:12,wingDust:7,leaf:4}},
   sniper:{title:'Plumas para el halcón',job:20,items:{feather:15,claw:12,plume:8,tail:5,ore:5}},
   wizard:{title:'El examen de la torre',job:17,items:{root:10,spores:12,fungus:7,wingDust:4}},
-  high:{title:'Catalizadores arcanos',job:20,items:{ore:5,mucus:14,sand:8,needle:7}}
+  high:{title:'Catalizadores arcanos',job:20,items:{ore:5,mucus:14,sand:8,needle:7}},
+  sage:{title:'El herbario de Juno',job:17,items:{root:10,leaf:6,wingDust:6,mucus:8},weapon:'grimoire'},
+  professor:{title:'La tesis de los elementos',job:20,items:{sand:10,orcNail:7,hammer:6,ore:5}}
 };
 
 // Monstruos. Datos de combate en el orden de enemyStats, HP y escala en monsters.
@@ -393,6 +397,7 @@ const equipment = {
   rod:{name:'Vara de fuego', job:'mage', min:1, place:'weapon', type:'rod', weapon:1, attack:4},
   wand:{name:'Varita mágica', job:'mage', min:5, place:'weapon', type:'rod', weapon:2, attack:7, stats:{int:1}},
   staff:{name:'Báculo', job:'mage', min:9, place:'weapon', type:'rod', weapon:2, attack:10, stats:{int:2}},
+  grimoire:{name:'Grimorio de Juno',job:'sage',min:1,place:'weapon',type:'book',weapon:2,attack:9,sp:8,stats:{agi:2,int:1}},
   survivalrod:{rare:true,name:'Vara del superviviente', job:'wizard', min:15, place:'weapon', type:'rod', weapon:3, attack:14, hp:18, stats:{int:3}},
   robe:{name:'Túnica de seda', job:'mage', min:5, place:'body', hp:16, def:3, mdef:8},
   circlet:{name:'Diadema', job:'mage', min:8, place:'head', def:2, mdef:3, stats:{int:1}},
@@ -445,7 +450,7 @@ const extraDrops = {
   angeling:['circlet','angelguard','staff','bluewings','angelingcap','angeldagger'],
   king:['excalibur','katana','helm','gakkung','bluewings','angelingcap','criticalring'],
   poison_spore:['gakkung','orcbow','applearcher','devilingcap','silkrobe','witchcap'],
-  elder_wilow:['circlet','survivalrod','staff','witchcap','arcwand','fairywings'],
+  elder_wilow:['grimoire','circlet','survivalrod','staff','witchcap','arcwand','fairywings'],
   bigfoot:['helm','lance','boots','bearcap','tidal','mirror'],
   eddga:['excalibur','orcbow','survivalrod','lance','fairywings','bearcap','elvenbow','shoes']
 };

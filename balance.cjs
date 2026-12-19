@@ -14,6 +14,21 @@ function audit(){
   assert.equal(old.gear.training.plus,5);
   assert.equal(old.soul,87);
   assert.deepEqual(initRoster(loadProfile(JSON.parse(JSON.stringify(old)))),old);
+  assert.deepEqual(heirs('mage'),['wizard','sage']);
+  assert.deepEqual(lineage('professor'),['mage','sage','professor']);
+  const alt=initRoster(loadProfile({unlocked:['professor'],characters:{
+    mage:{xp:159,look:{sex:'f',hair:salonFrames.cuts.at(-1)}},archer:{look:{sex:'x',hair:999}}}}));
+  assert.deepEqual(career(alt,'high').look,career(alt,'professor').look);
+  assert.deepEqual(career(alt,'archer').look,defaultLook);
+  assert.deepEqual(career(old,'novice').look,defaultLook);
+  assert.deepEqual(career(initRoster(loadProfile(JSON.parse(JSON.stringify(alt)))),'sage'),
+    {xp:159,look:{sex:'f',hair:salonFrames.cuts.at(-1)}});
+  assert.equal(guildQuests.sage.weapon,'grimoire');
+  const grimoire=storeEquipment(alt,'grimoire');
+  assert(equipGear(alt,'sage',1,grimoire,'weapon',true));
+  assert.equal(activeGear(alt,'professor').weapon,grimoire);
+  for(const job of ['mage','wizard','high'])assert(!fitsJob(equipment.grimoire,job));
+  assert(!fitsJob(equipment.survivalrod,'professor'));
   for(const id of Object.keys(jobs)){
     if(jobs[id].from&&!p.unlocked.includes(id))assert(guildQuests[id],id);
   }
@@ -104,11 +119,32 @@ function audit(){
     assert(!craftHat(artisan,id));
     assert.equal(artisan.zeny,price.zeny);
   }
+  assert(exists('comb')&&exists('salon')&&salonFrames.cuts.length>=4);
+  const checkTile=tile=>assert(tile&&salonFrames.boxes[tile[0]]&&tile.slice(0,3).every(Number.isFinite));
+  salonFrames.stylist.forEach(checkTile);
+  for(const sex of ['m','f']){
+    for(const job of Object.keys(jobs)){
+      const atlas=spriteAtlas(job,{sex}),clips=atlas.clips[job];
+      for(const clip of ['idle','walk','cast','attack',...(['sage','professor'].includes(job)?['book']:[])])
+        for(let d=0;d<8;d++)assert(clips[clip+d]?.length,job+' '+clip+d);
+      for(const frames of Object.values(clips))frames.forEach((frame,t)=>{
+        checkTile(frame);
+        assert(frame.slice(3,6).every(Number.isFinite));
+        if(frame[6])checkTile(frame[6]);
+        for(const cut of salonFrames.cuts){
+          const heads=atlas.heads[cut][frame[3]];
+          checkTile(heads[t]||heads[0]);
+        }
+      });
+    }
+    for(const [id,e] of Object.entries(equipment))if(e.place==='head')
+      assert(sex==='f'?workshopFrames.hats[id+'_f']:workshopFrames.hats[id]||atlasFrames.headgear[id],id);
+  }
   for(const [id,models] of Object.entries(workshopFrames.cloaks)){
     assert(hatRecipes[id]&&equipment[id].place==='cloak'&&exists(id));
-    for(const job of Object.keys(jobs)){
-      const animations=models[job==='hyper'?'super':job];
-      for(const frames of Object.values(spriteAtlas(job).clips[job])){
+    for(const sex of ['m','f'])for(const job of Object.keys(jobs)){
+      const animations=models[(job==='hyper'?'super':job)+(sex==='f'?'_f':'')];
+      for(const frames of Object.values(spriteAtlas(job,{sex}).clips[job])){
         frames.forEach((frame,i)=>{
           const sequence=animations[frame[3]];
           const pose=workshopFrames.poses[sequence?.[i]??sequence?.[0]];
@@ -158,7 +194,8 @@ function audit(){
     }
   }
   for(const [id,actions] of Object.entries(workshopFrames.hats)){
-    assert(hatRecipes[id]&&equipment[id]&&exists(id));
+    const model=id.replace(/_f$/,'');
+    assert(equipment[model]?.place==='head'&&exists(model)&&(id.endsWith('_f')||hatRecipes[id]));
     for(let d=0;d<8;d++)assert(actions[d]?.[0],id+' '+d);
     for(const frame of actions.flat())if(frame)assert(workshopFrames.boxes[frame[0]]);
   }
@@ -195,7 +232,9 @@ function audit(){
 }
 vm.runInContext('('+audit.toString()+')()',env);
 if(!fs.statSync(path.join(__dirname,'BGM','08.mp3')).size)throw Error('Falta Theme of Prontera');
-const png=fs.readFileSync(path.join(__dirname,'assets','workshop.png'));
-for(const [x,y,w,h] of vm.runInContext('workshopFrames.boxes',env)){
-  if(x<0||y<0||w<=0||h<=0||x+w>png.readUInt32BE(16)||y+h>png.readUInt32BE(20))throw Error('Caja fuera del atlas');
+for(const name of ['salon','workshop']){
+  const png=fs.readFileSync(path.join(__dirname,'assets',name+'.png'));
+  for(const [x,y,w,h] of vm.runInContext(name+'Frames.boxes',env)){
+    if(x<0||y<0||w<=0||h<=0||x+w>png.readUInt32BE(16)||y+h>png.readUInt32BE(20))throw Error('Caja fuera de '+name);
+  }
 }

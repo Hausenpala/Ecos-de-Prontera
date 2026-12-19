@@ -78,7 +78,8 @@ function initRoster(p) {
   p.characters ||= {};
   for(const family of baseJobs){
     const xp=p.characters[family]?.xp;
-    p.characters[family]={xp:Number.isSafeInteger(xp)?clamp(xp,0,characterXP(100)):0};
+    p.characters[family]={xp:Number.isSafeInteger(xp)?clamp(xp,0,characterXP(100)):0,
+      look:normalizeLook(p.characters[family]?.look)};
   }
   const peaks=p.jobPeak;
   p.jobPeak={};
@@ -194,12 +195,13 @@ function showPromotion() {
   if (zone!=='field' || hero.offers || !choices.length) return;
   showDialog('promotion',`
     ${heading(jobs[hero.job].name+' · Job '+hero.jobLevel,'Cambio de oficio')}
-    ${choices.map(step=>`<div class="evolvePair"><canvas data-model="${hero.job}" width="106" height="120"></canvas>→<canvas data-model="${step.to}" width="106" height="120"></canvas></div>
+    ${choices.length>1?'<p>Elige una rama para esta aventura. En la próxima podrás probar otra.</p>':''}
+    <div class="promotions">${choices.map(step=>`<section><div class="evolvePair"><canvas data-model="${hero.job}" width="106" height="120"></canvas>→<canvas data-model="${step.to}" width="106" height="120"></canvas></div>
       <div class="results">${jobs[step.to].style}<br>${step.text}</div>
-      <div class="actions"><button class="primary" data-action="promote" data-to="${step.to}">Ser ${jobs[step.to].name}</button></div>`).join('')}
+      <div class="actions"><button class="primary" data-action="promote" data-to="${step.to}">Ser ${jobs[step.to].name}</button></div></section>`).join('')}</div>
     <p>Conservas Base, atributos y habilidades. Job vuelve a 1. Aprendes la habilidad gratuita del nuevo oficio.</p>
     <div class="promotionHint">${hero.jobLevel===limits.job?'Job 20 · Ya recibiste todos los puntos de este oficio.':'Si asciendes ahora, renuncias a '+jobChoices.filter(n=>n>hero.jobLevel).length+' puntos de este oficio. Job 20 otorga dos. Puedes retomar el ascenso desde K.'}</div>
-    <div class="actions">${action('later','Más adelante')}</div>`);
+    <div class="actions">${action('later','Más adelante')}</div>`,choices.length>1);
   $('dialog').querySelectorAll('canvas').forEach(el=>sprite(el.getContext('2d'),el.dataset.model,'idle7',0,53,108,1.09));
 }
 function promote(destination) {
@@ -228,24 +230,24 @@ function roster() {
   if (zone!=='town') return;
   const list=['sword',...baseJobs.filter(id=>id!=='sword')].map(id=>{
     const job=jobs[id],owned=profile.unlocked.includes(id);
-    const paths=[];
-    for(const to of descendants(id)) {
-      const step={...gates[to],to};
-      const open=profile.unlocked.includes(step.to);
-      paths.push(`<div class="seal ${open?'available':''}">
-        <canvas data-model="${step.to}" width="50" height="74"></canvas>
-        <span><b>${jobs[step.to].name}</b><small>${open?'Job '+step.job:questState(profile,to).ready?'Entregar en J':'Misión del gremio'}</small></span></div>`);
-    }
+    const seal=to=>{
+      const open=profile.unlocked.includes(to);
+      return `<div class="seal ${open?'available':''}">
+        <canvas data-model="${to}" width="50" height="74"></canvas>
+        <span><b>${jobs[to].name}</b><small>${open?'Job '+gates[to].job:questState(profile,to).ready?'Entregar en J':'Misión del gremio'}</small></span></div>`;
+    };
+    const paths=heirs(id).map(branch=>
+      `<div class="careerPath">${[branch,...descendants(branch)].map(seal).join('')}</div>`);
     return `<div class="career"><button data-character="${id}" aria-pressed="${id===profile.selected}" ${owned?'':'disabled'}>
       <canvas data-model="${id}" width="54" height="82"></canvas>
       <span><b>${job.name}</b><small>${id==='novice'?'Difícil · ':''}${owned?'CL '+characterLevel(profile,id):questState(profile,id).ready?'Reclamar en J':'Misión en J'}</small></span>
-    </button><div class="careerPath">${paths.join('')}</div></div>`;
+    </button><div class="branches">${paths.join('')}</div></div>`;
   }).join('');
   showDialog('roster',`
     ${heading('Prontera · '+profile.unlocked.length+' / '+Object.keys(jobs).length,'Personajes')}
     <p class="record">${careerText(profile,profile.selected)} · Elige tu clase inicial. El nivel de personaje (CL) se conserva entre aventuras.</p>
     <div class="careers">${list}</div>
-    <p class="record">Consulta tus misiones en el Gremio (J). Con el sello de una profesión puedes ascender desde Job 15 durante la aventura.</p>
+    <p class="record">Cambia tu aspecto en el Estilista (L). Consulta tus misiones en el Gremio (J). Con el sello de una profesión puedes ascender desde Job 15 durante la aventura.</p>
     <div class="actions">${action('close','Volver a Prontera',true)}</div>`,true);
   for(const el of $('dialog').querySelectorAll('[data-model]')) {
     sprite(el.getContext('2d'),el.dataset.model,'idle7',0,el.width/2,el.height-8,el.height/105);

@@ -415,6 +415,26 @@ const {
   active('hw_ganbantein','Ganbantein',1,()=> 'Disipa una zona cercana de veneno, niebla o aceite. Los ataques principales de los jefes se mantienen.',12,15,0,
     ()=>{const mark=dispellable();run.marks=run.marks.filter(m=>m!==mark);ring(hero.x,hero.y,116,'#c2e7ff')},
     {ready:dispellable});
+  // Sage premia acercarse entre casteos. Professor repite únicamente rayos lanzados con SP.
+  const bolts={mg_firebolt:'fire',mg_coldbolt:'frost',mg_lightningbolt:'lightning'};
+  passive('sa_autospell','Auto Spell',5,r=>'Cada ataque básico tiene un '+(20+10*r)+' % de lanzar '+Math.ceil(r/2)+' impactos de un Bolt aprendido y activo, al 90 % de MATK.');
+  passive('sa_freecast','Free Cast',3,r=>'Te mueves al '+Math.round(78+22*r/3)+' % de velocidad mientras lanzas hechizos.');
+  passive('sa_magicrod','Magic Rod',3,r=>'Recuperas '+(2*r)+' SP al atacar con vara o grimorio.');
+  active('sa_spellbreaker','Spell Breaker',3,r=>'Interrumpe el lanzamiento de un enemigo común o élite. Inflige '+(110+45*r)+' % de MATK.',4,4,0,
+    (m,r)=>{m.cast=null;cc(m,.6,true);ring(m.x,m.y,52,'#ddacff');hit(m,matk()*(1.1+.45*r),85,true)},
+    {range:235,need:{sa_magicrod:1}});
+  active('sa_volcano','Volcano',4,r=>'Terreno de fuego. '+(2+r)+' pulsos de 80 % de MATK.',18,7,.48,
+    (m,r)=>field(m,102,'#ff9958',2+r,.58,f=>pulse(f,f.r,f.magic*.8,true,'fire',20)),{need:{mg_firebolt:2},range:198});
+  active('sa_deluge','Deluge',4,r=>'Agua que ralentiza. '+(2+r)+' pulsos de 55 % de MATK.',15,7,.38,
+    (m,r)=>field(m,114,'#67d9ff',2+r,.7,f=>pulse(f,f.r,f.magic*.55,true,f.color,0,1.2)),{need:{mg_coldbolt:1},range:206});
+  active('sa_violentgale','Violent Gale',4,r=>'Viento a tus pies. '+(2+r)+' pulsos de 60 % de MATK con empuje.',16,7,.28,
+    (_,r)=>field(hero,123,'#96ffcd',2+r,.45,f=>pulse(f,f.r,f.magic*.6,true,f.color,295)),{need:{mg_lightningbolt:1},range:122});
+  passive('pf_doublecasting','Double Casting',5,r=>'Fire, Cold y Lightning Bolt tienen un '+(10+10*r)+' % de repetirse sin gastar más SP.');
+  passive('pf_memorize','Memorize',3,r=>'Reduce un '+(8*r)+' % el tiempo de lanzamiento.',{sa_freecast:1});
+  active('pf_fogwall','Wall of Fog',3,r=>'Crea niebla durante 4 s. Dentro recibes un '+(10+8*r)+' % menos de daño y los enemigos se ralentizan.',18,12,.35,
+    ()=>field(hero,108,'#cae0ff',9,.5,f=>{f.fog=true;pulse(f,f.r,0,true,f.color,0,.74)}),{range:136});
+  active('pf_spiderweb','Spider Web',3,r=>'Inmoviliza a los enemigos cercanos al objetivo durante '+(.6+.4*r).toFixed(1)+' s. Dura menos contra élites y jefes.',12,6,.2,
+    (m,r)=>pulse(m,87,0,true,'#fff4d4',0,.6+.4*r,true),{range:195});
   function manualSkill(id=hero.autoSkills.find(k=>book[k].manual)){
     if(zone!=='field'||dialog||!id||!book[id]?.manual||!rank(id)||berserk())return;
     if(hero.skillReady[id]>run.time)return notify('Disponible en '+Math.ceil(hero.skillReady[id]-run.time)+' s');
@@ -438,6 +458,8 @@ const {
     archer:['ac_double','ac_owl','ac_shower','ac_vulture','ac_concentration','ac_chargearrow','ac_makingarrow','ht_phantasmic'],
     hunter:['ht_falcon','ht_blitzbeat','ht_steelcrow','ht_landmine','ht_claymoretrap','ht_anklesnare','ht_freezingtrap'],
     mage:['mg_firebolt','mg_coldbolt','mg_lightningbolt','mg_thunderstorm','mg_fireball','mg_napalmbeat','mg_srecovery','mg_energycoat'],
+    sage:['sa_autospell','sa_freecast','sa_magicrod','sa_spellbreaker','sa_volcano','sa_deluge','sa_violentgale'],
+    professor:['pf_doublecasting','pf_memorize','pf_fogwall','pf_spiderweb'],
     wizard:['wz_jupitel','wz_vermilion','wz_stormgust','wz_meteorstorm','wz_quagmire','mg_firewall','mg_safetywall']
   };
   for (const id of ['ac_double','mg_firebolt','mg_coldbolt','mg_lightningbolt','wz_jupitel','mg_thunderstorm','wz_vermilion','wz_stormgust','ht_blitzbeat','kn_bowlingbash','doubleBash','kn_pierce','wz_meteorstorm','buster'])book[id].perHitSound=true;
@@ -531,6 +553,7 @@ const {
       pulse(hero,108,atk()*(1.5+.5*rank('kn_autocounter')),false,'#ffda83',370);
     } else if(activeBuff('sm_endure')) delete hero.buffs.sm_endure;
     else if(!rank('tf_miss') || Math.random()>=rank('tf_miss')*.04) {
+      if(rank('pf_fogwall')&&hero.fields.some(f=>f.fog&&dist(hero,f)<=f.r))damage*=.90-.08*rank('pf_fogwall');
       if(activeBuff('mg_energycoat')) damage*=.85-.05*rank('mg_energycoat');
       if(activeBuff('sm_provoke')) damage*=1.1;
       return Math.max(1,Math.round(damage));
@@ -540,6 +563,14 @@ const {
     return 0;
   }
   function skillOnBasic(target) {
+    if(rank('sa_magicrod')&&['rod','book'].includes(hero.stats.weaponType))
+      hero.sp=Math.min(hero.maxSp,hero.sp+2*rank('sa_magicrod'));
+    const auto=rank('sa_autospell');
+    if(auto&&target.hp>0&&Math.random()<.2+.1*auto){
+      const enabled=Object.keys(bolts).filter(id=>rank(id)&&!hero.disabledSkills[id]);
+      const id=enabled[Math.floor(Math.random()*enabled.length)];
+      if(id)withElement(skillElements[id],()=>barrage([target],Math.ceil(auto/2),matk()*.9,bolts[id]));
+    }
     if(rank('ricochet') && ++hero.basicCount%2===0){
       const other=around(target,155).filter(m=>m!==target).sort((a,b)=>dist(a,target)-dist(b,target))[0];
       if(other)shoot(other,atk()*(.7+.22*rank('ricochet')),.10);
@@ -575,7 +606,7 @@ const {
   }
   function castTime(skill,r) {
     const base=typeof skill.cast==='function'?skill.cast(r):skill.cast;
-    return base*hero.stats.cast;
+    return base*hero.stats.cast*(1-.08*rank('pf_memorize'));
   }
   function weaponNeeded(skill) {
     const type=hero.stats.weaponType;
@@ -594,6 +625,7 @@ const {
       const priority=group.find(m=>m.king)||group.find(m=>m.elite);
       if(priority)return priority;
     }
+    if(skill.id==='sa_spellbreaker')return enemies.find(m=>!m.king&&m.cast&&inside(m,hero,skill.range));
     const spell=skill.id.startsWith('mg_')||skill.id.startsWith('wz_');
     let nearest=skill.range||(spell?204:hero.stats.range), target=null;
     for(const mob of enemies) {
@@ -615,7 +647,16 @@ const {
       && !['mg_safetywall','mg_energycoat','wz_quagmire','hw_ganbantein','hw_magicpower'].includes(skill.id);
     hero.spellFactor=amplified?hero.amplify:1;
     if(amplified)hero.amplify=0;
-    withElement(skillElements[skill.id]||hero.stats.weaponElement,()=>skill.use(target,r));
+    withElement(skillElements[skill.id]||hero.stats.weaponElement,()=>{
+      skill.use(target,r);
+      const echo=rank('pf_doublecasting');
+      if(echo&&bolts[skill.id]&&Math.random()<.1+.1*echo)later(.175*(r+1),()=>{
+        const next=target.hp>0?target:targetFor(skill);
+        if(!next||hero.disabledSkills[skill.id])return;
+        floatText('Double Casting',hero.x,hero.y-91,'#ffe6a6',15);
+        skill.use(next,r);
+      });
+    });
     hero.spellFactor=1;
     if(!skill.perHitSound)skillVisual(skill.id,target);
     floatText(skill.name,hero.x,hero.y-91,'#cff7ff',15);
@@ -840,6 +881,7 @@ const {
         ${progress}
         <p class="pointLine">Sin límite de habilidades. Cada dos niveles de Job recibes un punto. Job 20 da dos. Cada elección suma de 1 a 3 rangos sin superar el máximo.</p>
         <p>${hero.job==='novice'?'Hasta el primer ascenso solo puedes mejorar Basic Skill y First Aid.':'Hasta cuatro opciones o cinco con LUK '+luckyDraft+'.'} Desactiva las automáticas para ahorrar SP.</p>
+        ${options.length>1?'<p class="pointLine">Elige una rama por aventura. '+options.map(({to})=>[to,...descendants(to)].map(id=>jobs[id].name).join(' → ')).join(' · ')+'</p>':''}
         ${section('Concedidas por cartas',extra)}
         ${sections[hero.job].map(job=>section((job===family?'Básicas · ':'Avanzadas · ')+jobs[job].name,paths[job])).join('')}
       </div>`,true);
@@ -905,7 +947,7 @@ const {
     return true;
   }
   function skillHUD() {
-    const weapon={sword:'blade',twoHandSword:'katana',bow:'bow',spear:'lance',rod:'rod',dagger:'dagger',katar:'katar'};
+    const weapon={sword:'blade',twoHandSword:'katana',bow:'bow',spear:'lance',rod:'rod',book:'grimoire',dagger:'dagger',katar:'katar'};
     const basic=weapon[hero.stats.weaponType]||'nv_basic';
     return `<div class="skill" title="Ataque básico">${icon(basic)}<i class="recharge"></i></div>`+
       [...hero.autoSkills].sort((a,b)=>Number(!!book[b].manual)-Number(!!book[a].manual)).map(id=>{

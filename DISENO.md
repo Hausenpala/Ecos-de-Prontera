@@ -16,6 +16,7 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 |---|---|
 | J en Prontera | Misiones del gremio y sellos de ascenso. |
 | P en Prontera | Elegir personaje y consultar sus evoluciones. |
+| L en Prontera | Cambiar sexo y peinado en el Estilista. El servicio es gratuito. |
 | E en Prontera | Kafra ofrece Introducción, Gacha y Mejoras permanentes. |
 | C | Redistribuir los 48 puntos iniciales de cada clase en la ciudad. En el campo, asignar los que ganas con Base. |
 | K | Consultar el árbol, requisitos y coste de SP. Retomar un cambio de oficio aplazado. |
@@ -28,6 +29,10 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 | F o icono con F | Usar Play Dead o Berserk si lo aprendiste. La acción interrumpe el lanzamiento actual. |
 | Esc | Pausa o volver. Desde el árbol, vuelve a la misma oferta si hay una elección pendiente. |
 | O, B, N y M | Opciones de juego y sonido, pausa musical, siguiente pista y silencio general. |
+
+### Estilista
+
+En la plaza, pulsa **L** o visita al Estilista al oeste de la fuente. Elige Hombre o Mujer y uno de ocho peinados. Gira el modelo, activa **Ver equipo** y prueba cómo se verá al evolucionar. Puedes ver profesiones que todavía no tienes. Guardar aspecto afecta solo a la familia seleccionada en P y sus evoluciones. Cancelar o Esc descarta los cambios. El aspecto es cosmético y se puede cambiar tantas veces como quieras.
 
 ### Opciones y música local
 
@@ -76,7 +81,7 @@ La tasa de almas parte en 5,5 %, las cartas en 0,01 % y el equipo en 0,11 % para
 
 ### Colección y equipo
 
-En **Mochila → Catálogo de equipo** se pueden comparar 76 modelos y filtrar por ranura, rareza, gacha o piezas que faltan. Cuenta los modelos de la mochila y del almacén, incluidos los equipados. Descubrir una especie en el bestiario revela sus fuentes de equipo. Al vender la última copia deja de figurar como poseída.
+En **Mochila → Catálogo de equipo** se pueden comparar 77 modelos y filtrar por ranura, rareza, gacha o piezas que faltan. Cuenta los modelos de la mochila y del almacén, incluidos los equipados. Descubrir una especie en el bestiario revela sus fuentes de equipo. Al vender la última copia deja de figurar como poseída.
 
 La sombrerería (T) ofrece 17 gorros, cuatro pares de alas y una mochila de Poring. Puedes previsualizarlos con tu personaje y ver qué materiales faltan. Los accesorios de espalda ocupan la ranura de capa. La mochila de Poring amplía en 12 unidades el radio de recogida inicial. Las alas dan combinaciones de estadísticas para distintas especialidades.
 
@@ -112,6 +117,9 @@ Con el sello y Job 15 puedes aceptar el cambio, aplazarlo o quedarte hasta Job 2
 | Warrior | Bash | Knight · Bowling Bash o Pierce con lanza | Lord Knight · Aura Blade |
 | Archer | Double Strafe | Hunter · Falconry Mastery | Sniper · True Sight |
 | Mage | Fire Bolt | Wizard · Jupitel Thunder | High Wizard · Amplify Magic Power |
+| Mage | Fire Bolt | Sage · Auto Spell | Professor · Double Casting |
+
+**Dos caminos para Mage.** Puedes obtener ambos sellos en el Gremio. En cada aventura eliges una rama. Wizard se especializa en áreas de daño. Sage se mueve mientras lanza conjuros, recupera SP con ataques básicos y controla terrenos. El herbario de Juno exige haber alcanzado Job 17 con Mage y entrega un Grimorio de Juno para Sage y Professor. También puedes encontrar el libro en Elder Willow. La tesis de los elementos exige Job 20 con Sage. Revisa los materiales y sus ubicaciones en J.
 
 ### Puntos y selección de habilidades
 
@@ -133,11 +141,13 @@ Cada nivel par de Job da un punto. Job 20 es el máximo y entrega dos puntos. El
 | Warrior | Bash, Sword Mastery, Magnum Break, Provoke, Endure, Fatal Blow, Two-Handed Sword Mastery, Increase HP Recovery | Bowling Bash, Pierce, Brandish Spear, Auto Counter, Two-Hand Quicken, Spear Mastery, Spear Boomerang |
 | Archer | Double Strafe, Owl's Eye, Arrow Shower, Vulture's Eye, Improve Concentration, Charge Arrow, Arrow Crafting, Phantasmic Arrow | Falconry Mastery, Blitz Beat, Steel Crow, Land Mine, Claymore Trap, Ankle Snare, Freezing Trap |
 | Mage | Fire Bolt, Cold Bolt, Lightning Bolt, Thunderstorm, Fire Ball, Napalm Beat, Increase SP Recovery, Energy Coat | Jupitel Thunder, Lord of Vermilion, Storm Gust, Meteor Storm, Quagmire, Fire Wall, Safety Wall |
+| Mage → Sage | Las mismas técnicas de Mage | Auto Spell, Free Cast, Magic Rod, Spell Breaker, Volcano, Deluge y Violent Gale. Cada terreno requiere su Bolt de fuego, agua o viento. |
 
 ### Habilidades de la tercera etapa
 
 - **Lord Knight** gana Aura Blade para sus ataques básicos. Concentration cambia defensa por precisión y ataque. Spiral Pierce requiere Pierce 2 y reparte el daño en cinco golpes. Head Crush causa sangrado y Joint Beat ralentiza. Berserk se usa con F o su icono, dura seis segundos y cuesta 20 % del SP máximo. Aumenta la velocidad de ataque y el ATQ. Durante el efecto se pierde un 2 % de HP máximo por segundo, se bloquean las curaciones y solo se pueden iniciar ataques básicos.
 - **Sniper** recibe True Sight. Falcon Assault requiere Blitz Beat 2 y prioriza jefes y élites. Sharp Shooting atraviesa hasta ocho enemigos y Wind Walk aumenta velocidad y esquiva. Las trampas aprendidas siguen funcionando, con un máximo de cuatro colocadas.
+- **Professor** recibe Double Casting. Puede repetir Fire, Cold o Lightning Bolt sin coste adicional de SP. Memorize acelera los lanzamientos, Wall of Fog protege dentro de la niebla y Spider Web inmoviliza al grupo.
 - **High Wizard** recibe Amplify Magic Power. La carga se consume en el siguiente hechizo ofensivo y se aplica a todo el lanzamiento. Napalm Vulcan requiere Napalm Beat 2. Gravitation Field requiere Quagmire 1. Ganbantein disipa una zona cercana de aceite, veneno o niebla.
 
 **Ruta de relámpago.** Lightning Bolt 2 permite aprender Thunderstorm. Wizard recibe Jupitel Thunder al evolucionar. Con Jupitel Thunder 2 y Thunderstorm 1 se habilita Lord of Vermilion. Conservas todas las técnicas y puedes cambiar su automatización desde K. Las cartas también abren alternativas.

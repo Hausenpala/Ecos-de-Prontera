@@ -156,8 +156,8 @@ aside { top:calc(var(--inset) + 58px) }
    Las filas dejan libres el minimapa, el reloj y el botón de Warp. */
 .town #shortcuts{top:calc(var(--inset) + 96px)}
 .field #shortcuts{top:auto;bottom:calc(var(--inset) + 70px)}
-@media(min-width:1080px) and (max-width:1399px){
-  .town #shortcuts{width:424px}
+@media(min-width:1080px) and (max-width:1479px){
+  .town #shortcuts{width:420px}
 }
 @media(max-width:1079px){
   .town #shortcuts button{width:36px;min-height:32px;justify-content:center;gap:0;font-size:0}
@@ -171,8 +171,8 @@ aside { top:calc(var(--inset) + 58px) }
 @media(min-width:731px) and (max-width:800px){
   #location{transform:translateX(-50%) scale(.58)}
   #clock{transform:translateX(-50%) scale(.8);transform-origin:top}
-  .town #shortcuts{gap:3px}
-  .town #shortcuts button{width:29px}
+  .town #shortcuts{gap:2px}
+  .town #shortcuts button{width:26px}
   .town #shortcuts img{width:19px;height:19px}
 }
 @media(max-width:850px){
@@ -238,3 +238,35 @@ aside { top:calc(var(--inset) + 58px) }
   .kafraServices>img{display:none}
   .gachaOdds td,.gachaOdds th{padding:5px;font-size:13px}
 }
+
+/* Estilista. Los cortes se comparan de frente aunque gire el modelo. */
+.salon{display:grid;grid-template-columns:40% 1fr;gap:20px;margin:16px auto}
+.mirror{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:space-between;min-width:0;padding:10px;border-radius:13px;border:1px solid #849eba;
+  background:radial-gradient(ellipse 36% 7% at 50% 76%,#fff6c5 5%,#ffefc7 82%,#ddb067 85%,#fffee3 90%,transparent 95%),radial-gradient(ellipse at 50% 62%,#ebfaff,#b0d4e8 60%,#769cc6)}
+.mirror select,.salon button,.turn{background:#f8fbff;border:1px solid #9bb4cf;border-radius:7px;font:600 14px "Segoe UI",sans-serif;color:#254469}
+.mirror select{padding:6px;width:100%;min-width:0}
+.salon canvas{display:block;width:100%;max-width:100%;height:auto;image-rendering:pixelated}
+.mirror canvas{width:244px}
+.turn,.turn label,.sexOptions{display:flex;align-items:center;justify-content:center;gap:7px}
+.turn{padding:3px 5px;border-radius:22px;font-size:13px}
+.turn input{accent-color:#356aae;margin:0}
+.turn button{width:30px;height:30px;line-height:1;font-size:21px;border-radius:50%;padding:0}
+.hairOptions{align-self:center;min-width:0;text-align:left}
+.sexOptions,.cuts{display:grid;gap:9px;grid-template-columns:repeat(2,1fr);margin:8px 0 20px}
+.sexOptions button{padding:8px}
+.cuts{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:0}
+.cuts button{padding:3px 2px 6px;font-size:12px;line-height:1;background:linear-gradient(white,#dceafd)}
+.cuts canvas{max-width:70px;margin:auto}
+#dialog .cuts button[aria-pressed=true]{background:linear-gradient(#fffdf3,#ffe5a3);border-color:#ae7728;box-shadow:0 0 0 2px #e8be70;color:#734613}
+@media(max-width:625px){
+  .salon{grid-template-columns:1fr;gap:10px;max-width:360px;margin:8px auto}
+  .mirror{grid-template-columns:1fr auto;align-items:center;gap:4px;background:linear-gradient(#a1c5ea,#eff9ff);padding:6px}
+  .mirror canvas{grid-area:1/1/3/2;width:145px;min-width:0}
+  .mirror select{max-width:145px;align-self:end;font-size:12px}
+  .turn{align-self:start;gap:2px;font-size:12px}
+  .turn button{width:26px;height:26px}
+  .sexOptions,.cuts{margin:4px 0 8px;gap:6px}
+  .cuts canvas{max-width:49px}
+  .sexOptions button{padding:5px}
+}
+@media(max-width:380px){.town #shortcuts{gap:3px}.town #shortcuts button{width:32px}}

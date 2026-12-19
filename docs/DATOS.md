@@ -78,19 +78,39 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
   },
   "characters": {
     "novice": {
-      "xp": 0
+      "xp": 0,
+      "look": {
+        "sex": "m",
+        "hair": 1
+      }
     },
     "thief": {
-      "xp": 0
+      "xp": 0,
+      "look": {
+        "sex": "m",
+        "hair": 1
+      }
     },
     "sword": {
-      "xp": 0
+      "xp": 0,
+      "look": {
+        "sex": "m",
+        "hair": 1
+      }
     },
     "archer": {
-      "xp": 0
+      "xp": 0,
+      "look": {
+        "sex": "m",
+        "hair": 1
+      }
     },
     "mage": {
-      "xp": 0
+      "xp": 0,
+      "look": {
+        "sex": "m",
+        "hair": 1
+      }
     }
   },
   "jobPeak": {},
@@ -137,7 +157,7 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | cards | ID de especie → cantidad de cartas **libres**. Las insertadas se encuentran en gear[uid].card. |
 | loadouts | ID de profesión → diccionario de posición → UID. Las etapas superiores superponen reservas a su línea base. |
 | starters, transfers | UID de camisa inicial por familia y anotaciones de migración de piezas duplicadas {uid,from,to}. |
-| characters | Familia base → {xp} acumulada. El nivel se deriva mediante characterLevel. |
+| characters | Familia base → {xp, look}. look contiene sex y hair. El nivel se deriva mediante characterLevel. |
 | unlocked, selected | Lista de IDs habilitados con ancestros y familia base elegida. Desbloquear una evolución permite ascender durante la aventura. |
 | initialStats | Familia → {str,agi,vit,int,dex,luck}. Al faltar, startingStats decide los valores. |
 | talents | Renovar, Excluir y Saltar de 0 a 2. Ocho atributos de soulStats de 0 a 5. |
@@ -145,6 +165,12 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | questVersion | Revisión 2 de objetivos de clase. Es independiente de version del inventario. |
 | baseProgress | ID de clase base con misión → contador entero entre 0 y baseQuests[id].goal. La propiedad unlocked determina si ya se reclamó. |
 | records | Máximo de bajas por clave ruta-modo, por ejemplo campo-normal. prototype conserva el récord histórico. |
+
+### Aspecto por familia
+
+`initRoster` normaliza cada `characters[family].look` con [normalizeLook](../stylist.js). sex admite m o f. hair guarda el ID original del SPR dentro de salonFrames.cuts, independiente del orden del menú. Si faltan datos o llegan valores inválidos se conserva la EXP válida y se usa m y el primer corte en los campos afectados. La clave de almacenamiento sigue en v2.
+
+El Estilista usa una copia. Solo Guardar aspecto escribe sobre career(profile,family).look, llama a saveInventory y actualiza el retrato. La prueba de profesiones usa una vista temporal y no concede el sello ni cambia los conjuntos de equipo.
 
 ## Carga y migración
 

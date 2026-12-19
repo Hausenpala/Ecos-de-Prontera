@@ -9,7 +9,12 @@
 .career button { width:29%; border:1px solid #a2b9d1; background:linear-gradient(#fff,#ecf5ff) }
 .career button:disabled { color:#627087; background:#e5eaf1 }
 .career button:disabled canvas,.seal:not(.available) canvas { filter:grayscale(1); opacity:.68 }
-.careerPath { flex:1; gap:6px }
+.branches { flex:1; min-width:0; display:grid; gap:5px }
+.careerPath { gap:6px }
+.careerPath+.careerPath { border-top:1px solid #b7cbe1; padding-top:5px }
+.promotions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:12px }
+.promotions section { display:flex; flex-direction:column }
+.promotions .results { flex:1; align-items:center }
 .careerPath:before { content:'→'; font-size:19px; color:#47678b }
 .career canvas { width:42px; image-rendering:pixelated }
 .career small { display:block; color:#496888; font-size:12px; margin-top:4px; line-height:1.35 }

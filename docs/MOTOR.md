@@ -8,9 +8,9 @@ Una pestaña aloja toda la aplicación. El HTML contiene el HUD y dos canvas pri
 
 ```text
 index.html
-  frames.js → advanced.js → assets/terrain.js → catalog.js → elements.js → terrain.js → adventure.js → equipment.js
+  frames.js → advanced.js → workshop.js → salon.js → regional.js → assets/terrain.js → catalog.js → elements.js → terrain.js → adventure.js → equipment.js
   → skills.js → enemies.js → menus.js → inventory.js → progression.js
-  → town.js → world.js → playlist.js → music.js → effects.js → drops.js → game.js
+  → stylist.js → town.js → world.js → playlist.js → music.js → effects.js → drops.js → game.js
                                                                      ↓
                   entradas del DOM ← inicio y perfil → init → start('town')
                                                               ↓
@@ -62,7 +62,7 @@ Orden de `update(dt)` en [game.js](../game.js), relevante para depurar eventos s
 | Control | Efecto y contexto |
 | --- | --- |
 | WASD, flechas, arrastre | Movimiento. El joystick supera un umbral de 9 píxeles, cuantiza el ángulo y toma prioridad. Se libera al perder la captura. |
-| T, R | Sombrerería en Prontera y viaje manual en campo cuando el Warp está listo. |
+| T, L, R | Sombrerería y Estilista en Prontera y viaje manual en campo cuando el Warp está listo. |
 | Enter, E, H, P, J | En ciudad abren aventura, servicios de Kafra, herrero, personajes y gremio. Enter respeta el foco en botones. |
 | C, K, I o Alt+E | Atributos, habilidades, mochila. K permite consultar el árbol durante una elección y volver a la oferta pendiente. |
 | F | Habilidad manual disponible. Las pociones y mieles se aplican al recogerlas. |
@@ -83,6 +83,7 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 | skills con ofertas | chooseSkill reutiliza el borrador. |
 | guide, gacha, upgrades | Vuelven al menú de Kafra (E). Personajes (P) reúne la selección de clase y su línea de evolución. |
 | catalog | Vuelve a la pestaña y selección de la mochila. En campo se mantiene la pausa del panel. |
+| stylist | El Estilista (L) mantiene un borrador en el cierre de stylistMenu. La vista previa elige profesión, orientación y equipo. Esc o Cancelar descartan el borrador. Se mantienen las teclas nativas del selector. |
 | hats | Separa cabeza y capa. Al consultar el bestiario conserva workshopTab para el regreso. |
 | draw | En ciudad vuelve a gacha. En campo cierra el premio y reanuda la aventura. |
 | V, album | El bestiario pausa el combate y vuelve al origen al cerrar. habitats cruza regiones, tramos, cacerías, cofres e invocaciones. |
@@ -98,8 +99,9 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 - Campo limita X a 183…2985 e Y a 173…2258. pushFrom aplica radio 45 por obstáculo de currentSector().trees. Los enemigos tienen límites y separación propios. El motor no interpreta GAT ni calcula rutas alrededor de los árboles.
 - resize limita devicePixelRatio a 2 y calcula zoom por zona. follow suaviza el seguimiento y restringe la vista al tamaño del fondo. En ciudad ancha centra townFocus. En campo el centro vertical va 35 unidades por encima del héroe.
 - draw transforma el contexto a escala física y aplica sacudida opcional. Suaviza el fondo y desactiva el suavizado para sprites. drawField pinta cofres, botín, amenazas, campos de habilidad, actores por Y, efectos y textos. El joystick se pinta en pantalla. miniMap usa prontera-map en ciudad y [drawRadar](../world.js) centrado en el héroe en campo. HUD y paneles usan DOM. El eje horizontal de #shortcuts es el centro del viewport en style.css. sprint.css ubica la barra bajo el título en ciudad y encima de #skills en combate. Revisar los cortes de ancho y altura al añadir accesos.
-- `sprite(context,name,clip,tick,x,y,scale,mirror,preview)` usa spriteAtlas(name), que consulta regionalFrames, advancedFrames y atlasFrames en ese orden. En reposo drawEnemy busca idle por orientación y, si falta, la secuencia común idle. Resuelve `clips[name][clip][floor(tick) % longitud]` a `[index,dx,dy,action,anchorX,anchorY]`. La caja `[sx,sy,w,h,extra]` corresponde a regional.png si extra=3, advanced.png si extra=2, field.png si es otro valor verdadero y sprites.png en el resto. action permite buscar un sombrero activo en `atlasFrames.headgear[id][action][frame]`. Su tupla es `[left,width,height,ox,oy,flip]`. Los 15 gorros del taller exportados desde SPR usan workshopFrames.hats y workshop.png con desplazamientos relativos al ancla del cuerpo. Mantener PNG, cajas y anclas de la misma exportación.
-- Para las capas visibles, sprite obtiene el equipo activo una vez. workshopFrames.cloaks[modelo][profesión][acción] referencia índices de poses. Cada pose tiene recorte, dx y dy. Si falta el fotograma usa el primero de esa acción. drawCloak dibuja delante del cuerpo cuando el personaje da la espalda, en las orientaciones 3 a 5, y detrás en las restantes. El gorro va al final. Las alas de hada usan escala 0,77. El parámetro opcional preview sustituye solo head o cloak en el maniquí sin cambiar el inventario. Los NPC pasan false para evitar heredar el equipo del jugador.
+- `sprite(context,name,clip,tick,x,y,scale,mirror,preview)` usa spriteAtlas. Para personajes selecciona avatarAtlases por sexo y para el Estilista usa su secuencia idle. Para otros actores consulta regionalFrames, advancedFrames y atlasFrames en ese orden. En reposo drawEnemy busca idle por orientación y, si falta, la secuencia común idle. Resuelve `clips[name][clip][floor(tick) % longitud]` a `[index,dx,dy,action,anchorX,anchorY]`. La caja `[sx,sy,w,h,extra]` corresponde a regional.png si extra=3, advanced.png si extra=2, field.png si es otro valor verdadero y sprites.png en el resto. action permite buscar un sombrero activo en `atlasFrames.headgear[id][action][frame]`. Su tupla es `[left,width,height,ox,oy,flip]`. Los gorros del taller exportados desde SPR usan workshopFrames.hats y workshop.png con desplazamientos relativos al ancla del cuerpo. Mantener PNG, cajas y anclas de la misma exportación.
+- [stylist.js](../stylist.js) crea la vista de salonFrames para cada sexo y asigna a hyper la secuencia de super. Para personajes, el fotograma tiene seis valores de cuerpo y una séptima entrada opcional de arma. drawSalonTile interpreta cada capa como [índice,dx,dy] en salon.png. Cuerpo y arma usan el origen del actor. El corte procede de heads[hair][action] y suma el ancla corporal. El arma se dibuja detrás en direcciones 3 a 5 y delante en las demás. El retrato del HUD centra esa ancla en lugar de usar una altura fija.
+- Para las capas visibles, sprite obtiene el equipo activo una vez. workshopFrames.cloaks[modelo][profesión][acción] referencia índices de poses. Cada pose tiene recorte, dx y dy. Si falta el fotograma usa el primero de esa acción. drawCloak dibuja delante del cuerpo cuando el personaje da la espalda, en las orientaciones 3 a 5, y detrás en las restantes. El gorro va al final. Las alas de hada usan escala 0,77. Las claves femeninas de gorro y cuerpo de capa llevan el sufijo _f. El parámetro opcional preview admite head, cloak, look y hideGear sin cambiar el perfil. Los NPC pasan false para evitar heredar el aspecto o equipo del jugador.
 
 ## Música y efectos sonoros
 

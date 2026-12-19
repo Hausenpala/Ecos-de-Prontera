@@ -140,7 +140,7 @@ function checks() {
     assert.equal(run.chests.length,4);
     if(base==='thief')for(const j of ['thief','assassin','cross'])for(let d=0;d<8;d++){
       for(const action of ['idle','walk','attack','cast',...(j==='thief'?[]:['katar'])]){
-        assert(advancedFrames.clips[j][action+d].length);
+        assert(spriteAtlas(j).clips[j][action+d].length);
       }
     }
     const agile=statsFor({...hero,powers:{...hero.powers,agi:30}},p);
@@ -189,7 +189,7 @@ function checks() {
     p.unlocked=owned;
     progress();
     assert.equal(dialog,'promotion');
-    promote();
+    promote(gate.to);
     assert.equal(hero.job,gate.to);
     assert.equal(hero.jobLevel,1);
     assert.equal(hero.jobXp,0);
@@ -212,7 +212,7 @@ function checks() {
       assert.equal(hero.jobLevel,1);
       assert.equal(hero.skills[signatures[final]],1);
       if(base!=='novice')for(let d=0;d<8;d++)for(const clip of ['attack','idle','walk','cast']){
-        assert(advancedFrames.clips[final][clip+d].length);
+        assert(spriteAtlas(final).clips[final][clip+d].length);
       }
     }
     hero.jobXp=jobXP(20,lineage(hero.job).length-1);

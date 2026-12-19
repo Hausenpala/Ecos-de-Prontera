@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const dir=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(dir,f),'utf8');
-const proposal=read('../propuestas/ECOS_DE_PRONTERA_FINAL.md');
+const proposal=read('propuestas/ECOS_DE_PRONTERA_FINAL.md');
 const defined=new Set(Array.from(read('skills.js').matchAll(/(?:active|passive)\('(\w+)'/g),m=>m[1]));
 const aliases={tf_poison:'tf_invenom',wz_meteor:'wz_meteorstorm'};
 const symbols=new Map();

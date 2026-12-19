@@ -39,7 +39,7 @@ function statsFor(hero, profile) {
   const {str,agi,vit,int,dex,luck} = stats;
   const {weaponType,weaponLevel,attack} = gear;
   const mastery=(hero.jobLevel||1)-1+(hero.pastJob||0);
-  const bow = weaponType==='bow', rod = weaponType==='rod';
+  const bow = weaponType==='bow', rod = weaponType==='rod'||weaponType==='book';
   // Suaviza el término cuadrático al especializarse, sin reducir HIT, SP ni velocidad.
   const offense=n=>n<=40?n:40+.68*(n-40);
   const intellect=offense(int);
@@ -47,7 +47,7 @@ function statsFor(hero, profile) {
   const base = main+Math.floor(main/10)**2+Math.floor(secondary/5)+Math.floor(luck/5);
   // DEX estabiliza el daño de arma. El refinado queda fuera de esa tirada.
   const weaponMin = Math.min(attack,gear.refineAttack+Math.floor(dex*(.8+.2*weaponLevel)));
-  // Las varas convierten el ATK del arma en un multiplicador de MATK.
+  // Las varas y los grimorios convierten el ATK del arma en un multiplicador de MATK.
   const focus = (rod ? 1+attack/65 : 1)*(bonus.magic ?? 1);
   const magicLow = (intellect+Math.floor(intellect/7)**2)*focus;
   const magic = (intellect+Math.floor(intellect/5)**2)*focus;

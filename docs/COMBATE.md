@@ -43,14 +43,14 @@ En las fórmulas siguientes, piso redondea hacia abajo. Los nombres coinciden co
 | Base física | principal + piso(principal/10)² + piso(secundario/5) + piso(LUK/5) |
 | Arma mínima | min(ATK del equipo, ATK del refinado + piso(DEX × (0,8 + 0,2 × nivel de arma))) |
 | powerLow y power | (base física + arma mínima o ATK completo) × bonus.power × (1 + gear.damage/100) |
-| magicLow y magic | Con I = f(INT), usar (I + piso(I/7)²) o (I + piso(I/5)²). Multiplicar por bonus.magic y, con vara, por 1 + ATK/65. |
+| magicLow y magic | Con I = f(INT), usar (I + piso(I/7)²) o (I + piso(I/5)²). Multiplicar por bonus.magic y, con vara o grimorio, por 1 + ATK/65. |
 | Aprendizaje a | Solo novice usa max(0,(15−BL)/14). Resta 12a a la base de HP y 24a al rango de arco, añade 0,23a al retraso y reduce recuperación. |
 | Intervalo de ataque | max(0,2 s, (job.delay + 0,23a) × arma × (1 − (4 AGI + DEX)/1000) × bonus.interval). Lanza 1,13, espada de dos manos 1,09, daga 0,87, katar 0,95, resto 1. ASPD mostrado = piso(200 − 50 × intervalo). |
 | Crecimiento g | min(24, (BL−1) × 0,30). HIT = 1 + piso(g) + DEX + bonos. FLEE usa AGI, equipo y bonos. |
 | HP | piso(((job.hp − 12a + g × factor) × (1 + VIT/100) + gear.hp) × bonus.hp × modificador de Eddga). Familia sword usa 5, demás 3,8. Eddga multiplica por 0,8. |
-| SP | gear.sp + piso((job.sp + g × factor) × (1 + INT/100) × bonus.sp). Vara usa 2,4, demás 1,55. |
-| Regeneración de SP/s | 3,4 con vara, 2,65 para familia archer sin vara y 2,15 para el resto. Sumar piso(INT/6) × 0,42, SP máximo / 100 y bonus.regen. |
-| Alcance | Puño 40, daga 47, una mano 55, dos manos 70 y lanza 82. Dominio a dos manos añade 3 por rango a la espada. Arco y vara usan job.range, bonus.range y el aprendizaje aplicable. |
+| SP | gear.sp + piso((job.sp + g × factor) × (1 + INT/100) × bonus.sp). Vara o grimorio usan 2,4, demás 1,55. |
+| Regeneración de SP/s | 3,4 con vara o grimorio, 2,65 para familia archer sin vara y 2,15 para el resto. Sumar piso(INT/6) × 0,42, SP máximo / 100 y bonus.regen. |
+| Alcance | Puño 40, daga 47, una mano 55, dos manos 70 y lanza 82. Dominio a dos manos añade 3 por rango a la espada. Arco, vara y grimorio usan job.range, bonus.range y el aprendizaje aplicable. |
 | Crítico | min(0,75, (1 + gear.crit + piso(LUK × 0,3))/100 + bonus.crit). Con LUK efectiva ≥ 15 se habilita una quinta alternativa. |
 | Velocidad y cast | Velocidad de marcha 123 × bonus.speed. Multiplicador de cast max(0,2, 1 − DEX/150). |
 
@@ -58,7 +58,7 @@ Cada nivel ganado de Job aporta +0,4 % al daño y cada tres niveles +1 HIT. past
 
 ### Resolución física y mágica
 
-autoAttack descuenta cooldown y retira la animación al llegar a min(0,284 s, intervalo). updateSkills tiene prioridad. Si no ocupa el paso y se cumplen los tiempos, nearestMonster usa distancia al borde, da preferencia al jefe en alcance salvo amenaza a 36 unidades o menos. swing orienta la animación. Arco y vara impactan de inmediato sobre un objetivo. El básico melee anuncia durante 115 ms el sector del golpe, con semiángulo de 1,03 rad para daga y 1,34 para el resto. La dirección se fija al iniciar y el centro sigue al héroe. El contacto se comprueba al impactar. Después se llama a skillOnBasic y se fija el próximo intervalo.
+autoAttack descuenta cooldown y retira la animación al llegar a min(0,284 s, intervalo). updateSkills tiene prioridad. Si no ocupa el paso y se cumplen los tiempos, nearestMonster usa distancia al borde, da preferencia al jefe en alcance salvo amenaza a 36 unidades o menos. swing orienta la animación. Arco, vara y grimorio impactan de inmediato sobre un objetivo. El básico melee anuncia durante 115 ms el sector del golpe, con semiángulo de 1,03 rad para daga y 1,34 para el resto. La dirección se fija al iniciar y el centro sigue al héroe. El contacto se comprueba al impactar. Después se llama a skillOnBasic y se fija el próximo intervalo.
 
 `damageMob(mob,base,force,magic,skill,allowCrit,element)` recibe daño ya multiplicado por el coeficiente de la habilidad. El valor por defecto de skill es verdadero.
 
@@ -92,6 +92,14 @@ Job llega a 20 por etapa. Cada nivel par da un punto y Job 20 da dos, para un to
 5. Renovar parte con dos cargas, Excluir y Saltar con una cada uno, más [talentos](DATOS.md#desbloqueos-permanentes). replaceDraft evita las tarjetas anteriores si puede, gasta solo si consigue novedad y excluye únicamente técnicas sin rango. Saltar consume una elección y recupera 25 % de HP y SP con bloqueo de curación durante Berserk.
 
 [promotionOptions](../progression.js) comprueba los sucesores directos de jobs.from, desbloqueo del perfil y JL mínimo de gates, actualmente 15. Se puede aplazar en delayPromotion y retomar desde K. promote valida el destino y el diálogo, conserva Base, atributos y habilidades, cancela ataque y cast, reinicia JL a 1 y Job XP a cero, registra stepAt, concede firma, aplica 1,6 s de invencibilidad, recalcula y repone SP. Al ascender se reinicia Job sin puntos adicionales. El historial jobPeak por oficio habilita misiones en Prontera.
+
+### Bifurcación de Mage
+
+Mage muestra Wizard y Sage en K. Una vez elegido destino, sections excluye la rama hermana. Con dos sellos disponibles se requiere un destino explícito en promote. Sage hereda el equipo de Mage y prepara el grimorio en su conjunto. Professor hereda Mage y Sage. La vara del superviviente sigue reservada a Wizard y High Wizard.
+
+- Free Cast reduce progresivamente la penalización de movimiento del 22 % hasta eliminarla en rango 3. Magic Rod devuelve 2 SP por rango al ejecutar un básico con vara o libro. Auto Spell usa básicos para disparar entre uno y tres impactos de un Bolt conocido y habilitado. Usa su propiedad y no vuelve a activar el básico.
+- Spell Breaker busca un enemigo vivo en lanzamiento que no sea jefe. Anula mob.cast antes de que se libere la marca. Volcano, Deluge y Violent Gale aplican de tres a seis pulsos de fuego, agua o viento. Los dos primeros se fijan en el objetivo y el viento en la posición de lanzamiento.
+- Double Casting se evalúa en release solo para los tres Bolt de Mage que consumen SP. Si se activa, later programa una repetición después de la ráfaga y conserva el elemento. Llama a use directamente para evitar recursión, costes o recargas adicionales. Si el primer objetivo murió busca otro en alcance. Memorize resta 8 % del tiempo por rango. Wall of Fog reduce el daño recibido dentro de su radio y Spider Web usa cc con las resistencias habituales.
 
 ## Rotación, estados y repeticiones
 

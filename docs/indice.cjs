@@ -36,7 +36,10 @@ write('# Índice técnico de Ecos de Prontera','',
 title('Profesiones');
 write('Valores antes de equipo y atributos. El orden de las habilidades sigue paths. Knight con lanza recibe kn_pierce en lugar de la firma predeterminada.','');
 table(['ID','Nombre','Anterior','HP / SP','Rango / intervalo','Firma','Arma inicial de familia'],entries(jobs).map(([id,j])=>{
-  assert(paths[id] && book[signatures[id]],id);
+  assert(paths[id]?.includes(signatures[id])&&book[signatures[id]],id);
+  const familySkills=get('lineage('+JSON.stringify(id)+')').flatMap(job=>paths[job]);
+  for(const skill of paths[id])for(const [need,n] of entries(book[skill].need))
+    assert(familySkills.includes(need)&&n<=book[need].max,id+' '+skill+' requiere '+need);
   return [id,j.name,j.from,j.hp+' / '+j.sp,j.range+' / '+j.delay,signatures[id],starterWeapons[j.family]];
 }));
 title('Habilidades');
@@ -110,9 +113,11 @@ table(['ID e icono','Nombre','Precio de venta','Propiedades'],entries(supplies).
 table(['Recogida inmediata','Nombre','Efecto'],entries(pickups).map(([id,{name,...rest}])=>[icon(id),name,compact(rest)]));
 title('Animaciones');
 write('Grupos de clips por atlas. Los intervalos de fotogramas indican el mínimo y máximo entre orientaciones, el multiplicador indica cuántas variantes existen.','');
-const {atlasFrames,advancedFrames,regionalFrames}=get('({atlasFrames,advancedFrames,regionalFrames})');
-for(const [f,atlas] of [['frames.js',atlasFrames],['advanced.js',advancedFrames],['regional.js',regionalFrames]]){
-  write('### [assets/'+f+'](../assets/'+f+') · '+atlas.boxes.length+' cajas','');
+const {atlasFrames,advancedFrames,regionalFrames,salonFrames,avatarAtlases}=get('({atlasFrames,advancedFrames,regionalFrames,salonFrames,avatarAtlases})');
+write('Para los personajes jugables prevalece salon.js. Los cuerpos m y f usan los cortes SPR '+salonFrames.cuts.join(', ')+'. Expanded Super Novice comparte el cuerpo de Super Novice.','');
+for(const [f,atlas,label] of [['salon.js',avatarAtlases.m,'Hombre'],['salon.js',avatarAtlases.f,'Mujer'],
+  ['frames.js',atlasFrames],['advanced.js',advancedFrames],['regional.js',regionalFrames]]){
+  write('### '+(label?label+' · ':'')+'[assets/'+f+'](../assets/'+f+') · '+atlas.boxes.length+' cajas','');
   table(['ID','Clips y fotogramas'],entries(atlas.clips).map(([id,clips])=>{
     const groups=new Map();
     for(const [key,seq] of entries(clips)){
@@ -128,7 +133,7 @@ for(const [f,atlas] of [['frames.js',atlasFrames],['advanced.js',advancedFrames]
   }));
 }
 write('Sombreros con anclas · '+keys(atlasFrames.headgear).join(', ')+'.');
-write('Taller · '+keys(workshopFrames.hats).join(', ')+'.','',
+write('Taller (sufijo _f para mujer) · '+keys(workshopFrames.hats).join(', ')+'.','',
   'Espalda · '+keys(workshopFrames.cloaks).join(', ')+'. Expanded Super Novice comparte las poses de Super Novice.');
 title('DOM');
 write('ID literales en index.html. Las coincidencias de cadenas en JS son pistas, pueden incluir homónimos. Seguir data-* para los paneles dinámicos.','');

@@ -86,31 +86,54 @@ function paint(layers){
   boxes.push([u,v,w,h,regionsOnly?3:2]);u+=w+2;rowHeight=Math.max(rowHeight,h);
   return [boxes.length-1,left,top];
 }
+const bodies={"novice":"초보자","super":"슈퍼노비스","sword":"검사","knight":"기사","lord":"로드나이트","archer":"궁수","hunter":"헌터","sniper":"스나이퍼","mage":"마법사","wizard":"위저드","high":"하이위저드","thief":"도둑","assassin":"어세신","cross":"어쌔신크로스","sage":"세이지","professor":"프로페서"};
+const sexes={m:'남',f:'여'};
+if(process.argv.includes('--salon')){
+  const queue=[];
+  const enqueue=layers=>{
+    const height=Math.max(...layers.map(l=>l.y+l.frame.h))-Math.min(...layers.map(l=>l.y));
+    const index=queue.length;
+    queue.push({layers,height,index});
+    return [index];
+  };
+  const data=require('./salon.cjs')({read,paint:enqueue,files,root,bodies,sexes,icon});
+  const ordered=[];
+  for(const {index,layers} of queue.sort((a,b)=>b.height-a.height)){
+    ordered[index]=boxes[paint(layers)[0]].slice(0,4);
+  }
+  png('salon',width,v+rowHeight+1,buf);
+  fs.writeFileSync(path.join(out,'salon.js'),'const salonFrames='+JSON.stringify({boxes:ordered,...data})+';\n');
+  console.log('Salón',boxes.length,'recortes',width,v+rowHeight+1);
+  process.exit(0);
+}
 if(process.argv.includes('--taller')){
   const crafts={"poringhat":"포링모자","froghat":"개구리모자","raccoon":"너구리모자","pecoband":"페코페코머리띠","orchelm":"오크족헬름"};
   Object.assign(crafts,{"catcap":"늘어진고양이","lunacap":"루나틱모자","bearcap":"곰돌이모자","witchcap":"마녀의모자","thiefscarf":"도적두건","wolfcap":"데저트울프모자","angelingcap":"엔젤링모자","devilingcap":"데빌링모자","jester":"광대모자","beret":"깃털베레모"});
   const backs={"poringpack":"포링가방","fallenwings":"타락천사의날개","bluewings":"C_BlueAngeling_Wing","urielwings":"우리엘의날개","fairywings":"요정의파란날개"};
-  const bodies={"novice":"초보자","super":"슈퍼노비스","sword":"검사","knight":"기사","lord":"로드나이트","archer":"궁수","hunter":"헌터","sniper":"스나이퍼","mage":"마법사","wizard":"위저드","high":"하이위저드","thief":"도둑","assassin":"어세신","cross":"어쌔신크로스"};
   const equipmentIcons={"saber":"세이버","claymore":"크레이모어","composite":"컴포지트보우","elvenbow":"엘븐보우","arcwand":"아크완드","skullstaff":"해골지팡이","assassindagger":"어새신대거","angeldagger":"천사날개단검","fullplate":"플레이트","buckler":"버클러","mirror":"미러쉴드","hood":"후드","sandals":"샌들","shoes":"슈즈","tidal":"타이달슈즈","brooch":"브로치","earring":"이어링","glove":"글러브","rosary":"로자리","criticalring":"크리티컬링","goldring":"금반지","zenybag":"금화","silkrobe":"실크로브","leather":"가죽재킷"};
   const materials={"largejelly":"라지젤로피","shell":"단단한껍질","antenna":"날카로운더듬이","wingDust":"나비날개분","webfoot":"끈적이는물갈퀴","hide":"동물가죽","leaf":"너구리나뭇잎","fang":"망자의이빨","fungus":"버섯","needle":"고슴도치가시","tail":"전갈의꼬리","plume":"페코날개깃털","sand":"마른모래","wormhide":"지렁이가죽","orcFang":"오크의송곳니","orcMark":"오크전사의증표","hammer":"강철망치","orcNail":"오크의손톱"};
   for(const [id,source] of Object.entries({...crafts,...materials,...backs,...equipmentIcons}))icon(id,source.toLowerCase());
   const sourceDir=path.join(root,'sprite','Dorams');
-  const folder=path.join(sourceDir,fs.readdirSync(sourceDir).find(f=>kr.decode(Buffer.from(f,'latin1'))==='남'));
-  const sources=new Map(fs.readdirSync(folder).filter(f=>/\.spr$/i.test(f))
-    .map(f=>[kr.decode(Buffer.from(path.parse(f).name,'latin1')).replace(/^남_/,''),path.join(folder,f)]));
   const hats={};
-  for(const [id,source] of Object.entries(crafts)){
-    files.set(id,sources.get(source));
-    const data=read(id),seen=new Map();
-    hats[id]=data.map(seq=>seq.map(part=>{
-      if(!part.layers.length)return null;
-      const layers=part.layers.map(l=>({...l,x:l.x-part.x-Math.floor(l.frame.w/2),y:l.y-part.y-Math.floor(l.frame.h/2)}));
-      const key=JSON.stringify(layers.map(l=>[l.frame.frameId,l.x,l.y,l.flip]));
-      if(!seen.has(key))seen.set(key,paint(layers));
-      return seen.get(key);
-    }));
-    for(let dir=0;dir<8;dir++)if(!hats[id][dir]?.[0])throw Error(id+' sin orientación '+dir);
-    console.log(id,data.length,seen.size,hats[id][0][0]);
+  for(const [sex,suffix] of Object.entries(sexes)){
+    const folder=path.join(sourceDir,fs.readdirSync(sourceDir).find(f=>kr.decode(Buffer.from(f,'latin1'))===suffix));
+    const sources=new Map(fs.readdirSync(folder).filter(f=>/\.spr$/i.test(f))
+      .map(f=>[kr.decode(Buffer.from(path.parse(f).name,'latin1')).slice(2),path.join(folder,f)]));
+    const extra=sex==='f'?{bunny:'토끼머리띠',helm:'헬름',sporehat:'스포아모자',applearcher:'명사수의사과',circlet:'서클릿'}:{};
+    for(const [model,source] of Object.entries({...crafts,...extra})){
+      const id=sex==='f'?model+'_f':model;
+      files.set(id,sources.get(source));
+      const data=read(id),seen=new Map();
+      hats[id]=data.map(seq=>seq.map(part=>{
+        if(!part.layers.length)return null;
+        const layers=part.layers.map(l=>({...l,x:l.x-part.x-Math.floor(l.frame.w/2),y:l.y-part.y-Math.floor(l.frame.h/2)}));
+        const key=JSON.stringify(layers.map(l=>[l.frame.frameId,l.x,l.y,l.flip]));
+        if(!seen.has(key))seen.set(key,paint(layers));
+        return seen.get(key);
+      }));
+      for(let dir=0;dir<8;dir++)if(!hats[id][dir]?.[0])throw Error(id+' sin orientación '+dir);
+      console.log(id,data.length,seen.size,hats[id][0][0]);
+    }
   }
   // El ACT de cada accesorio usa las coordenadas del cuerpo de su profesión.
   // Conservamos las anclas por fotograma y compartimos los recortes idénticos.
@@ -119,24 +142,27 @@ if(process.argv.includes('--taller')){
   const cloaks={},poses=[],poseIndex=new Map(),tiles=new Map();
   const actions=[0,1,10,11,12].flatMap(group=>Array.from({length:8},(_,d)=>group*8+d));
   for(const [id,source] of Object.entries(backs)){
-    const sources=folders(folders(backDirs.get(source)).get('남'));
     const byJob=cloaks[id]={};
-    for(const [job,body] of Object.entries(bodies)){
-      files.set(id,sources.get(body+'_남.spr'));
-      const data=read(id),clips=byJob[job]={};
-      for(const a of actions){
-        if(!data[a]?.length)throw Error(id+' sin acción '+a+' para '+job);
-        clips[a]=data[a].map(part=>{
-          if(!part.layers.length)return null;
-          const layers=part.layers.map(l=>({...l,x:l.x-part.x-Math.floor(l.frame.w/2),y:l.y-part.y-Math.floor(l.frame.h/2)}));
-          const dx=Math.min(...layers.map(l=>l.x)),dy=Math.min(...layers.map(l=>l.y));
-          const key=JSON.stringify(layers.map(l=>[zlib.crc32(l.frame.data),l.frame.w,l.frame.h,l.flip,l.x-dx,l.y-dy]));
-          if(!tiles.has(key))tiles.set(key,paint(layers)[0]);
-          const pose=[tiles.get(key),dx,dy];
-          if(!poseIndex.has(pose.join()))poseIndex.set(pose.join(),poses.push(pose)-1);
-          return poseIndex.get(pose.join());
-        });
-        if(clips[a][0]==null)throw Error(id+' sin pose '+a+' para '+job);
+    for(const [sex,suffix] of Object.entries(sexes)){
+      const sources=folders(folders(backDirs.get(source)).get(suffix));
+      for(const [model,body] of Object.entries(bodies)){
+        const job=sex==='f'?model+'_f':model;
+        files.set(id,sources.get(body+'_'+suffix+'.spr'));
+        const data=read(id),clips=byJob[job]={};
+        for(const a of actions){
+          if(!data[a]?.length)throw Error(id+' sin acción '+a+' para '+job);
+          clips[a]=data[a].map(part=>{
+            if(!part.layers.length)return null;
+            const layers=part.layers.map(l=>({...l,x:l.x-part.x-Math.floor(l.frame.w/2),y:l.y-part.y-Math.floor(l.frame.h/2)}));
+            const dx=Math.min(...layers.map(l=>l.x)),dy=Math.min(...layers.map(l=>l.y));
+            const key=JSON.stringify(layers.map(l=>[zlib.crc32(l.frame.data),l.frame.w,l.frame.h,l.flip,l.x-dx,l.y-dy]));
+            if(!tiles.has(key))tiles.set(key,paint(layers)[0]);
+            const pose=[tiles.get(key),dx,dy];
+            if(!poseIndex.has(pose.join()))poseIndex.set(pose.join(),poses.push(pose)-1);
+            return poseIndex.get(pose.join());
+          });
+          if(clips[a][0]==null)throw Error(id+' sin pose '+a+' para '+job);
+        }
       }
     }
     console.log(id,Object.keys(byJob).length,'profesiones');

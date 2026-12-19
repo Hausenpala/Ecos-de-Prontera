@@ -228,6 +228,7 @@ $('statsButton').onclick = () => showStats();
 $('skillsButton').onclick = () => showSkills();
 $('forgeButton').onclick = smithMenu;
 $('hatButton').onclick = hatMenu;
+$('stylistButton').onclick = stylistMenu;
 $('guildButton').onclick = () => guildMenu();
 $('departureBag').onclick = $('bagButton').onclick = () => openBag();
 $('dialog').addEventListener('click', onMenuClick);
@@ -241,6 +242,7 @@ window.addEventListener('keydown', event => {
   if(dialog==='music' && event.target.tagName==='INPUT' && (event.target.type==='search'||code.startsWith('Arrow')||code==='Space'))return;
   if((!dialog||dialog==='pause') && !event.repeat && code==='KeyO')return radio.open();
   if(!event.repeat && code==='KeyN')return radio.step(1);
+  if(dialog==='stylist'&&code!=='Escape')return;
   if (code.startsWith('Arrow') || code === 'Space') event.preventDefault();
   if (event.repeat) {
     if (!dialog && /^(Arrow|Key[WASD])/.test(code)) keys.add(code);
@@ -310,7 +312,8 @@ function moveHero(dt) {
     dy = Math.cos(angle);
   }
   const length = Math.hypot(dx,dy);
-  const speed = zone === 'town' ? 155 : hero.stats.speed * (hero.cast ? .78 : 1) * (hero.slow>0 ? .72 : 1);
+  const castingSpeed=hero.cast ? .78+.22*(hero.skills.sa_freecast||0)/3 : 1;
+  const speed = zone === 'town' ? 155 : hero.stats.speed * castingSpeed * (hero.slow>0 ? .72 : 1);
   const weight = 1 - Math.exp(-dt * (length ? 21 : 29));
   if (length) hero.face = direction(dx,dy);
   hero.vx += (speed * dx / (length || 1) - hero.vx) * weight;
@@ -447,7 +450,7 @@ function arrow(mob,offset) {
 }
 function meleeArc(target){
   const type=hero.stats.weaponType;
-  if(type==='bow'||type==='rod')return null;
+  if(type==='bow'||type==='rod'||type==='book')return null;
   return {angle:Math.atan2(target.y-hero.y,target.x-hero.x),
     half:type==='dagger'?1.03:1.34,radius:hero.stats.range};
 }
@@ -469,7 +472,7 @@ function basicStrike(target,arc=meleeArc(target)) {
     arrow(target,0);
     damageMob(target,power,75,false,false);
     play('attack_bow',.11);
-  } else if (weaponType==='rod') {
+  } else if (weaponType==='rod'||weaponType==='book') {
     effects.push({type:'impact',x:target.x,y:target.y-25,radius:22,life:.2,max:.2});
     damageMob(target,power,62,false,false);
   } else {
@@ -558,7 +561,11 @@ function update(dt) {
   progress();
 }
 
-function spriteAtlas(name){return regionalFrames.clips[name]?regionalFrames:advancedFrames.clips[name]?advancedFrames:atlasFrames}
+function spriteAtlas(name,look){
+  if(jobs[name])return avatarAtlases[(look||appearanceOf(name)).sex];
+  if(name==='stylist')return avatarAtlases.m;
+  return regionalFrames.clips[name]?regionalFrames:advancedFrames.clips[name]?advancedFrames:atlasFrames;
+}
 function drawCloak(context,pose,x,y,scale,id){
   const [index,dx,dy]=pose,[sx,sy,w,h]=workshopFrames.boxes[index];
   const size=id==='fairywings' ? .77 : 1;
@@ -566,28 +573,38 @@ function drawCloak(context,pose,x,y,scale,id){
     Math.round((y+dy+h*(1-size)/2)*scale),Math.round(w*scale*size),Math.round(h*scale*size));
 }
 function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false, preview = null) {
-  const atlas=spriteAtlas(name),sheet=atlas.clips[name];
+  const look=jobs[name] ? (preview===false?defaultLook:preview?.look||appearanceOf(name)) : null;
+  const atlas=spriteAtlas(name,look),sheet=atlas.clips[name];
   const frames = sheet[clip];
   const frame = Math.floor(tick)%frames.length;
-  const [index,dx,dy,action,anchorX,anchorY] = frames[frame];
+  const [index,dx,dy,action,anchorX,anchorY,weapon] = frames[frame];
   const [sx,sy,w,h,extra] = atlas.boxes[index];
   context.imageSmoothingEnabled = false;
   context.save();
   context.translate(Math.round(x),Math.round(y));
   if (mirror) context.scale(-1,1);
-  const gear=action!==undefined&&jobs[name]&&preview!==false ? activeGear(profile,name) : null;
+  const suffix=atlas===avatarAtlases.f?'_f':'';
+  const gear=action!==undefined&&jobs[name]&&preview!==false&&!preview?.hideGear ? activeGear(profile,name) : null;
   const cloak=gear&&(preview?.cloak||profile.gear[gear.cloak]?.id);
-  const track=cloak&&workshopFrames.cloaks[cloak]?.[name==='hyper'?'super':name]?.[action];
+  const track=cloak&&workshopFrames.cloaks[cloak]?.[(name==='hyper'?'super':name)+suffix]?.[action];
   const pose=track&&workshopFrames.poses[track[frame]??track[0]];
-  const backFacing=pose&&action%8>=3&&action%8<=5;
+  const backFacing=action%8>=3&&action%8<=5;
   if(pose&&!backFacing)drawCloak(context,pose,anchorX,anchorY,scale,cloak);
-  context.drawImage(extra===3?images.regional:extra===2?images.advanced:extra?images.field:images.sprites,sx,sy,w,h,Math.round(dx*scale),Math.round(dy*scale),
+  if(atlas.heads){
+    if(weapon&&backFacing)drawSalonTile(context,weapon,0,0,scale);
+    drawSalonTile(context,frames[frame],0,0,scale);
+    if(action!==undefined){
+      const head=atlas.heads[look.hair][action];
+      drawSalonTile(context,head[frame]||head[0],anchorX,anchorY,scale);
+    }
+    if(weapon&&!backFacing)drawSalonTile(context,weapon,0,0,scale);
+  }else context.drawImage(extra===3?images.regional:extra===2?images.advanced:extra?images.field:images.sprites,sx,sy,w,h,Math.round(dx*scale),Math.round(dy*scale),
     Math.round(w*scale),Math.round(h*scale));
   if(pose&&backFacing)drawCloak(context,pose,anchorX,anchorY,scale,cloak);
   if (gear) {
     const head=preview?.head||profile.gear[gear.head]?.id;
     const hat=atlasFrames.headgear[head]?.[action]?.[frame];
-    const custom=workshopFrames.hats[head];
+    const custom=head&&workshopFrames.hats[head+suffix];
     if(custom){
       const [i,dx,dy]=custom[action]?.[frame]||custom[action]?.[0]||custom[action%8][0];
       const [sx,sy,w,h]=workshopFrames.boxes[i];
@@ -610,7 +627,10 @@ function updateCharacter() {
   $('job').title=careerText(profile,hero.job);
   const face = $('face').getContext('2d');
   face.clearRect(0,0,70,70);
-  sprite(face,hero.job,'idle7',0,35,159,2);
+  // Alinear el rostro con el ancla de su cuerpo, incluidas las profesiones más altas.
+  const [,,,,ax,ay]=spriteAtlas(hero.job).clips[hero.job].idle7[0];
+  const zoom=1.65;
+  sprite(face,hero.job,'idle7',0,35-ax*zoom,35-(ay-11)*zoom,zoom);
   $('skills').innerHTML = skillHUD();
   $('statPoints').hidden = hero.points<2;
   setText('statPoints',hero.points);
@@ -957,7 +977,7 @@ function animate(now) {
   requestAnimationFrame(animate);
 }
 async function init() {
-  const files = ['terrain.png','regional.png','advanced.png','sprites.png','prontera.webp','campo.webp','prontera-map.png','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','field.png','icicle.png','ice.png','bolt.png'];
+  const files = ['terrain.png','regional.png','advanced.png','sprites.png','prontera.webp','campo.webp','prontera-map.png','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','salon.png','field.png','icicle.png','ice.png','bolt.png'];
   const icons=['card',...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
   files.push(...icons.map(id=>id+'.png'));
   const pending=[...new Set(files)];
