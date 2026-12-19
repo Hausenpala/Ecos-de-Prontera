@@ -40,7 +40,8 @@ table(['ID','Nombre','Anterior','HP / SP','Rango / intervalo','Firma','Arma inic
   const familySkills=get('lineage('+JSON.stringify(id)+')').flatMap(job=>paths[job]);
   for(const skill of paths[id])for(const [need,n] of entries(book[skill].need))
     assert(familySkills.includes(need)&&n<=book[need].max,id+' '+skill+' requiere '+need);
-  return [id,j.name,j.from,j.hp+' / '+j.sp,j.range+' / '+j.delay,signatures[id],starterWeapons[j.family]];
+  if(j.aura)assert(paths[id].includes(j.aura)&&book[j.aura].aura);
+  return [id,j.name,j.from,j.hp+' / '+j.sp,j.range+' / '+j.delay,[signatures[id],j.aura].filter(Boolean).join(' + '),starterWeapons[j.family]];
 }));
 title('Habilidades');
 write('El ID enlaza al registro. Costes y tiempos base del rango 1 al máximo, antes de modificadores. Arma, alcance y objetivos se resuelven aparte. Ver [Combate](COMBATE.md).','');
@@ -57,8 +58,8 @@ for(const [job,ids] of [...entries(paths),['other',other]]){
   table(['ID','Nombre','Uso','Máx.','Elemento fijo','Requiere','SP','Recarga s','Cast s','Icono'],ids.map(id=>{
     const s=book[id];
     assert(s,id);
-    const n=skills.split('\n').findIndex(l=>new RegExp("(active|passive)\\(\\s*['\"]"+id+"['\"]").test(l))+1;
-    const type=s.manual?'Manual':s.use?'Auto':'Pasiva';
+    const n=skills.split('\n').findIndex(l=>new RegExp("(active|passive|aura)\\(\\s*['\"]"+id+"['\"]").test(l))+1;
+    const type=s.aura?'Aura · SP por periodo':s.manual?'Manual':s.use?'Auto':'Pasiva';
     return [n?ref(id,'skills.js',n):id,s.name,type+(signatures[job]===id?' · firma':''),s.max,elements[skillElements[id]],compact(s.need),...[s.cost,s.delay,s.cast].map(v=>ends(v,s.max)),icon(s.icon)];
   }));
 }

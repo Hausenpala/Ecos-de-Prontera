@@ -99,6 +99,9 @@ function paint(layers){
 }
 const bodies={"novice":"초보자","super":"슈퍼노비스","sword":"검사","knight":"기사","lord":"로드나이트","archer":"궁수","hunter":"헌터","sniper":"스나이퍼","mage":"마법사","wizard":"위저드","high":"하이위저드","thief":"도둑","assassin":"어세신","cross":"어쌔신크로스","sage":"세이지","professor":"프로페서"};
 const sexes={m:'남',f:'여'};
+// Las cuatro profesiones usan los dos trajes de escenario disponibles por etapa.
+const performer={m:'바드',f:'무희'},soloist={m:'클라운',f:'집시'};
+Object.assign(bodies,{bard:performer,dancer:performer,clown:soloist,gypsy:soloist});
 if(process.argv.includes('--salon')){
   const queue=[];
   const enqueue=layers=>{
@@ -108,6 +111,7 @@ if(process.argv.includes('--salon')){
     return [index];
   };
   const data=require('./salon.cjs')({read,paint:enqueue,files,root,bodies,sexes,icon});
+  for(const sound of ['guitar.wav','attack_whip.wav'])fs.copyFileSync(path.join(root,'wav',sound),path.join(out,sound));
   const ordered=[];
   for(const {index,layers} of queue.sort((a,b)=>b.height-a.height)){
     ordered[index]=boxes[paint(layers)[0]].slice(0,4);
@@ -158,7 +162,7 @@ if(process.argv.includes('--taller')){
       const sources=folders(folders(backDirs.get(source)).get(suffix));
       for(const [model,body] of Object.entries(bodies)){
         const job=sex==='f'?model+'_f':model;
-        files.set(id,sources.get(body+'_'+suffix+'.spr'));
+        files.set(id,sources.get((body[sex]||body)+'_'+suffix+'.spr'));
         const data=read(id),clips=byJob[job]={};
         for(const a of actions){
           if(!data[a]?.length)throw Error(id+' sin acción '+a+' para '+job);

@@ -14,6 +14,8 @@
 .careerPath+.careerPath { border-top:1px solid #b7cbe1; padding-top:5px }
 .promotions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:12px }
 .promotions section { display:flex; flex-direction:column }
+.promotions .evolvePair canvas {max-width:40%;height:auto}
+#dialog:has(.promotions>section:nth-child(3)) {width:min(870px,100%)}
 .promotions .results { flex:1; align-items:center }
 .careerPath:before { content:'→'; font-size:19px; color:#47678b }
 .career canvas { width:42px; image-rendering:pixelated }

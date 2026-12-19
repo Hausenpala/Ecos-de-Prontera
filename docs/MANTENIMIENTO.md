@@ -172,4 +172,4 @@ Una copia jugable incluye index.html, todos los JS de ejecución y CSS que enlaz
 
 ## Trabajo pendiente
 
-Tras el sprint de colección se incorporaron el Estilista y la rama Sage → Professor. La siguiente candidata es la rama musical de Archer. Consultar [backlog](../BACKLOG.md) y [tabla de contenido](REFERENCIA.md). Pendientes de decisión tras las pruebas del jugador quedan la economía de las misiones, la dificultad de cada región y la siguiente familia o rama de profesiones. La selección musical queda para otra revisión.
+Se han incorporado el Estilista, Sage → Professor, el minimapa y las dos ramas musicales de Archer. El [backlog](../BACKLOG.md) propone alternar con una familia básica nueva. Antes de generar más cuerpos revisar la capacidad de [salon.png](../ASSETS.md#cuerpos-y-peinados). Quedan por evaluar las auras y la economía de las misiones, la dificultad por región y la selección musical. Consultar la [tabla de contenido](REFERENCIA.md).

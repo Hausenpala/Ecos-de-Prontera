@@ -6,13 +6,28 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
-## Sprint actual · minimapa y botín · develop
+## Sprint actual · escenarios de Archer · develop
+
+- [x] Abrir Archer → Bard → Clown y Archer → Dancer → Gypsy junto a Hunter. Los sellos, las armas de cada rama y el aspecto se guardan por separado.
+- [x] Dar desde el ascenso una actuación y un ataque. Auras con radio, coste periódico, interruptor y prioridad del rango más alto. Arrow Vulcan dispara nueve veces.
+- [x] Añadir cuatro misiones, cuatro armas, 22 habilidades distintas, ambos cuerpos, accesorios y efectos. Verificar herencia, impactos y auras con componentes aislados.
+- [ ] Jugador · comparar las tres rutas con DEX y equipo similares. Revisar gasto de SP con una y varias auras, visibilidad de señales enemigas y ajuste de armas y alas con ambos cuerpos. Publicar solo tras aprobación.
+
+## Próximos pasos de la épica · orden recomendado
+
+1. [ ] Ampliar la capacidad del atlas de personajes antes de añadir otra familia. Propuesta de siguiente clase base para variar el inicio, Acolyte → Priest → High Priest. Evaluar Merchant y su economía de Zeny después.
+2. [ ] Completar raza y tamaño de monstruos, modificadores de armas y control de activaciones en ataques múltiples. Comparar ascensos, SP y dificultad de las cuatro regiones.
+3. [ ] Probar afijos con una familia de armas, encantamientos y búsqueda de fuentes en el bestiario. Conservar cartas, origen, refinado y propiedad.
+4. [ ] Separar dificultad de duración. Probar Normal, Difícil y Experto en dos regiones con botín dirigido antes de abrir más mapas.
+5. [ ] Alternar más familias base y ramas. Quedan Merchant, Crusader y Rogue como candidatos. Perfiles y clasificación siguen en el horizonte.
+
+## Minimapa y botín · develop
 
 - [x] Ampliar el radar, quitar el fondo blanco, permitir acercar y alejar y mantener el alcance elegido por entorno. El Poring devuelve la escala a 1×.
 - [x] Marcar materiales, curación, boosts, equipo y cartas sin perder las señales de cofres, jefes y portales.
 - [ ] Jugador · probar legibilidad en oleadas grandes, distancia, mandos táctiles y HUD en las tres apariencias. Publicar en main después de la aprobación.
 
-## Próximos sprints · perfiles y clasificación
+## Futuro · perfiles y clasificación
 
 - [ ] Perfil local con alias editable y estadísticas por profesión, ruta y modo. Conservar el progreso existente y distinguir victorias, bajas y tiempo hasta vencer al jefe.
 - [ ] Identidad opcional para publicar récords. Separar el alias visible de la identidad de la cuenta. Definir consentimiento, recuperación y borrado.
@@ -41,7 +56,7 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 - [x] Dibujar los 17 oficios con ambos cuerpos, 20 gorros y cinco accesorios de espalda. Adaptar el retrato y conservar perfiles antiguos.
 - [x] Permitir elegir entre Wizard y Sage al evolucionar desde Mage en Job 15 con los sellos. Añadir dos misiones, el grimorio de Juno y 11 técnicas de Sage y Professor.
 - [ ] Jugador · revisar el ajuste de alas y gorros en marcha y al atacar, y comparar consumo de SP y control de grupos de las dos ramas de Mage.
-- [ ] Próxima ampliación propuesta · explorar las ramas musicales de Archer, con instrumentos y técnicas propias de Bard y Dancer. Mantener independientes el aspecto y los desbloqueos.
+- [x] Ramas musicales de Archer con instrumentos y técnicas propias de Bard y Dancer. El aspecto es independiente de los desbloqueos.
 
 ## Colección, gacha y progresión de oficios
 
@@ -100,7 +115,7 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 - [x] Bases por vale, 60 almas o caja. Ocho misiones del gremio con materiales y récord de Job. Tienda y forja sin bloqueo de CL.
 - [x] Cuatro mapas por región, portales automáticos o por contacto, intervalos en Clásico y Rush. [Ver atlas](recursos/tramos.html).
 - [ ] El jugador se encarga de las pruebas de partida y balance. Revisar la carga en su instalación tras limitar la concurrencia y añadir reintentos.
-- [ ] Próxima ampliación de familias y ramas tras evaluar este ciclo.
+- [x] Ampliación posterior con Thief y las ramas de Mage y Archer.
 
 ## Sprint 5 · Profesiones, música y opciones
 
@@ -132,8 +147,8 @@ Con equipo inicial, 5 de 6 Novice en movimiento alcanzaron tres minutos y ningun
 
 ### Prioridad para la siguiente prueba humana
 
-- [ ] Probar dos builds de Novice con el mismo equipo y sello. Comparar la ruta de veneno con la de piedras, las elecciones descartadas y el tiempo del último jefe.
-- [ ] Revisar si compensa desviarse por el botín y cuánto pesa el límite de la mochila. Evaluar el precio en almas tras varias expediciones. Dejar los afijos para después de esta prueba.
+- [ ] Probar dos builds de Thief con el mismo equipo y sello. Comparar veneno y piedras, las elecciones descartadas y el tiempo del último jefe.
+- [ ] Revisar si compensa desviarse por el botín. Evaluar el precio en almas tras varias expediciones antes de introducir afijos.
 
 ## Sprint 4 · Entregado
 
@@ -147,7 +162,7 @@ Con equipo inicial, 5 de 6 Novice en movimiento alcanzaron tres minutos y ningun
 
 1. Separar las regiones y comprobar la navegación de los campos de continuación, incluidos los obstáculos y portales.
 2. Comparar la ruta de halcón con la de trampas, y el manejo de SP en las tres profesiones finales. Ajustar con varias semillas y partidas humanas.
-3. Revisar el bestiario, el equipo, los afijos y las tasas de almas con las nuevas bajas. Sage y Professor se incorporaron con el estilista. Bard y Dancer siguen pendientes.
+3. Revisar el bestiario, el equipo, los afijos y las tasas de almas con las nuevas bajas. Sage y Professor se incorporaron con el estilista y las ramas musicales se añadieron después del minimapa.
 
 ## Ronda de balance propuesta antes del sprint 6
 

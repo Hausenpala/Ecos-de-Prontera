@@ -181,8 +181,11 @@ function audit(){
   for(const sex of ['m','f']){
     for(const job of Object.keys(jobs)){
       const atlas=spriteAtlas(job,{sex}),clips=atlas.clips[job];
-      for(const clip of ['idle','walk','cast','attack',...(['sage','professor'].includes(job)?['book']:[])])
+      for(const clip of ['idle','walk','cast','attack',...(['sage','professor'].includes(job)?['book']:[]),
+        ...(['bard','clown','dancer','gypsy'].includes(job)?['bow']:[])])
         for(let d=0;d<8;d++)assert(clips[clip+d]?.length,job+' '+clip+d);
+      if(['bard','clown','dancer','gypsy'].includes(job))for(let d=0;d<8;d++)
+        assert(clips['attack'+d].every(f=>f[6]),job+' arma '+sex+d);
       for(const frames of Object.values(clips))frames.forEach((frame,t)=>{
         checkTile(frame);
         assert(frame.slice(3,6).every(Number.isFinite));
