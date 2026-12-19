@@ -77,11 +77,17 @@ Desde data, `node Survivors/recursos/profesiones.cjs --piel` convierte nueve BMP
 
 ### Puerta sur · sprint 3
 
-Desde la raíz del repositorio, `node recursos/riberas.cjs` reconstruye [riberas.png](assets/riberas.png) y copia [water000.jpg](assets/water000.jpg) de la extracción local. La hoja usa ocho recuadros de 256 × 256. En orden de lectura contiene pradera y tierra de Prontera, izld-br1, izld-br2, izld-br5, bri-1, prt_column y prt-fie-h1. El exportador conserva los nombres de carpeta del cliente.
+Desde la raíz del repositorio, `node recursos/riberas.cjs` reconstruye [riberas.png](assets/riberas.png) y copia [water000.jpg](assets/water000.jpg). Requiere los originales de `data/model` y `data/texture`. El exportador lee las caras, las coordenadas UV y los materiales de los RSM 1.4 de un nodo seleccionados. Usa proyección ortográfica, búfer de profundidad y muestreo a doble resolución. La escala y el ángulo se adaptan a la cámara del juego. Los archivos originales se conservan intactos.
 
-El escenario local prt_fild08.rsw referencia el puente, los pilares y el acceso de Izlude. Sus RSM permiten identificar los BMP de piedra, pavimento y el sol. [rivers.js](rivers.js) aplica estas texturas en Canvas 2D. Los volúmenes de los puentes, el molino, las columnas y los torreones se dibujan en código. El juego no carga los modelos RSM en vivo. Los SPR/ACT de personajes y criaturas siguen en sus atlas.
+| Recurso | Procedencia local y uso |
+| --- | --- |
+| Madera | `gef_fild07.rsw` usa 나무다리.rsm. Dos mitades enfrentadas forman el paso con sus postes, tablas y cuerdas. |
+| Piedra | `prt_fild08.rsw` usa 이즈루드다리.rsm. El tablero, las balaustradas, el arco y el apoyo comparten las texturas izld-br1, izld-br2 e izld-br3. |
+| Campo | Árboles 나무01 y 나무02, arbustos 덤불01 y 덤불02 y seta 버섯01. Suelo y rocas de Prontera, desnivel de Geffen y agua water000. El perímetro conserva campo.webp. |
 
-[terrain.js](terrain.js) conserva el perímetro de [campo.webp](assets/campo.webp) y reutiliza la vegetación y las rocas de terrain.png. El interior se compone por semilla. [Cómo ajustar el trazado](docs/MANTENIMIENTO.md#editar-puerta-sur).
+La hoja de 1280 × 1344 contiene cinco muestras de suelo en la fila superior, los dos puentes completos desde Y 256, sus barandas delanteras desde Y 704 y la vegetación desde Y 1024. La segunda pasada de dibujo coloca la baranda delante de los actores. El juego usa las proyecciones ya exportadas y funciona sin el cliente original.
+
+Referencias visuales de [Geffen](https://ratemyserver.net/index.php?map=gef_fild07&page=npc_shop_warp), [Prontera](https://ratemyserver.net/index.php?map=prt_fild08&page=npc_shop_warp) y [puente de madera](https://ragnarokonline.gungho.jp/special/anniversary031201/ss023.html). Las imágenes de referencia no se incorporan al atlas.
 
 ### Evaluación inicial de zonas candidatas
 

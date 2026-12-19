@@ -2,6 +2,8 @@
 
 ## Sprint 3 · Piloto de exploración en `arenas`
 
+Puerta sur tiene un río y un único puente por aventura. Los accesos de tierra se pierden en la pradera. En el atlas, la semilla **2177** muestra el puente de madera de Geffen y la **42** el de piedra de Izlude. Ambos proceden de [modelos RSM locales](ASSETS.md#puerta-sur--sprint-3).
+
 En Puerta sur, primer tramo de Campos de Prontera, el mapa cambia al iniciar una aventura y se mantiene estable durante la partida. Pulsa **Esc** para consultar la semilla. En el [atlas](recursos/tramos.html) ingrésala y pulsa **Ver** para reproducir el terreno o **Otro trazado** para explorar variantes. [Diseño](DISENO.md#mapas-y-presión) · [Pruebas del jugador](BACKLOG.md) · [Navegación](docs/MOTOR.md#movimiento-y-dibujo).
 
 Desde la raíz de este repositorio, abre [index.html](index.html) para jugar. Para verificar solo la geometría y el atlas ejecuta `node geografia.cjs` y `node navegador.cjs --atlas`. En los comandos históricos, `Survivors/` representa la carpeta del repositorio. Omite ese prefijo si ya estás dentro.

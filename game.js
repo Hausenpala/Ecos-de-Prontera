@@ -945,6 +945,7 @@ function drawField() {
     if (actor === hero) drawHero();
     else drawEnemy(actor);
   }
+  if(run.landscape)drawCrossing(ctx,images.riberas,run.landscape.bridge,true,arenaScale);
   for (const e of effects) drawEffect(e);
   drawDrops();
   for (const n of numbers) {

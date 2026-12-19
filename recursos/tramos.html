@@ -49,8 +49,8 @@ for(const [key,r] of Object.entries(regions))region.add(new Option(r.name,key));
 function show(index){
   selected=index;
   const route=regions[region.value],template=route.sectors[index];
-  pilot.hidden=!template.rivers;
-  const area=template.rivers?buildLandscape(template,Number(seed.value)):template;
+  pilot.hidden=!template.pilot;
+  const area=template.pilot?buildLandscape(template,Number(seed.value)):template;
   buttons.replaceChildren();
   route.sectors.forEach((s,i)=>{
     const button=document.createElement('button');
@@ -72,7 +72,7 @@ function show(index){
   }
   const ground=terrainAtlas.grounds[area.code];
   document.getElementById('detail').innerHTML='<b>'+area.code+' · '+monsters[area.boss].name+'</b><span>'+
-    obstacles.length+' obstáculos · '+(area.rivers?area.rivers.length+' ríos · '+area.rivers.flatMap(r=>r.bridges).length+' puentes':
+    obstacles.length+' obstáculos · '+(area.rivers?'1 río · 1 puente de '+(area.bridge.type==='wood'?'madera':'piedra'):
     ground?ground.connected+' % de área conexa en el GAT de origen':'Punto de partida')+'</span>'+
     (area.rivers && collision.checked?'<span>Amarillo · límites y obstáculos. Celeste · agua bloqueada. Blanco · posibles cofres y cacería.</span>':'');
 }

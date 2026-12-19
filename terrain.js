@@ -1,7 +1,7 @@
 'use strict';
 
 function sectorObstacles(area){
-  return [...area.trees,...(area.groves||[]),...(area.rocks||[]),...Object.values(area.landmarks||{}).flat()];
+  return [...area.trees,...(area.groves||[]),...(area.rocks||[])];
 }
 
 // Una superficie por tramo. El lienzo se reutiliza entre mapas y en el radar.
@@ -93,10 +93,7 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={}) {
     if(desert)return dryLand(x,y,scale);
     g.save();g.translate(x,y);g.scale(scale,scale);
     shade(22,-16,138,63,.68);
-    if(sector.rivers){
-      bush(-31,0,59,true);bush(28,-9,48,true);
-      bush(-32,-80,124,false);bush(30,-79,127,false);
-    }
+
     g.drawImage(atlas,518,first+48,208,194,-14,-128,28,130);
     if(geffen){
       const flowers=random()>.45;
@@ -117,21 +114,12 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={}) {
     if(forest)g.drawImage(atlas,768,first,130,256,-58,-118,124,120);
     g.restore();
   }
-  // Prontera conserva el borde del WebP y recoloca los árboles con cada semilla.
+  if(sector.pilot){
+    paintRivers(g,sector,sources,random,shade);
+    return canvas;
+  }
   if(base){
-    if(sector.rivers)paintRivers(g,sector,sources,random,bush,stone,shade);
-    for(const [x,y] of sector.rocks||[]){
-      shade(x+9,y,77,27,.56);
-      stone(x,y,86);stone(x-36,y+4,39);stone(x+37,y+8,31);
-      bush(x-23,y+10,28,true);
-    }
-    const trees=sector.rivers?[...sector.trees,...sector.groves]:[...(sector.groves||[])];
-    const bridges=sector.rivers?.flatMap(r=>bridgeSpans(r));
-    for(const [x,y] of trees.sort((a,b)=>a[1]-b[1])){
-      const near=bridges?.some(b=>x>b.left-94 && x<b.right+94 && Math.abs(y-90-b.at(x))<b.half+118);
-      tree(x,y,near?.62:.84+random()*.18);
-    }
-    if(sector.rivers)paintLandmarks(g,sector.landmarks,bush,stone,shade,sources.riberas);
+    for(const [x,y] of [...(sector.groves||[])].sort((a,b)=>a[1]-b[1]))tree(x,y,.84+random()*.18);
     return canvas;
   }
   for(let i=0;i<155;i++){

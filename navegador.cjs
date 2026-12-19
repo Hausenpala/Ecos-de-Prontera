@@ -158,19 +158,32 @@ async function check(){
         if(errors.length)throw Error(errors.join('\n'));
         await wait(100);
       }
-      assert.match(await js("document.getElementById('detail').textContent"),/2 ríos · 6 puentes/);
+      assert.match(await js("document.getElementById('detail').textContent"),/1 río · 1 puente/);
       const layout=()=>js("JSON.stringify(buildLandscape(regions.campo.sectors[0],Number(seed.value)).rivers)");
       const initial=await layout();
+      async function captureBridge(){
+        await js(`(()=>{
+          const area=buildLandscape(regions.campo.sectors[0],Number(seed.value));
+          const {x,y}=area.bridge;
+          paintSector(surface,sources.terrain,area,7/6,sources.campo,sources);
+          Object.assign(surface.style,{position:'fixed',width:surface.width+'px',height:surface.height+'px',
+            maxHeight:'none',left:Math.round(475-x*7/6)+'px',top:Math.round(256-y*7/6)+'px'});
+        })()`);
+        await capture({x:0,y:0,width:950,height:586,scale:1});
+        await js("surface.removeAttribute('style');show(0)");
+      }
       let clip;
       if(process.argv.includes('--atlas') && process.argv.includes('--capturas')){
         await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1520,deviceScaleFactor:1,mobile:false});
         const rect=await js("document.getElementById('surface').getBoundingClientRect().toJSON()");
         clip={x:rect.x,y:rect.y,width:rect.width,height:rect.height,scale:1};
-        await capture(clip);
+        if(process.argv.includes('--puentes'))await captureBridge();
+        else await capture(clip);
       }
       await js("seed.value=42;pilot.requestSubmit()");
       assert.notEqual(await layout(),initial);
-      if(clip)await capture(clip);
+      if(clip && process.argv.includes('--puentes'))await captureBridge();
+      else if(clip)await capture(clip);
       await js("seed.value=2177;pilot.requestSubmit()");
       assert.equal(await layout(),initial);
       const atlas=await js(`(()=>{

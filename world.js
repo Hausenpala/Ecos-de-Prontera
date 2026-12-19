@@ -16,7 +16,7 @@ const clearSite=(x,y,r)=>clearOfTrees(x,y,r) && (!run.navigation || run.navigati
 let fallbackLandSeed=2177;
 function loadSector(){
   const template=regions[run.route].sectors[run.sector];
-  if(template.rivers){
+  if(template.pilot){
     // La VM sin crypto usa una serie reproducible sin consumir tiradas de combate.
     run.landSeed??=globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??fallbackLandSeed++>>>0;
     run.landscape??=buildLandscape(template,run.landSeed);

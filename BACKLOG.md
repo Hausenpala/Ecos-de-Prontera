@@ -10,11 +10,11 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 - [x] Generar un trazado por aventura dentro de los límites de la arena. Mantenerlo al recorrerla y al abrir menús. Mostrar la semilla en pausa y reproducirla en el atlas.
 - [x] Incorporar pradera, tierra, agua, piedra, pavimento y detalles arquitectónicos de los [recursos locales](ASSETS.md#puerta-sur--sprint-3).
-- [x] Conservar la llegada central y los otros quince tramos. Incorporar dos ríos, seis cruces, senderos, rocas y vegetación en [Puerta sur](recursos/tramos.html). Diferenciar los puentes por orientación, material, construcciones y terreno.
-- [x] Compartir la geometría entre campo, radar y atlas. Guiar a los enemigos por los puentes y reservar tierra firme para cofres, cacería y Warp.
+- [x] Conservar la llegada central y los otros quince tramos. En [Puerta sur](recursos/tramos.html) usar un río y un puente por aventura. Limitar las huellas al entorno del cruce. Retirar las construcciones dibujadas a mano y sus colisiones.
+- [x] Proyectar los RSM de madera y piedra con las texturas del cliente. Separar la baranda que se superpone a los actores. Compartir la geometría del cruce entre campo, radar y atlas.
 - [x] Verificar la conectividad con `node geografia.cjs` y los 16 fondos con `node navegador.cjs --atlas` desde la raíz del repositorio.
 - [ ] Jugador · comparar dos aventuras. Revisar que el trazado cambie al salir de nuevo y que al volver sobre tus pasos todo siga en su sitio. Anotar la semilla de Esc para reproducir un problema.
-- [ ] Jugador · recorrer las dos orillas en Clásico y Rush. Comparar la salida por los cruces centrales y los laterales. Revisar si se reconocen los pasos en el radar y en Noche.
+- [ ] Jugador · recorrer las dos orillas en Clásico y Rush. Revisar si se reconoce el puente en el radar y en Noche y si es posible retirarse ante una oleada.
 - [ ] Jugador · atraer una patrulla y a Mastering a un puente. Revisar atascos, facilidad para escapar, botín junto al agua y fluidez. Probar el Warp y la llegada a Senda del trébol.
 - [ ] Decidir tras la prueba si conviene ajustar anchuras o extender el diseño a otro tramo. Para informar un problema basta con modo, clase, lugar de referencia y qué ocurrió.
 

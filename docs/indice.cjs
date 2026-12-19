@@ -68,7 +68,7 @@ title('Regiones');
 table(['Ruta','Dificultad','HP inicial','HP extra por tramo','Daño','Densidad','Botín','Cacería + 4 escoltas','BGM'],
   entries(regions).map(([id,r])=>[id,r.difficulty,r.hp,r.sectorHp||0,r.attack,r.density,r.loot,r.hunt.leader+' + '+r.hunt.guard,r.music.join(', ')]));
 const obstacles=get('sectorObstacles');
-table(['Ruta','Tramo','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[id,s.name,s.code,s.boss,r.mobs.join(', '),s.featured.join(', '),obstacles(s).length])));
+table(['Ruta','Tramo','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[id,s.name,s.code,s.boss,r.mobs.join(', '),s.featured.join(', '),s.pilot?'Por semilla':obstacles(s).length])));
 write('Cada región conserva su itinerario. La vida de jefes se calcula por etapa en spawn.');
 title('Misiones y comercio');
 const {draws,drawGear,workshopFrames,hatHunts}=get('({draws,drawGear,workshopFrames,hatHunts})');
