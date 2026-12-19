@@ -3,9 +3,21 @@ function itinerary(id) {return regions[id].sectors.map(s=>s.boss)}
 function currentSector() {return regions[run.route].sectors[run.sector]}
 function loadSector(){
   const area=currentSector();
-  if(terrainAtlas.grounds[area.code] && images.terrain){
+  run.land=null;
+  if(regions[run.route].openFields&&images.terrain&&terrainAtlas.meadow){
+    run.landSeed??=Math.floor(Math.random()*4294967296);
+    run.land=openMeadow(images.terrain,area,run.sector,run.landSeed^Math.imul(run.sector,0x45d9f3b));
+    run.background=null;
+  }else if(terrainAtlas.grounds[area.code] && images.terrain){
     run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area);
   }else run.background=null;
+}
+function fieldBound(value,min,max){return run.land?value:clamp(value,min,max)}
+function fieldTrees(x,y,r){
+  return run.land?run.land.trees(x-r,y-r,2*r,2*r):currentSector().trees;
+}
+function fieldClear(x,y,r){
+  return fieldTrees(x,y,r).every(([a,b])=>Math.hypot(x-a,y-b)>=r);
 }
 function fieldImage() {return run.background || images[run.route]}
 // Tiempo real de la aventura para estados y recargas. Cada tramo tiene su propio reloj.
@@ -23,14 +35,14 @@ function openPortal(stage) {
   for(let n=0;n<16;n++){
     const angle=n*TAU/16;
     const x=hero.x+160*Math.cos(angle),y=hero.y+160*Math.sin(angle);
-    if(x<232||x>2936||y<230||y>2205)continue;
-    if(currentSector().trees.some(([tx,ty])=>Math.hypot(tx-x,ty-y)<109))continue;
+    if(!run.land&&(x<232||x>2936||y<230||y>2205))continue;
+    if(!fieldClear(x,y,109))continue;
     if(run.chests.some(c=>Math.hypot(c.x-x,c.y-y)<90))continue;
     run.portal={x,y};
     break;
   }
   // En un rincón muy congestionado, usar la llegada central.
-  run.portal ||= {x:1584,y:1242};
+  run.portal ||= run.land ? {x:hero.x,y:hero.y} : {x:1584,y:1242};
 }
 function drawPortal(){
   if(!run.portal)return;
@@ -59,7 +71,15 @@ const treasureSites=[[410,445],[1350,410],[2320,465],[2760,896],[495,1260],
   [910,1970],[1620,2100],[2490,1980],[1900,1050],[1020,1030],[2130,1540],[640,1660]];
 function seedField() {
   run.chests=[];
-  run.sites=treasureSites.filter(([x,y])=>!currentSector().trees.some(([tx,ty])=>Math.hypot(x-tx,y-ty)<100));
+  run.sites=treasureSites.filter(([x,y])=>fieldClear(x,y,100));
+  if(run.land){
+    run.recycleAt=run.time+1;
+    run.sites=[];
+    for(let n=0;n<12;n++){
+      const site=openSite(n*TAU/12);
+      if(site)run.sites.push(site);
+    }
+  }
   run.supplyAt=run.time+run.duration/12;
   run.stockAt=run.time+36;
   run.nextFormation=run.time+(run.sector===0?55:26);
@@ -77,7 +97,7 @@ function seedField() {
 function seedHunt(){
   const {leader,guard}=regions[run.route].hunt;
   const far=run.sites.filter(([x,y])=>Math.hypot(x-hero.x,y-hero.y)>770);
-  const clear=far.filter(([x,y])=>currentSector().trees.every(([tx,ty])=>Math.hypot(x-tx,y-ty)>155));
+  const clear=far.filter(([x,y])=>fieldClear(x,y,155));
   const choices=clear.length?clear:far.length?far:run.sites;
   const site=choices[Math.floor(Math.random()*choices.length)];
   run.sites.splice(run.sites.indexOf(site),1);
@@ -110,19 +130,48 @@ function makePatrol(x,y) {
     mob.wake=run.time+55+Math.random()*104;
   }
 }
+// Busca puntos alrededor de la posición actual. Los bloques nuevos no crean tesoros.
+function openSite(angle){
+  for(let n=0;n<24;n++){
+    const a=angle+n*2.4,d=800+Math.random()*570;
+    const x=hero.x+Math.cos(a)*d,y=hero.y+Math.sin(a)*d;
+    if(fieldClear(x,y,160)&&run.sites.every(([u,v])=>Math.hypot(x-u,y-v)>220)&&
+       run.chests.every(c=>Math.hypot(x-c.x,y-c.y)>220))return [x,y];
+  }
+}
+function patrolPoint(){
+  const angle=hero.moving&&Math.random()<.6?Math.atan2(hero.vy,hero.vx)+(Math.random()-.5)*1.8:Math.random()*TAU;
+  const radius=Math.max(1160,Math.hypot(view.w,view.h)/2+150)+Math.random()*200;
+  return [hero.x+Math.cos(angle)*radius,hero.y+Math.sin(angle)*radius];
+}
+function recyclePatrols(){
+  if(run.time<run.recycleAt)return;
+  run.recycleAt=run.time+.5;
+  let left=4;
+  for(const mob of enemies){
+    if(mob.king||mob.hunt||mob.kind==='mimic'||mob.summoned||mob.cast||mob.attack||mob.hp<=0||dist(hero,mob)<2240)continue;
+    const [x,y]=patrolPoint();
+    if(!fieldClear(x,y,60))continue;
+    // No se vuelve a tirar especie, HP, variantes ni botín.
+    mob.x=x;mob.y=y;mob.kx=mob.ky=0;
+    mob.patrol=false;
+    if(!--left)break;
+  }
+}
 function fieldWaves(dt) {
   if(run.portal||run.boss)return;
+  if(run.land)recyclePatrols();
   const p=mapProgress();
   if(run.time>=run.stockAt) {
     run.stockAt=run.time+18-9*p;
     for(let i=0;i<(p<.35?1:2) && enemies.length<mobLimit()-9;i++) {
-      const x=290+Math.random()*2530,y=260+Math.random()*1750;
+      const [x,y]=run.land?patrolPoint():[290+Math.random()*2530,260+Math.random()*1750];
       if(Math.hypot(x-hero.x,y-hero.y)>910) makePatrol(x,y);
     }
   }
   if(run.time>=run.supplyAt && sectorTime()<sectorLength()) {
     run.supplyAt+=run.duration/12;
-    if(run.chests.length<5) addChest('random');
+    if(run.chests.length<5) addChest('random',true);
   }
   run.spawn-=dt;
   if(run.spawn>0) return;
@@ -130,7 +179,8 @@ function fieldWaves(dt) {
   const rate=(.4+1.55*p+1.42*p**4)*wave*regions[run.route].density;
   if(enemies.length<mobLimit()) {
     const angle=hero.moving && Math.random()<.35?Math.atan2(hero.vx,hero.vy)+(Math.random()-.5)*1.55:Math.random()*TAU;
-    spawn(0,angle,650+Math.random()*355);
+    const edge=run.land?Math.min((view.w/2+84)/Math.abs(Math.sin(angle)),(view.h/2+108)/Math.abs(Math.cos(angle))):0;
+    spawn(0,angle,Math.max(edge,650+Math.random()*355));
   }
   run.spawn+=1/rate;
 }
@@ -146,6 +196,10 @@ function crossMap() {
   enemies=enemies.filter(m=>m.kind==='mimic'&&m.hp>0);
   for (const mob of enemies) {
     mob.cast=mob.attack=null;
+    if(run.land){
+      const angle=Math.random()*TAU;
+      mob.x=1584+Math.cos(angle)*550;mob.y=1242+Math.sin(angle)*550;
+    }
     mob.lastNumber=-1;
     mob.nextSkill=run.time+2;
   }
@@ -164,17 +218,24 @@ function crossMap() {
   play('warp',.18);
   notify('Tramo '+(run.sector+1)+' / '+run.bosses.length+' · '+area.name,3);
 }
-function addChest(kind) {
+function addChest(kind,refill=false) {
   if(!run.sites.length) return;
+  if(run.land&&refill){
+    const site=openSite(hero.moving?Math.atan2(hero.vy,hero.vx):Math.random()*TAU);
+    if(!site)return;
+    run.sites.pop();
+    run.chests.push({x:site[0],y:site[1],kind:chestKind()});
+    return;
+  }
   const choices=run.sites.filter(([x,y])=>Math.hypot(x-hero.x,y-hero.y)>450);
   if (!choices.length) return;
   const site=choices[Math.floor(Math.random()*choices.length)];
   run.sites.splice(run.sites.indexOf(site),1);
-  if (kind==='random') {
-    const r=Math.random();
-    kind=r<.18?'mimic':r<.27?'draw':'supply';
-  }
-  run.chests.push({x:site[0],y:site[1],kind});
+  run.chests.push({x:site[0],y:site[1],kind:kind==='random'?chestKind():kind});
+}
+function chestKind(){
+  const r=Math.random();
+  return r<.18?'mimic':r<.27?'draw':'supply';
 }
 function randomMaterials() {
   const pool=Math.random()<.55?drawPools.material:drawPools.refine;
@@ -263,7 +324,12 @@ function drawRadar(source,size,zoom=1) {
   const dx=hero.x-radius,dy=hero.y-radius;
   map.fillStyle='#243a46';
   map.fillRect(0,0,size,size);
-  map.drawImage(source,dx,dy,2*radius,2*radius,0,0,size,size);
+  if(run.land){
+    map.save();
+    map.scale(scale,scale);map.translate(-dx,-dy);
+    run.land.draw(map,dx,dy,2*radius,2*radius,true);
+    map.restore();
+  }else map.drawImage(source,dx,dy,2*radius,2*radius,0,0,size,size);
   const glow=map.createRadialGradient(center,center,center*.5,center,center,center);
   glow.addColorStop(0,'#10243800');
   glow.addColorStop(1,'#102438bc');

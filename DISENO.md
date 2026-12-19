@@ -219,6 +219,8 @@ Cada tramo tiene una ★ violeta opcional. [Vocal](https://ratemyserver.net/inde
 
 ## Mapas y presión
 
+**Prototipo de Prontera en develop.** Los cuatro campos de la ruta permiten seguir caminando en cualquier dirección. Cada tramo conserva su identidad, reloj, jefe y Warp. Los senderos y los árboles se mantienen al regresar durante el tramo. El número de cofres sigue limitado y la cacería es opcional. La plaza, Payon, Morroc y Geffen conservan los límites conocidos. El atlas siguiente sirve como referencia de los recortes originales.
+
 [Atlas de los 16 sectores](recursos/tramos.html) · [Población por tramo](docs/REFERENCIA.md#regiones)
 
 | Región | Jefes en orden |

@@ -303,6 +303,41 @@ function checks() {
   checkTreasure();
   assert(enemies.some(m=>m.kind==='mimic'));
   assert.equal(run.opened,1);
+  // Componentes del campo continuo con lienzos simulados y coordenadas alejadas.
+  {
+    const land=run.land;
+    assert(land&&run.route==='campo');
+    const origin=land.trees(-3200,-1800,3100,2900);
+    assert(origin.length);
+    const same=openMeadow(images.terrain,currentSector(),run.sector,run.landSeed);
+    assert.deepEqual(origin,same.trees(-3200,-1800,3100,2900));
+    const boxes=run.chests.length;
+    for(const offset of [-46081,0,768,58992,-46081]){
+      land.draw(ctx,offset,-offset,1884,1124);
+      land.draw(map,offset,-offset,4000,4000,true);
+      const [large,small]=land.counts();
+      assert(large>0&&large<=12&&small>0&&small<=49);
+    }
+    assert.deepEqual(origin,land.trees(-3200,-1800,3100,2900));
+    assert.equal(run.chests.length,boxes);
+    hero.x=-42180;hero.y=36401;
+    moveHero(0);follow(1);
+    assert(hero.x<-42000&&hero.y>36000&&view.x<-42000&&view.y>34000);
+    const mob=spawn(0,0,360,'poring');
+    assert.equal(Math.round(dist(hero,mob)),360);
+    collectLoot(mob,{items:['jelly'],soul:0,zeny:0});
+    assert(dist(run.drops.at(-1),mob)<40);
+    const quarry=run.quarry,where=[quarry.x,quarry.y],count=enemies.length;
+    run.recycleAt=0;recyclePatrols();
+    assert.equal(count,enemies.length);
+    assert.deepEqual(where,[quarry.x,quarry.y]);
+    assert(enemies.some(m=>dist(m,hero)>1100&&dist(m,hero)<1600));
+    addChest('random',true);
+    assert(dist(hero,run.chests.at(-1))<1400);
+    openPortal(1);
+    assert(dist(hero,run.portal)<170);
+    console.log('OK · Prontera continua, coordenadas negativas, caché, patrullas, cofres, botín y portal');
+  }
   for(const id of Object.keys(regions)) {
     start('town');
     mapId=id;
@@ -324,7 +359,8 @@ function checks() {
         assert(currentSector().code.startsWith(regions[id].prefix+'_fild'));
         assert.equal(currentSector().boss,run.boss.kind);
         if(stage>1||regions[id].prefix==='moc'||regions[id].prefix==='gef'){
-          assert(run.background&&run.background.width===3168);
+          if(regions[id].openFields)assert(run.land&&!run.background);
+          else assert(run.background&&run.background.width===3168);
           const ground=terrainAtlas.grounds[currentSector().code];
           assert(ground.connected>=80);
           assert.equal(ground.grid.length,terrainAtlas.cols*terrainAtlas.rows);

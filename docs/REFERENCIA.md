@@ -889,80 +889,80 @@ ID literales en index.html. Las coincidencias de cadenas en JS son pistas, puede
 
 | ID | Etiqueta | Coincidencias JS |
 | --- | --- | --- |
-| [game](../index.html#L43) | main | [music.js:132](../music.js#L132), [game.js:75](../game.js#L75), [game.js:340](../game.js#L340), [game.js:341](../game.js#L341) |
-| [scene](../index.html#L44) | canvas | [game.js:4](../game.js#L4) |
-| [status](../index.html#L46) | section | [inventory.js:300](../inventory.js#L300), [inventory.js:318](../inventory.js#L318), [inventory.js:576](../inventory.js#L576), [town.js:114](../town.js#L114) |
-| [portrait](../index.html#L47) | div | — |
-| [face](../index.html#L47) | canvas | [game.js:647](../game.js#L647) |
-| [job](../index.html#L49) | b | [progression.js:143](../progression.js#L143), [progression.js:173](../progression.js#L173), [game.js:644](../game.js#L644), [game.js:646](../game.js#L646) |
-| [level](../index.html#L49) | span | [skills.js:1087](../skills.js#L1087), [skills.js:1140](../skills.js#L1140), [skills.js:1163](../skills.js#L1163), [menus.js:296](../menus.js#L296), [progression.js:236](../progression.js#L236), [game.js:208](../game.js#L208), [game.js:273](../game.js#L273), [game.js:276](../game.js#L276), [game.js:645](../game.js#L645), [game.js:925](../game.js#L925) |
-| [hp](../index.html#L50) | i | [equipment.js:216](../equipment.js#L216), [game.js:679](../game.js#L679) |
-| [hpText](../index.html#L50) | strong | [game.js:679](../game.js#L679) |
-| [sp](../index.html#L51) | i | [equipment.js:216](../equipment.js#L216), [game.js:680](../game.js#L680) |
-| [spText](../index.html#L51) | strong | [game.js:680](../game.js#L680) |
-| [baseLabel](../index.html#L52) | label | [game.js:677](../game.js#L677) |
-| [xp](../index.html#L52) | i | [game.js:681](../game.js#L681) |
-| [xpText](../index.html#L52) | strong | [game.js:681](../game.js#L681) |
-| [jobLabel](../index.html#L53) | label | [game.js:678](../game.js#L678) |
-| [jobXp](../index.html#L53) | i | [game.js:682](../game.js#L682) |
-| [jobText](../index.html#L53) | strong | [game.js:682](../game.js#L682) |
-| [location](../index.html#L56) | div | — |
-| [cityName](../index.html#L57) | span | [game.js:81](../game.js#L81) |
-| [district](../index.html#L58) | div | [game.js:339](../game.js#L339), [game.js:683](../game.js#L683) |
-| [clock](../index.html#L60) | div | — |
-| [time](../index.html#L61) | time | [game.js:684](../game.js#L684) |
-| [mobIcon](../index.html#L61) | canvas | [game.js:1036](../game.js#L1036) |
-| [kills](../index.html#L61) | b | [game.js:686](../game.js#L686) |
-| [goal](../index.html#L62) | div | [game.js:691](../game.js#L691) |
-| [areaName](../index.html#L62) | div | [game.js:700](../game.js#L700) |
-| [bossBar](../index.html#L63) | div | [game.js:107](../game.js#L107), [game.js:701](../game.js#L701), [game.js:702](../game.js#L702) |
-| [warp](../index.html#L64) | button | [progression.js:172](../progression.js#L172), [world.js:164](../world.js#L164), [game.js:114](../game.js#L114), [game.js:226](../game.js#L226), [game.js:685](../game.js#L685) |
-| [boostTimers](../index.html#L65) | div | [game.js:692](../game.js#L692) |
-| [deck](../index.html#L67) | section | [music.js:49](../music.js#L49) |
-| [options](../index.html#L68) | button | [music.js:46](../music.js#L46), [music.js:161](../music.js#L161) |
-| [position](../index.html#L70) | span | [music.js:65](../music.js#L65) |
-| [song](../index.html#L70) | span | [music.js:33](../music.js#L33), [music.js:40](../music.js#L40), [music.js:43](../music.js#L43), [music.js:159](../music.js#L159) |
-| [prevSong](../index.html#L72) | button | [music.js:163](../music.js#L163) |
-| [playSong](../index.html#L73) | button | [music.js:47](../music.js#L47), [music.js:48](../music.js#L48), [music.js:165](../music.js#L165) |
-| [nextSong](../index.html#L74) | button | [music.js:164](../music.js#L164) |
-| [music](../index.html#L78) | button | [menus.js:279](../menus.js#L279), [menus.js:295](../menus.js#L295), [music.js:50](../music.js#L50), [music.js:67](../music.js#L67), [music.js:162](../music.js#L162), [music.js:180](../music.js#L180), [game.js:253](../game.js#L253), [game.js:254](../game.js#L254) |
-| [sound](../index.html#L79) | button | [game.js:181](../game.js#L181), [game.js:182](../game.js#L182), [game.js:183](../game.js#L183), [game.js:230](../game.js#L230) |
-| [guide](../index.html#L80) | button | [menus.js:70](../menus.js#L70), [menus.js:78](../menus.js#L78), [menus.js:299](../menus.js#L299), [menus.js:336](../menus.js#L336), [game.js:228](../game.js#L228) |
-| [pause](../index.html#L81) | button | [menus.js:221](../menus.js#L221), [menus.js:232](../menus.js#L232), [menus.js:307](../menus.js#L307), [music.js:178](../music.js#L178), [music.js:179](../music.js#L179), [game.js:231](../game.js#L231), [game.js:255](../game.js#L255), [game.js:263](../game.js#L263) |
-| [map](../index.html#L84) | canvas | [music.js:136](../music.js#L136), [game.js:6](../game.js#L6) |
-| [mapOut](../index.html#L87) | button | [music.js:127](../music.js#L127), [music.js:146](../music.js#L146) |
-| [mapReset](../index.html#L88) | button | [music.js:148](../music.js#L148) |
-| [mapPoring](../index.html#L89) | canvas | [game.js:1037](../game.js#L1037) |
-| [mapScale](../index.html#L90) | output | [music.js:129](../music.js#L129) |
-| [mapIn](../index.html#L92) | button | [music.js:128](../music.js#L128), [music.js:147](../music.js#L147) |
-| [shortcuts](../index.html#L96) | nav | [bars.js:48](../bars.js#L48), [bars.js:75](../bars.js#L75), [bars.js:78](../bars.js#L78) |
-| [statsButton](../index.html#L98) | button | [game.js:232](../game.js#L232) |
-| [statPoints](../index.html#L98) | b | [game.js:654](../game.js#L654), [game.js:655](../game.js#L655) |
-| [skillsButton](../index.html#L99) | button | [game.js:233](../game.js#L233) |
-| [bagButton](../index.html#L100) | button | [game.js:238](../game.js#L238) |
-| [bestiaryButton](../index.html#L101) | button | [game.js:229](../game.js#L229) |
-| [forgeButton](../index.html#L102) | button | [game.js:234](../game.js#L234) |
-| [hatButton](../index.html#L103) | button | [game.js:235](../game.js#L235) |
-| [stylistButton](../index.html#L104) | button | [game.js:236](../game.js#L236) |
-| [guildButton](../index.html#L105) | button | [game.js:237](../game.js#L237) |
-| [questBadge](../index.html#L105) | b | [game.js:659](../game.js#L659) |
-| [departure](../index.html#L107) | div | — |
-| [saveWarning](../index.html#L108) | span | [game.js:36](../game.js#L36), [game.js:54](../game.js#L54), [game.js:1033](../game.js#L1033) |
-| [rosterButton](../index.html#L110) | button | [game.js:227](../game.js#L227) |
-| [kafraButton](../index.html#L111) | button | [game.js:228](../game.js#L228) |
-| [townSouls](../index.html#L111) | b | [game.js:656](../game.js#L656) |
-| [start](../index.html#L114) | button | [menus.js:50](../menus.js#L50), [menus.js:276](../menus.js#L276), [menus.js:348](../menus.js#L348), [game.js:225](../game.js#L225) |
-| [departureBag](../index.html#L115) | button | [game.js:238](../game.js#L238) |
-| [skillDock](../index.html#L120) | div | [bars.js:47](../bars.js#L47), [bars.js:49](../bars.js#L49), [bars.js:75](../bars.js#L75), [bars.js:78](../bars.js#L78) |
-| [skills](../index.html#L122) | section | [skills.js:661](../skills.js#L661), [skills.js:1095](../skills.js#L1095), [skills.js:1123](../skills.js#L1123), [skills.js:1183](../skills.js#L1183), [skills.js:1191](../skills.js#L1191), [skills.js:1214](../skills.js#L1214), [menus.js:297](../menus.js#L297), [menus.js:341](../menus.js#L341), [town.js:9](../town.js#L9), [bars.js:5](../bars.js#L5), [bars.js:32](../bars.js#L32), [bars.js:75](../bars.js#L75), [bars.js:89](../bars.js#L89), [game.js:274](../game.js#L274), [game.js:653](../game.js#L653) |
-| [loot](../index.html#L124) | div | — |
-| [soulCount](../index.html#L125) | b | [game.js:704](../game.js#L704) |
-| [ironCount](../index.html#L126) | b | [game.js:705](../game.js#L705) |
-| [oreCount](../index.html#L127) | b | [game.js:706](../game.js#L706) |
-| [toast](../index.html#L129) | span | [menus.js:247](../menus.js#L247), [game.js:106](../game.js#L106), [game.js:194](../game.js#L194), [game.js:195](../game.js#L195), [game.js:538](../game.js#L538) |
-| [overlay](../index.html#L130) | div | [game.js:212](../game.js#L212), [game.js:219](../game.js#L219) |
-| [dialog](../index.html#L131) | section | [skills.js:1192](../skills.js#L1192), [skills.js:1195](../skills.js#L1195), [skills.js:1196](../skills.js#L1196), [menus.js:51](../menus.js#L51), [menus.js:110](../menus.js#L110), [menus.js:113](../menus.js#L113), [menus.js:133](../menus.js#L133), [menus.js:141](../menus.js#L141), [menus.js:228](../menus.js#L228), [menus.js:260](../menus.js#L260), [menus.js:290](../menus.js#L290), [menus.js:295](../menus.js#L295), [inventory.js:253](../inventory.js#L253), [inventory.js:311](../inventory.js#L311), [inventory.js:327](../inventory.js#L327), [inventory.js:558](../inventory.js#L558), [progression.js:40](../progression.js#L40), [progression.js:48](../progression.js#L48), [progression.js:49](../progression.js#L49), [progression.js:186](../progression.js#L186), [progression.js:187](../progression.js#L187), [progression.js:217](../progression.js#L217), [progression.js:264](../progression.js#L264), [stylist.js:49](../stylist.js#L49), [town.js:122](../town.js#L122), [music.js:216](../music.js#L216), [game.js:207](../game.js#L207), [game.js:209](../game.js#L209), [game.js:213](../game.js#L213), [game.js:214](../game.js#L214), [game.js:220](../game.js#L220), [game.js:239](../game.js#L239), [game.js:277](../game.js#L277) |
-| [loading](../index.html#L133) | div | [game.js:1038](../game.js#L1038), [game.js:1044](../game.js#L1044) |
+| [game](../index.html#L44) | main | [music.js:132](../music.js#L132), [game.js:75](../game.js#L75), [game.js:340](../game.js#L340), [game.js:341](../game.js#L341) |
+| [scene](../index.html#L45) | canvas | [game.js:4](../game.js#L4) |
+| [status](../index.html#L47) | section | [inventory.js:300](../inventory.js#L300), [inventory.js:318](../inventory.js#L318), [inventory.js:576](../inventory.js#L576), [town.js:114](../town.js#L114) |
+| [portrait](../index.html#L48) | div | — |
+| [face](../index.html#L48) | canvas | [game.js:647](../game.js#L647) |
+| [job](../index.html#L50) | b | [progression.js:143](../progression.js#L143), [progression.js:173](../progression.js#L173), [game.js:644](../game.js#L644), [game.js:646](../game.js#L646) |
+| [level](../index.html#L50) | span | [skills.js:1087](../skills.js#L1087), [skills.js:1140](../skills.js#L1140), [skills.js:1163](../skills.js#L1163), [menus.js:296](../menus.js#L296), [progression.js:236](../progression.js#L236), [game.js:208](../game.js#L208), [game.js:273](../game.js#L273), [game.js:276](../game.js#L276), [game.js:645](../game.js#L645), [game.js:925](../game.js#L925) |
+| [hp](../index.html#L51) | i | [equipment.js:216](../equipment.js#L216), [game.js:679](../game.js#L679) |
+| [hpText](../index.html#L51) | strong | [game.js:679](../game.js#L679) |
+| [sp](../index.html#L52) | i | [equipment.js:216](../equipment.js#L216), [game.js:680](../game.js#L680) |
+| [spText](../index.html#L52) | strong | [game.js:680](../game.js#L680) |
+| [baseLabel](../index.html#L53) | label | [game.js:677](../game.js#L677) |
+| [xp](../index.html#L53) | i | [game.js:681](../game.js#L681) |
+| [xpText](../index.html#L53) | strong | [game.js:681](../game.js#L681) |
+| [jobLabel](../index.html#L54) | label | [game.js:678](../game.js#L678) |
+| [jobXp](../index.html#L54) | i | [game.js:682](../game.js#L682) |
+| [jobText](../index.html#L54) | strong | [game.js:682](../game.js#L682) |
+| [location](../index.html#L57) | div | — |
+| [cityName](../index.html#L58) | span | [game.js:81](../game.js#L81) |
+| [district](../index.html#L59) | div | [game.js:339](../game.js#L339), [game.js:683](../game.js#L683) |
+| [clock](../index.html#L61) | div | — |
+| [time](../index.html#L62) | time | [game.js:684](../game.js#L684) |
+| [mobIcon](../index.html#L62) | canvas | [game.js:1037](../game.js#L1037) |
+| [kills](../index.html#L62) | b | [game.js:686](../game.js#L686) |
+| [goal](../index.html#L63) | div | [game.js:691](../game.js#L691) |
+| [areaName](../index.html#L63) | div | [game.js:700](../game.js#L700) |
+| [bossBar](../index.html#L64) | div | [game.js:107](../game.js#L107), [game.js:701](../game.js#L701), [game.js:702](../game.js#L702) |
+| [warp](../index.html#L65) | button | [progression.js:172](../progression.js#L172), [world.js:218](../world.js#L218), [game.js:114](../game.js#L114), [game.js:226](../game.js#L226), [game.js:685](../game.js#L685) |
+| [boostTimers](../index.html#L66) | div | [game.js:692](../game.js#L692) |
+| [deck](../index.html#L68) | section | [music.js:49](../music.js#L49) |
+| [options](../index.html#L69) | button | [music.js:46](../music.js#L46), [music.js:161](../music.js#L161) |
+| [position](../index.html#L71) | span | [music.js:65](../music.js#L65) |
+| [song](../index.html#L71) | span | [music.js:33](../music.js#L33), [music.js:40](../music.js#L40), [music.js:43](../music.js#L43), [music.js:159](../music.js#L159) |
+| [prevSong](../index.html#L73) | button | [music.js:163](../music.js#L163) |
+| [playSong](../index.html#L74) | button | [music.js:47](../music.js#L47), [music.js:48](../music.js#L48), [music.js:165](../music.js#L165) |
+| [nextSong](../index.html#L75) | button | [music.js:164](../music.js#L164) |
+| [music](../index.html#L79) | button | [menus.js:279](../menus.js#L279), [menus.js:295](../menus.js#L295), [music.js:50](../music.js#L50), [music.js:67](../music.js#L67), [music.js:162](../music.js#L162), [music.js:180](../music.js#L180), [game.js:253](../game.js#L253), [game.js:254](../game.js#L254) |
+| [sound](../index.html#L80) | button | [game.js:181](../game.js#L181), [game.js:182](../game.js#L182), [game.js:183](../game.js#L183), [game.js:230](../game.js#L230) |
+| [guide](../index.html#L81) | button | [menus.js:70](../menus.js#L70), [menus.js:78](../menus.js#L78), [menus.js:299](../menus.js#L299), [menus.js:336](../menus.js#L336), [game.js:228](../game.js#L228) |
+| [pause](../index.html#L82) | button | [menus.js:221](../menus.js#L221), [menus.js:232](../menus.js#L232), [menus.js:307](../menus.js#L307), [music.js:178](../music.js#L178), [music.js:179](../music.js#L179), [game.js:231](../game.js#L231), [game.js:255](../game.js#L255), [game.js:263](../game.js#L263) |
+| [map](../index.html#L85) | canvas | [music.js:136](../music.js#L136), [game.js:6](../game.js#L6) |
+| [mapOut](../index.html#L88) | button | [music.js:127](../music.js#L127), [music.js:146](../music.js#L146) |
+| [mapReset](../index.html#L89) | button | [music.js:148](../music.js#L148) |
+| [mapPoring](../index.html#L90) | canvas | [game.js:1038](../game.js#L1038) |
+| [mapScale](../index.html#L91) | output | [music.js:129](../music.js#L129) |
+| [mapIn](../index.html#L93) | button | [music.js:128](../music.js#L128), [music.js:147](../music.js#L147) |
+| [shortcuts](../index.html#L97) | nav | [bars.js:48](../bars.js#L48), [bars.js:75](../bars.js#L75), [bars.js:78](../bars.js#L78) |
+| [statsButton](../index.html#L99) | button | [game.js:232](../game.js#L232) |
+| [statPoints](../index.html#L99) | b | [game.js:654](../game.js#L654), [game.js:655](../game.js#L655) |
+| [skillsButton](../index.html#L100) | button | [game.js:233](../game.js#L233) |
+| [bagButton](../index.html#L101) | button | [game.js:238](../game.js#L238) |
+| [bestiaryButton](../index.html#L102) | button | [game.js:229](../game.js#L229) |
+| [forgeButton](../index.html#L103) | button | [game.js:234](../game.js#L234) |
+| [hatButton](../index.html#L104) | button | [game.js:235](../game.js#L235) |
+| [stylistButton](../index.html#L105) | button | [game.js:236](../game.js#L236) |
+| [guildButton](../index.html#L106) | button | [game.js:237](../game.js#L237) |
+| [questBadge](../index.html#L106) | b | [game.js:659](../game.js#L659) |
+| [departure](../index.html#L108) | div | — |
+| [saveWarning](../index.html#L109) | span | [game.js:36](../game.js#L36), [game.js:54](../game.js#L54), [game.js:1034](../game.js#L1034) |
+| [rosterButton](../index.html#L111) | button | [game.js:227](../game.js#L227) |
+| [kafraButton](../index.html#L112) | button | [game.js:228](../game.js#L228) |
+| [townSouls](../index.html#L112) | b | [game.js:656](../game.js#L656) |
+| [start](../index.html#L115) | button | [menus.js:50](../menus.js#L50), [menus.js:276](../menus.js#L276), [menus.js:348](../menus.js#L348), [game.js:225](../game.js#L225) |
+| [departureBag](../index.html#L116) | button | [game.js:238](../game.js#L238) |
+| [skillDock](../index.html#L121) | div | [bars.js:47](../bars.js#L47), [bars.js:49](../bars.js#L49), [bars.js:75](../bars.js#L75), [bars.js:78](../bars.js#L78) |
+| [skills](../index.html#L123) | section | [skills.js:661](../skills.js#L661), [skills.js:1095](../skills.js#L1095), [skills.js:1123](../skills.js#L1123), [skills.js:1183](../skills.js#L1183), [skills.js:1191](../skills.js#L1191), [skills.js:1214](../skills.js#L1214), [menus.js:297](../menus.js#L297), [menus.js:341](../menus.js#L341), [town.js:9](../town.js#L9), [bars.js:5](../bars.js#L5), [bars.js:32](../bars.js#L32), [bars.js:75](../bars.js#L75), [bars.js:89](../bars.js#L89), [game.js:274](../game.js#L274), [game.js:653](../game.js#L653) |
+| [loot](../index.html#L125) | div | — |
+| [soulCount](../index.html#L126) | b | [game.js:704](../game.js#L704) |
+| [ironCount](../index.html#L127) | b | [game.js:705](../game.js#L705) |
+| [oreCount](../index.html#L128) | b | [game.js:706](../game.js#L706) |
+| [toast](../index.html#L130) | span | [menus.js:247](../menus.js#L247), [game.js:106](../game.js#L106), [game.js:194](../game.js#L194), [game.js:195](../game.js#L195), [game.js:538](../game.js#L538) |
+| [overlay](../index.html#L131) | div | [game.js:212](../game.js#L212), [game.js:219](../game.js#L219) |
+| [dialog](../index.html#L132) | section | [skills.js:1192](../skills.js#L1192), [skills.js:1195](../skills.js#L1195), [skills.js:1196](../skills.js#L1196), [menus.js:51](../menus.js#L51), [menus.js:110](../menus.js#L110), [menus.js:113](../menus.js#L113), [menus.js:133](../menus.js#L133), [menus.js:141](../menus.js#L141), [menus.js:228](../menus.js#L228), [menus.js:260](../menus.js#L260), [menus.js:290](../menus.js#L290), [menus.js:295](../menus.js#L295), [inventory.js:253](../inventory.js#L253), [inventory.js:311](../inventory.js#L311), [inventory.js:327](../inventory.js#L327), [inventory.js:558](../inventory.js#L558), [progression.js:40](../progression.js#L40), [progression.js:48](../progression.js#L48), [progression.js:49](../progression.js#L49), [progression.js:186](../progression.js#L186), [progression.js:187](../progression.js#L187), [progression.js:217](../progression.js#L217), [progression.js:264](../progression.js#L264), [stylist.js:49](../stylist.js#L49), [town.js:122](../town.js#L122), [music.js:216](../music.js#L216), [game.js:207](../game.js#L207), [game.js:209](../game.js#L209), [game.js:213](../game.js#L213), [game.js:214](../game.js#L214), [game.js:220](../game.js#L220), [game.js:239](../game.js#L239), [game.js:277](../game.js#L277) |
+| [loading](../index.html#L134) | div | [game.js:1039](../game.js#L1039), [game.js:1045](../game.js#L1045) |
 
 
 ## Funciones
@@ -979,7 +979,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [terrain.js](../terrain.js)
 
-[paintSector 4](../terrain.js#L4) · [random 21](../terrain.js#L21) · [texture 27](../terrain.js#L27) · [shade 31](../terrain.js#L31) · [bush 40](../terrain.js#L40) · [stone 45](../terrain.js#L45) · [cactus 55](../terrain.js#L55) · [stem 57](../terrain.js#L57) · [dryLand 67](../terrain.js#L67) · [tree 86](../terrain.js#L86)
+[paintSector 4](../terrain.js#L4) · [random 21](../terrain.js#L21) · [terrainBrushes 52](../terrain.js#L52) · [texture 56](../terrain.js#L56) · [shade 60](../terrain.js#L60) · [bush 69](../terrain.js#L69) · [stone 74](../terrain.js#L74) · [cactus 84](../terrain.js#L84) · [stem 86](../terrain.js#L86) · [dryLand 96](../terrain.js#L96) · [tree 115](../terrain.js#L115)
 
 ### [adventure.js](../adventure.js)
 
@@ -1021,9 +1021,13 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 [townServices 4](../town.js#L4) · [drawServices 11](../town.js#L11) · [guildReady 26](../town.js#L26) · [recordJobPeak 27](../town.js#L27) · [materialSources 33](../town.js#L33) · [materialHint 36](../town.js#L36) · [baseMissionIds 45](../town.js#L45) · [missionIds 46](../town.js#L46) · [creditBaseQuests 47](../town.js#L47) · [questState 56](../town.js#L56) · [completeQuest 68](../town.js#L68) · [guildMenu 83](../town.js#L83)
 
+### [meadow.js](../meadow.js)
+
+[openMeadow 4](../meadow.js#L4) · [randomAt 7](../meadow.js#L7) · [nearRoad 18](../meadow.js#L18) · [trees 23](../meadow.js#L23) · [pattern 37](../meadow.js#L37) · [paint 46](../meadow.js#L46) · [road 68](../meadow.js#L68) · [draw 104](../meadow.js#L104)
+
 ### [world.js](../world.js)
 
-[itinerary 2](../world.js#L2) · [currentSector 3](../world.js#L3) · [loadSector 4](../world.js#L4) · [fieldImage 10](../world.js#L10) · [sectorLength 12](../world.js#L12) · [sectorTime 13](../world.js#L13) · [routeTime 14](../world.js#L14) · [useWarp 15](../world.js#L15) · [openPortal 20](../world.js#L20) · [drawPortal 35](../world.js#L35) · [mapProgress 56](../world.js#L56) · [mobLimit 57](../world.js#L57) · [treasureSites 58](../world.js#L58) · [seedField 60](../world.js#L60) · [seedHunt 77](../world.js#L77) · [makePatrol 103](../world.js#L103) · [fieldWaves 113](../world.js#L113) · [crossMap 137](../world.js#L137) · [addChest 167](../world.js#L167) · [randomMaterials 179](../world.js#L179) · [giveMaterials 183](../world.js#L183) · [checkTreasure 191](../world.js#L191) · [drawChests 216](../world.js#L216) · [radarDrops 228](../world.js#L228) · [drawRadar 261](../world.js#L261)
+[itinerary 2](../world.js#L2) · [currentSector 3](../world.js#L3) · [loadSector 4](../world.js#L4) · [fieldBound 15](../world.js#L15) · [fieldTrees 16](../world.js#L16) · [fieldClear 19](../world.js#L19) · [fieldImage 22](../world.js#L22) · [sectorLength 24](../world.js#L24) · [sectorTime 25](../world.js#L25) · [routeTime 26](../world.js#L26) · [useWarp 27](../world.js#L27) · [openPortal 32](../world.js#L32) · [drawPortal 47](../world.js#L47) · [mapProgress 68](../world.js#L68) · [mobLimit 69](../world.js#L69) · [treasureSites 70](../world.js#L70) · [seedField 72](../world.js#L72) · [seedHunt 97](../world.js#L97) · [makePatrol 123](../world.js#L123) · [openSite 134](../world.js#L134) · [patrolPoint 142](../world.js#L142) · [recyclePatrols 147](../world.js#L147) · [fieldWaves 161](../world.js#L161) · [crossMap 187](../world.js#L187) · [addChest 221](../world.js#L221) · [chestKind 236](../world.js#L236) · [randomMaterials 240](../world.js#L240) · [giveMaterials 244](../world.js#L244) · [checkTreasure 252](../world.js#L252) · [drawChests 277](../world.js#L277) · [radarDrops 289](../world.js#L289) · [drawRadar 322](../world.js#L322)
 
 ### [bars.js](../bars.js)
 
@@ -1043,11 +1047,11 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [game.js](../game.js)
 
-[scene 4](../game.js#L4) · [ctx 5](../game.js#L5) · [map 6](../game.js#L6) · [TAU 7](../game.js#L7) · [clamp 8](../game.js#L8) · [dist 9](../game.js#L9) · [direction 10](../game.js#L10) · [formatTime 11](../game.js#L11) · [images 12](../game.js#L12) · [keys 13](../game.js#L13) · [view 14](../game.js#L14) · [mapId 15](../game.js#L15) · [enemies 17](../game.js#L17) · [muted 18](../game.js#L18) · [profile 19](../game.js#L19) · [saveKey 20](../game.js#L20) · [unsavedLoot 29](../game.js#L29) · [saveInventory 31](../game.js#L31) · [resetProgress 40](../game.js#L40) · [recalculate 60](../game.js#L60) · [start 70](../game.js#L70) · [earnExperience 119](../game.js#L119) · [progress 133](../game.js#L133) · [sounds 166](../game.js#L166) · [play 167](../game.js#L167) · [updateSound 180](../game.js#L180) · [toggleSound 185](../game.js#L185) · [notify 193](../game.js#L193) · [resetInput 199](../game.js#L199) · [showDialog 203](../game.js#L203) · [closeDialog 216](../game.js#L216) · [moveHero 317](../game.js#L317) · [pushFrom 353](../game.js#L353) · [floatText 361](../game.js#L361) · [ring 366](../game.js#L366) · [hurt 369](../game.js#L369) · [damageMob 393](../game.js#L393) · [nearestMonster 447](../game.js#L447) · [arrow 460](../game.js#L460) · [meleeArc 463](../game.js#L463) · [drawWindup 469](../game.js#L469) · [basicStrike 481](../game.js#L481) · [swing 511](../game.js#L511) · [autoAttack 516](../game.js#L516) · [update 534](../game.js#L534) · [spriteAtlas 580](../game.js#L580) · [drawCloak 585](../game.js#L585) · [sprite 591](../game.js#L591) · [updateCharacter 642](../game.js#L642) · [setText 663](../game.js#L663) · [gauge 667](../game.js#L667) · [updateHUD 676](../game.js#L676) · [resize 710](../game.js#L710) · [follow 722](../game.js#L722) · [ellipse 733](../game.js#L733) · [shadow 739](../game.js#L739) · [label 743](../game.js#L743) · [spark 753](../game.js#L753) · [drawFountain 765](../game.js#L765) · [drawTown 791](../game.js#L791) · [drawHero 808](../game.js#L808) · [drawEffect 864](../game.js#L864) · [drawField 931](../game.js#L931) · [miniMap 951](../game.js#L951) · [draw 972](../game.js#L972) · [lastFrame 992](../game.js#L992) · [animate 993](../game.js#L993) · [init 1005](../game.js#L1005) · [loadImages 1011](../game.js#L1011)
+[scene 4](../game.js#L4) · [ctx 5](../game.js#L5) · [map 6](../game.js#L6) · [TAU 7](../game.js#L7) · [clamp 8](../game.js#L8) · [dist 9](../game.js#L9) · [direction 10](../game.js#L10) · [formatTime 11](../game.js#L11) · [images 12](../game.js#L12) · [keys 13](../game.js#L13) · [view 14](../game.js#L14) · [mapId 15](../game.js#L15) · [enemies 17](../game.js#L17) · [muted 18](../game.js#L18) · [profile 19](../game.js#L19) · [saveKey 20](../game.js#L20) · [unsavedLoot 29](../game.js#L29) · [saveInventory 31](../game.js#L31) · [resetProgress 40](../game.js#L40) · [recalculate 60](../game.js#L60) · [start 70](../game.js#L70) · [earnExperience 119](../game.js#L119) · [progress 133](../game.js#L133) · [sounds 166](../game.js#L166) · [play 167](../game.js#L167) · [updateSound 180](../game.js#L180) · [toggleSound 185](../game.js#L185) · [notify 193](../game.js#L193) · [resetInput 199](../game.js#L199) · [showDialog 203](../game.js#L203) · [closeDialog 216](../game.js#L216) · [moveHero 317](../game.js#L317) · [pushFrom 353](../game.js#L353) · [floatText 361](../game.js#L361) · [ring 366](../game.js#L366) · [hurt 369](../game.js#L369) · [damageMob 393](../game.js#L393) · [nearestMonster 447](../game.js#L447) · [arrow 460](../game.js#L460) · [meleeArc 463](../game.js#L463) · [drawWindup 469](../game.js#L469) · [basicStrike 481](../game.js#L481) · [swing 511](../game.js#L511) · [autoAttack 516](../game.js#L516) · [update 534](../game.js#L534) · [spriteAtlas 580](../game.js#L580) · [drawCloak 585](../game.js#L585) · [sprite 591](../game.js#L591) · [updateCharacter 642](../game.js#L642) · [setText 663](../game.js#L663) · [gauge 667](../game.js#L667) · [updateHUD 676](../game.js#L676) · [resize 710](../game.js#L710) · [follow 722](../game.js#L722) · [ellipse 733](../game.js#L733) · [shadow 739](../game.js#L739) · [label 743](../game.js#L743) · [spark 753](../game.js#L753) · [drawFountain 765](../game.js#L765) · [drawTown 791](../game.js#L791) · [drawHero 808](../game.js#L808) · [drawEffect 864](../game.js#L864) · [drawField 931](../game.js#L931) · [miniMap 951](../game.js#L951) · [draw 972](../game.js#L972) · [lastFrame 993](../game.js#L993) · [animate 994](../game.js#L994) · [init 1006](../game.js#L1006) · [loadImages 1012](../game.js#L1012)
 
 ### [tests.cjs](../tests.cjs)
 
-[assert 4](../tests.cjs#L4) · [fs 5](../tests.cjs#L5) · [path 6](../tests.cjs#L6) · [vm 7](../tests.cjs#L7) · [read 8](../tests.cjs#L8) · [noop 9](../tests.cjs#L9) · [canvas 10](../tests.cjs#L10) · [node 13](../tests.cjs#L13) · [env 16](../tests.cjs#L16) · [checks 26](../tests.cjs#L26) · [checkBars 930](../tests.cjs#L930) · [setup 938](../tests.cjs#L938)
+[assert 4](../tests.cjs#L4) · [fs 5](../tests.cjs#L5) · [path 6](../tests.cjs#L6) · [vm 7](../tests.cjs#L7) · [read 8](../tests.cjs#L8) · [noop 9](../tests.cjs#L9) · [canvas 10](../tests.cjs#L10) · [node 13](../tests.cjs#L13) · [env 16](../tests.cjs#L16) · [checks 26](../tests.cjs#L26) · [checkBars 966](../tests.cjs#L966) · [setup 974](../tests.cjs#L974)
 
 ### [balance.cjs](../balance.cjs)
 
@@ -1075,7 +1079,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [recursos/terrenos.cjs](../recursos/terrenos.cjs)
 
-[fs 3](../recursos/terrenos.cjs#L3) · [assert 4](../recursos/terrenos.cjs#L4) · [root 5](../recursos/terrenos.cjs#L5) · [read 6](../recursos/terrenos.cjs#L6) · [selections 7](../recursos/terrenos.cjs#L7) · [cols 13](../recursos/terrenos.cjs#L13) · [tiles 14](../recursos/terrenos.cjs#L14) · [bitmap 15](../recursos/terrenos.cjs#L15) · [connectivity 30](../recursos/terrenos.cjs#L30) · [foliage 78](../recursos/terrenos.cjs#L78) · [first 80](../recursos/terrenos.cjs#L80) · [height 81](../recursos/terrenos.cjs#L81) · [paint 83](../recursos/terrenos.cjs#L83) · [chunk 100](../recursos/terrenos.cjs#L100) · [header 106](../recursos/terrenos.cjs#L106)
+[fs 3](../recursos/terrenos.cjs#L3) · [assert 4](../recursos/terrenos.cjs#L4) · [root 5](../recursos/terrenos.cjs#L5) · [read 6](../recursos/terrenos.cjs#L6) · [selections 7](../recursos/terrenos.cjs#L7) · [cols 13](../recursos/terrenos.cjs#L13) · [tiles 14](../recursos/terrenos.cjs#L14) · [bitmap 15](../recursos/terrenos.cjs#L15) · [connectivity 30](../recursos/terrenos.cjs#L30) · [foliage 78](../recursos/terrenos.cjs#L78) · [first 80](../recursos/terrenos.cjs#L80) · [height 81](../recursos/terrenos.cjs#L81) · [paint 83](../recursos/terrenos.cjs#L83) · [meadow 101](../recursos/terrenos.cjs#L101) · [chunk 107](../recursos/terrenos.cjs#L107) · [header 113](../recursos/terrenos.cjs#L113)
 
 ### [recursos/habilidades.cjs](../recursos/habilidades.cjs)
 

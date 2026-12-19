@@ -97,6 +97,13 @@ foliage.forEach((file,i)=>{
   const sample=bitmap('³ª¹«ÀâÃÊ²É/'+file+'.bmp');
   for(let y=0;y<256;y++)for(let x=0;x<256;x++)paint(i*256+x,first+y,...sample(x/256,y/256),true);
 });
+// Cuatro texturas continuas de Prontera ocupan el espacio libre junto al follaje.
+const meadow=['prt_ÃÊ¿ø01','prt_ÃÊ¿ø04','prt_ÃÊ¿ø02','prt_Èë02'];
+assert((foliage.length+meadow.length)*256<=width);
+meadow.forEach((file,i)=>{
+  const sample=bitmap('ÇÊµå¹Ù´Ú/'+file+'.bmp');
+  for(let y=0;y<256;y++)for(let x=0;x<256;x++)paint((foliage.length+i)*256+x,first+y,...sample(x/256,y/256));
+});
 function chunk(name,data){
   const tag=Buffer.from(name),box=Buffer.alloc(12+data.length);
   box.writeUInt32BE(data.length);tag.copy(box,4);data.copy(box,8);
@@ -107,5 +114,5 @@ const header=Buffer.alloc(13);
 header.writeUInt32BE(width);header.writeUInt32BE(height,4);header[8]=8;header[9]=6;
 fs.writeFileSync(path.join(out,'terrain.png'),Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),
   chunk('IHDR',header),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]));
-fs.writeFileSync(path.join(out,'terrain.js'),'const terrainAtlas='+JSON.stringify({cols,rows,tileSize,stride,first,grounds,foliage})+';\n');
+fs.writeFileSync(path.join(out,'terrain.js'),'const terrainAtlas='+JSON.stringify({cols,rows,tileSize,stride,first,grounds,foliage,meadow})+';\n');
 console.log(tiles.length,'baldosas en el atlas');

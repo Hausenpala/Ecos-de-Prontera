@@ -5,7 +5,7 @@
 // ciertas especies sin excluir los materiales básicos en los tramos avanzados.
 const regions = {
   campo: {
-    difficulty:'I · Inicial',origin:'Prontera',prefix:'prt',music:[12,3,128],
+    openFields:true,difficulty:'I · Inicial',origin:'Prontera',prefix:'prt',music:[12,3,128],
     advice:'Un buen lugar para empezar. Hay huellas junto al camino.',
     hp:1,sectorHp:.045,attack:1,density:1,loot:1,
     name:'Campos de Prontera',mobs:['poring','fabre','lunatic','hornet','rocker','roda_frog','creamy'],

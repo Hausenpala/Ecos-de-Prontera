@@ -119,7 +119,7 @@ Crear una entrada en `regions` con nombre, dificultad, consejo, origen de equipo
 
 Mantener las zonas de regions[id].sectors en [catalog.js](../catalog.js). Cada una aporta code, name, boss, featured, trees y, para fondos nuevos, tint. La ruta tiene cuatro hitos y requiere al menos cuatro especies para las formaciones. [Recursos](../ASSETS.md) explica el compilador. Verificar zonas de llegada y colisión en el [atlas](../recursos/tramos.html).
 
-Para cambiar el viaje seguir openPortal, update, crossMap, fieldImage, paintSector y drawRadar. El identificador de región rige música, dificultad y objetos. La posición del tramo es run.sector. La superficie de ejecución es 3168 × 2484. Revisar límites de movimiento, oleadas y cofres si cambia el tamaño.
+Para cambiar el viaje seguir openPortal, update, crossMap, fieldImage, paintSector y drawRadar. El identificador de región rige música, dificultad y objetos. La posición del tramo es run.sector. En mapas acotados la superficie es 3168 × 2484. Los [campos abiertos](MOTOR.md#campos-abiertos) de Prontera usan meadow.js. Para volver al sistema anterior basta con desactivar openFields en regions.campo. Revisar límites de movimiento, oleadas y cofres si cambia el tamaño.
 
 ### Añadir equipo, suministros o cartas
 
@@ -172,4 +172,4 @@ Una copia jugable incluye index.html, todos los JS de ejecución y CSS que enlaz
 
 ## Trabajo pendiente
 
-Las ramas de Archer, Mage, Warrior y Thief ya están en develop. El [atlas de personajes](../ASSETS.md#cuerpos-y-peinados) admite varias páginas. El [backlog](../BACKLOG.md) propone Acolyte como siguiente familia base. Queda evaluar en partidas las barras móviles, la lectura de pistas, las combinaciones de cabeza y traje, las auras y la economía de las misiones, la dificultad por región y la selección musical. Consultar la [tabla de contenido](REFERENCIA.md).
+Las ramas de Archer, Mage, Warrior y Thief ya están en develop. El [atlas de personajes](../ASSETS.md#cuerpos-y-peinados) admite varias páginas. El [backlog](../BACKLOG.md) prioriza validar los campos abiertos de Prontera y revisar el balance antes de añadir Acolyte. Queda evaluar en partidas las barras móviles, la lectura de pistas, las combinaciones de cabeza y traje, las auras y la economía de las misiones, la dificultad por región y la selección musical. Consultar la [tabla de contenido](REFERENCIA.md).

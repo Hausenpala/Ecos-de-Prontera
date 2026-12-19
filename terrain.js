@@ -2,7 +2,7 @@
 
 // Una superficie por tramo. El lienzo se reutiliza entre mapas y en el radar.
 function paintSector(canvas,atlas,sector,scale=1) {
-  const {cols,rows,tileSize,stride,first,grounds}=terrainAtlas;
+  const {cols,rows,tileSize,stride,grounds}=terrainAtlas;
   const {grid}=grounds[sector.code];
   const width=3168,height=2484;
   canvas.width=Math.round(width*scale);
@@ -22,6 +22,35 @@ function paintSector(canvas,atlas,sector,scale=1) {
     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
     return seed/4294967296;
   }
+  const {shade,bush,tree,stone,texture,desert}=terrainBrushes(g,atlas,sector,random);
+  for(let i=0;i<155;i++){
+    const x=random()*width,y=random()*height;
+    if(desert){
+      shade(x,y,23,11,.19);
+      if(i%4===0)texture('desert_branches',2,19,130,227,x-12,y-29,25,32);
+      else stone(x,y,10+random()*17);
+      continue;
+    }
+    shade(x,y,28,13,.24);
+    bush(x,y,15+19*random(),true);
+  }
+  // Enmarcar el área caminable. El dibujo de los troncos coincide con la colisión.
+  for(let x=45;x<width+160;x+=85){
+    tree(x,112+random()*45,1+random()*.38);
+    tree(x,2540+random()*57,1.25+random()*.17);
+  }
+  for(let y=160;y<height+180;y+=84) {
+    tree(52+35*random(),y,1.25);
+    tree(3090+36*random(),y,1.22);
+  }
+  for(const [x,y] of [...sector.trees].sort((a,b)=>a[1]-b[1]))tree(x,y,.85+random()*.24);
+  g.fillStyle=sector.tint;
+  g.fillRect(0,0,width,height);
+  return canvas;
+}
+
+function terrainBrushes(g,atlas,sector,random){
+  const {first}=terrainAtlas;
   const forest=sector.code.startsWith('pay');
   const desert=sector.code.startsWith('moc'),geffen=sector.code.startsWith('gef');
   function texture(name,sx,sy,sw,sh,x,y,w,h){
@@ -107,28 +136,5 @@ function paintSector(canvas,atlas,sector,scale=1) {
     if(forest)g.drawImage(atlas,768,first,130,256,-58,-118,124,120);
     g.restore();
   }
-  for(let i=0;i<155;i++){
-    const x=random()*width,y=random()*height;
-    if(desert){
-      shade(x,y,23,11,.19);
-      if(i%4===0)texture('desert_branches',2,19,130,227,x-12,y-29,25,32);
-      else stone(x,y,10+random()*17);
-      continue;
-    }
-    shade(x,y,28,13,.24);
-    bush(x,y,15+19*random(),true);
-  }
-  // Enmarcar el área caminable. El dibujo de los troncos coincide con la colisión.
-  for(let x=45;x<width+160;x+=85){
-    tree(x,112+random()*45,1+random()*.38);
-    tree(x,2540+random()*57,1.25+random()*.17);
-  }
-  for(let y=160;y<height+180;y+=84) {
-    tree(52+35*random(),y,1.25);
-    tree(3090+36*random(),y,1.22);
-  }
-  for(const [x,y] of [...sector.trees].sort((a,b)=>a[1]-b[1]))tree(x,y,.85+random()*.24);
-  g.fillStyle=sector.tint;
-  g.fillRect(0,0,width,height);
-  return canvas;
+  return {shade,bush,tree,stone,texture,desert};
 }

@@ -52,6 +52,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [cities.js](cities.js) | Prontera, límites y obstáculos, distritos, habitantes y radar. [Cómo añadir otra ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad). |
 | [town.js](town.js) | Servicios de la plaza, progreso de misiones (J), entregas y registro de Job. |
 | [terrain.js](terrain.js), [assets/terrain.js](assets/terrain.js) | Fondo por sector a partir de [terrenos.cjs](recursos/terrenos.cjs) y terrain.png. |
+| [meadow.js](meadow.js) | Campos abiertos de Prontera. Generación, colisiones y cachés de pantalla y minimapa. [Cómo funciona](docs/MOTOR.md#campos-abiertos). |
 | [world.js](world.js) | itinerary, patrullas, control de densidad, crossMap, cofres, radar. |
 | [playlist.js](playlist.js), [music.js](music.js) | Catálogo musical generado, reproductor radio, listas por escena y opciones del juego. |
 | [effects.js](effects.js) | Representación de efectos especiales. Seguir también drawEffect y drawSkillEffects. |

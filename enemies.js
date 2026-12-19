@@ -11,9 +11,9 @@ function initEnemies() {
 function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*150, forcedKind) {
   let x,y;
   for (let attempt=0;attempt<12;attempt++) {
-    x = clamp(hero.x+Math.sin(angle)*radius,158,3010);
-    y = clamp(hero.y+Math.cos(angle)*radius,155,2280);
-    if (Math.hypot(x-hero.x,y-hero.y)>Math.min(260,radius-1)) break;
+    x = fieldBound(hero.x+Math.sin(angle)*radius,158,3010);
+    y = fieldBound(hero.y+Math.cos(angle)*radius,155,2280);
+    if (Math.hypot(x-hero.x,y-hero.y)>Math.min(260,radius-1)&&(!run.land||fieldClear(x,y,55))) break;
     angle += 2.4;
   }
   const progress = mapProgress();
@@ -284,8 +284,8 @@ function releaseSpell(mark) {
   if (!mark.max) floatText(mark.name,mob.x,mob.y-119,'#ffdabe',17);
   if (mark.destination) {
     ring(mob.x,mob.y,mob.radius+10,'#ffe384');
-    mob.x = clamp(mark.destination.x,158,3010);
-    mob.y = clamp(mark.destination.y,155,2280);
+    mob.x = fieldBound(mark.destination.x,158,3010);
+    mob.y = fieldBound(mark.destination.y,155,2280);
     if (key==='charge') mob.endureUntil = run.time+2;
   }
   if (key==='heal') {
@@ -506,8 +506,8 @@ function moveEnemies(dt) {
     }
     if(!cells.has(cell))cells.set(cell,[]);
     cells.get(cell).push(mob);
-    mob.x = clamp(mob.x,150,3020);
-    mob.y = clamp(mob.y,148,2288);
+    mob.x = fieldBound(mob.x,150,3020);
+    mob.y = fieldBound(mob.y,148,2288);
   }
 }
 

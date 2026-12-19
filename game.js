@@ -341,9 +341,9 @@ function moveHero(dt) {
       $('game').classList.toggle('nearSouth',hero.y>820);
     }
   } else {
-    hero.x = clamp(hero.x, 183, 2985);
-    hero.y = clamp(hero.y, 173, 2258);
-    for (const [x,y] of currentSector().trees) pushFrom(hero,x,y,45);
+    hero.x = fieldBound(hero.x, 183, 2985);
+    hero.y = fieldBound(hero.y, 173, 2258);
+    for (const [x,y] of fieldTrees(hero.x,hero.y,48)) pushFrom(hero,x,y,45);
   }
   const distance = Math.hypot(oldX - hero.x,oldY - hero.y);
   hero.moving = distance > .06;
@@ -721,10 +721,10 @@ function resize() {
 }
 function follow(dt) {
   const town = zone === 'town';
-  const terrain = town ? images[townMap.image] : fieldImage();
+  const terrain = town ? images[townMap.image] : run.land ? null : fieldImage();
   const centerY = hero.y-(town?74:35);
-  const left = clamp(hero.x-view.w/2,0,terrain.width-view.w);
-  const top = clamp(centerY-view.h/2,0,terrain.height-view.h);
+  const left = terrain?clamp(hero.x-view.w/2,0,terrain.width-view.w):hero.x-view.w/2;
+  const top = terrain?clamp(centerY-view.h/2,0,terrain.height-view.h):centerY-view.h/2;
   const weight = 1-Math.exp(-dt*10);
   view.x += (left-view.x)*weight;
   view.y += (top-view.y)*weight;
@@ -974,7 +974,8 @@ function draw() {
   const shake = radio.shake ? run.shake * 23 : 0;
   ctx.setTransform(scale,0,0,scale,Math.round(-view.x*scale+shake*Math.sin(elapsed*134)),Math.round(-view.y*scale+shake*Math.cos(elapsed*112)));
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(zone === 'town' ? images[townMap.image] : fieldImage(),0,0);
+  if(run.land)run.land.draw(ctx,view.x-12,view.y-12,view.w+24,view.h+24);
+  else ctx.drawImage(zone === 'town' ? images[townMap.image] : fieldImage(),0,0);
   ctx.imageSmoothingEnabled = false;
   if (zone === 'town') {
     drawTown();

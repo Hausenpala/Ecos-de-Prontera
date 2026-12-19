@@ -133,6 +133,12 @@ cooldownFor aplica al lanzar la reducción de ataques físicos de physicalAttack
 
 [spawn](../enemies.js) copia las estadísticas de enemyBook. enemyStats deriva flee = nivel + AGI y hitRate = nivel + DEX. La especie proporciona dimensiones y HP ordinario. Cada enemigo conserva en route la región en que nació. El primer 7 % del tiempo usa las tres primeras especies para el sorteo corriente. Las apariciones forzadas y jefes siguen otras reglas.
 
+### Patrullas en los campos abiertos
+
+En Prontera se conservan la población inicial, el tope y el reloj. Las patrullas de reposición se ubican alrededor del jugador. Cada medio segundo recyclePatrols puede reubicar hasta cuatro enemigos a más de 2240 unidades, fuera del radar incluso con el zoom mínimo. Conserva su vida e identidad. Excluye al jefe, la cacería completa, los Mimics, invocaciones, enemigos muertos y acciones en curso. El sistema se detiene en el combate de jefe y cuando hay Warp. Las formaciones y los encuentros especiales mantienen sus reglas de proximidad.
+
+Cada tramo sortea doce lugares de interés alrededor del punto de entrada. Los cofres posteriores gastan el mismo presupuesto y se ubican cerca del recorrido actual. Ir y volver por el mismo terreno no repone premios. El líder de cacería conserva su posición hasta despertar.
+
 ### Cacerías opcionales
 
 seedHunt elige un lugar alejado entre los sitios de tesoro libres en cada tramo. run.quarry apunta al objetivo. Vocal, Vagabond Wolf, Desert Wolf y Kobold Leader aparecen con cuatro escoltas de su región. Comparten hunt.awake y se activan al entrar a 255 unidades de cualquier miembro o dañarlo. La estrella violeta del radar marca al líder hasta su muerte. huntLeader habilita enemyCycles y premios propios. No modifica run.boss, run.stage, run.cleared ni abre portales. crossMap renueva el encuentro.
@@ -167,6 +173,6 @@ Cada jefe aparece tras 5 min de tramo en Clásico o 2 min 30 s en Rush. run.stag
 
 Ver [tramos, poblaciones y jefes](REFERENCIA.md#regiones). itinerary lee regions[id].sectors. run.sector inicia en cero. update permite la aparición si run.stage coincide con run.sector y se alcanzó el tiempo. El golpe letal abre openPortal para los tres primeros jefes. El portal se acepta con R o el botón Warp listo. sectorTime resta sectorStart a run.time y se limita a sectorLength. routeTime suma los tramos terminados y rige dificultad y progresión. run.time sigue avanzando para estados y tiempo total. Las oleadas se detienen al aparecer el jefe. Sus invocaciones no dan EXP ni botín. Mientras el portal está listo no se generan enemigos y los cofres de Mimic dan suministros.
 
-crossMap consume el portal una sola vez, recupera el botín especial, conserva Mimics vivos, limpia ataques, casteos, campos, impactos pendientes y amenazas. Centra al héroe con dos segundos de protección, actualiza el lienzo con paintSector y genera patrullas y cofres. Se conservan habilidades y estadísticas.
+crossMap consume el portal una sola vez, recupera el botín especial, conserva Mimics vivos, limpia ataques, casteos, campos, impactos pendientes y amenazas. Centra al héroe con dos segundos de protección, actualiza el terreno con loadSector y genera patrullas y cofres. Se conservan habilidades y estadísticas.
 
 Cada siembra inicia cuatro cofres y una lista de ubicaciones. Se intenta reponer uno cada duración/12 antes del final, con menos de cinco presentes y ubicaciones disponibles. checkTreasure usa distancia menor de 48. Un Mimic aparece junto al jugador, un sorteo gratuito abre la recompensa, y las provisiones dan materiales, 18 % de HP salvo Berserk y 12 SP. El radar y el HUD consultan los cofres del tramo actual.

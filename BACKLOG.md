@@ -6,7 +6,14 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
-## Sprint actual · descubrimiento, controles y ramas · develop
+## Sprint actual · campos abiertos de Prontera · develop
+
+- [x] Prototipo de terreno continuo por bloques en Prontera. Conservar la plaza y el motor de mapas acotados para las otras regiones.
+- [x] Comprobar coordenadas, consumo de memoria acotado, obstáculos, radar, enemigos, botín y Warp.
+- [ ] Jugador · probar continuidad, rendimiento y presión al correr en línea recta o volver sobre los propios pasos.
+- [ ] Después de validar, ampliar el sistema a Payon, Morroc y Geffen. Revisar densidad y balance. Dejar las cacerías aleatorias y las nuevas clases para después.
+
+## Descubrimiento, controles y ramas · develop
 
 - [x] Mostrar pistas antes del hallazgo y conservar fuentes descubiertas en el bestiario, las misiones y el catálogo.
 - [x] Atajos numerados o F1–F9, barras móviles, posición por entorno y restauración.
@@ -23,7 +30,7 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 ## Próximos pasos de la épica · orden recomendado
 
-1. [ ] Probar Acolyte → Priest → High Priest como siguiente familia base. El atlas ya admite más páginas.
+1. [ ] Tras validar los campos abiertos y su balance, probar Acolyte → Priest → High Priest como siguiente familia base. El atlas ya admite más páginas.
 2. [ ] Completar raza y tamaño de monstruos, modificadores de armas y control de activaciones en ataques múltiples. Comparar ascensos, SP y dificultad de las cuatro regiones.
 3. [ ] Probar afijos con una familia de armas, encantamientos y búsqueda de fuentes en el bestiario. Conservar cartas, origen, refinado y propiedad.
 4. [ ] Separar dificultad de duración. Probar Normal, Difícil y Experto en dos regiones con botín dirigido antes de abrir más mapas.
