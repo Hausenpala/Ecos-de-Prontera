@@ -118,8 +118,10 @@ function scenery(col,file,size){
     }
   });
 }
-const tiles=['prt_ÃÊ¿ø01','prt_Èë02','prt_¹ÙÀ§01','prt_ÃÊ¿ø04','°ÔÆæ¾ð´ö-08'];
+// La tercera celda queda transparente para conservar las coordenadas del resto.
+const tiles=['prt_ÃÊ¿ø01','prt_Èë02',null,'prt_ÃÊ¿ø04','°ÔÆæ¾ð´ö-08'];
 tiles.forEach((file,i)=>{
+  if(!file)return;
   const sample=bitmap('ÇÊµå¹Ù´Ú/'+file+'.bmp');
   for(let y=0;y<256;y++)for(let x=0;x<256;x++){
     const k=y*stride+1+(i*256+x)*4;

@@ -30,8 +30,8 @@ function buildLandscape(source,seed){
     }
   }
   const river={course,bridges:[bridge]};
-  const trees=[],rocks=[],sites=[];
-  const area={...source,seed,bridge,rivers:[river],trees,rocks,sites};
+  const trees=[],sites=[];
+  const area={...source,seed,bridge,rivers:[river],trees,sites};
   const clear=(u,v,r)=>{
     const [a,b]=riverBanks(river,v);
     if(u>a-r && u<b+r)return false;
@@ -50,16 +50,17 @@ function buildLandscape(source,seed){
     }
   }
   // Los huecos amplios sirven para maniobrar. Agrupar parte del arbolado.
-  const occupied=[];
-  for(let j=0;j<500 && occupied.length<28;j++){
+  const candidates=[];
+  for(let j=0;j<500 && candidates.length<28;j++){
     const nearby=trees.length && random()<.47?trees[pick(0,trees.length-1)]:null;
     const u=nearby?nearby[0]+pick(-175,175):pick(258,2900);
     const v=nearby?nearby[1]+pick(-150,150):pick(290,2160);
     if(u<250 || u>2910 || v<268 || v>2160 || !clear(u,v,102))continue;
-    if(Math.hypot(u-1584,v-1242)<310 || !far(sites,u,v,147) || !far(occupied,u,v,118))continue;
+    if(Math.hypot(u-1584,v-1242)<310 || !far(sites,u,v,147) || !far(candidates,u,v,118))continue;
     const point=[u,v];
-    occupied.push(point);
-    (occupied.length%6===0?rocks:trees).push(point);
+    candidates.push(point);
+    // Mantener despejados los antiguos lugares de las rocas sin alterar la semilla.
+    if(candidates.length%6!==0)trees.push(point);
   }
   // Solo las huellas de entrada y salida. Se pierden en la hierba.
   area.trails=[-1,1].map(side=>{

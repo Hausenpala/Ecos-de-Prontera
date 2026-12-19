@@ -1000,7 +1000,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [geografia.cjs](../geografia.cjs)
 
-[vm 4](../geografia.cjs#L4) · [env 5](../geografia.cjs#L5) · [checkGeography 7](../geografia.cjs#L7) · [trace 89](../geografia.cjs#L89)
+[vm 4](../geografia.cjs#L4) · [env 5](../geografia.cjs#L5) · [checkGeography 7](../geografia.cjs#L7) · [trace 91](../geografia.cjs#L91)
 
 ### [balance.cjs](../balance.cjs)
 
@@ -1032,7 +1032,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [recursos/riberas.cjs](../recursos/riberas.cjs)
 
-[fs 5](../recursos/riberas.cjs#L5) · [assert 6](../recursos/riberas.cjs#L6) · [data 7](../recursos/riberas.cjs#L7) · [width 8](../recursos/riberas.cjs#L8) · [bitmap 9](../recursos/riberas.cjs#L9) · [model 23](../recursos/riberas.cjs#L23) · [uint 28](../recursos/riberas.cjs#L28) · [real 29](../recursos/riberas.cjs#L29) · [render 50](../recursos/riberas.cjs#L50) · [triangle 53](../recursos/riberas.cjs#L53) · [bridge 85](../recursos/riberas.cjs#L85) · [scenery 107](../recursos/riberas.cjs#L107) · [tiles 121](../recursos/riberas.cjs#L121) · [chunk 141](../recursos/riberas.cjs#L141) · [header 147](../recursos/riberas.cjs#L147)
+[fs 5](../recursos/riberas.cjs#L5) · [assert 6](../recursos/riberas.cjs#L6) · [data 7](../recursos/riberas.cjs#L7) · [width 8](../recursos/riberas.cjs#L8) · [bitmap 9](../recursos/riberas.cjs#L9) · [model 23](../recursos/riberas.cjs#L23) · [uint 28](../recursos/riberas.cjs#L28) · [real 29](../recursos/riberas.cjs#L29) · [render 50](../recursos/riberas.cjs#L50) · [triangle 53](../recursos/riberas.cjs#L53) · [bridge 85](../recursos/riberas.cjs#L85) · [scenery 107](../recursos/riberas.cjs#L107) · [tiles 122](../recursos/riberas.cjs#L122) · [chunk 143](../recursos/riberas.cjs#L143) · [header 149](../recursos/riberas.cjs#L149)
 
 ### [recursos/habilidades.cjs](../recursos/habilidades.cjs)
 

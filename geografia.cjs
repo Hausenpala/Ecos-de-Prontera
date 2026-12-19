@@ -26,6 +26,8 @@ function checkGeography(){
     models.add(variant.bridge.type);
     assert.equal(variant.trails.length,2);
     assert.equal(variant.sites.length,12,'Semilla '+seed);
+    assert.equal(variant.trees.length,24);
+    assert.deepEqual(sectorObstacles(variant),variant.trees);
     layouts.add(JSON.stringify(variant.rivers));
     const grid=createNavigation(variant,sectorObstacles(variant).map(arenaPoint));
     grid.routeTo({x:arrival[0],y:arrival[1]});

@@ -83,9 +83,9 @@ Desde la raíz del repositorio, `node recursos/riberas.cjs` reconstruye [riberas
 | --- | --- |
 | Madera | `gef_fild07.rsw` usa 나무다리.rsm. Dos mitades enfrentadas forman el paso con sus postes, tablas y cuerdas. |
 | Piedra | `prt_fild08.rsw` usa 이즈루드다리.rsm. El tablero, las balaustradas, el arco y el apoyo comparten las texturas izld-br1, izld-br2 e izld-br3. |
-| Campo | Árboles 나무01 y 나무02, arbustos 덤불01 y 덤불02 y seta 버섯01. Suelo y rocas de Prontera, desnivel de Geffen y agua water000. El perímetro conserva campo.webp. |
+| Campo | Árboles 나무01 y 나무02, arbustos 덤불01 y 덤불02 y seta 버섯01. Suelo de Prontera, desnivel de Geffen y agua water000. El perímetro conserva campo.webp. |
 
-La hoja de 1280 × 1344 contiene cinco muestras de suelo en la fila superior, los dos puentes completos desde Y 256, sus barandas delanteras desde Y 704 y la vegetación desde Y 1024. La segunda pasada de dibujo coloca la baranda delante de los actores. El juego usa las proyecciones ya exportadas y funciona sin el cliente original.
+La hoja de 1280 × 1344 contiene cuatro muestras de suelo en la fila superior, con la tercera celda libre, los dos puentes completos desde Y 256, sus barandas delanteras desde Y 704 y la vegetación desde Y 1024. La segunda pasada de dibujo coloca la baranda delante de los actores. El juego usa las proyecciones ya exportadas y funciona sin el cliente original.
 
 Referencias visuales de [Geffen](https://ratemyserver.net/index.php?map=gef_fild07&page=npc_shop_warp), [Prontera](https://ratemyserver.net/index.php?map=prt_fild08&page=npc_shop_warp) y [puente de madera](https://ragnarokonline.gungho.jp/special/anniversary031201/ss023.html). Las imágenes de referencia no se incorporan al atlas.
 

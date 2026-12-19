@@ -121,7 +121,7 @@ Crear una entrada en `regions` con nombre, dificultad, consejo, origen de equipo
 
 Mantener las zonas de regions[id].sectors en [catalog.js](../catalog.js). Cada una aporta code, name, boss, featured, trees y, para fondos nuevos, tint. La ruta tiene cuatro hitos y requiere al menos cuatro especies para las formaciones. [Recursos](../ASSETS.md) explica el compilador. Verificar zonas de llegada y colisión en el [atlas](../recursos/tramos.html).
 
-Para cambiar el viaje seguir openPortal, update, crossMap, fieldImage, paintSector y drawRadar. El identificador de región rige música, dificultad y objetos. La posición del tramo es run.sector. Las coordenadas de autoría siguen en 3168 × 2484. El campo se pinta a 3696 × 2898 con arenaScale en world.js. En las entradas WebP, sectorObstacles reúne los árboles ya pintados, groves y rocks en run.trees.
+Para cambiar el viaje seguir openPortal, update, crossMap, fieldImage, paintSector y drawRadar. El identificador de región rige música, dificultad y objetos. La posición del tramo es run.sector. Las coordenadas de autoría siguen en 3168 × 2484. El campo se pinta a 3696 × 2898 con arenaScale en world.js. En Puerta sur, run.trees contiene solo los árboles generados. En la entrada de Payon, sectorObstacles reúne los árboles ya pintados y los de groves.
 
 ### Editar Puerta sur
 

@@ -132,10 +132,6 @@ function paintRivers(g,area,sources,random,shade){
     if(Math.abs(x-bridge.x)<356 && Math.abs(y-bridge.y)<190)continue;
     for(let j=0;j<1+i%4;j++)plant(j===2?3:2,x+random()*52,y+random()*35,j===2?.1:.09+random()*.17);
   }
-  for(const [x,y] of area.rocks){
-    shade(x+12,y,90,35,.57);
-    g.drawImage(sheet,512,0,256,256,x-70,y-93,151,151);
-  }
   for(const side of [-1,1]){
     for(let y=10;y<2484;y+=7+random()*31){
       const x=riverBanks(river,y)[side===1?1:0]+side*(random()*18-4);

@@ -12,6 +12,7 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 - [x] Incorporar pradera, tierra, agua, piedra, pavimento y detalles arquitectónicos de los [recursos locales](ASSETS.md#puerta-sur--sprint-3).
 - [x] Conservar la llegada central y los otros quince tramos. En [Puerta sur](recursos/tramos.html) usar un río y un puente por aventura. Limitar las huellas al entorno del cruce. Retirar las construcciones dibujadas a mano y sus colisiones.
 - [x] Proyectar los RSM de madera y piedra con las texturas del cliente. Separar la baranda que se superpone a los actores. Compartir la geometría del cruce entre campo, radar y atlas.
+- [x] Retirar las cuatro rocas de la pradera, sus sombras y sus colisiones. Conservar los árboles y el trazado de cada semilla.
 - [x] Verificar la conectividad con `node geografia.cjs` y los 16 fondos con `node navegador.cjs --atlas` desde la raíz del repositorio.
 - [ ] Jugador · comparar dos aventuras. Revisar que el trazado cambie al salir de nuevo y que al volver sobre tus pasos todo siga en su sitio. Anotar la semilla de Esc para reproducir un problema.
 - [ ] Jugador · recorrer las dos orillas en Clásico y Rush. Revisar si se reconoce el puente en el radar y en Noche y si es posible retirarse ante una oleada.

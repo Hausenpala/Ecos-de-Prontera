@@ -1,7 +1,7 @@
 'use strict';
 
 function sectorObstacles(area){
-  return [...area.trees,...(area.groves||[]),...(area.rocks||[])];
+  return [...area.trees,...(area.groves||[])];
 }
 
 // Una superficie por tramo. El lienzo se reutiliza entre mapas y en el radar.
