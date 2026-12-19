@@ -33,12 +33,18 @@ El [manifiesto preliminar](recursos/habilidades.json) cubre las 83 entradas de e
 
 `iconVerified` solo verifica el BMP. `verified` queda pendiente hasta asociar y probar animación, sonido y efecto en contexto. Un valor nulo señala una decisión pendiente. Para una pasiva puede ser correcto prescindir de efecto. Comprobar en particular que el efecto no multiplique los impactos del motor.
 
+### Teletransporte y cajas
+
+Los viajes usan [teleport.wav](assets/teleport.wav), copia de `wav/effect/ef_teleportation.wav` (1,24 s, mono, PCM de 16 bits a 22.050 Hz). [warp.wav](assets/warp.wav) conserva los 5,69 s del archivo `wav/jupe_warp.wav` para la apertura de cajas.
+
 ### Cuerpos y peinados
 
-Desde data, `node Survivors/recursos/profesiones.cjs --salon` genera [salon.png](assets/salon.png), [salon.js](assets/salon.js), el peine, el grimorio y los 11 iconos de Sage y Professor. El exportador [salon.cjs](recursos/salon.cjs) comparte el lector de SPR/ACT de profesiones.cjs. Requiere el árbol original de recursos del usuario.
+Desde data, `node Survivors/recursos/profesiones.cjs --salon` genera [salon.png](assets/salon.png), [salon.js](assets/salon.js), el peine, el grimorio, los 11 iconos de Sage y Professor, 22 técnicas musicales, cuatro armas y los sonidos guitar y attack_whip. El exportador [salon.cjs](recursos/salon.cjs) comparte el lector de SPR/ACT de profesiones.cjs. Requiere el árbol original de recursos del usuario.
 
-- `sprite/Main Hands` aporta 16 cuerpos distintos en 남 y 여 para los 17 oficios. Expanded comparte los clips de Super. Los peinados 1, 3, 5, 8, 12, 17, 23 y 29 se extraen de cada sexo y se presentan del 01 al 08. `sprite/npc/2_m_dyeinger.spr` y su ACT dan la animación del Estilista.
-- El atlas guarda partes por separado en 4729 recortes. Se comparten los recortes repetidos y se empaquetan por altura. La tabla conserva sus índices originales. La cara usa el ancla ACT y cada arma usa la acción 80 u 88 según la primera secuencia con capas para ese sexo. Los libros de Sage y Professor tienen clip book. Novice usa el arco de Archer. La espada a dos manos para Warrior mujer usa la animación de arma de Knight porque el fichero de Warrior mujer tiene solo 40 acciones.
+- `sprite/Main Hands` aporta 18 cuerpos por sexo para los 21 oficios. Expanded comparte los clips de Super. Los peinados 1, 3, 5, 8, 12, 17, 23 y 29 se extraen de cada sexo y se presentan del 01 al 08. `sprite/npc/2_m_dyeinger.spr` y su ACT dan la animación del Estilista.
+- El atlas guarda partes por separado en 5441 recortes. Se comparten los recortes repetidos y se empaquetan por altura. La tabla conserva sus índices originales. La cara usa el ancla ACT y cada arma usa la acción 80 u 88 según la primera secuencia con capas para ese sexo. Los libros de Sage y Professor tienen clip book. Novice usa el arco de Archer. La espada a dos manos para Warrior mujer usa la animación de arma de Knight porque el fichero de Warrior mujer tiene solo 40 acciones.
+- En Archer, la extracción trae 바드 y 클라운 en 남 y 무희 y 집시 en 여. El diccionario costume de profesiones.cjs fija el traje, el arco y los accesorios de espalda al oficio. El sexo y corte del Estilista eligen la cabeza de manera independiente. El clip attack superpone 바드_남_악기 para Bard y Clown o 무희_여_채찍 para Dancer y Gypsy. El clip bow sirve si heredan un arco. Los modelos de espalda usan el mismo cuerpo que el personaje.
+- El atlas de salón mide 4096 × 3980. El límite del empaquetador está en 4096 × 4096. Para ampliar las familias conviene separar las imágenes de ambos sexos en dos atlas, conservar las anclas y actualizar spriteAtlas, drawSalonTile, la carga de imágenes y las verificaciones de balance.cjs antes de exportar.
 - Para añadir un corte incluir su identificador en cuts y regenerar salon. Para un cuerpo nuevo extender bodies, attacks y las armas alternativas, y regenerar también taller. Revisar límites y orientaciones con balance.cjs.
 
 El atlas anterior advanced conserva sus personajes precompuestos y ocho criaturas. La ruta de dibujo de personajes usa salon. Los monstruos rocker, creamy, roda_frog, vocal, smokie, yoyo, zombie y vagabond_wolf usan las acciones 0, 8, 16 y 24 de Monstruos y Pjs. El medallón usa 마패 y la poción de concentración usa 집중포션 en la carpeta de iconos de objetos.

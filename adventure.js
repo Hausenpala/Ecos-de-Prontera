@@ -39,6 +39,7 @@ function defenseFor(family,gear,bonus,vit,int){
     mdef:Math.min(50,gear.mdef+Math.floor(int/10)*magical)
   };
 }
+const dexWeapon=type=>['bow','instrument','whip'].includes(type);
 function statsFor(hero, profile) {
   const job = jobs[hero.job], gear = gearModifiers(profile,hero.job,hero.level);
   const bonus = skillBonuses(hero,gear);
@@ -47,13 +48,14 @@ function statsFor(hero, profile) {
   const {str,agi,vit,int,dex,luck} = stats;
   const {weaponType,weaponLevel,attack} = gear;
   const mastery=(hero.jobLevel||1)-1+(hero.pastJob||0);
-  const bow = weaponType==='bow', rod = weaponType==='rod'||weaponType==='book';
+  const ranged=weaponType==='bow'||weaponType==='instrument', rod = weaponType==='rod'||weaponType==='book';
   // Suaviza el término cuadrático al especializarse, sin reducir HIT, SP ni velocidad.
   const offense=n=>n<=40?n:40+.68*(n-40);
   const intellect=offense(int);
-  const main = offense(bow ? dex : str), secondary = bow ? str : dex;
+  const dexBased=dexWeapon(weaponType);
+  const main = offense(dexBased ? dex : str), secondary = dexBased ? str : dex;
   const tens=n=>Math.floor(n/10);
-  const atkStep=Math.floor((offense(tens(bow?dex:str)*10)/10)**2);
+  const atkStep=Math.floor((offense(tens(dexBased?dex:str)*10)/10)**2);
   const base = main+atkStep+Math.floor(secondary/5)+Math.floor(luck/5);
   // DEX estabiliza el daño de arma. El refinado queda fuera de esa tirada.
   const weaponMin = Math.min(attack,gear.refineAttack+Math.floor(dex*(.8+.2*weaponLevel)));
@@ -71,13 +73,15 @@ function statsFor(hero, profile) {
   const growth = Math.min(24,(hero.level-1)*.30);
   const hp = Math.floor(((job.hp-12*learning+growth*(job.family==='sword'?4.25:3.8))*(1+vit/100)+gear.hp)*(bonus.hp ?? 1)*(gear.cards.has('eddga')?.8:1));
   const sp = gear.sp+Math.floor((job.sp+growth*(rod?2.4:1.55))*(1+int/100)*(bonus.sp ?? 1));
-  const melee=!bow&&!rod;
+  const melee=!ranged&&!rod;
   const reachBonus=2*Math.min(10,tens(agi));
-  const angle=melee?(weaponType==='dagger'?118:154)+5*Math.min(10,tens(str)):0;
-  const physicalCDR=Math.min(.20,agi*.002);
-  const magicCDR=Math.min(.32,dex*.0025+tens(dex)*.01);
+  const angle=melee?(weaponType==='dagger'?118:weaponType==='whip'?126:154)+5*Math.min(10,tens(str)):0;
+  const agiCDR=Math.min(.20,agi*.002);
+  const physicalCDR=agiCDR+(1-agiCDR)*bonus.bragi;
+  const dexCDR=Math.min(.32,dex*.0025+tens(dex)*.01);
+  const magicCDR=dexCDR+(1-dexCDR)*bonus.bragi;
   return {
-    physicalCDR,magicCDR,reachBonus,angle,atkStep,
+    physicalCDR,magicCDR,reachBonus,angle,atkStep,spDiscount:bonus.spDiscount,auraGuard:bonus.auraGuard,
     weaponElement:hero.buffs?.as_enchantpoison>run?.time?'poison':gear.weaponElement,
     armorElement:gear.armorElement,
     stats,cards:gear.cards,weaponType,hp,sp,power,powerLow,magic,magicLow,interval,mastery,
@@ -87,13 +91,14 @@ function statsFor(hero, profile) {
     criticalFactor:1.4*(1+soulBonus(profile,'critical')),ward:soulBonus(profile,'ward'),
     pickup:(63+gear.pickup)*(1+soulBonus(profile,'reach')),
     aspd:Math.floor(200-50*interval),hit:1+Math.floor(growth)+Math.floor(mastery/3)+dex+(bonus.hit||0),flee:1+Math.floor(growth)+agi+gear.flee+(bonus.flee||0),
-    range:reachBonus+(bow||rod ? job.range+(bonus.range||0)-(bow?24*learning:0) :
+    range:reachBonus+(ranged||rod ? job.range+(bonus.range||0)-(ranged?24*learning:0) :
+      weaponType==='whip'?84+Math.floor((bonus.range||0)/5):
       weaponType==='fist'?40:twoHanded({type:weaponType})?(weaponType==='spear'?82:70)+(bonus.range||0):weaponType==='dagger'?47:55),
     crit:Math.min(.75,((1+gear.crit+Math.floor(luck*.3))/100+(bonus.crit||0))*(weaponType==='katar'?2:1)),
     ...defenseFor(job.family,gear,bonus,vit,int),
-    speed:123*(bonus.speed ?? 1)*(1+soulBonus(profile,'stride')), cast:Math.max(.2,1-dex/150),
+    speed:123*(bonus.speed ?? 1)*(1+soulBonus(profile,'stride')), cast:Math.max(.2,(1-dex/150)*(1-bonus.bragi)),
     regen:(rod?3.4:job.family==='archer'?2.65:2.15)+Math.floor(int/6)*.42+sp/100+(bonus.regen||0),
-    recovery:Math.max(1,1+Math.floor(hp/100)+Math.floor(vit/7)-Math.round(2*learning))
+    recovery:Math.max(1,1+Math.floor(hp/100)+Math.floor(vit/7)-Math.round(2*learning))+Math.ceil(hp*bonus.idun)
   };
 }
 // Costes incrementales a partir de las curvas acumuladas de la propuesta.

@@ -1,7 +1,7 @@
 'use strict';
 // El lector de SPR/ACT y el empaquetador de PNG se comparten con --taller.
 const path=require('node:path');
-module.exports=function salon({read,paint,files,root,bodies,sexes,icon}){
+module.exports=function salon({read,paint,files,root,bodies,sexes,costume,icon}){
   const cuts=[1,3,5,8,12,17,23,29],actors={};
   const actions=[0,1,10,11,12].flatMap(group=>Array.from({length:8},(_,i)=>group*8+i));
   const cache=new Map();
@@ -31,12 +31,13 @@ module.exports=function salon({read,paint,files,root,bodies,sexes,icon}){
       novice:hand('궁수','활'),super:hand('궁수','활'),
       sword:hand('검사','검'),knight:hand('기사','검'),lord:hand('기사','검'),
       archer:hand('궁수','활'),hunter:hand('헌터','활'),sniper:hand('헌터','활'),
+      bard:'바드_남_악기',clown:'바드_남_악기',dancer:'무희_여_채찍',gypsy:'무희_여_채찍',
       mage:hand('마법사','롯드'),wizard:hand('위저드','롯드'),high:hand('위저드','롯드'),
       sage:hand('세이지','롯드'),professor:hand('세이지','롯드'),
       thief:hand('도둑','단검'),assassin:hand('어세신','단검'),cross:hand('어세신','단검')
     };
     for(const [job,body] of Object.entries(bodies)){
-      const id=body+'_'+s,base=load(id),sheet=clips[job]={};
+      const id=body+'_'+sexes[costume[job]||sex],base=load(id),sheet=clips[job]={};
       function motion(name,action,armId){
         const arm=armId&&load(armId);
         if(arm){
@@ -55,6 +56,7 @@ module.exports=function salon({read,paint,files,root,bodies,sexes,icon}){
         }
       }
       motion('idle',0);motion('walk',8);motion('cast',96);motion('attack',null,attacks[job]);
+      if(costume[job])motion('bow',null,costume[job]==='m'?'바드_남_활':'무희_여_활');
       if(job==='novice'||job==='super')motion('dagger',null,hand(body,'단검'));
       if(job==='assassin'||job==='cross')motion('katar',null,hand('어세신','카타르_카타르'));
       if(job==='sage'||job==='professor')motion('book',null,hand('세이지','책'));
@@ -69,6 +71,10 @@ module.exports=function salon({read,paint,files,root,bodies,sexes,icon}){
   const stylist=read('stylist')[0].map(part=>tile('stylist',part));
   icon('comb','머리빗');
   icon('grimoire','대백과사전');
+  for(const [id,source] of Object.entries({violin:'바이올린',harp:'하프',whip:'로프',rosewhip:'여왕님의채찍'}))icon(id,source);
+  for(const id of ['ba_musicalstrike','ba_musicallesson','ba_dissonance','ba_frostjoke','ba_poembragi','ba_appleidun','ba_assassincross',
+    'dc_throwarrow','dc_dancinglesson','dc_uglydance','dc_dontforgetme','dc_fortunekiss','dc_serviceforyou','dc_humming','dc_scream',
+    'cg_arrowvulcan','bd_encore','bd_drumbattlefield','bd_lullaby','cg_tarotcard','cg_moonlit','cg_hermode'])icon(id);
   for(const id of ['sa_autospell','sa_freecast','sa_magicrod','sa_spellbreaker','sa_volcano','sa_deluge','sa_violentgale',
     'pf_doublecasting','pf_fogwall','pf_memorize','pf_spiderweb'])icon(id);
   return {actors,cuts,stylist};

@@ -379,7 +379,85 @@ function checks() {
   }
   assert(enemyBook.fabre.speed<enemyBook.poring.speed&&enemyBook.poring.speed<enemyBook.lunatic.speed);
   assert(enemyBook.hornet.speed>hero.stats.speed);
+  // Las dos reservas de Archer se heredan por separado, sin sustituir el arco de Hunter.
+  start('town');
+  const oldBow=activeGear(profile,'hunter').weapon;
+  for(const id of ['bard','dancer']){
+    const weapon=guildQuests[id].weapon;
+    assert(equipGear(profile,id,1,storeEquipment(profile,weapon),'weapon',true));
+    assert(!fitsJob(equipment[weapon],'hunter'));
+  }
+  assert.equal(activeGear(profile,'hunter').weapon,oldBow);
+  assert(!fitsJob(equipment.violin,'gypsy')&&!fitsJob(equipment.whip,'clown'));
+  assert.deepEqual(heirs('archer'),['hunter','bard','dancer']);
+  for(const [job,last,type] of [['bard','clown','instrument'],['dancer','gypsy','whip']]){
+    profile.selected='archer';start('field');
+    hero.jobLevel=15;progress();
+    assert.equal(dialog,'promotion');
+    assert.equal(promotionOptions('archer').filter(o=>o.ready).length,3);
+    promote(job);
+    assert.equal(hero.job,job);
+    assert.equal(hero.stats.weaponType,type);
+    assert.equal(hero.skills[signatures[job]],1);
+    assert.equal(!!meleeArc(hero),type==='whip');
+    const power=hero.stats.power;
+    hero.powers.dex+=10;recalculate();
+    assert(hero.stats.power>power);
+    const song=jobs[job].aura,initial=hero.stats;
+    assert.equal(hero.skills[song],1);
+    assert(skillHUD().includes('data-auto="'+song+'"'));
+    enemies=[];hero.sp=10;
+    updateSkills(.01);
+    assert.equal(hero.sp,7);
+    assert.equal(hero.auras[song],1);
+    if(job==='bard'){
+      assert(hero.stats.cast<initial.cast);
+      assert(hero.stats.physicalCDR>initial.physicalCDR&&hero.stats.magicCDR>initial.magicCDR);
+    }else assert(hero.stats.crit>initial.crit);
+    const partner={x:hero.x+auraRadius,y:hero.y,hp:50,skills:{[song]:3},performing:{[song]:run.time+3}};
+    assert.equal(auraRanksFor(hero,[partner,hero],run.time)[song],3);
+    partner.x++;
+    assert.equal(auraRanksFor(hero,[hero,partner],run.time)[song],1);
+    partner.x--;partner.hp=0;
+    assert.deepEqual(auraRanksFor(hero,[partner],run.time),{});
+    dialog='skills';handleSkillMenu({toggleSkill:song});
+    assert(!hero.auras[song]);
+    handleSkillMenu({toggleSkill:song});
+    assert.equal(hero.auras[song],1);
+    closeDialog();
+    run.time+=2.99;updateSkills(.01);assert.equal(hero.sp,7);
+    hero.sp=0;run.time+=.02;updateSkills(.01);
+    assert(!hero.auras[song]);
+    hero.sp=5;updateSkills(.01);
+    assert.equal(hero.sp,2);
+    assert.equal(hero.auras[song],1);
+    hero.jobLevel=15;progress();promote(last);
+    assert.equal(hero.job,last);
+    assert.equal(hero.skills.cg_arrowvulcan,1);
+    assert.equal(hero.stats.weaponType,type);
+    assert.equal(hero.skills.ac_double,1);
+    assert.equal(hero.auras[song],1);
+    if(job==='bard')Object.assign(hero.skills,{ba_appleidun:2,ba_assassincross:2,bd_drumbattlefield:1});
+    else Object.assign(hero.skills,{dc_serviceforyou:2,dc_humming:2,cg_hermode:1});
+    recalculate();
+    const beforeSongs=hero.stats;
+    updateSkills(.01);
+    assert.equal(Object.keys(hero.auras).length,4);
+    assert(hero.stats.auraGuard<1);
+    if(job==='bard'){
+      assert(hero.stats.recovery>beforeSongs.recovery&&hero.stats.interval<beforeSongs.interval);
+      assert(hero.stats.power>beforeSongs.power);
+    }else{
+      assert(hero.stats.hit>beforeSongs.hit&&hero.stats.regen>beforeSongs.regen);
+      assert.equal(hero.stats.spDiscount,.2);
+    }
+    start('town');
+  }
+  console.log('OK · rutas de Archer, equipo, auras, SP, radio de grupo y prioridad por rango');
   for(const [job,id,r,hits] of [
+    ['bard','ba_musicalstrike',1,1],['bard','ba_dissonance',4,6],
+    ['dancer','dc_throwarrow',1,1],['dancer','dc_uglydance',3,5],
+    ['clown','cg_arrowvulcan',1,9],['gypsy','cg_arrowvulcan',5,9],
     ['assassin','as_sonicblow',1,8],['cross','asc_breaker',1,2],['cross','asc_meteorassault',1,3],
     ['lord','lk_spiralpierce',1,5],['sniper','sn_falconassault',1,5],['high','hw_napalmvulcan',1,3],
     ['archer','ac_double',1,2],['wizard','wz_jupitel',5,7],

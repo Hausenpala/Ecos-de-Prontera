@@ -6,6 +6,13 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
+## v0.1.0 · Archer y el regreso a Prontera · arenas
+
+- [x] Integrar Archer → Bard → Clown y Archer → Dancer → Gypsy, con misiones, instrumentos, látigos, auras y Arrow Vulcan.
+- [x] Mantener el traje y los accesorios de espalda de cada oficio musical al cambiar de cabeza y peinado.
+- [x] Usar el efecto breve de teletransporte en los viajes. Mantener el audio de las cajas.
+- [ ] Jugador · comparar las tres ramas de Archer, SP de las auras y cambios de arma en combate. Revisar el sonido al salir y volver.
+
 ## Sprint 2 · arenas
 
 - [x] Encabezado de región y tramo sobre el reproductor. Warp sobre los accesos, cuenta atrás grande y mejoras de contraste en Noche.

@@ -112,7 +112,7 @@ function start(zoneName) {
     notify(regions[mapId].name+' · '+modes[modeId].name+' · '+formatTime(run.duration),3);
     progress();
   }
-  if(!town||returning)play('warp',.28);
+  if(!town||returning)playTeleport();
 }
 
 function earnExperience(mob) {
@@ -163,6 +163,10 @@ function progress() {
 }
 
 const sounds = new Map();
+function playTeleport(){
+  play('teleport',.19);
+}
+
 function play(name, volume = .2) {
   if (muted) return;
   let sound = sounds.get(name);
@@ -459,7 +463,7 @@ function arrow(mob,offset) {
 }
 function meleeArc(target){
   const type=hero.stats.weaponType;
-  if(type==='bow'||type==='rod'||type==='book')return null;
+  if(type==='bow'||type==='instrument'||type==='rod'||type==='book')return null;
   return {angle:Math.atan2(target.y-hero.y,target.x-hero.x),
     half:hero.stats.angle*Math.PI/360,radius:hero.stats.range};
 }
@@ -481,6 +485,10 @@ function basicStrike(target,arc=meleeArc(target)) {
     arrow(target,0);
     damageMob(target,power,75,false,false);
     play('attack_bow',.11);
+  } else if (weaponType==='instrument') {
+    effects.push({type:'note',x:hero.x,y:hero.y-34,tx:target.x,ty:target.y-24,life:.23,max:.23});
+    damageMob(target,power,60,false,false);
+    play('attack_bow',.08);
   } else if (weaponType==='rod'||weaponType==='book') {
     effects.push({type:'impact',x:target.x,y:target.y-25,radius:22,life:.2,max:.2});
     damageMob(target,power,62,false,false);
@@ -497,7 +505,7 @@ function basicStrike(target,arc=meleeArc(target)) {
     }
     if(!struck)return;
     target=struck;
-    play('_hit_dagger',.1);
+    play(weaponType==='whip'?'attack_whip':'_hit_dagger',.1);
   }
   skillOnBasic(target);
 }
@@ -867,6 +875,11 @@ function drawEffect(e) {
       ctx.stroke();
     }
     spark(Math.cos(arc)*e.radius*.85,Math.sin(arc)*e.radius*.85,14,'white');
+  } else if (e.type === 'note') {
+    ctx.translate(e.x+(e.tx-e.x)*t,e.y+(e.ty-e.y)*t-18*Math.sin(Math.PI*t));
+    ctx.font='bold 22px sans-serif';
+    ctx.strokeStyle='#372954';ctx.lineWidth=3;ctx.strokeText('♫',-9,5);
+    ctx.fillStyle='#ffefa0';ctx.fillText('♫',-9,5);
   } else if (e.type === 'arrow') {
     const dx = (e.target?.x??e.tx)-e.x, dy = (e.target ? e.target.y-25 : e.ty)-e.y;
     ctx.translate(e.x+dx*t,e.y+dy*t);

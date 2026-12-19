@@ -39,7 +39,7 @@ En las fórmulas siguientes, piso redondea hacia abajo. Los nombres coinciden co
 | Magnitud | Cálculo |
 | --- | --- |
 | Atributo ofensivo suavizado f(x) | x hasta 40. Después 40 + 0,68 × (x−40). |
-| Principal y secundario | Arco usa f(DEX) y STR. Otras armas usan f(STR) y DEX. La vara tiene golpe básico físico. |
+| Principal y secundario | Arco, instrumento y látigo usan f(DEX) y STR. Otras armas usan f(STR) y DEX. La vara tiene golpe básico físico. |
 | Base física | principal + piso((f(10 × piso(atributo principal real/10))/10)²) + piso(secundario/5) + piso(LUK/5) |
 | Arma mínima | min(ATK del equipo, ATK del refinado + piso(DEX × (0,8 + 0,2 × nivel de arma))) |
 | powerLow y power | (base física + arma mínima o ATK completo) × bonus.power × (1 + gear.damage/100) |
@@ -50,7 +50,7 @@ En las fórmulas siguientes, piso redondea hacia abajo. Los nombres coinciden co
 | HP | piso(((job.hp − 12a + g × factor) × (1 + VIT/100) + gear.hp) × bonus.hp × modificador de Eddga). Familia sword usa 4,25, demás 3,8. Eddga multiplica por 0,8. |
 | SP | gear.sp + piso((job.sp + g × factor) × (1 + INT/100) × bonus.sp). Vara o grimorio usan 2,4, demás 1,55. |
 | Regeneración de SP/s | 3,4 con vara o grimorio, 2,65 para familia archer sin vara y 2,15 para el resto. Sumar piso(INT/6) × 0,42, SP máximo / 100 y bonus.regen. |
-| Alcance | Puño 40, daga 47, una mano 55, dos manos 70 y lanza 82. Dominio a dos manos añade 3 por rango a la espada. Arco, vara y grimorio usan job.range, bonus.range y el aprendizaje aplicable. Cada 10 AGI suman 2 de alcance, hasta 20. |
+| Alcance | Puño 40, daga 47, una mano 55, dos manos 70 y lanza 82. Látigo 84 + piso(bonus.range/5) con barrido inicial de 126°. Dominio a dos manos añade 3 por rango a la espada. Arco, instrumento, vara y grimorio usan job.range, bonus.range y el aprendizaje aplicable. Cada 10 AGI suman 2 de alcance, hasta 20. |
 | Crítico | min(0,75, (1 + gear.crit + piso(LUK × 0,3))/100 + bonus.crit). Con LUK efectiva ≥ 15 se habilita una quinta alternativa. |
 | Velocidad y cast | Velocidad de marcha 123 × bonus.speed. Multiplicador de cast max(0,2, 1 − DEX/150). |
 
@@ -74,6 +74,14 @@ autoAttack descuenta cooldown y retira la animación al llegar a min(0,284 s, in
 - weaponCards y armorCards controlan qué cartas cambian la propiedad de una pieza. Una carta válida sustituye la propiedad del modelo. Enchant Poison sustituye temporalmente la del arma. Los críticos conservan las afinidades.
 - release aplica skillElements o la propiedad del arma. withElement restaura el contexto al retornar. later y field capturan el elemento para proyectiles, impactos y pulsos. Un efecto dañino fuera de esa ruta debe indicar su propiedad a damageMob o usar el valor por defecto. El segundo golpe de Soul Breaker usa MATK neutral.
 - El álbum muestra elementSummary, Atributos muestra arma y armadura, y K identifica el elemento fijo de la técnica.
+
+## Auras de Archer
+
+En [skills.js](../skills.js), grantSignature añade jobs[id].aura además de la firma de Bard y Dancer. syncSkills incluye auras en la barra, pero updateSkills las salta en la cola ofensiva. tickAuras descuenta el coste completo cada 3 s usando run.time, sin exigir objetivo. Apagar una técnica retira el efecto inmediatamente y respeta el resto del periodo pagado. Service for You no descuenta el mantenimiento.
+
+auraRanksFor recibe al destinatario, la lista de intérpretes aliados y el instante. Usa distancia en el mundo, radio 148 y máximo por ID. Ignora fuentes muertas y actuaciones desactivadas o vencidas. refreshAuras pasa solo al héroe en esta versión. Para implementar grupos habrá que aportar las entidades aliadas y reevaluar por movimiento, muerte o desconexión en cada destinatario. El modo actual sigue siendo individual.
+
+skillBonuses consume los rangos recibidos. Bragi multiplica el tiempo restante de recarga física y mágica y el casteo con mínimo 0,2. Idun añade recuperación cada 5 s. Los modificadores de defensa entran por skillGuard. El coste de los ataques se redondea una vez. Arrow Vulcan programa nueve disparos a intervalos de 140 ms mediante shoot. Cada flecha comprueba que el objetivo siga vivo al disparar y al llegar.
 
 ## Árbol, ofertas y promoción
 

@@ -95,7 +95,7 @@ La tasa de almas parte en 5,5 %, las cartas en 0,01 % y el equipo en 0,11 % para
 
 ### Colección y equipo
 
-En **Mochila → Catálogo de equipo** se pueden comparar 77 modelos y filtrar por ranura, rareza, gacha o piezas que faltan. Cuenta los modelos de la mochila y del almacén, incluidos los equipados. Descubrir una especie en el bestiario revela sus fuentes de equipo. Al vender la última copia deja de figurar como poseída.
+En **Mochila → Catálogo de equipo** se pueden comparar 81 modelos y filtrar por ranura, rareza, gacha o piezas que faltan. Cuenta los modelos de la mochila y del almacén, incluidos los equipados. Descubrir una especie en el bestiario revela sus fuentes de equipo. Al vender la última copia deja de figurar como poseída.
 
 En Sombrerería (T) hay 17 encargos de gorros por cacería y materiales. Las bajas cuentan automáticamente entre partidas. En el gacha raro se consiguen los otros tres gorros (Angeling, Deviling y bruja) y los cuatro pares de alas. Puedes verlos en T antes de obtenerlos. La mochila de Poring sigue siendo fabricable. Los monstruos ya no sueltan gorros ni alas. Los jefes tienen un 6 % de dar su material común y un 2 % de dar su material exclusivo si tienen uno.
 
@@ -130,8 +130,20 @@ Con el sello y Job 15 puedes aceptar el cambio, aplazarlo o quedarte hasta Job 2
 | Thief | Double Attack | Assassin · Sonic Blow | Assassin Cross · Soul Breaker |
 | Warrior | Bash | Knight · Bowling Bash o Pierce con lanza | Lord Knight · Aura Blade |
 | Archer | Double Strafe | Hunter · Falconry Mastery | Sniper · True Sight |
+| Archer | Double Strafe | Bard · Musical Strike + Poem of Bragi | Clown · Arrow Vulcan |
+| Archer | Double Strafe | Dancer · Throw Arrow + Fortune’s Kiss | Gypsy · Arrow Vulcan |
 | Mage | Fire Bolt | Wizard · Jupitel Thunder | High Wizard · Amplify Magic Power |
 | Mage | Fire Bolt | Sage · Auto Spell | Professor · Double Casting |
+
+**Tres caminos para Archer.** Hunter conserva el arco y el halcón. Bard recibe un violín que ataca a distancia. Dancer recibe un látigo que barre un arco corto. Los tres usan DEX y conservan sus técnicas de Archer. El Gremio reserva cada arma para su rama. Puedes encontrar otro violín en Rocker, otro látigo en Yoyo o Scorpion, el arpa rara en Vocal o Mimic y el látigo raro en Orc Lady o Phreeoni. El traje corresponde al oficio. Puedes elegir la cabeza y el peinado en el Estilista para cualquiera de las tres rutas.
+
+**Actuaciones ♫.** Al ascender recibes una técnica ofensiva y un aura. El círculo de notas te sigue. Cada aura consume SP cada tres segundos mientras siga activada, incluso al desplazarte sin enemigos. En K ves el coste total y puedes apagar cada una. También puedes usar la barra. Si se agotan los SP, la actuación se reanuda cuando vuelves a tener suficiente.
+
+- Bard acelera lanzamientos y recargas con Bragi. Aprende a mejorar la velocidad de ataque y la recuperación de HP. Dissonance pulsa a tu alrededor y Clown puede añadir pulsos con Encore.
+- Dancer aumenta los críticos con Fortune’s Kiss. Humming mejora la precisión y Service for You ayuda a mantener los SP. Gypsy añade protección, control y Tarot Card of Fate.
+- Clown y Gypsy reciben Arrow Vulcan. Lanza nueve flechas separadas, prioriza a los jefes y requiere instrumento o látigo. Revisa el arma indicada al ascender si perdiste una en la forja.
+
+Las técnicas se adaptan al combate individual. Referencias de [Bragi](https://ratemyserver.net/index.php?page=skill_db&skid=321), [Dancer](https://ratemyserver.net/index.php?jid=20&page=skill_db) y [Arrow Vulcan](https://ratemyserver.net/index.php?page=skill_db&re=1&skid=394).
 
 **Dos caminos para Mage.** Puedes obtener ambos sellos en el Gremio. En cada aventura eliges una rama. Wizard se especializa en áreas de daño. Sage se mueve mientras lanza conjuros, recupera SP con ataques básicos y controla terrenos. El herbario de Juno exige haber alcanzado Job 17 con Mage y entrega un Grimorio de Juno para Sage y Professor. También puedes encontrar el libro en Elder Willow. La tesis de los elementos exige Job 20 con Sage. Revisa los materiales y sus ubicaciones en J.
 

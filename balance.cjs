@@ -178,11 +178,23 @@ function audit(){
   assert(exists('comb')&&exists('salon')&&salonFrames.cuts.length>=4);
   const checkTile=tile=>assert(tile&&salonFrames.boxes[tile[0]]&&tile.slice(0,3).every(Number.isFinite));
   salonFrames.stylist.forEach(checkTile);
+  for(const job of ['bard','dancer','clown','gypsy']){
+    const m=spriteAtlas(job,{sex:'m'}),f=spriteAtlas(job,{sex:'f'});
+    assert.deepEqual(m.clips[job],f.clips[job]);
+    assert.notEqual(m.heads,f.heads);
+    for(const poses of Object.values(workshopFrames.cloaks))assert.deepEqual(poses[job],poses[job+'_f']);
+  }
   for(const sex of ['m','f']){
+    const {clips}=spriteAtlas('archer',{sex});
+    assert.notEqual(clips.bard.idle0[0][0],clips.dancer.idle0[0][0]);
+    assert.notEqual(clips.clown.idle0[0][0],clips.gypsy.idle0[0][0]);
     for(const job of Object.keys(jobs)){
       const atlas=spriteAtlas(job,{sex}),clips=atlas.clips[job];
-      for(const clip of ['idle','walk','cast','attack',...(['sage','professor'].includes(job)?['book']:[])])
+      for(const clip of ['idle','walk','cast','attack',...(['sage','professor'].includes(job)?['book']:[]),
+        ...(['bard','clown','dancer','gypsy'].includes(job)?['bow']:[])])
         for(let d=0;d<8;d++)assert(clips[clip+d]?.length,job+' '+clip+d);
+      if(['bard','clown','dancer','gypsy'].includes(job))for(let d=0;d<8;d++)
+        assert(clips['attack'+d].every(f=>f[6]),job+' arma '+sex+d);
       for(const frames of Object.values(clips))frames.forEach((frame,t)=>{
         checkTile(frame);
         assert(frame.slice(3,6).every(Number.isFinite));
@@ -384,6 +396,48 @@ function arenaChecks(){
   console.log('OK · filtrado y retiros de Kafra, equipo de campo, cartas e iconos');
 }
 vm.runInContext('('+arenaChecks.toString()+')()',env);
+function musicalChecks(){
+  profile=initRoster(loadProfile({selected:'archer',unlocked:['archer','hunter']}));
+  const bow=activeGear(profile,'hunter').weapon;
+  assert.deepEqual(heirs('archer'),['hunter','bard','dancer']);
+  zone='town';
+  muted=true;
+  for(const id of ['bard','dancer','clown','gypsy']){
+    const q=guildQuests[id];
+    profile.jobPeak[jobs[id].from]=q.job;
+    Object.assign(profile.storage,q.items);
+    dialog='guild';
+    assert(questState(profile,id).ready);
+    completeQuest(id);
+    assert(questState(profile,id).owned);
+  }
+  closeDialog();
+  muted=false;
+  profile=initRoster(loadProfile(JSON.parse(JSON.stringify(profile))));
+  assert.equal(activeGear(profile,'hunter').weapon,bow);
+  zone='field';
+  for(const [job,last,type] of [['bard','clown','instrument'],['dancer','gypsy','whip']]){
+    hero={job,level:1,jobLevel:1,powers:startingStats('archer'),x:0,y:0,hp:50,maxHp:100,sp:0,maxSp:30};
+    initSkills();grantSignature();recalculate();
+    const id=jobs[job].aura,initial=hero.stats;
+    assert.equal(hero.stats.weaponType,type);
+    assert(hero.autoSkills.includes(signatures[job])&&hero.auraSkills.includes(id));
+    assert(skillHUD().includes('data-auto="'+id+'"'));
+    hero.sp=10;
+    updateSkills(0);
+    assert.equal(hero.sp,7);
+    assert.equal(hero.auras[id],1);
+    assert(job==='bard'?hero.stats.magicCDR>initial.magicCDR:hero.stats.crit>initial.crit);
+    hero.job=last;
+    grantSignature();recalculate();
+    assert.equal(hero.skills.cg_arrowvulcan,1);
+    assert.equal(hero.stats.weaponType,type);
+    assert.equal(hero.auras[id],1);
+    assert(!changeFieldGear(profile,last,job==='bard'?'whip':'violin','weapon'));
+  }
+  console.log('OK · sellos, reservas de Archer, auras y ascensos musicales');
+}
+vm.runInContext('('+musicalChecks.toString()+')()',env);
 function audioChecks(){
   let bgm;
   globalThis.Audio=class {
@@ -408,7 +462,9 @@ function audioChecks(){
   console.log('OK · regreso a Prontera con el reproductor en marcha y en pausa');
 }
 vm.runInContext('('+audioChecks.toString()+')()',env);
-if(!fs.statSync(path.join(__dirname,'assets','warp.wav')).size)throw Error('Falta el sonido de Warp');
+for(const name of ['warp','teleport','guitar','attack_whip']){
+  if(!fs.statSync(path.join(__dirname,'assets',name+'.wav')).size)throw Error('Falta el sonido '+name);
+}
 if(!fs.statSync(path.join(__dirname,'BGM','08.mp3')).size)throw Error('Falta Theme of Prontera');
 for(const name of ['salon','workshop']){
   const png=fs.readFileSync(path.join(__dirname,'assets',name+'.png'));

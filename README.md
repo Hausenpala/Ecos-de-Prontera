@@ -1,5 +1,13 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## v0.1.0 · Archer y el regreso a Prontera
+
+Primera versión etiquetada de la rama `arenas`. Conserva los mapas clásicos ampliados y el guardado local v2.
+
+- El Gremio de Prontera ofrece los sellos de Bard → Clown y Dancer → Gypsy. Las dos ramas conservan sus propias armas, auras y trajes. [Cómo ascender y usar las actuaciones](DISENO.md).
+- El Warp de entrada, cambio de tramo y regreso usa el efecto breve de teletransporte. Al volver a la plaza se reinicia Theme of Prontera.
+- Incluye el HUD de ruta, el botín visible, los cambios de equipo en campo y las categorías de Kafra del sprint anterior.
+
 Juego local para una persona en HTML, JavaScript clásico y Canvas 2D. Este es el punto de entrada técnico del proyecto. Hay cuatro rutas de dificultad creciente, con cuatro tramos cada una. Prontera, Payon, Morroc y Geffen se eligen en la plaza. Las ideas para el próximo sprint están [separadas de las reglas vigentes](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 ## Arranque en cinco minutos

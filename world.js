@@ -195,7 +195,7 @@ function crossMap() {
   scene.setAttribute('aria-label',regions[run.route].name+' · '+area.name);
   seedField();
   follow(1);
-  play('warp',.28);
+  playTeleport();
   notify('Tramo '+(run.sector+1)+' / '+run.bosses.length+' · '+area.name,3);
 }
 function addChest(kind) {
