@@ -6,6 +6,18 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
+## Sprint actual · minimapa y botín · develop
+
+- [x] Ampliar el radar, quitar el fondo blanco, permitir acercar y alejar y mantener el alcance elegido por entorno. El Poring devuelve la escala a 1×.
+- [x] Marcar materiales, curación, boosts, equipo y cartas sin perder las señales de cofres, jefes y portales.
+- [ ] Jugador · probar legibilidad en oleadas grandes, distancia, mandos táctiles y HUD en las tres apariencias. Publicar en main después de la aprobación.
+
+## Próximos sprints · perfiles y clasificación
+
+- [ ] Perfil local con alias editable y estadísticas por profesión, ruta y modo. Conservar el progreso existente y distinguir victorias, bajas y tiempo hasta vencer al jefe.
+- [ ] Identidad opcional para publicar récords. Separar el alias visible de la identidad de la cuenta. Definir consentimiento, recuperación y borrado.
+- [ ] Ladder público por ruta y modo. Acordar puntuación y desempates, validar resultados en un servicio externo y prevenir duplicados. Mantener disponible el juego sin conexión.
+
 ## Interfaz y almacén · develop
 
 - [x] Alejar la cámara de Prontera sin tocar la de combate.

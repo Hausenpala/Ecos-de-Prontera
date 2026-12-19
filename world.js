@@ -224,8 +224,42 @@ function drawChests(){
   }
 }
 // En el borde del radar se indica la dirección de tesoros y jefes lejanos.
-function drawRadar(source,size) {
-  const center=size/2,radius=795,scale=center/radius;
+// Los hallazgos permanentes tienen prioridad sobre las ayudas y el material común.
+function radarDrops(center,scale){
+  const limit=center-12;
+  map.save();
+  map.strokeStyle='#112138';map.lineWidth=4;map.lineJoin='round';
+  for(const kind of ['supply','gear','card'])for(const d of run.drops){
+    if(d.kind!==kind)continue;
+    let x=(d.x-hero.x)*scale,y=(d.y-hero.y)*scale;
+    if(x*x+y*y>limit*limit){
+      if(kind==='supply')continue;
+      const k=limit/Math.hypot(x,y);
+      x*=k;y*=k;
+    }
+    x=Math.round(center+x);y=Math.round(center+y);
+    map.fillStyle=d.color;
+    if(kind==='card'){
+      map.strokeRect(x-7,y-10,14,20);map.fillRect(x-7,y-10,14,20);
+      map.fillStyle='#72296c';map.fillRect(x-4,y-6,8,5);
+    }else if(kind==='gear'){
+      map.beginPath();
+      map.moveTo(x-8,y-8);map.lineTo(x+8,y-8);map.lineTo(x+7,y+3);
+      map.lineTo(x,y+10);map.lineTo(x-7,y+3);map.closePath();map.stroke();map.fill();
+    }else if(pickups[d.id]?.duration){
+      map.beginPath();map.moveTo(x-8,y+7);map.lineTo(x,y-9);map.lineTo(x+8,y+7);
+      map.closePath();map.stroke();map.fill();
+    }else if(pickups[d.id]){
+      map.strokeRect(x-7,y-2,14,4);map.strokeRect(x-2,y-7,4,14);
+      map.fillRect(x-7,y-2,14,4);map.fillRect(x-2,y-7,4,14);
+    }else{
+      map.beginPath();map.arc(x,y,4,0,TAU);map.stroke();map.fill();
+    }
+  }
+  map.restore();
+}
+function drawRadar(source,size,zoom=1) {
+  const center=size/2,radius=1200/zoom,scale=center/radius;
   const dx=hero.x-radius,dy=hero.y-radius;
   map.fillStyle='#243a46';
   map.fillRect(0,0,size,size);
@@ -240,17 +274,11 @@ function drawRadar(source,size) {
     const x=m.x-hero.x,y=m.y-hero.y;
     if (!m.king && (Math.abs(x)>radius||Math.abs(y)>radius||x*x+y*y>radius*radius))continue;
     const factor=m.king?Math.min(scale,(center-10)/(Math.hypot(x,y)||1)):scale;
-    const r=m.king?6:2.6;
+    const r=m.king?8:3;
     map.fillStyle=m.king?'#ff995a':'#ff698a';
     map.fillRect(center+x*factor-r,center+y*factor-r,r*2,r*2);
   }
-  for(const d of run.drops){
-    if(d.kind==='supply')continue;
-    const x=d.x-hero.x,y=d.y-hero.y;
-    const factor=Math.min(scale,(center-6)/(Math.hypot(x,y)||1));
-    map.fillStyle=d.color;
-    map.fillRect(center+x*factor-4,center+y*factor-4,8,8);
-  }
+  radarDrops(center,scale);
   for (const chest of run.chests) {
     const x=chest.x-hero.x,y=chest.y-hero.y;
     const angle=Math.atan2(y,x),d=Math.hypot(x,y)*scale;

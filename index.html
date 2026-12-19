@@ -78,7 +78,18 @@
         <button id="guide" class="square townOnly" title="Kafra (E) · Almacén, introducción, gacha y mejoras" aria-label="Kafra (E)"><img src="assets/guide.png" alt=""></button>
         <button id="pause" class="square fieldOnly" title="Pausa (Esc)" aria-label="Pausa"><span class="bars"></span></button>
       </div>
-      <div class="panel map"><canvas id="map" width="208" height="208" aria-label="Minimapa"></canvas><span>N</span></div>
+      <div class="map">
+        <canvas id="map" width="304" height="304" aria-label="Minimapa"></canvas>
+        <span class="north" aria-hidden="true">N</span>
+        <div class="mapZoom" role="group" aria-label="Zoom del minimapa">
+          <button id="mapOut" aria-label="Alejar minimapa" title="Alejar">−</button>
+          <button id="mapReset" aria-label="Restablecer zoom del minimapa" title="Volver a 1×">
+            <canvas id="mapPoring" width="36" height="36" aria-hidden="true"></canvas>
+            <output id="mapScale" aria-live="polite">1×</output>
+          </button>
+          <button id="mapIn" aria-label="Acercar minimapa" title="Acercar">+</button>
+        </div>
+      </div>
     </aside>
     <nav id="shortcuts" aria-label="Personaje y oficio">
       <button id="statsButton" title="Atributos (C)" aria-label="Atributos (C)"><img src="assets/stats.png" alt="">Atributos<b id="statPoints" hidden></b></button>

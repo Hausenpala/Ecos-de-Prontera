@@ -11,7 +11,7 @@ La única base de datos es localStorage del navegador. Cada guardado de inventar
 | prontera-inventory-v2 | Perfil JSON vigente | [game.js](../game.js), inicio y saveInventory |
 | prontera-inventory-v1 | Inventario antiguo | Alternativa solo si la clave v2 es nula o ausente |
 | prontera-best | Récord numérico inicial | Si el número es verdadero se copia a records.prototype al cargar |
-| prontera-player | JSON con fx, shuffle, musicByArea, map, numbers, shake, brightness, skin | [music.js](../music.js) guarda volumen de efectos 0…1, orden, cambio de música por zona y ajustes de pantalla. |
+| prontera-player | JSON con fx, shuffle, musicByArea, map, numbers, shake, brightness, skin, zoom | [music.js](../music.js) guarda volumen de efectos 0…1, orden, música por zona y ajustes de pantalla. zoom.town y zoom.field son factores independientes. Si faltan o son inválidos se usa 1. |
 | prontera-muted y prontera-music-off | Claves antiguas | Se ignoran al arrancar. La sesión empieza con música activa al 16 %. |
 
 La aventura en memoria tiene sus propios contadores. Al volver a ciudad o recargar desaparecen Base, Job, habilidades, temporizadores, enemigos y objetos del suelo. Sí persisten EXP de personaje, profesiones disponibles, atributos de creación confirmados, posesiones, talentos y récords. Las opciones de audio y visualización se escriben por separado.

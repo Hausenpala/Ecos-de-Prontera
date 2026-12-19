@@ -73,6 +73,7 @@ function start(zoneName) {
   closeDialog();
   zone = zoneName;
   $('game').className = zone;
+  radio.mapZoom();
   const town = zone === 'town';
   radio.environment(town?'town':mapId);
   scene.setAttribute('aria-label', town ? townMap.name : regions[mapId].name);
@@ -241,6 +242,7 @@ window.addEventListener('keydown', event => {
   if (!ready || event.metaKey || event.ctrlKey) return;
   if (event.altKey && event.code !== 'KeyE') return;
   const code = event.code;
+  if(!dialog&&code==='Space'&&event.target.closest?.('.mapZoom'))return;
   if(dialog&&event.target?.tagName==='SELECT'&&code!=='Escape')return;
   if(dialog==='bag'&&event.target?.id==='bagSearch'){
     if(code!=='Escape'||event.target.value)return;
@@ -934,8 +936,8 @@ function drawField() {
 function miniMap() {
   const town = zone === 'town';
   const size = map.canvas.width;
-  const [mx,my]=town?cityRadar(size):[size/2,size/2];
-  if(!town)drawRadar(fieldImage(),size);
+  const [mx,my]=town?cityRadar(size,radio.zoom):[size/2,size/2];
+  if(!town)drawRadar(fieldImage(),size,radio.zoom);
   map.save();
   map.translate(mx,my);
   map.rotate(hero.face * Math.PI / 4);
@@ -1015,6 +1017,7 @@ async function init() {
   updateSound();
   start('town');
   sprite($('mobIcon').getContext('2d'),'poring','idle',0,18,30,.96);
+  sprite($('mapPoring').getContext('2d'),'poring','idle',0,18,30,.96);
   $('loading').hidden = true;
   window.addEventListener('resize',resize);
   requestAnimationFrame(animate);

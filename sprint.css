@@ -186,6 +186,13 @@ aside { top:calc(var(--inset) + 58px) }
 @media(max-width:380px) and (min-height:561px){
   .town #shortcuts{top:198px}
 }
+@media(min-width:731px) and (max-width:1079px){
+  .tools{flex-direction:column}
+}
+@media(max-width:435px) and (min-height:561px){
+  #game:has(.map:not([hidden])) :is(#clock,#location){top:180px}
+  .town:has(.map:not([hidden])) #shortcuts{top:238px}
+}
 @media(max-height:560px){
   .town #shortcuts{top:88px}
   .field #shortcuts{bottom:70px}

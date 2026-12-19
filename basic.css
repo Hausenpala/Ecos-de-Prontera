@@ -97,8 +97,6 @@
 #game[data-skin=basic] #departure .secondary{font-size:13px;min-height:34px;padding:5px 10px}
 #game[data-skin=basic] #skills{padding:3px;background:var(--stripe)}
 #game[data-skin=basic] .skill{border-radius:2px;background:white;border-color:#9eabbe}
-#game[data-skin=basic] #map{border-radius:2px}
-#game[data-skin=basic].field #map{border-radius:50%}
 
 /* Ventanas de inventario y equipo. */
 #game[data-skin=basic] .gearWindow .capacity{background:var(--stripe);padding:4px 7px;margin:0 0 6px;font-size:12px}

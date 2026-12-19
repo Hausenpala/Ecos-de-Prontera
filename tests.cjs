@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const read = name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const noop=()=>{};
-const canvas=new Proxy({canvas:{width:208}},{
+const canvas=new Proxy({canvas:{width:304}},{
   get:(obj,key)=>obj[key]|| (key==='createRadialGradient'?()=>({addColorStop:noop}):noop)
 });
 const node={dataset:{},children:[],getContext:()=>canvas,style:{},classList:{toggle:noop},firstElementChild:{style:{}},
@@ -260,9 +260,37 @@ function checks() {
     console.log(base,'· puntos, firmas, habilidades y reinicio de oficio');
   }
   start('town');
+  radio.mapZoom(-1);
+  assert.equal(radio.zoom,1);
+  radio.mapZoom(1);
+  assert.equal(radio.zoom,1.25);
+  assert(cityRadar(304,radio.zoom).every(n=>n>=0&&n<=304));
   profile.selected='mage';
   p.gear.rod.card='poison_spore';
   start('field');
+  assert.equal(radio.zoom,1);
+  for(let i=0;i<5;i++)radio.mapZoom(-1);
+  assert.equal(radio.zoom,.6);
+  for(let i=0;i<8;i++)radio.mapZoom(1);
+  assert.equal(radio.zoom,2);
+  radio.mapZoom(0);
+  assert.equal(radio.zoom,1);
+  {
+    const marks=[];
+    map.fill=map.fillRect=()=>marks.push(map.fillStyle);
+    run.drops=['iron','potion','honey','badge','concentration','gear','card','far'].map((id,i)=>({
+      id,kind:i===5?'gear':i===6?'card':'supply',color:id,x:hero.x+(i<5?200:2200),y:hero.y
+    }));
+    radarDrops(152,152/1200);
+    for(const d of run.drops)assert.equal(marks.includes(d.id),d.id!=='far');
+    run.drops=[];
+    marks.length=0;
+    radarDrops(152,152/1200);
+    assert.equal(marks.length,0);
+    delete map.fill;
+    delete map.fillRect;
+  }
+  console.log('OK · zoom por entorno, botín cercano y equipo y cartas distantes');
   assert(hero.autoSkills.includes('tf_invenom'));
   p.gear.rod.card='poporing';
   recalculate();

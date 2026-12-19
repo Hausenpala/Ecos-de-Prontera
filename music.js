@@ -15,6 +15,11 @@ const radio=(()=>{
   // La clave anterior «auto» se guardaba incluso sin haber elegido música por zona.
   let sceneId='town',auto=saved.musicByArea===true,brightness=Number.isFinite(saved.brightness)?Math.min(140,Math.max(60,saved.brightness)):100;
   let skin=['basic','ecos','night'].includes(saved.skin)?saved.skin:'basic';
+  const scales=[.6,.75,1,1.25,1.5,2];
+  const zoom={
+    town:scales.includes(saved.zoom?.town)&&saved.zoom.town>=1?saved.zoom.town:1,
+    field:scales.includes(saved.zoom?.field)?saved.zoom.field:1
+  };
   let map=saved.map!==false,numbers=saved.numbers!==false,shake=saved.shake!==false;
   let index=Math.max(0,playlist.findIndex(t=>t.file==='08.mp3'));
   let volume=.16;
@@ -22,7 +27,7 @@ const radio=(()=>{
   let shuffle=!!saved.shuffle,paused=false,player,started=true,playing=false,lastSecond=-1;
   const history=[],failed=new Set(),lastTrack={};
   function persist(){
-    try {localStorage.setItem('prontera-player',JSON.stringify({fx,shuffle,musicByArea:auto,map,numbers,shake,brightness,skin}));}catch{}
+    try {localStorage.setItem('prontera-player',JSON.stringify({fx,shuffle,musicByArea:auto,map,numbers,shake,brightness,skin,zoom}));}catch{}
   }
   function resizeTitle(){
     const song=$('song');
@@ -112,6 +117,17 @@ const radio=(()=>{
     }
     choose(next,user);
   }
+  function mapZoom(step){
+    const min=zone==='town'?scales.indexOf(1):0;
+    if(step!==undefined){
+      const i=clamp(scales.indexOf(zoom[zone])+step,min,scales.length-1);
+      zoom[zone]=step===0?1:scales[i];
+      persist();
+    }
+    $('mapOut').disabled=zoom[zone]===scales[min];
+    $('mapIn').disabled=zoom[zone]===scales.at(-1);
+    setText('mapScale',String(zoom[zone]).replace('.',',')+'×');
+  }
   function display(){
     const game=$('game');
     game.dataset.skin=skin==='night'?'basic':skin;
@@ -127,6 +143,9 @@ const radio=(()=>{
   }
   function mount(){
     display();
+    $('mapOut').onclick=()=>mapZoom(-1);
+    $('mapIn').onclick=()=>mapZoom(1);
+    $('mapReset').onclick=()=>mapZoom(0);
     player=new Audio();
     player.preload='metadata';
     if(playlist[index])player.src='BGM/'+encodeURIComponent(playlist[index].file);
@@ -232,5 +251,5 @@ const radio=(()=>{
     filter();seekDisplay();
     $('tracks').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
   }
-  return {mount,sync,toggle,open,step,environment,get fx(){return fx},get numbers(){return numbers},get shake(){return shake},get map(){return map}};
+  return {mount,sync,toggle,open,step,environment,mapZoom,get zoom(){return zoom[zone]},get fx(){return fx},get numbers(){return numbers},get shake(){return shake},get map(){return map}};
 })();

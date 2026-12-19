@@ -103,6 +103,12 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 - [stylist.js](../stylist.js) crea la vista de salonFrames para cada sexo y asigna a hyper la secuencia de super. Para personajes, el fotograma tiene seis valores de cuerpo y una séptima entrada opcional de arma. drawSalonTile interpreta cada capa como [índice,dx,dy] en salon.png. Cuerpo y arma usan el origen del actor. El corte procede de heads[hair][action] y suma el ancla corporal. El arma se dibuja detrás en direcciones 3 a 5 y delante en las demás. El retrato del HUD centra esa ancla en lugar de usar una altura fija.
 - Para las capas visibles, sprite obtiene el equipo activo una vez. workshopFrames.cloaks[modelo][profesión][acción] referencia índices de poses. Cada pose tiene recorte, dx y dy. Si falta el fotograma usa el primero de esa acción. drawCloak dibuja delante del cuerpo cuando el personaje da la espalda, en las orientaciones 3 a 5, y detrás en las restantes. El gorro va al final. Las alas de hada usan escala 0,77. Las claves femeninas de gorro y cuerpo de capa llevan el sufijo _f. El parámetro opcional preview admite head, cloak, look y hideGear sin cambiar el perfil. Los NPC pasan false para evitar heredar el aspecto o equipo del jugador.
 
+## Minimapa
+
+El lienzo de 304 × 304 se dimensiona en style.css. El marco se dibuja fuera del lienzo para evitar esquinas blancas. Los botones llaman a radio.mapZoom en music.js. start sincroniza la escala al cambiar de zona. cityRadar amplía la plaza con límites y drawRadar usa un radio de 1200 dividido por el zoom. La cámara principal no cambia.
+
+radarDrops en world.js proyecta run.drops cada cuadro con los colores de drops.js. Los suministros lejanos se omiten. El equipo y las cartas se fijan al borde y se pintan después del resto del botín. Al retirar un objeto del suelo se elimina automáticamente su marca.
+
 ## Apariencias de la interfaz
 
 [Basic Skin](../basic.css) se activa con data-skin=basic en #game. El valor ecos mantiene el diseño anterior. display en music.js lee la selección de O y persist la conserva en prontera-player. showDialog construye una barra con el texto de #heading, un botón de cierre cuando se permite y el contenido en .skinBody. La opción de cierre usa el mismo back que Esc. Los paneles de recompensa obligatoria conservan su flujo.

@@ -59,9 +59,11 @@ function moveInCity(unit,oldX,oldY){
   }
   unit.x=x;unit.y=y;
 }
-function cityRadar(size){
+function cityRadar(size,zoom=1){
   const {width,height,image}=townMap;
-  const scale=(size-12)/Math.max(width,height),left=(size-width*scale)/2,top=(size-height*scale)/2;
+  const scale=(size-16)*zoom/Math.max(width,height);
+  const offset=(p,length)=>length*scale<=size?(size-length*scale)/2:clamp(size/2-p*scale,size-length*scale,0);
+  const left=offset(hero.x,width),top=offset(hero.y,height);
   map.fillStyle='#233a51';
   map.fillRect(0,0,size,size);
   map.drawImage(images[image],left,top,width*scale,height*scale);
@@ -69,13 +71,13 @@ function cityRadar(size){
   map.lineWidth=1.5;
   map.strokeRect(left+view.x*scale,top+view.y*scale,view.w*scale,view.h*scale);
   map.textAlign='center';
-  map.font='bold 12px sans-serif';
+  map.font='bold 17px sans-serif';
   for(const npc of townServices){
     const x=left+npc.x*scale,y=top+npc.y*scale;
     map.fillStyle='#163755';
-    map.beginPath();map.arc(x,y,9,0,TAU);map.fill();
+    map.beginPath();map.arc(x,y,12,0,TAU);map.fill();
     map.fillStyle='#ffed9e';
-    map.fillText(npc.key,x,y+4);
+    map.fillText(npc.key,x,y+6);
   }
   return [left+hero.x*scale,top+hero.y*scale];
 }
