@@ -115,6 +115,7 @@ function checks() {
   assert.equal(p.cards.poring,2);
   assert(!craftHat(p,'bunny'));
   Object.assign(p,{feather:2,clover:8,fluff:12});
+  p.hatKills.lunatic=hatHunts.bunny[1];
   assert(craftHat(p,'bunny'));
   assert(!craftHat(p,'bunny'));
   assert(equipGear(p,'novice',1,'bunny','head'));

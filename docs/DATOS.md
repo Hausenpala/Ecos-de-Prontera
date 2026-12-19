@@ -120,6 +120,24 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
     "mage": 0,
     "novice": 0
   },
+  "hatKills": {
+    "poring": 0,
+    "roda_frog": 0,
+    "smokie": 0,
+    "pecopeco": 0,
+    "ork_warrior": 0,
+    "lunatic": 0,
+    "spore": 0,
+    "hornet": 0,
+    "yoyo": 0,
+    "bigfoot": 0,
+    "creamy": 0,
+    "mastering": 0,
+    "kobold_1": 0,
+    "orc_archer": 0,
+    "elder_wilow": 0,
+    "desert_wolf_b": 0
+  },
   "questVersion": 2,
   "unlocked": [
     "sword",
@@ -157,6 +175,7 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | cards | ID de especie → cantidad de cartas **libres**. Las insertadas se encuentran en gear[uid].card. |
 | loadouts | ID de profesión → diccionario de posición → UID. Las etapas superiores superponen reservas a su línea base. |
 | starters, transfers | UID de camisa inicial por familia y anotaciones de migración de piezas duplicadas {uid,from,to}. |
+| hatKills | Bajas válidas por especie de hatHunts, con el tope del mayor encargo. Inicia en cero en perfiles anteriores. Los invocados no cuentan. |
 | characters | Familia base → {xp, look}. look contiene sex y hair. El nivel se deriva mediante characterLevel. |
 | unlocked, selected | Lista de IDs habilitados con ancestros y familia base elegida. Desbloquear una evolución permite ascender durante la aventura. |
 | initialStats | Familia → {str,agi,vit,int,dex,luck}. Al faltar, startingStats decide los valores. |
@@ -209,8 +228,8 @@ damageMob → creditBaseQuests → baseProgress
 | Phracon, Emveretarcon y Elunium | 0,3 %, 0,15 % y 0,1 % × b × d | Elunium al 32 % en jefes |
 | Equipo | 0,11 % × b × d | Élite 0,9 % × b × d, cacería 40 %, minijefe 45 % y jefe final 100 % |
 | Carta | 0,01 % × d | Una carta por especie |
-| Material común | 2,6 % × d | Élite 12 % × d, jefe garantizado |
-| Material exclusivo | 2,2 % × d en 18 especies | Élite 9 % × d, jefe 35 % × d |
+| Material común | 2,6 % × d | Élite 12 % × d, jefe 6 % fijo |
+| Material exclusivo | 2,2 % × d en 18 especies | Élite 9 % × d, jefe 2 % fijo |
 | Medallón y concentración | 0,15 % × d cada uno | Ambas piezas garantizadas en la cacería |
 | Poción roja | 1,2 % | 10 % élite, garantizada en jefe y tercera baja ordinaria. Tirada adicional del 1,6 % si food es potion. |
 | Miel | 0,8 % × d | Solo si food es honey |
@@ -264,6 +283,8 @@ El Gremio (J) usa questState para mostrar el avance y completeQuest para reclama
 [town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState y entrega el sello una sola vez en completeQuest. Se exige Job 17 para las segundas profesiones que se buscan y 20 para las últimas. El ascenso en partida con sello requiere Job 15. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
 
 [progression.js](../progression.js) limita possibleJobs a clases base pendientes sin misión lista. Las compras se hacen en Kafra (E). awardDraw cobra 65 almas en ciudad y da un premio por caja. draws.weights y draws.field contienen las probabilidades de [ambas tablas](REFERENCIA.md#misiones-y-comercio). Se usan 10.000 intervalos equiprobables. Si se agotan las clases disponibles, drawTable suma su peso al equipo raro. Las profesiones avanzadas quedan fuera del sorteo.
+
+Sombrerería permite obtener 17 gorros mediante bajas acumuladas de la especie señalada y entrega de ingredientes de mochila con Zeny. craftHat valida ambos requisitos. La mochila de Poring conserva su receta simple. La tabla de gacha raro incluye cuatro alas y tres gorros exclusivos (Angeling, Deviling y bruja). Ningún monstruo entrega alas ni gorros directamente. El equipo ya obtenido se conserva.
 
 Los modelos de drawGear.normal y drawGear.rare son independientes de los materiales de drawPools, que se usan para provisiones y Mimics. awardDraw usa storeEquipment y devuelve uid para las piezas. Los premios en dinero usan draws.coins o draws.fieldCoins. revealDraw añade solo el premio recibido al resumen de campo y guarda el perfil una vez.
 

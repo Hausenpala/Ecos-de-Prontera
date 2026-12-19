@@ -8,6 +8,16 @@ function rollSkillRanks(roll=Math.random()){
   return roll<.002?3:roll<.042?2:1;
 }
 const luckyDraft=15;
+// La recarga de utilidades y mejoras queda fija. Los ataques se clasifican por su fuente.
+const physicalAttacks=new Set(['tf_throwstone','tf_invenom','as_sonicblow','as_grimtooth','as_venomknife',
+  'asc_meteorassault','doubleBash','sm_bash','sm_magnum','kn_bowlingbash','kn_pierce','kn_brandishspear',
+  'kn_spearboomerang','lk_spiralpierce','lk_headcrush','lk_jointbeat','ac_double','ac_shower','ac_chargearrow',
+  'ht_phantasmic','ht_blitzbeat','sn_falconassault','sn_sharpshooting']);
+function cooldownFor(skill,stats){
+  const magical=/^(mg_|wz_|hw_|sa_|pf_|al_)|^(sanctuary|buster|nova)$/.test(skill.id);
+  const reduction=magical?stats.magicCDR:physicalAttacks.has(skill.id)?stats.physicalCDR:0;
+  return skill.delay*(1-reduction);
+}
 const {
   initSkills, manualSkill, grantSignature, syncSkills, chooseSkill, showSkills, handleSkillMenu, skillHUD, updateSkillHUD,
   skillBonuses, skillOnBasic, skillGuard, updateSkills, drawSkillEffects
@@ -515,7 +525,7 @@ const {
     Object.assign(hero,{
       cardSkills:new Set(),signatures:new Set(),offers:0,draftOptions:[],draftRanks:{},banned:new Set(),basicCount:0,
       charges:Object.fromEntries(Object.entries(talents).map(([id,t])=>[id,t.initial+profile.talents[id]])), skills:{}, disabledSkills:{}, autoSkills:[],
-      skillReady:{}, skillCursor:0, buffs:{}, fields:[], strikes:[], falcon:null,
+      skillReady:{}, skillCooldown:{}, skillCursor:0, buffs:{}, fields:[], strikes:[], falcon:null,
       wall:null, hpTick:5, cast:null
     });
   }
@@ -559,7 +569,7 @@ const {
       return Math.max(1,Math.round(damage));
     }
     floatText('MISS',hero.x,hero.y-72,'#a9edff',15);
-    hero.invincible=.32;
+    hero.invincible=.16;
     return 0;
   }
   function skillOnBasic(target) {
@@ -640,7 +650,9 @@ const {
     const cost=costFor(skill,r);
     if(!target || weaponNeeded(skill) || hero.sp<cost || hero.disabledSkills[skill.id]) return;
     hero.sp-=cost;
-    hero.skillReady[skill.id]=run.time+skill.delay;
+    const cooldown=cooldownFor(skill,hero.stats);
+    hero.skillCooldown[skill.id]=cooldown;
+    hero.skillReady[skill.id]=run.time+cooldown;
     if(target!==hero) swing(target);
     // El campo y los proyectiles capturan el MATK al lanzar una sola vez.
     const amplified=hero.amplify&&/^(mg_|wz_|hw_)/.test(skill.id)
@@ -811,7 +823,7 @@ const {
     if(weaponNeeded(skill))return weaponNeeded(skill);
     if(!skill.use) return 'Pasiva · Sin costo';
     const time=castTime(skill,r);
-    return (skillElements[skill.id]?elements[skillElements[skill.id]]+' · ':'')+(skill.manual?'Manual (F) · ':'')+costFor(skill,r)+' SP · '+(time?time.toFixed(2)+' s':'Instantánea')+' · Recarga '+skill.delay+' s';
+    return (skillElements[skill.id]?elements[skillElements[skill.id]]+' · ':'')+(skill.manual?'Manual (F) · ':'')+costFor(skill,r)+' SP · '+(time?time.toFixed(2)+' s':'Instantánea')+' · Recarga '+Number(cooldownFor(skill,hero.stats).toFixed(2))+' s';
   }
   function chooseSkill() {
     if(zone!=='field'||!hero.offers)return false;
@@ -962,7 +974,7 @@ const {
     const buttons=$('skills').children;
     for(let i=0;i<buttons.length;i++) {
       const btn=buttons[i], id=btn.dataset.auto, skill=book[id];
-      const fraction=i ? (hero.skillReady[id]-run.time)/skill.delay : hero.cooldown/hero.stats.interval;
+      const fraction=i ? (hero.skillReady[id]-run.time)/(hero.skillCooldown[id]||skill.delay) : hero.cooldown/hero.stats.interval;
       btn.querySelector('.recharge').style.height=Math.round(clamp(fraction||0,0,1)*100)+'%';
       if(!i) continue;
       btn.classList.toggle('lowSP',!!weaponNeeded(skill)||hero.sp<costFor(skill,rank(id)));

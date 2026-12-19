@@ -31,6 +31,14 @@ function startingStats(job) {
 function emptyProfile() {
   return {soul:0,iron:0,ore:0,zeny:0,storage:{},gear:{},cards:{},records:{},bestiary:{}};
 }
+// Los porcentajes de VIT e INT se suman al equipo sin anular golpes débiles.
+function defenseFor(family,gear,bonus,vit,int){
+  const [physical,magical]=defenseProfiles[family];
+  return {
+    def:Math.min(55,Math.round((gear.def+(bonus.def||0))*(bonus.armor??1))+Math.floor(vit/10)*physical),
+    mdef:Math.min(50,gear.mdef+Math.floor(int/10)*magical)
+  };
+}
 function statsFor(hero, profile) {
   const job = jobs[hero.job], gear = gearModifiers(profile,hero.job,hero.level);
   const bonus = skillBonuses(hero,gear);
@@ -44,7 +52,9 @@ function statsFor(hero, profile) {
   const offense=n=>n<=40?n:40+.68*(n-40);
   const intellect=offense(int);
   const main = offense(bow ? dex : str), secondary = bow ? str : dex;
-  const base = main+Math.floor(main/10)**2+Math.floor(secondary/5)+Math.floor(luck/5);
+  const tens=n=>Math.floor(n/10);
+  const atkStep=Math.floor((offense(tens(bow?dex:str)*10)/10)**2);
+  const base = main+atkStep+Math.floor(secondary/5)+Math.floor(luck/5);
   // DEX estabiliza el daño de arma. El refinado queda fuera de esa tirada.
   const weaponMin = Math.min(attack,gear.refineAttack+Math.floor(dex*(.8+.2*weaponLevel)));
   // Las varas y los grimorios convierten el ATK del arma en un multiplicador de MATK.
@@ -56,28 +66,34 @@ function statsFor(hero, profile) {
   // El aprendizaje se completa en Base 15 o al cambiar de oficio.
   const learning = hero.job==='novice' ? Math.max(0,(15-hero.level)/14) : 0;
   const delay = (job.delay+.23*learning) * ({spear:1.13,twoHandSword:1.09,dagger:.87,katar:.95}[weaponType] || 1);
-  const interval = Math.max(.2,delay*(1-(4*agi+dex)/1000)*(bonus.interval ?? 1)/(1+soulBonus(profile,'haste')));
+  const interval = Math.max(.2,delay*(1-.004*agi)*(bonus.interval ?? 1)/(1+soulBonus(profile,'haste')));
   // El componente de nivel de combate se comprime para BL 99.
   const growth = Math.min(24,(hero.level-1)*.30);
-  const hp = Math.floor(((job.hp-12*learning+growth*(job.family==='sword'?5:3.8))*(1+vit/100)+gear.hp)*(bonus.hp ?? 1)*(gear.cards.has('eddga')?.8:1));
+  const hp = Math.floor(((job.hp-12*learning+growth*(job.family==='sword'?4.25:3.8))*(1+vit/100)+gear.hp)*(bonus.hp ?? 1)*(gear.cards.has('eddga')?.8:1));
   const sp = gear.sp+Math.floor((job.sp+growth*(rod?2.4:1.55))*(1+int/100)*(bonus.sp ?? 1));
+  const melee=!bow&&!rod;
+  const reachBonus=2*Math.min(10,tens(agi));
+  const angle=melee?(weaponType==='dagger'?118:154)+5*Math.min(10,tens(str)):0;
+  const physicalCDR=Math.min(.20,agi*.002);
+  const magicCDR=Math.min(.32,dex*.0025+tens(dex)*.01);
   return {
+    physicalCDR,magicCDR,reachBonus,angle,atkStep,
     weaponElement:hero.buffs?.as_enchantpoison>run?.time?'poison':gear.weaponElement,
     armorElement:gear.armorElement,
     stats,cards:gear.cards,weaponType,hp,sp,power,powerLow,magic,magicLow,interval,mastery,
-    dodge:Math.min(.2,(gear.dodge+Math.floor(luck/10))/100),
+    dodge:Math.min(.2,(gear.dodge+tens(luck))/100),
     perfectCrit:Math.min(.08,Math.floor(luck/12)/100),
     strikeBonus:1+soulBonus(profile,'force')+.004*mastery,
     criticalFactor:1.4*(1+soulBonus(profile,'critical')),ward:soulBonus(profile,'ward'),
     pickup:(63+gear.pickup)*(1+soulBonus(profile,'reach')),
     aspd:Math.floor(200-50*interval),hit:1+Math.floor(growth)+Math.floor(mastery/3)+dex+(bonus.hit||0),flee:1+Math.floor(growth)+agi+gear.flee+(bonus.flee||0),
-    range:bow||rod ? job.range+(bonus.range||0)-(bow?24*learning:0) :
-      weaponType==='fist'?40:twoHanded({type:weaponType})?(weaponType==='spear'?82:70)+(bonus.range||0):weaponType==='dagger'?47:55,
+    range:reachBonus+(bow||rod ? job.range+(bonus.range||0)-(bow?24*learning:0) :
+      weaponType==='fist'?40:twoHanded({type:weaponType})?(weaponType==='spear'?82:70)+(bonus.range||0):weaponType==='dagger'?47:55),
     crit:Math.min(.75,((1+gear.crit+Math.floor(luck*.3))/100+(bonus.crit||0))*(weaponType==='katar'?2:1)),
-    def:Math.min(75,(gear.def+(bonus.def||0))*(bonus.armor??1)),mdef:gear.mdef,
+    ...defenseFor(job.family,gear,bonus,vit,int),
     speed:123*(bonus.speed ?? 1)*(1+soulBonus(profile,'stride')), cast:Math.max(.2,1-dex/150),
     regen:(rod?3.4:job.family==='archer'?2.65:2.15)+Math.floor(int/6)*.42+sp/100+(bonus.regen||0),
-    recovery:Math.max(1,1+Math.floor(hp/100)+Math.floor(vit/4)-Math.round(2*learning))
+    recovery:Math.max(1,1+Math.floor(hp/100)+Math.floor(vit/7)-Math.round(2*learning))
   };
 }
 // Costes incrementales a partir de las curvas acumuladas de la propuesta.
@@ -207,8 +223,8 @@ function rollLoot(mob,random=Math.random) {
   if(random()<r.ore*bonus||mob.stage===4)earned.ore++;
   rollEquipment(mob,earned,random,bonus);
   if(random()<r.card*scale)earned.card=mob.kind;
-  if(random()<scale*(mob.elite?.12:r.misc)||mob.king)earned.items.push(pool.misc);
-  if(pool.special && random()<scale*(mob.king?.35:mob.elite?.09:r.special))earned.items.push(pool.special);
+  if(random()<(mob.king?r.bossMisc:scale*(mob.elite?.12:r.misc)))earned.items.push(pool.misc);
+  if(pool.special && random()<(mob.king?r.bossSpecial:scale*(mob.elite?.09:r.special)))earned.items.push(pool.special);
   if(mob.huntLeader||random()<r.boost*scale)earned.items.push('badge');
   if(mob.huntLeader||random()<r.boost*scale)earned.items.push('concentration');
   if(pool.food&&random()<(pool.food==='potion'?.016:r.honey*scale))earned.items.push(pool.food);

@@ -306,20 +306,31 @@ const hatRecipes = {
   bearcap:{claw:7,hide:5,zeny:1400},
   beret:{feather:8,wingDust:5,zeny:1600},
   jester:{largejelly:6,leaf:4,sand:3,zeny:2100},
-  witchcap:{fungus:8,root:10,fang:4,zeny:3200},
+  helm:{iron:10,hammer:3,zeny:2800},
+  applearcher:{feather:10,leaf:6,zeny:2600},
+  circlet:{ore:2,wingDust:6,zeny:2800},
   wolfcap:{hide:8,tail:5,wormhide:4,zeny:3500},
-  angelingcap:{largejelly:9,plume:6,wingDust:7,zeny:4200},
-  devilingcap:{fang:9,orcNail:5,needle:5,zeny:4500},
-  poringpack:{largejelly:4,fluff:8,zeny:1200},
-  bluewings:{wingDust:10,feather:15,plume:6,zeny:5500},
-  fairywings:{wingDust:12,leaf:7,needle:5,zeny:6500},
-  fallenwings:{orcNail:8,fang:10,tail:7,zeny:7800},
-  urielwings:{plume:10,orcMark:8,hammer:6,zeny:8500}
+  poringpack:{largejelly:4,fluff:8,zeny:1200}
 };
+// Los encargos avanzan juntos. Se conservan solo las bajas que necesita el taller.
+const hatHunts={
+  poringhat:['poring',120],froghat:['roda_frog',55],raccoon:['smokie',40],
+  pecoband:['pecopeco',40],orchelm:['ork_warrior',85],bunny:['lunatic',75],
+  sporehat:['spore',80],lunacap:['lunatic',45],thiefscarf:['hornet',100],
+  catcap:['yoyo',55],bearcap:['bigfoot',2],beret:['creamy',60],jester:['mastering',2],
+  helm:['kobold_1',65],applearcher:['orc_archer',65],circlet:['elder_wilow',2],wolfcap:['desert_wolf_b',95]
+};
+const huntGoals={};
+for(const [kind,n] of Object.values(hatHunts))huntGoals[kind]=Math.max(huntGoals[kind]||0,n);
+function huntProgress(p,id){
+  const [kind,goal]=hatHunts[id]||[];
+  return kind?Math.min(p.hatKills?.[kind]||0,goal):0;
+}
 function hasModel(p,id){return Object.values(p.gear).some(item=>item?.id===id)}
 function craftHat(p,id) {
   if (!Object.hasOwn(hatRecipes,id) || hasModel(p,id)) return false;
   const cost=hatRecipes[id];
+  if (hatHunts[id]&&huntProgress(p,id)<hatHunts[id][1])return false;
   if (!canPay(p,cost)) return false;
   for (const [key,n] of Object.entries(cost)) p[key]-=n;
   p.gear[id]=newGear(id);

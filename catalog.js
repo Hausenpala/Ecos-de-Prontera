@@ -97,13 +97,15 @@ const jobs = {
   sage:{name:'Sage',family:'mage',from:'mage',range:68,delay:1.04,hp:63,sp:46,sound:'ef_firearrow',style:'Grimorio · conjuros en movimiento y terrenos elementales'},
   professor:{name:'Professor',family:'mage',from:'sage',range:72,delay:1,hp:68,sp:52,sound:'ef_firearrow',style:'Double Casting · repite rayos y atrapa grupos'},
 };
+// DEF por decena de VIT y MDEF por decena de INT, en puntos porcentuales.
+const defenseProfiles={novice:[1,1],sword:[1,1],thief:[1,1],archer:[1,1],mage:[1,2]};
 const attributes = {
-  str:{name:'STR',text:'Ataque cuerpo a cuerpo'},
-  agi:{name:'AGI',text:'Velocidad de ataque y esquiva'},
+  str:{name:'STR',text:'ATQ y ángulo melee'},
+  agi:{name:'AGI',text:'ASPD, alcance y esquiva'},
   vit:{name:'VIT',text:'Vida, defensa y recuperación'},
-  int:{name:'INT',text:'Magia, SP y regeneración'},
-  dex:{name:'DEX',text:'Arco, precisión y casteo'},
-  luck:{name:'LUK',text:'Crítico y ataque'}
+  int:{name:'INT',text:'Magia, SP y MDEF'},
+  dex:{name:'DEX',text:'Arco, HIT y recarga mágica'},
+  luck:{name:'LUK',text:'Crítico y esquiva perfecta'}
 };
 
 const baseJobs = Object.keys(jobs).filter(k=>!jobs[k].from);
@@ -133,7 +135,7 @@ const draws = {price:65,
   field:{zeny:60,normal:36.9,rare:3,job:.06,card:.04},
   coins:[1800,2500,4000],fieldCoins:[400,600,1000]};
 const dropRates={soul:.055,iron:.006,ore:.001,phracon:.003,emveretarcon:.0015,elunium:.001,
-  gear:.0011,eliteGear:.009,huntGear:.40,bossGear:.45,card:.0001,misc:.026,special:.022,boost:.0015,honey:.008,potion:.012};
+  gear:.0011,eliteGear:.009,huntGear:.40,bossGear:.45,bossMisc:.06,bossSpecial:.02,card:.0001,misc:.026,special:.022,boost:.0015,honey:.008,potion:.012};
 const drawPools = {
   material:[['iron',2],['clover',2],['fluff',2],['feather',1],['root',2],['spores',2],['mucus',2]],
   refine:[['phracon',2],['emveretarcon',1],['elunium',1],['ore',1]]
@@ -289,7 +291,7 @@ const rewards = {
   ork_warrior:  {base:13,job:8,misc:'iron',gear:'katana',special:'orcFang'},
   orc_lady:     {base:14,job:9,misc:'clover',gear:'gakkung'},
   orc_archer:   {base:12,job:9,misc:'feather',gear:'orcbow'},
-  orc_zombie:   {base:15,job:9,misc:'spores',gear:'helm',special:'orcNail'},
+  orc_zombie:   {base:15,job:9,misc:'spores',gear:'guard',special:'orcNail'},
   high_orc:     {base:18,job:12,misc:'iron',gear:'mail',special:'orcMark'},
   ork_hero:     {base:340,job:220,misc:'ore',gear:'excalibur'},
   orc_lord:     {base:900,job:475,misc:'ore',gear:'lance'},
@@ -336,7 +338,7 @@ const equipment = {
   thiefscarf:{name:'Pañuelo de bandido',min:2,place:'head',stats:{agi:1,str:1}},
   wolfcap:{name:'Gorro de lobo del desierto',min:5,place:'head',rare:true,crit:2,stats:{str:2}},
   angelingcap:{name:'Gorro de Angeling',min:6,place:'head',rare:true,hp:16,mdef:4,stats:{vit:2}},
-  devilingcap:{name:'Gorro de Deviling',min:8,place:'head',rare:true,stats:{str:2,int:2,agi:2}},
+  devilingcap:{name:'Gorro de Deviling',min:8,place:'head',rare:true,stats:{str:2,int:2,agi:1}},
   jester:{name:'Gorro de bufón',min:4,place:'head',sp:6,stats:{luck:3}},
   beret:{name:'Boina de plumas',min:3,place:'head',def:2,stats:{dex:2}},
   poringpack:{name:'Mochila de Poring',min:1,place:'cloak',def:1,pickup:12,stats:{luck:1}},
@@ -409,58 +411,58 @@ const equipment = {
 };
 const extraDrops = {
   picky:['sandals','glove'],
-  desert_wolf_b:['wolfcap','leather'],
+  desert_wolf_b:['leather'],
   muka:['gladius','katar','arcwand','shoes'],
-  scorpion:['crossbow','staff','assassindagger','thiefscarf'],
-  pecopeco:['applearcher','stiletto','crossbow','beret','composite'],
+  scorpion:['crossbow','staff','assassindagger'],
+  pecopeco:['stiletto','crossbow','composite'],
   hode:['buckler','angeldagger'],
-  sand_man:['muffler','helm','katar','skullstaff','earring'],
+  sand_man:['muffler','katar','skullstaff','earring'],
   golem:['mail','survivalrod','orcbow','mirror','fullplate','buckler'],
-  phreeoni:['firekatar','excalibur','gakkung','gladius','fallenwings','criticalring','devilingcap','goldring'],
-  desert_wolf:['gladius','gakkung','katana','staff','wolfcap','assassindagger','claymore'],
-  orc_baby:['jester','leather'],
+  phreeoni:['firekatar','excalibur','gakkung','gladius','criticalring','goldring'],
+  desert_wolf:['gladius','gakkung','katana','staff','assassindagger','claymore'],
+  orc_baby:['leather'],
   kobold_1:['stiletto','boots','criticalring','brooch'],
   ork_warrior:['claymore','buckler'],
-  orc_lady:['muffler','clip','circlet','catcap','witchcap','silkrobe'],
+  orc_lady:['muffler','clip','silkrobe'],
   orc_archer:['elvenbow','glove'],
   orc_zombie:['skullstaff','rosary'],
   high_orc:['orcbow','lance','gakkung','fullplate','saber'],
-  ork_hero:['angelguard','survivalrod','orcbow','firekatar','urielwings','claymore','goldring'],
-  orc_lord:['firekatar','excalibur','survivalrod','orcbow','gladius','urielwings','fallenwings','fullplate','saber'],
-  kobold_leader:['helm','staff','lance','gakkung','criticalring','assassindagger','mirror'],
+  ork_hero:['angelguard','survivalrod','orcbow','firekatar','claymore','goldring'],
+  orc_lord:['firekatar','excalibur','survivalrod','orcbow','gladius','fullplate','saber'],
+  kobold_leader:['staff','lance','gakkung','criticalring','assassindagger','mirror'],
   rocker:['composite','glove'],
   roda_frog:['tidal','sandals'],
-  creamy:['clip','stiletto','fairywings','earring'],
-  vocal:['boots','katana','crossbow','staff','jester','bluewings','beret'],
-  smokie:['thiefscarf','brooch'],
-  yoyo:['katar','muffler','catcap','goldring'],
+  creamy:['tidal','clip','stiletto','earring'],
+  vocal:['boots','katana','crossbow','staff'],
+  smokie:['brooch'],
+  yoyo:['katar','muffler','goldring'],
   zombie:['firekatar','lance','rosary','skullstaff'],
-  vagabond_wolf:['gakkung','survivalrod','lance','gladius','wolfcap','elvenbow','leather'],
-  mimic:['guard','gladius','boots','criticalring','poringpack','jester'],
+  vagabond_wolf:['gakkung','survivalrod','lance','gladius','elvenbow','leather'],
+  mimic:['guard','gladius','boots','criticalring','poringpack'],
   poring:['guard','clip','angelguard','sandals','poringpack'],
   fabre:['katana','boots','gladius','hood','saber'],
-  lunatic:['muffler','wand','dagger','lunacap','leather'],
-  hornet:['crossbow','applearcher','glove','beret'],
+  lunatic:['muffler','wand','dagger','leather'],
+  hornet:['crossbow','glove'],
   wilow:['wand','staff','earring','arcwand'],
   spore:['clip','boots','shoes','silkrobe'],
-  poporing:['muffler','guard','brooch','thiefscarf'],
+  poporing:['muffler','guard','brooch'],
   wolf:['katana','gakkung','leather','saber'],
-  mastering:['angelguard','helm','gladius','poringpack','angelingcap'],
-  eclipse:['crossbow','applearcher','lunacap','bluewings','composite'],
-  angeling:['circlet','angelguard','staff','bluewings','angelingcap','angeldagger'],
-  king:['excalibur','katana','helm','gakkung','bluewings','angelingcap','criticalring'],
-  poison_spore:['gakkung','orcbow','applearcher','devilingcap','silkrobe','witchcap'],
-  elder_wilow:['grimoire','circlet','survivalrod','staff','witchcap','arcwand','fairywings'],
-  bigfoot:['helm','lance','boots','bearcap','tidal','mirror'],
-  eddga:['excalibur','orcbow','survivalrod','lance','fairywings','bearcap','elvenbow','shoes']
+  mastering:['angelguard','gladius','poringpack'],
+  eclipse:['crossbow','composite'],
+  angeling:['angelguard','staff','angeldagger'],
+  king:['excalibur','katana','gakkung','criticalring'],
+  poison_spore:['gakkung','orcbow','silkrobe'],
+  elder_wilow:['grimoire','survivalrod','staff','arcwand'],
+  bigfoot:['lance','boots','tidal','mirror'],
+  eddga:['excalibur','orcbow','survivalrod','lance','elvenbow','shoes']
 };
 
 // Kafra ofrece una selección. Otros modelos son exclusivos del taller y las rutas.
 const drawGear={
-  normal:['lunacap','catcap','thiefscarf','beret','poringpack','jester','saber','composite','arcwand',
+  normal:['poringpack','saber','composite','arcwand',
     'angeldagger','stiletto','leather','silkrobe','mail','buckler','hood','muffler','sandals','shoes',
     'boots','brooch','earring','glove','rosary','goldring'],
-  rare:['angelingcap','devilingcap','witchcap','wolfcap','bluewings','fallenwings','fairywings',
+  rare:['angelingcap','devilingcap','witchcap','urielwings','bluewings','fallenwings','fairywings',
     'claymore','elvenbow','skullstaff','assassindagger','fullplate','mirror','tidal','criticalring']
 };
 

@@ -73,7 +73,7 @@ function enemyDamage(mob,multiplier=1) {
   const attack = mob.min+Math.random()*(mob.max-mob.min);
   const base = mob.king ? (10+3*mob.stage)*attack*2/(mob.min+mob.max) :
     4.2+.73*Math.sqrt(attack)+2.85*mapProgress();
-  return Math.round(base*multiplier*regions[mob.route].attack*(mob.elite?1.5:1)*(mob.enraged?1.32:1));
+  return Math.round(base*multiplier*(mob.kind==='king'?1.10:1)*regions[mob.route].attack*(mob.elite?1.5:1)*(mob.enraged?1.32:1));
 }
 
 // Los estados se aplican sólo si conectó el golpe. Dormir/aturdir ralentiza
@@ -129,7 +129,7 @@ const enemyCycles = {
   mastering:['water','porings','spray'],
   eclipse:['leap','rabbits','lick','crossfire'],
   angeling:['holy','wall','spray','angels'],
-  king:['arrows','bash','fire','decrease','coins','venom','spray'],
+  king:['jellyFan','arrows','fire','bash','jellyFan','decrease','spray','coins','venom'],
   poison_spore:['poison','mist','spray'],
   elder_wilow:['bolt','flame','roots'],
   bigfoot:['stun','charge','roots'],
@@ -140,6 +140,7 @@ const enemySpells = {
   heavensDrive:["Heaven's Drive",1.35,1.35],
   hodes:   ['Nido de Hodes',1.5,0],
   orcs:    ['Refuerzos orcos',1.6,0],
+  jellyFan:['Salva de gelatina',.93,1.08],
   spray:   ['Onda radial',1.12,1.13],
   roots:   ['Raíces',1.3,1.07],
   crossfire:['Fuego cruzado',1.15,1.14],
@@ -175,7 +176,7 @@ const enemySpells = {
 // inicio del casteo. Ninguna zona sigue al jugador al esquivarla.
 function markGround(mob,key) {
   const [name,cast,power] = enemySpells[key];
-  const duration = mob.kind==='eddga' && key==='fire' ? 0 : cast*(mob.king?1:fieldSpells[mob.kind]?.cast??1);
+  const duration = mob.kind==='eddga' && key==='fire' ? 0 : cast*(mob.kind==='king'?.8:mob.king?1:fieldSpells[mob.kind]?.cast??1);
   const x = hero.x, y = hero.y, angle = Math.atan2(y-mob.y,x-mob.x);
   const zones = [];
   const mark = {mob,key,name,power,angle,zones,age:-duration,max:duration,linger:.24,arming:0,nextCheck:0};
@@ -194,6 +195,16 @@ function markGround(mob,key) {
         circle(x+Math.cos(a)*185,y+Math.sin(a)*185,58);
       }
       break;
+    case 'jellyFan': {
+      const count=mob.hp<mob.maxHp*.4?7:5;
+      for(let i=0;i<count;i++){
+        const a=angle+(i-(count-1)/2)*.29;
+        circle(mob.x+Math.cos(a)*32,mob.y+Math.sin(a)*32,14);
+        Object.assign(zones.at(-1),{vx:310*Math.cos(a),vy:310*Math.sin(a)});
+      }
+      mark.linger=2.25;
+      break;
+    }
     case 'spray': {
       for(let i=0;i<10;i++) {
         const a=angle+TAU*i/10;
@@ -333,14 +344,14 @@ function updateMarks(dt) {
       if (!zones.length) return false;
     }
     if (mark.age>=mark.linger) return false;
-    if (key==='fire'||key==='spray') {
+    if (key==='fire'||key==='spray'||key==='jellyFan') {
       for (const z of zones) { z.x += z.vx*dt; z.y += z.vy*dt; }
     } else if (key==='magnum') {
       zones[0].r = 32+mark.age*238;
       zones[0].inner = Math.max(0,zones[0].r-36);
     }
     if (mark.age<mark.arming || mark.age<mark.nextCheck) return true;
-    const magic = ['quake','heavensDrive','fire','flame','bolt','ghost','holy','oil','decrease','mist'].includes(key);
+    const magic = ['jellyFan','quake','heavensDrive','fire','flame','bolt','ghost','holy','oil','decrease','mist'].includes(key);
     const slow = key==='decrease'?3:key==='stun'||key==='roots'?1.6:0;
     if (zones.some(insideThreat)) {
       enemyHit(mob,mark.power,magic,slow,0,enemyElements[key]);
@@ -368,7 +379,8 @@ const fieldSpells = {
   poporing:{id:'poison',cast:1.18,chance:.2,range:145,cooldown:5}
 };
 function pickEnemySkill(mob,distance) {
-  if (run.time<mob.nextSkill || distance>(mob.king||mob.huntLeader?mob.radius+166:260)) return;
+  const royal=mob.kind==='king';
+  if (run.time<mob.nextSkill || distance>(royal?540:mob.king||mob.huntLeader?mob.radius+166:260)) return;
   if (mob.king||mob.huntLeader) {
     const list = enemyCycles[mob.kind];
     let skill;
@@ -377,11 +389,13 @@ function pickEnemySkill(mob,distance) {
       skill = 'heal';
     } else {
       skill = list[mob.cycle++%list.length];
+      if(royal&&distance>mob.radius+166&&!['fire','arrows','spray','jellyFan'].includes(skill))skill='jellyFan';
       if (skill==='lick' && distance>mob.radius+59) skill = 'leap';
       if (skill==='magnum' && distance>217) skill = 'fire';
     }
     markGround(mob,skill);
-    mob.nextSkill = run.time+(mob.enraged ? 2.25 : 5-mob.stage*.46)+Math.random()*.75;
+    const wait=royal?(mob.hp<mob.maxHp*.4?1.85:2.42):mob.enraged?2.25:5-mob.stage*.46;
+    mob.nextSkill=run.time+wait+Math.random()*(royal?.36:.75);
     return;
   }
   // Un solo lanzador común a la vez. La mayoría se limita al ataque cuerpo a cuerpo.
@@ -426,7 +440,7 @@ function moveEnemies(dt) {
       }
       mob.patrol=false;
     }
-    const reach = mob.radius+(mob.kind==='king' ? 37 : 15);
+    const reach = mob.radius+(mob.kind==='king' ? 43 : 22);
     if (mob.endureUntil>run.time) mob.stunUntil = mob.slowUntil = 0;
     const stunned = mob.stunUntil>run.time;
     mob.hit = Math.max(0,mob.hit-dt);
@@ -435,7 +449,8 @@ function moveEnemies(dt) {
       mob.wallUntil = 0;
     }
     if (stunned) {
-      mob.attack = mob.cast = null;
+      mob.attack=null;
+      if(mob.cast?.key!=='jellyFan')mob.cast=null;
     } else if (mob.attack) {
       const attack = mob.attack;
       attack.age += dt;
@@ -504,13 +519,24 @@ function drawThreats() {
     const progress = age<0 ? 1+age/mark.max : armed ? 1 : age/mark.arming;
     const poison = ['poison','mist','venom'].includes(key);
     const edge = poison ? '#f5d2ff' : key==='water' ? '#c1fdff' : '#ffedab';
-    const color = poison ? '#b22ddd' : key==='water' ? '#118edd' : '#f53328';
+    const color = key==='jellyFan'?'#f448a6':poison ? '#b22ddd' : key==='water' ? '#118edd' : '#f53328';
     ctx.save();
     if (armed && mark.linger<.5) ctx.globalAlpha = 1-age/mark.linger;
     for (const z of zones) {
       if (key==='fire' && !armed) continue;
       ctx.save();
       ctx.translate(z.x,z.y);
+      if(key==='jellyFan'&&!armed){
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.lineTo(z.vx*.84,z.vy*.84);
+        ctx.strokeStyle='#ffebfa';
+        ctx.lineWidth=4;
+        ctx.stroke();
+        ctx.strokeStyle='#bb296a';
+        ctx.lineWidth=2;
+        ctx.stroke();
+      }
       if (!z.r) ctx.rotate(z.a);
       ctx.beginPath();
       if (z.r) {
@@ -535,6 +561,11 @@ function drawThreats() {
         ctx.fillStyle = color+'91';
         if (z.r) ellipse(0,0,z.inner+(z.r-z.inner)*progress,z.inner+(z.r-z.inner)*progress,color+'9f');
         else ctx.fillRect(-z.w/2,-z.h/2,z.w*progress,z.h);
+      } else if(key==='jellyFan'){
+        ellipse(0,0,12,12,'#ff85c4');
+        ellipse(-4,-6,5,3,'#fff4fd');
+        ellipse(-5,2,1.5,3,'#60253c');
+        ellipse(5,2,1.5,3,'#60253c');
       } else if (key==='fire') {
         spark(0,0,18,'#fff3aa');
         ellipse(0,0,7,7,'#fff');

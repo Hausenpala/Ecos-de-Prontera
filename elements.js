@@ -44,7 +44,7 @@ const skillElements={
   tf_invenom:'poison',as_venomdust:'poison',as_venomknife:'poison',tf_throwstone:'neutral'
 };
 const enemyElements={
-  quake:'earth',heavensDrive:'earth','Fire Attack':'fire',
+  jellyFan:'water',quake:'earth',heavensDrive:'earth','Fire Attack':'fire',
   roots:'earth',earth:'earth',ghost:'ghost',bolt:'fire',flame:'fire',oil:'fire',fire:'fire',
   magnum:'fire',crossfire:'fire',water:'water',holy:'holy',venom:'poison',poison:'poison',mist:'poison',
   'Water Attack':'water','Wind Attack':'wind','Earth Attack':'earth','Poison Attack':'poison','Dark Attack':'shadow'

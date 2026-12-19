@@ -30,6 +30,10 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 | Esc | Pausa o volver. Desde el árbol, vuelve a la misma oferta si hay una elección pendiente. |
 | O, B, N y M | Opciones de juego y sonido, pausa musical, siguiente pista y silencio general. |
 
+### Plaza de Prontera
+
+Puedes recorrer la plaza, los dos mercados, los jardines y el paseo sur. La cámara sigue al personaje y el minimapa indica los servicios y sus atajos. La fuente, los jardines, bancos, faroles y personajes bloquean el paso.
+
 ### Estilista
 
 En la plaza, pulsa **L** o visita al Estilista al oeste de la fuente. Elige Hombre o Mujer y uno de ocho peinados. Gira el modelo, activa **Ver equipo** y prueba cómo se verá al evolucionar. Puedes ver profesiones que todavía no tienes. Guardar aspecto afecta solo a la familia seleccionada en P y sus evoluciones. Cancelar o Esc descarta los cambios. El aspecto es cosmético y se puede cambiar tantas veces como quieras.
@@ -83,7 +87,7 @@ La tasa de almas parte en 5,5 %, las cartas en 0,01 % y el equipo en 0,11 % para
 
 En **Mochila → Catálogo de equipo** se pueden comparar 77 modelos y filtrar por ranura, rareza, gacha o piezas que faltan. Cuenta los modelos de la mochila y del almacén, incluidos los equipados. Descubrir una especie en el bestiario revela sus fuentes de equipo. Al vender la última copia deja de figurar como poseída.
 
-La sombrerería (T) ofrece 17 gorros, cuatro pares de alas y una mochila de Poring. Puedes previsualizarlos con tu personaje y ver qué materiales faltan. Los accesorios de espalda ocupan la ranura de capa. La mochila de Poring amplía en 12 unidades el radio de recogida inicial. Las alas dan combinaciones de estadísticas para distintas especialidades.
+En Sombrerería (T) hay 17 encargos de gorros por cacería y materiales. Las bajas cuentan automáticamente entre partidas. En el gacha raro se consiguen los otros tres gorros (Angeling, Deviling y bruja) y los cuatro pares de alas. Puedes verlos en T antes de obtenerlos. La mochila de Poring sigue siendo fabricable. Los monstruos ya no sueltan gorros ni alas. Los jefes tienen un 6 % de dar su material común y un 2 % de dar su material exclusivo si tienen uno.
 
 Los líderes de cacería dan equipo el 40 % de las veces, los minijefes el 45 % y los jefes finales siempre. Si la especie ofrece piezas de ambas rarezas, la probabilidad de raro dentro de la tirada de equipo es del 6 % para enemigos comunes, 22 % para élites, 33 % para cacerías y minijefes y 60 % para jefes finales.
 
@@ -172,9 +176,10 @@ Cada nivel par de Job da un punto. Job 20 es el máximo y entrega dos puntos. El
 - EXP Base acumulada de nivel n igual a `redondear(10 × (n−1)^2,2)`. EXP Job acumulada igual a `redondear(40 × etapa × (n−1)^1,6)`, con factores 1, 1,25 y 1,5. Las bajas conceden EXP de forma automática. El valor por especie se ajusta según el tramo. El primer miniboss otorga 300 EXP Job extra. Rush comprime la curva con EXP doble.
 - Los 98 tramos mantienen la fórmula `3 + piso(n/20)` para n de 1 a 98. Se entregan cinco juntos en Base 5, 10 y así hasta 95. Base 99 paga los tres últimos. Son 490 puntos más los 48 iniciales. Solo suena un aviso al entregar puntos, aunque se crucen varios hitos de una vez. Subir un atributo desde v cuesta `2 + piso((v−1)/10)`. [Referencia de atributos](https://irowiki.org/classic/Stats).
 - Para calcular ATQ y MATK se usa el valor completo del atributo principal hasta 40. Sobre ese umbral se usa `40 + 0,68 × (valor − 40)`. HIT, ASPD, SP y casteo conservan el valor completo.
-- **Daño físico.** El atributo principal P es DEX con arco y STR con las demás armas. S es el otro atributo. El ataque de atributos vale `P + piso(P/10)² + piso(S/5) + piso(LUK/5)`. Se añade la tirada del arma, estabilizada por DEX y refinado. Después se aplican multiplicadores de equipo, habilidades y defensa. El ataque físico puede fallar. El crítico básico ignora DEF y multiplica por 1,4.
+- **Daño físico.** El atributo principal P es DEX con arco y STR con las demás armas. S es el otro atributo. El ataque suma el atributo principal, un bono cuadrático por decenas completas, S/5 y LUK/5. La especialización se suaviza por encima de 40. [Fórmula](docs/COMBATE.md#ataques-del-personaje). Se añade la tirada del arma, estabilizada por DEX y refinado. Después se aplican multiplicadores de equipo, habilidades y defensa. El ataque físico puede fallar. El crítico básico ignora DEF y multiplica por 1,4.
 - **Magia.** El golpe básico de vara es físico, corto y débil sin STR. Los hechizos usan MATK entre `INT + piso(INT/7)²` e `INT + piso(INT/5)²`, multiplicado por el foco de la vara `1 + ATK del arma/65` y bonificaciones. El tiempo de casteo se multiplica por `máx(0,2, 1 − DEX/150)`. MDEF reduce la magia.
-- **Ritmo.** El intervalo del oficio y arma se multiplica por `1 − (4 × AGI + DEX)/1000` y modificadores, con mínimo de 0,2 s. AGI también sube FLEE, DEX aumenta HIT, VIT da resistencia, INT mejora SP y recuperación, y LUK ayuda al crítico. [Referencia de ASPD](https://irowiki.org/classic/ASPD).
+- **Ritmo.** AGI acelera los básicos y reduce hasta 20 % la recarga de ataques físicos. DEX reduce el casteo y hasta 32 % la recarga mágica. En C puedes ver ambos valores y los bonos por decena. Cada 10 STR amplían el arco de golpe 5°, cada 10 AGI dan 2 de alcance y cada 10 LUK dan 1 % de Perfect Dodge.
+- **Resistencia.** VIT aporta DEF e INT aporta MDEF en porcentajes. La protección tras recibir un golpe dura 0,24 s. Puedes seguir moviéndote al recibir daño. King Poring lanza una salva en abanico que pasa de cinco a siete proyectiles al bajar del 40 % de vida.
 
 ## Propiedades y cacerías
 

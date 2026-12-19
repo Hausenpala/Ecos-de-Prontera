@@ -96,6 +96,8 @@ function initRoster(p) {
     const completed=!p.questVersion&&count>=q.priorGoal;
     return [id,completed?q.goal:clamp(count,0,q.goal)];
   }));
+  p.hatKills=Object.fromEntries(Object.entries(huntGoals).map(([kind,max])=>
+    [kind,clamp(Math.trunc(p.hatKills?.[kind])||0,0,max)]));
   p.questVersion=2;
   const owned = new Set(['sword','knight']);
   for (const id of p.unlocked||[]) {
@@ -216,7 +218,7 @@ function promote(destination) {
   hero.jobLevel=1;
   hero.jobXp=0;
   grantSignature();
-  hero.invincible=1.6;
+  hero.invincible=.85;
   recalculate();
   hero.sp=hero.maxSp;
   saveInventory();

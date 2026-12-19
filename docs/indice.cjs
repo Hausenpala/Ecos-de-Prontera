@@ -69,7 +69,7 @@ table(['Ruta','Dificultad','HP inicial','HP extra por tramo','Daño','Densidad',
 table(['Ruta','Tramo','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[id,s.name,s.code,s.boss,r.mobs.join(', '),s.featured.join(', '),s.trees.length])));
 write('Cada región conserva su itinerario. La vida de jefes se calcula por etapa en spawn.');
 title('Misiones y comercio');
-const {draws,drawGear,workshopFrames}=get('({draws,drawGear,workshopFrames})');
+const {draws,drawGear,workshopFrames,hatHunts}=get('({draws,drawGear,workshopFrames,hatHunts})');
 table(['Caja','Zeny','Normal','Raro','Clase','Carta','Cantidades de Zeny'],[
   ['Kafra',draws.weights,draws.coins],['Campo',draws.field,draws.fieldCoins]
 ].map(([name,w,coins])=>[name,...['zeny','normal','rare','job','card'].map(k=>w[k]+' %'),coins.join(' / ')]));
@@ -77,7 +77,10 @@ write('Al conseguir todas las clases, su probabilidad pasa a equipo raro. Cada c
 write('Warrior empieza con el sello de Knight. Las misiones de clase se acumulan sin inscripción. Las de ascenso requieren el Job previo y los materiales indicados.','');
 table(['Clase base','Misión','Objetivo','Cantidad'],entries(baseQuests).map(([id,q])=>[id,q.title,q.objective,q.goal]));
 table(['Sello','Profesión previa','Job histórico','Entrega','Arma recibida'],entries(guildQuests).map(([id,q])=>[id,jobs[id].from,q.job,compact(q.items),q.weapon]));
-table(['Sombrerería','Ingredientes en mochila'],entries(hatRecipes).map(([id,cost])=>[equipment[id].name,compact(cost)]));
+table(['Sombrerería','Cacería','Ingredientes en mochila'],entries(hatRecipes).map(([id,cost])=>{
+  const [kind,n]=hatHunts[id]||[];
+  return [equipment[id].name,kind&&monsters[kind].name+' × '+n,compact(cost)];
+}));
 const {soulStats,dropRates,sectorLoot}=get('({soulStats,dropRates,sectorLoot})');
 table(['Mejora permanente','Bonificación por rango'],Object.values(soulStats).map(([name,n])=>[name,n+' %']));
 title('Enemigos');
@@ -99,7 +102,7 @@ write('La profesión indicada incluye descendientes. Un guion en esa columna per
 table(['Modelo','Nombre','Lugar','CL','Profesión','Propiedades del modelo','Fuente','Icono'],entries(equipment).map(([id,item])=>{
   const {name,place,min,job,icon:ignored,...stats}=item;
   const sources=keys(rewards).filter(k=>gearSources(k).includes(id));
-  if(hatRecipes[id]) sources.push('receta');
+  if(hatRecipes[id]) sources.push(hatHunts[id]?'encargo':'receta');
   if(drawGear.normal.includes(id)||drawGear.rare.includes(id))sources.push('gacha');
   if(Object.values(guildQuests).some(q=>q.weapon===id))sources.push('gremio');
   if(Object.values(starterWeapons).includes(id)||id==='shirt') sources.push('inicial');

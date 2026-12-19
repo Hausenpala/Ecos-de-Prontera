@@ -6,6 +6,16 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
+## Combate, colección y ciudad · develop
+
+- [x] P0 · Separar el ritmo de los ataques físicos por AGI de la recarga mágica por DEX. Mostrar en C los bonos por decenas, ángulo por STR, alcance por AGI y esquiva perfecta por LUK.
+- [x] P0 · Dar algo más de alcance a los monstruos. Acortar la protección tras recibir daño para que rodearse sea peligroso sin bloquear el movimiento.
+- [x] P0 · Revisar DEF y MDEF de todas las familias, en particular Knight sin equipo. Comparar la mitigación con y sin armadura.
+- [x] P0 · Rey Poring necesita proyectiles, menor espera entre ataques y un aumento leve de daño.
+- [x] P1 · Eliminar gorros y alas del botín directo. Reservar gorros para encargos y algunos para gacha. Alas solo en gacha, visibles en Sombrerería. Materiales de jefe escasos. Actualizar catálogo y bestiario.
+- [x] P1 · Convertir Prontera en un mapa recorrible con cámara y obstáculos. Documentar cómo preparar otra ciudad.
+- [ ] Jugador · probar contacto en grupo, Knight, tiempos de habilidades y recorrido por Prontera antes de publicar.
+
 ## Estilista y primera bifurcación de Mage · develop
 
 - [x] Añadir el Estilista (L) a la plaza. Ocho peinados por sexo, giro, vista con equipo y simulación de evoluciones. Guardar cada familia por separado.

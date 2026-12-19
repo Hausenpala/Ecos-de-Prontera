@@ -47,11 +47,15 @@ El atlas anterior advanced conserva sus personajes precompuestos y ocho criatura
 
 El taller usa las carpetas de la extracción local. Regenerar [workshop.png](assets/workshop.png), [workshop.js](assets/workshop.js) y sus iconos con `node Survivors/recursos/profesiones.cjs --taller` desde data.
 
-- `sprite/Dorams/남` y `sprite/Dorams/여` contienen los SPR/ACT de gorros con ancla de cabeza. Se exportan 15 modelos masculinos y 20 femeninos. Los otros cinco masculinos vienen de headgear.png. La tabla de recetas incluye 17 gorros. Los tres restantes se encuentran como equipo de oficio.
+- `sprite/Dorams/남` y `sprite/Dorams/여` contienen los SPR/ACT de gorros con ancla de cabeza. Se exportan 15 modelos masculinos y 20 femeninos. Los otros cinco masculinos vienen de headgear.png. La tabla de recetas incluye 17 gorros. Los gorros de Angeling, Deviling y bruja y los cuatro pares de alas son exclusivos del gacha.
 - `sprite/Accesorios/<modelo>/` tiene subcarpetas 남 y 여 y contiene animaciones de espalda por cuerpo. Se empaquetan Mochila de Poring, Alas de Angeling azul, Alas de hada, Alas de ángel caído y Alas de Uriel. Se usan los SPR indexados y los ACT de 16 cuerpos por sexo. Expanded Super Novice usa el mismo gesto que Super Novice. Los grupos de acción 0, 1, 10, 11 y 12 cubren todas las orientaciones de las poses que dibuja el juego.
 - Las coordenadas de cada capa se normalizan respecto al ancla ACT de ese cuerpo. Las poses comparten recortes por contenido de píxel, dimensiones y orientación. La clave de búsqueda parte del modelo de equipo, luego profesión, acción y fotograma. Las texturas de iconos proceden de los BMP de la carpeta item. Un archivo SPR con cero imágenes indexadas requiere otro recurso compatible o ampliar el lector antes de usarlo.
 
 Para regenerar [advanced.png](assets/advanced.png), [advanced.js](assets/advanced.js) y los iconos de profesiones, armas y potenciadores, ejecutar `node Survivors/recursos/profesiones.cjs` desde data con Node 24. El compilador espera los SPR indexados y ACT 2.3 a 2.5 de esta instalación. El cuerpo aporta la posición de la cabeza y el juego superpone los sombreros según la acción. Regenerar después el manifiesto con `node Survivors/recursos/habilidades.cjs`.
+
+### Prontera recorrible
+
+[Cómo preparar una ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad). El fondo prontera.webp se reutiliza también en el radar, con el mismo espacio de coordenadas que [cities.js](cities.js). prontera-map.png muestra la ciudad completa y se conserva como referencia.
 
 ### Criaturas regionales
 

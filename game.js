@@ -12,7 +12,6 @@ const formatTime = s => [Math.floor(s / 60), Math.floor(s % 60)].map(n => String
 const images = {};
 const keys = new Set();
 const view = {x:0, y:0, w:0, h:0, scale:1};
-const townFocus = {x:816, y:525};
 let mapId = 'campo', modeId = 'normal';
 let hero, run, zone, dialog = '', joy, ready = false, elapsed = 0;
 let enemies = [], effects = [], numbers = [];
@@ -76,11 +75,12 @@ function start(zoneName) {
   $('game').className = zone;
   const town = zone === 'town';
   radio.environment(town?'town':mapId);
-  scene.setAttribute('aria-label', town ? 'Plaza de Prontera' : regions[mapId].name);
+  scene.setAttribute('aria-label', town ? townMap.name : regions[mapId].name);
+  if(town)setText('cityName',townMap.name);
   const job = profile.selected;
   const powers = {...(profile.initialStats[job] || startingStats(job))};
   hero = {
-    x:town ? 816 : 1584, y:town ? 600 : 1242, vx:0, vy:0, face:0, step:0,
+    x:town ? townMap.spawn[0] : 1584, y:town ? townMap.spawn[1] : 1242, vx:0, vy:0, face:0, step:0,
     hp:100,maxHp:100,sp:42,maxSp:42,level:1,xp:0,job,jobLevel:1,jobXp:0,
     poison:0,poisonTick:0,powers,points:remainingPoints(powers,1),cooldown:0,attack:null,cast:null,invincible:0
   };
@@ -322,12 +322,12 @@ function moveHero(dt) {
   hero.x += hero.vx * dt;
   hero.y += hero.vy * dt;
   if (zone === 'town') {
-    hero.x = clamp(hero.x, 365, 1267);
-    const offset = Math.abs(hero.x - 816);
-    const lowerEdge = 895 - Math.max(0,offset-185) * .84;
-    const fountain = 397 + Math.sqrt(Math.max(0, 1 - (offset/175)**2)) * 132;
-    hero.y = clamp(hero.y, Math.max(fountain, offset > 243 ? 525 : 372), lowerEdge);
-    for(const npc of townServices)pushFrom(hero,npc.x,npc.y,42);
+    moveInCity(hero,oldX,oldY);
+    if(hero.x!==oldX||hero.y!==oldY){
+      setText('district',districtAt(townMap,hero.x,hero.y));
+      $('game').classList.toggle('nearNorth',hero.y<270);
+      $('game').classList.toggle('nearSouth',hero.y>820);
+    }
   } else {
     hero.x = clamp(hero.x, 183, 2985);
     hero.y = clamp(hero.y, 173, 2258);
@@ -367,11 +367,10 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   if (s.cards.has('bigfoot') && ['hornet','fabre','rocker','creamy','vocal','scorpion'].includes(mob.kind)) damage*=.7;
   if(element!=='neutral')damage*=1-s.ward;
   const hard = magic ? s.mdef : s.def;
-  const soft = magic ? s.stats.int : s.stats.vit;
-  damage = skillGuard(Math.max(1,(damage*(1-hard/100)-Math.floor(soft/7))*affinity));
+  damage = skillGuard(Math.max(1,damage*(1-hard/100)*affinity));
   if (!damage) return;
   hero.hp = Math.max(0,hero.hp-damage);
-  hero.invincible = .51;
+  hero.invincible = .24;
   run.shake = .12;
   floatText('−'+damage,hero.x,hero.y-92,'#ff8980',24);
   play('poring_attack',.24);
@@ -422,7 +421,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
     const heal=berserk()?0:Math.ceil(hero.maxHp*.38);
     hero.hp=Math.min(hero.maxHp,hero.hp+heal);
     hero.sp=hero.maxSp;
-    if(!berserk())hero.invincible=Math.max(hero.invincible,1.5);
+    if(!berserk())hero.invincible=Math.max(hero.invincible,.85);
     play('king_poring_die',.23);
     notify(monsters[mob.kind].name+' derrotado'+(run.portal?' · Warp listo (R)':'')+(heal?' · +'+heal+' HP':''),4);
     run.boss = enemies.find(enemy=>enemy.king && enemy.hp>0) || null;
@@ -452,7 +451,7 @@ function meleeArc(target){
   const type=hero.stats.weaponType;
   if(type==='bow'||type==='rod'||type==='book')return null;
   return {angle:Math.atan2(target.y-hero.y,target.x-hero.x),
-    half:type==='dagger'?1.03:1.34,radius:hero.stats.range};
+    half:hero.stats.angle*Math.PI/360,radius:hero.stats.range};
 }
 function drawWindup(){
   const arc=hero.attack?.arc;
@@ -661,7 +660,7 @@ function updateHUD() {
   gauge('sp','spText',hero.sp,hero.maxSp);
   gauge('xp','xpText',hero.xp,baseCost(hero.level));
   gauge('jobXp','jobText',hero.jobXp,jobCost(hero.job,hero.jobLevel));
-  if (zone === 'town') return;
+  if (zone === 'town')return setText('district',districtAt(townMap,hero.x,hero.y));
   setText('time',formatTime(Math.floor(sectorTime()+1e-7)));
   $('warp').hidden=!run.portal;
   setText('kills',run.kills);
@@ -694,7 +693,7 @@ function resize() {
   scene.width = Math.round(innerWidth*view.ratio);
   scene.height = Math.round(innerHeight*view.ratio);
   const town = zone === 'town';
-  const scale = Math.max(innerWidth/1520,innerHeight/950,Math.min(innerHeight/790,innerWidth/1260));
+  const scale = Math.max(innerWidth/1130,innerHeight/748);
   view.scale = town ? scale : Math.max(.55, innerWidth/1860,innerHeight/1100,Math.min(innerHeight/890,innerWidth/1380));
   view.w = innerWidth/view.scale;
   view.h = innerHeight/view.scale;
@@ -702,10 +701,9 @@ function resize() {
 }
 function follow(dt) {
   const town = zone === 'town';
-  const terrain = town ? images.prontera : fieldImage();
-  const track = town && view.w > 910 ? townFocus : hero;
-  const centerY = town ? townFocus.y : hero.y-35;
-  const left = clamp(track.x-view.w/2,0,terrain.width-view.w);
+  const terrain = town ? images[townMap.image] : fieldImage();
+  const centerY = hero.y-(town?74:35);
+  const left = clamp(hero.x-view.w/2,0,terrain.width-view.w);
   const top = clamp(centerY-view.h/2,0,terrain.height-view.h);
   const weight = 1-Math.exp(-dt*10);
   view.x += (left-view.x)*weight;
@@ -744,7 +742,9 @@ function spark(x,y,size,color) {
   ctx.closePath();
   ctx.fill();
 }
-function drawTown() {
+function drawFountain([cx,cy]){
+  ctx.save();
+  ctx.translate(cx-816,cy-403);
   // Animación del agua sobre la fuente de la plaza.
   for (let i=0;i<6;i++) {
     const angle = i*TAU/6;
@@ -766,14 +766,18 @@ function drawTown() {
     const wave = Math.sin(elapsed*3.1+i*2.7);
     if (wave > 0) spark(816+Math.cos(i*46)*rad,368+Math.sin(i*46)*rad*.62,7*wave,'#fff');
   }
-  sprite(ctx,'child','idle',elapsed*9,1286,417,1.35);
-  sprite(ctx,'cat','idle',elapsed*9,455,525,1.28);
+  ctx.restore();
+}
+function drawTown(){
+  if(townMap.fountain)drawFountain(townMap.fountain);
+  for(const [name,x,y,scale,fps] of townMap.locals){
+    shadow(x,y,20);
+    sprite(ctx,name,'idle',elapsed*fps,x,y,scale);
+  }
   drawServices();
-  shadow(1190,560,24);
-  sprite(ctx,'poring','idle',elapsed*5,1190,560,1.24);
   for (let i=0;i<32;i++) {
-    const x = (193*i+elapsed*18)%1632;
-    const y = (302*i+elapsed*31+Math.cos(i+elapsed)*11)%1058;
+    const x = (193*i+elapsed*18)%townMap.width;
+    const y = (302*i+elapsed*31+Math.cos(i+elapsed)*11)%townMap.height;
     ctx.save();
     ctx.translate(x,y);
     ctx.rotate(elapsed*1.4+i);
@@ -922,11 +926,8 @@ function drawField() {
 function miniMap() {
   const town = zone === 'town';
   const size = map.canvas.width;
-  const source = town ? images['prontera-map'] : fieldImage();
-  const mx = town ? size*(.5+(hero.x-816)/10608) : size/2;
-  const my = town ? size*(.478+(hero.y-414)/9016) : size/2;
-  if(town)map.drawImage(source,0,0,size,size);
-  else drawRadar(source,size);
+  const [mx,my]=town?cityRadar(size):[size/2,size/2];
+  if(!town)drawRadar(fieldImage(),size);
   map.save();
   map.translate(mx,my);
   map.rotate(hero.face * Math.PI / 4);
@@ -948,7 +949,7 @@ function draw() {
   const shake = radio.shake ? run.shake * 23 : 0;
   ctx.setTransform(scale,0,0,scale,Math.round(-view.x*scale+shake*Math.sin(elapsed*134)),Math.round(-view.y*scale+shake*Math.cos(elapsed*112)));
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(zone === 'town' ? images.prontera : fieldImage(),0,0);
+  ctx.drawImage(zone === 'town' ? images[townMap.image] : fieldImage(),0,0);
   ctx.imageSmoothingEnabled = false;
   if (zone === 'town') {
     drawTown();
@@ -977,7 +978,7 @@ function animate(now) {
   requestAnimationFrame(animate);
 }
 async function init() {
-  const files = ['terrain.png','regional.png','advanced.png','sprites.png','prontera.webp','campo.webp','prontera-map.png','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','salon.png','field.png','icicle.png','ice.png','bolt.png'];
+  const files = ['terrain.png','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','salon.png','field.png','icicle.png','ice.png','bolt.png'];
   const icons=['card',...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
   files.push(...icons.map(id=>id+'.png'));
   const pending=[...new Set(files)];

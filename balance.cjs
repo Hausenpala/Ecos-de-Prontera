@@ -3,6 +3,20 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const env=require('./tests.cjs');
 function audit(){
+  // Conectividad geométrica en una cuadrícula de 10 px. No inicia el juego.
+  const city=townMap,open=(x,y)=>cityWalkable(city,x,y,townServices);
+  assert(open(...city.spawn)&&!open(...city.fountain)&&!open(500,455));
+  const queue=[city.spawn],seen=new Set();
+  for(let i=0;i<queue.length;i++){
+    const [x,y]=queue[i];
+    for(const next of [[x-10,y],[x+10,y],[x,y+10],[x,y-10]]){
+      const key=next.join();
+      if(!seen.has(key)&&open(...next)){seen.add(key);queue.push(next)}
+    }
+  }
+  for(const [cx,cy] of city.landmarks)assert(queue.some(([x,y])=>Math.hypot(cx-x,cy-y)<12),[cx,cy].join());
+  for(const npc of townServices)assert(queue.some(([x,y])=>Math.hypot(npc.x-x,npc.y-y)<50),npc.name);
+  assert(enemyCycles.king[0]==='jellyFan'&&enemySpells.jellyFan[1]<1&&enemyElements.jellyFan==='water');
   const p=initRoster(emptyProfile());
   assert.deepEqual(p.unlocked,['sword','knight']);
   assert.equal(p.selected,'sword');
@@ -108,11 +122,19 @@ function audit(){
     assert(gearSlots[m.place]&&(!m.job||jobs[m.job]),id);
     const stats=pieceStats(newGear(id));
     assert(Object.keys(stats.stats).every(k=>attributes[k]),id);
-    assert(id==='shirt'||Object.values(starterWeapons).includes(id)||hatRecipes[id]||
+    assert(id==='shirt'||Object.values(starterWeapons).includes(id)||hatRecipes[id]||drawGear.rare.includes(id)||
       Object.keys(monsters).some(k=>gearSources(k).includes(id)),id);
   }
   for(const [id,price] of Object.entries(hatRecipes)){
     const artisan=initRoster({...emptyProfile(),...price});
+    if(hatHunts[id]){
+      const [kind,goal]=hatHunts[id];
+      assert(monsters[kind]&&goal>0&&!craftHat(artisan,id));
+      creditBaseQuests(artisan,{mob:{kind,summoned:true}});
+      assert.equal(huntProgress(artisan,id),0);
+      for(let i=0;i<goal;i++)creditBaseQuests(artisan,{mob:{kind}});
+      assert.equal(huntProgress(initRoster(loadProfile(JSON.parse(JSON.stringify(artisan)))),id),goal);
+    }
     assert(craftHat(artisan,id),id);
     for(const key of Object.keys(price))assert.equal(artisan[key],0);
     Object.assign(artisan,price);
@@ -141,7 +163,8 @@ function audit(){
       assert(sex==='f'?workshopFrames.hats[id+'_f']:workshopFrames.hats[id]||atlasFrames.headgear[id],id);
   }
   for(const [id,models] of Object.entries(workshopFrames.cloaks)){
-    assert(hatRecipes[id]&&equipment[id].place==='cloak'&&exists(id));
+    assert(equipment[id].place==='cloak'&&exists(id));
+    if(id.endsWith('wings'))assert(!hatRecipes[id]&&drawGear.rare.includes(id)&&!craftHat(p,id));
     for(const sex of ['m','f'])for(const job of Object.keys(jobs)){
       const animations=models[(job==='hyper'?'super':job)+(sex==='f'?'_f':'')];
       for(const frames of Object.values(spriteAtlas(job,{sex}).clips[job])){
@@ -178,6 +201,28 @@ function audit(){
   const earned=statsFor({...unit,jobLevel:15},p);
   const inherited=statsFor({...unit,job:'knight',pastJob:14},p);
   assert.equal(base.range,55);
+  const addStat=(key,n)=>statsFor({...unit,powers:{...unit.powers,[key]:n}},p);
+  const dex=addStat('dex',40),agi=addStat('agi',40);
+  const cd=(id,s)=>cooldownFor({id,delay:10},s);
+  assert.equal(dex.interval,base.interval);
+  assert(agi.interval<base.interval&&agi.range===base.range+8);
+  assert(cd('mg_firebolt',dex)<cd('mg_firebolt',base)&&cd('mg_firebolt',agi)===cd('mg_firebolt',base));
+  assert(cd('sm_bash',agi)<cd('sm_bash',base)&&cd('sm_bash',dex)===cd('sm_bash',base));
+  assert.equal(cd('lk_berserk',agi),10);
+  assert.equal(addStat('str',10).angle-addStat('str',9).angle,5);
+  assert.equal(addStat('luck',10).dodge,.01);
+  for(const {family} of Object.values(jobs)){
+    const bare=defenseFor(family,{def:0,mdef:0},{},70,70);
+    const armored=defenseFor(family,{def:12,mdef:8},{},70,70);
+    assert(bare.def===7&&bare.mdef<=14&&armored.def===19&&armored.mdef>bare.mdef,family);
+  }
+  for(const [id,item] of Object.entries(equipment))if(item.place==='head')
+    assert(!!hatHunts[id]!==drawGear.rare.includes(id)&&!drawGear.normal.includes(id));
+  for(const roll of [.019,.05,.061]){
+    const items=rollLoot({kind:'pecopeco',king:true,stage:1},()=>roll).items;
+    assert.equal(items.includes('plume'),roll<.02);
+    assert.equal(items.includes('feather'),roll<.06);
+  }
   assert.equal(earned.strikeBonus,inherited.strikeBonus);
   assert(earned.strikeBonus>base.strikeBonus && earned.hit>base.hit);
   const boosted=statsFor(unit,{...p,talents:Object.fromEntries(Object.keys(soulStats).map(id=>[id,5]))});
@@ -195,7 +240,7 @@ function audit(){
   }
   for(const [id,actions] of Object.entries(workshopFrames.hats)){
     const model=id.replace(/_f$/,'');
-    assert(equipment[model]?.place==='head'&&exists(model)&&(id.endsWith('_f')||hatRecipes[id]));
+    assert(equipment[model]?.place==='head'&&exists(model)&&(hatHunts[model]||drawGear.rare.includes(model)));
     for(let d=0;d<8;d++)assert(actions[d]?.[0],id+' '+d);
     for(const frame of actions.flat())if(frame)assert(workshopFrames.boxes[frame[0]]);
   }
@@ -220,6 +265,7 @@ function audit(){
   for(const [id,r] of Object.entries(rewards)){
     const pool=gearSources(id);
     assert(pool.length&&new Set(pool).size===pool.length,id);
+    assert(pool.every(key=>equipment[key].place!=='head'&&!key.endsWith('wings')),id);
     assert.equal(pool.length,1+(extraDrops[id]?.length||0),id);
     assert(supplies[r.misc]&&(!r.food||pickups[r.food]),id);
     assert(rollLoot({kind:id,sector:3,stage:4,king:true},()=>.9999).gear,id);

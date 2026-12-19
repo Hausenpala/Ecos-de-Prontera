@@ -48,6 +48,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [inventory.js](inventory.js) | Pestañas, catálogo, maniquí, drag and drop, sombrerería, herrería y conexión de la UI con la economía. |
 | [progression.js](progression.js) | initRoster, mejoras permanentes, gacha, selección y ascensos de profesión. |
 | [stylist.js](stylist.js) y [assets/salon.js](assets/salon.js) | Estilista, normalización del aspecto y atlas por sexo. El cuerpo, la cabeza y el arma se combinan en sprite de game.js. |
+| [cities.js](cities.js) | Prontera, límites y obstáculos, distritos, habitantes y radar. [Cómo añadir otra ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad). |
 | [town.js](town.js) | Servicios de la plaza, progreso de misiones (J), entregas y registro de Job. |
 | [terrain.js](terrain.js), [assets/terrain.js](assets/terrain.js) | Fondo por sector a partir de [terrenos.cjs](recursos/terrenos.cjs) y terrain.png. |
 | [world.js](world.js) | itinerary, patrullas, control de densidad, crossMap, cofres, radar. |

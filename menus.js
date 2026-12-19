@@ -80,7 +80,7 @@ function guide() {
       <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
       <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
-      <p><b>De vuelta en Prontera.</b> En el Gremio (J) reclama nuevas clases por tus hazañas y entrega materiales para conseguir los sellos de ascenso. Selecciona tu clase en Personajes (P) y cambia su aspecto gratis en el Estilista (L). En Kafra (E) puedes gastar almas en mejoras permanentes o en el gacha. En Mochila (I) abre el catálogo para ver dónde encontrar equipo. Refina en la forja (H) y fabrica gorros, alas y mochilas en la sombrerería (T).</p>
+      <p><b>De vuelta en Prontera.</b> En el Gremio (J) reclama nuevas clases por tus hazañas y entrega materiales para conseguir los sellos de ascenso. Selecciona tu clase en Personajes (P) y cambia su aspecto gratis en el Estilista (L). En Kafra (E) puedes gastar almas en mejoras permanentes o en el gacha. En Mochila (I) abre el catálogo para ver dónde encontrar equipo. Haz encargos en la Sombrerería (T) y busca las alas en el gacha de Kafra.</p>
       <p><b>Opciones (O).</b> Ajusta brillo, minimapa, vibración y sonido. Pulsa N para cambiar de canción.</p>
     </div></div>
     <div class="actions">${action('close','Volver a Kafra')}${action('guild','Gremio')}${action('expedition','Elegir aventura',true)}</div>`,true);
@@ -106,6 +106,9 @@ function showStats(keep=false) {
     ASPD:stats.aspd,'Golpe':stats.interval.toFixed(2)+' s',HIT:stats.hit,FLEE:stats.flee,
     DEF:stats.def+' %',MDEF:stats.mdef+' %',HP:stats.hp,SP:stats.sp,
     CRIT:Math.round(stats.crit*100)+' %','SP/s':stats.regen.toFixed(1)};
+  const expanded=keep&&$('dialog').querySelector('.bookInfo')?.open;
+  const rate=n=>Number((n*100).toFixed(2))+' %';
+  const [phys,magic]=defenseProfiles[jobs[hero.job].family];
   const scroll = keep ? $('dialog').scrollTop : 0;
   showDialog('stats',`
     ${heading(jobs[hero.job].name+' · Base '+hero.level+' · Job '+hero.jobLevel,'Atributos')}
@@ -115,8 +118,12 @@ function showStats(keep=false) {
     <p class="record">Ataque · ${elements[stats.weaponElement]} &nbsp; | &nbsp; Armadura · ${elementSummary(stats.armorElement)}</p>
     <div class="statsPanes"><section>${rows}</section>
       <div class="statsPreview">${Object.entries(metrics).map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div></div>
-    <details class="bookInfo"><summary>Atributos secundarios</summary>
-      <p>Alcance ${stats.range} · Perfect Dodge ${Math.round(stats.dodge*100)} % · Perfect Crit ${Math.round(stats.perfectCrit*100)} %<br>
+    <details class="bookInfo" ${expanded?'open':''}><summary>Bonos por decena y recargas</summary>
+      <p>Recarga física −${rate(stats.physicalCDR)} · Recarga mágica −${rate(stats.magicCDR)} · Casteo −${rate(1-stats.cast)}<br>
+      ${stats.angle?'Barrido '+stats.angle+'°':'Golpe individual'} · Alcance por AGI +${stats.reachBonus} · ATQ por decenas de ${stats.weaponType==='bow'?'DEX':'STR'} +${stats.atkStep}</p>
+      <p>Cada 10 puntos efectivos, incluido el equipo, STR amplía 5° el barrido y AGI suma 2 de alcance, hasta 10 tramos. VIT aporta ${phys} % de DEF, INT ${magic} % de MDEF y LUK 1 % de Perfect Dodge.</p>
+      <p>AGI acelera los básicos y reduce 0,2 % por punto la recarga de ataques físicos (máx. 20 %). DEX reduce 0,25 % por punto la recarga mágica y otro 1 % cada 10 (máx. 32 %).</p>
+      <p>Alcance ${Math.round(stats.range)} · Perfect Dodge ${Math.round(stats.dodge*100)} % · Perfect Crit ${Math.round(stats.perfectCrit*100)} %<br>
       Daño +${((stats.strikeBonus-1)*100).toFixed(1)} % · Crítico ×${stats.criticalFactor.toFixed(2)} · Resistencia elemental ${Math.round(stats.ward*100)} %</p>
       <p>Cada nivel ganado de Job añade 0,4 % de daño y cada tres niveles, 1 HIT. Conservas estos bonos al ascender. Perfect Dodge evita golpes físicos y Perfect Crit potencia los críticos del ataque básico.</p>
     </details>

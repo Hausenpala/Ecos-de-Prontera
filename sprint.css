@@ -270,3 +270,8 @@ aside { top:calc(var(--inset) + 58px) }
   .sexOptions button{padding:5px}
 }
 @media(max-width:380px){.town #shortcuts{gap:3px}.town #shortcuts button{width:32px}}
+
+/* Despejar el paso al llegar a los extremos de la ciudad. */
+.town.nearNorth #location,.town.nearNorth #shortcuts:not(:hover):not(:focus-within),
+.town.nearSouth #departure:not(:hover):not(:focus-within){opacity:.28}
+.town #location,.town #shortcuts,.town #departure{transition:opacity .16s}

@@ -421,7 +421,7 @@ function catalogMenu(filter='all'){
     return filter==='all'||m.place===filter;
   }).sort((a,b)=>a[1].min-b[1].min||a[1].name.localeCompare(b[1].name,'es'));
   const tiles=rows.map(([id,m])=>{
-    const where=[(Object.values(starterWeapons).includes(id)||id==='shirt')&&'Inicial',hatRecipes[id]&&'Sombrerería',
+    const where=[(Object.values(starterWeapons).includes(id)||id==='shirt')&&'Inicial',hatHunts[id]?'Encargo · Sombrerería':hatRecipes[id]&&'Sombrerería',
       gacha.has(id)&&'Gacha',Object.values(guildQuests).some(q=>q.weapon===id)&&'Gremio',...(sources[id]||[])].filter(Boolean);
     return `<article class="${m.rare?'rarePiece':''}">
       ${icon(gearIcon({id}))}<div><b>${m.rare?'★ ':''}${m.name}</b>
@@ -440,21 +440,28 @@ let workshopTab='head';
 function hatMenu(tab='head'){
   if(zone!=='town')return;
   workshopTab=tab==='cloak'?'cloak':'head';
-  const hats=Object.entries(hatRecipes).filter(([id])=>equipment[id].place===workshopTab).map(([id,cost])=>{
+  const models=Object.keys(equipment).filter(id=>equipment[id].place===workshopTab&&
+    (workshopTab==='head'||workshopFrames.cloaks[id]));
+  const hats=models.map(id=>{
+    const cost=hatRecipes[id],[kind,goal]=hatHunts[id]||[];
+    const count=huntProgress(profile,id),done=!kind||count>=goal;
     const owned=hasModel(profile,id);
-    const sources=Object.keys(cost).filter(k=>k!=='zeny'&&!(profile[k]>=cost[k]))
+    const sources=Object.keys(cost||{}).filter(k=>k!=='zeny'&&!(profile[k]>=cost[k]))
       .map(k=>supplies[k].name+' · '+materialSources(k).map(m=>monsters[m].name).slice(0,3).join(', '));
     return `<article class="${equipment[id].rare?'rarePiece':''}"><b>${icon(id)} ${equipment[id].rare?'★ ':''}${equipment[id].name}</b>
       <canvas width="124" height="116" data-preview="${id}" aria-hidden="true"></canvas>
       <small>CL ${equipment[id].min} · ${gearBonuses(pieceStats(newGear(id)))}</small>
-      <div class="price">${forgePrice(cost)}</div>
+      ${equipment[id].job?'<small>'+gearJobs(id)+'</small>':''}
+      ${kind?`<strong>Derrota a ${monsters[kind].name} · ${count}/${goal}</strong>`:''}
+      <div class="price">${cost?forgePrice(cost):'Exclusivo del gacha · Raro'}</div>
       ${!owned&&sources.length?'<small>'+sources.join('<br>')+'</small>':''}
-      <div class="itemActions">${gearButton('craft',owned?'Ya lo tienes':'Fabricar',id,'',owned||!canPay(profile,cost))}</div>
+      <div class="itemActions">${owned?'<strong>En tu colección</strong>':cost?
+        gearButton('craft',kind?'Entregar materiales':'Fabricar',id,'',!done||!canPay(profile,cost)):action('gacha','Ver gacha')}</div>
     </article>`;
   }).join('');
   showDialog('hats',`
     ${heading('Prontera · '+zenyLabel(profile.zeny),'Sombrerería')}
-    <p class="record">Trae los materiales en la mochila. Las alas y mochilas ocupan la ranura de capa.</p>
+    <p class="record">Los encargos cuentan tus bajas entre aventuras. Trae los materiales en la mochila. Las alas solo se obtienen en el gacha.</p>
     <div class="bookTabs"><button data-workshop="head" aria-pressed="${workshopTab==='head'}">Gorros</button>
       <button data-workshop="cloak" aria-pressed="${workshopTab==='cloak'}">Alas y mochilas</button></div>
     <div class="actions">${action('album','Bestiario')}${action('close','Volver',true)}</div>

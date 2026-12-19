@@ -40,17 +40,17 @@ En las fórmulas siguientes, piso redondea hacia abajo. Los nombres coinciden co
 | --- | --- |
 | Atributo ofensivo suavizado f(x) | x hasta 40. Después 40 + 0,68 × (x−40). |
 | Principal y secundario | Arco usa f(DEX) y STR. Otras armas usan f(STR) y DEX. La vara tiene golpe básico físico. |
-| Base física | principal + piso(principal/10)² + piso(secundario/5) + piso(LUK/5) |
+| Base física | principal + piso((f(10 × piso(atributo principal real/10))/10)²) + piso(secundario/5) + piso(LUK/5) |
 | Arma mínima | min(ATK del equipo, ATK del refinado + piso(DEX × (0,8 + 0,2 × nivel de arma))) |
 | powerLow y power | (base física + arma mínima o ATK completo) × bonus.power × (1 + gear.damage/100) |
 | magicLow y magic | Con I = f(INT), usar (I + piso(I/7)²) o (I + piso(I/5)²). Multiplicar por bonus.magic y, con vara o grimorio, por 1 + ATK/65. |
 | Aprendizaje a | Solo novice usa max(0,(15−BL)/14). Resta 12a a la base de HP y 24a al rango de arco, añade 0,23a al retraso y reduce recuperación. |
-| Intervalo de ataque | max(0,2 s, (job.delay + 0,23a) × arma × (1 − (4 AGI + DEX)/1000) × bonus.interval). Lanza 1,13, espada de dos manos 1,09, daga 0,87, katar 0,95, resto 1. ASPD mostrado = piso(200 − 50 × intervalo). |
+| Intervalo de ataque | max(0,2 s, (job.delay + 0,23a) × arma × (1 − 4 AGI/1000) × bonus.interval). Lanza 1,13, espada de dos manos 1,09, daga 0,87, katar 0,95, resto 1. ASPD mostrado = piso(200 − 50 × intervalo). |
 | Crecimiento g | min(24, (BL−1) × 0,30). HIT = 1 + piso(g) + DEX + bonos. FLEE usa AGI, equipo y bonos. |
-| HP | piso(((job.hp − 12a + g × factor) × (1 + VIT/100) + gear.hp) × bonus.hp × modificador de Eddga). Familia sword usa 5, demás 3,8. Eddga multiplica por 0,8. |
+| HP | piso(((job.hp − 12a + g × factor) × (1 + VIT/100) + gear.hp) × bonus.hp × modificador de Eddga). Familia sword usa 4,25, demás 3,8. Eddga multiplica por 0,8. |
 | SP | gear.sp + piso((job.sp + g × factor) × (1 + INT/100) × bonus.sp). Vara o grimorio usan 2,4, demás 1,55. |
 | Regeneración de SP/s | 3,4 con vara o grimorio, 2,65 para familia archer sin vara y 2,15 para el resto. Sumar piso(INT/6) × 0,42, SP máximo / 100 y bonus.regen. |
-| Alcance | Puño 40, daga 47, una mano 55, dos manos 70 y lanza 82. Dominio a dos manos añade 3 por rango a la espada. Arco, vara y grimorio usan job.range, bonus.range y el aprendizaje aplicable. |
+| Alcance | Puño 40, daga 47, una mano 55, dos manos 70 y lanza 82. Dominio a dos manos añade 3 por rango a la espada. Arco, vara y grimorio usan job.range, bonus.range y el aprendizaje aplicable. Cada 10 AGI suman 2 de alcance, hasta 20. |
 | Crítico | min(0,75, (1 + gear.crit + piso(LUK × 0,3))/100 + bonus.crit). Con LUK efectiva ≥ 15 se habilita una quinta alternativa. |
 | Velocidad y cast | Velocidad de marcha 123 × bonus.speed. Multiplicador de cast max(0,2, 1 − DEX/150). |
 
@@ -58,7 +58,7 @@ Cada nivel ganado de Job aporta +0,4 % al daño y cada tres niveles +1 HIT. past
 
 ### Resolución física y mágica
 
-autoAttack descuenta cooldown y retira la animación al llegar a min(0,284 s, intervalo). updateSkills tiene prioridad. Si no ocupa el paso y se cumplen los tiempos, nearestMonster usa distancia al borde, da preferencia al jefe en alcance salvo amenaza a 36 unidades o menos. swing orienta la animación. Arco, vara y grimorio impactan de inmediato sobre un objetivo. El básico melee anuncia durante 115 ms el sector del golpe, con semiángulo de 1,03 rad para daga y 1,34 para el resto. La dirección se fija al iniciar y el centro sigue al héroe. El contacto se comprueba al impactar. Después se llama a skillOnBasic y se fija el próximo intervalo.
+autoAttack descuenta cooldown y retira la animación al llegar a min(0,284 s, intervalo). updateSkills tiene prioridad. Si no ocupa el paso y se cumplen los tiempos, nearestMonster usa distancia al borde, da preferencia al jefe en alcance salvo amenaza a 36 unidades o menos. swing orienta la animación. Arco, vara y grimorio impactan de inmediato sobre un objetivo. El básico melee anuncia durante 115 ms el sector del golpe, con ángulo total de 118° para daga y 154° para el resto, más 5° por decena de STR hasta 50° adicionales. La dirección se fija al iniciar y el centro sigue al héroe. El contacto se comprueba al impactar. Después se llama a skillOnBasic y se fija el próximo intervalo.
 
 `damageMob(mob,base,force,magic,skill,allowCrit,element)` recibe daño ya multiplicado por el coeficiente de la habilidad. El valor por defecto de skill es verdadero.
 
@@ -91,7 +91,7 @@ Job llega a 20 por etapa. Cada nivel par da un punto y Job 20 da dos, para un to
 4. resolveChoice valida la tarjeta y vuelve a comprobar canLearn. rollSkillRanks sortea por opción +1 (95,8 %), +2 (4 %) o +3 (0,2 %). draftRanks conserva el resultado al consultar K. El marco indica la ganancia efectiva hasta el máximo. Renovar repite la tirada y Excluir solo reemplaza la opción descartada. Se descuenta una oferta, se borra el borrador y se llama de nuevo a progress.
 5. Renovar parte con dos cargas, Excluir y Saltar con una cada uno, más [talentos](DATOS.md#desbloqueos-permanentes). replaceDraft evita las tarjetas anteriores si puede, gasta solo si consigue novedad y excluye únicamente técnicas sin rango. Saltar consume una elección y recupera 25 % de HP y SP con bloqueo de curación durante Berserk.
 
-[promotionOptions](../progression.js) comprueba los sucesores directos de jobs.from, desbloqueo del perfil y JL mínimo de gates, actualmente 15. Se puede aplazar en delayPromotion y retomar desde K. promote valida el destino y el diálogo, conserva Base, atributos y habilidades, cancela ataque y cast, reinicia JL a 1 y Job XP a cero, registra stepAt, concede firma, aplica 1,6 s de invencibilidad, recalcula y repone SP. Al ascender se reinicia Job sin puntos adicionales. El historial jobPeak por oficio habilita misiones en Prontera.
+[promotionOptions](../progression.js) comprueba los sucesores directos de jobs.from, desbloqueo del perfil y JL mínimo de gates, actualmente 15. Se puede aplazar en delayPromotion y retomar desde K. promote valida el destino y el diálogo, conserva Base, atributos y habilidades, cancela ataque y cast, reinicia JL a 1 y Job XP a cero, registra stepAt, concede firma, aplica 0,85 s de invencibilidad, recalcula y repone SP. Al ascender se reinicia Job sin puntos adicionales. El historial jobPeak por oficio habilita misiones en Prontera.
 
 ### Bifurcación de Mage
 
@@ -102,6 +102,8 @@ Mage muestra Wizard y Sage en K. Una vez elegido destino, sections excluye la ra
 - Double Casting se evalúa en release solo para los tres Bolt de Mage que consumen SP. Si se activa, later programa una repetición después de la ráfaga y conserva el elemento. Llama a use directamente para evitar recursión, costes o recargas adicionales. Si el primer objetivo murió busca otro en alcance. Memorize resta 8 % del tiempo por rango. Wall of Fog reduce el daño recibido dentro de su radio y Spider Web usa cc con las resistencias habituales.
 
 ## Rotación, estados y repeticiones
+
+cooldownFor aplica al lanzar la reducción de ataques físicos de physicalAttacks (0,2 % por AGI, máximo 20 %) o la de conjuros (0,25 % por DEX y 1 % por decena, máximo 32 %). El resto conserva la recarga base. skillCooldown guarda el denominador de la barra y skillReady el instante de disponibilidad. La duración de lanzamiento se calcula aparte.
 
 - syncSkills reúne técnicas aprendidas y las prestadas por cartas, filtra las activas y mantiene un cursor circular. toggleSkill cancela el cast de la técnica desactivada. Pasivas participan en skillBonuses, skillOnBasic o skillGuard. Play Dead y Berserk son manuales. F intenta la primera manual conocida. El HUD permite seleccionar una concreta.
 - updateSkills procesa strikes, fields, caducidad de pared y buffs, coste periódico de furia y recuperación. Berserk deja pasar básicos y bloquea nuevos lanzamientos. Un cast pendiente consume el paso y al completarse puede buscar un sustituto para un blanco muerto.
@@ -133,13 +135,15 @@ enemyFormation intenta anillo abierto, cuña y flancos alternos desde el segundo
 
 ### Movimiento, impacto y zonas
 
-moveEnemies opera con posiciones y radios continuos. Separa vecinos mediante celdas de 128 con paso de fila 32 y las ocho adyacentes. El rango espacial depende de esas constantes. Los límites son X 150…3020, Y 148…2288. El estado de aturdimiento cancela attack y cast. La ralentización aplica factor 0,45. Un golpe cuerpo a cuerpo comprueba alcance al iniciar y de nuevo en windup con margen 13. Solo impacta una vez. recovery completa la animación y delay programa el siguiente ataque desde su inicio. meleeImpact resuelve los ataques de contacto.
+moveEnemies opera con posiciones y radios continuos. Separa vecinos mediante celdas de 128 con paso de fila 32 y las ocho adyacentes. El rango espacial depende de esas constantes. Los límites son X 150…3020, Y 148…2288. El aturdimiento cancela attack y cast salvo la salva real. El alcance inicial es radio + 22, o radio + 43 para King Poring. La ralentización aplica factor 0,45. Un golpe cuerpo a cuerpo comprueba alcance al iniciar y de nuevo en windup con margen 13. Solo impacta una vez. recovery completa la animación y delay programa el siguiente ataque desde su inicio. meleeImpact resuelve los ataques de contacto.
 
 pickEnemySkill usa fieldSpells, distancia, probabilidad y recarga para comunes. run.nextCaster separa inicios comunes por al menos 3,4 s. Para jefes recorre enemyCycles, con excepciones de rango, curación de Angeling y furia de Eddga al bajar del 30 %. [Tablas por especie](REFERENCIA.md#enemigos).
 
 `markGround` convierte enemySpells[key] en una marca con zonas, multiplicador y age negativo. Los comunes multiplican el cast base por fieldSpells[kind].cast. El fuego de Eddga es instantáneo. La marca queda vinculada a mob.cast. updateMarks la descarta si el lanzador muere o el cast se interrumpe antes de liberar. Al cruzar cero llama una vez a releaseSpell. Después actualiza proyectiles o anillos y comprueba arming, linger y nextCheck. insideThreat evalúa geometría. Las marcas breves comprueban una vez, oil, mist y venom pueden repetir al segundo. Mantener drawThreats y la colisión coordinados.
 
-`enemyDamage` sortea ATK entre min y max. Para comunes usa 4,2 + 0,73 × raíz(ATK) + 2,85p. Para jefe usa (10 + 3 × etapa) × 2 ATK / (min + max). Aplica multiplicador de técnica, región (regions[mob.route].attack), élite (1,5) y furia (1,32). hurt ignora daño durante invencibilidad. Un físico evitable pasa esquiva perfecta y precisión limitada al 15…98 %. Tras cartas, resta defensa porcentual y piso(VIT/7) o piso(INT/7) en magia. skillGuard resuelve pared, contraataque, Endure, evasión y modificadores. Un bloqueo puede dar 0,32 s de invencibilidad. Un daño efectivo da 0,51 s. enemyHit aplica estados y drenaje solo si el HP bajó.
+`enemyDamage` sortea ATK entre min y max. Para comunes usa 4,2 + 0,73 × raíz(ATK) + 2,85p. Para jefe usa (10 + 3 × etapa) × 2 ATK / (min + max). Aplica multiplicador de técnica, región (regions[mob.route].attack), élite (1,5) y furia (1,32). hurt ignora daño durante invencibilidad. Un físico evitable pasa esquiva perfecta y precisión limitada al 15…98 %. Tras cartas, aplica DEF o MDEF porcentual sin resta fija. Cada 10 VIT dan 1 punto de DEF, cada 10 INT dan 1 de MDEF o 2 en Mage. Los topes con equipo son 55 y 50 %. La recuperación pasiva usa piso(VIT/7). skillGuard resuelve pared, contraataque, Endure, evasión y modificadores. Un bloqueo puede dar 0,16 s de invencibilidad. Un daño efectivo da 0,24 s. enemyHit aplica estados y drenaje solo si el HP bajó.
+
+King Poring abre con jellyFan de agua, cinco proyectiles o siete por debajo del 40 % de HP. El abanico queda fijado al iniciar el aviso, se mueve a 310 unidades/s y solo conecta una vez por salva. Alcance de activación 540, daño ×1,10 y casteos ×0,8. La recarga entre inicios es 2,42–2,78 s o 1,85–2,21 s al entrar en la última fase.
 
 ## Rutas y jefes
 
