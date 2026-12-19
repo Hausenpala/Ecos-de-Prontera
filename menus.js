@@ -285,6 +285,7 @@ function back() {
   if (dialog==='draw'&&zone==='town') return gachaMenu();
   if (['guide','gacha','upgrades'].includes(dialog)) return kafraMenu();
   if (dialog==='promotion') { hero.delayPromotion=true; closeDialog(); return progress(); }
+  if(dialog==='bag'&&inStorage(bagTab))return kafraMenu();
   if(dialog==='catalog')return openBag(bagTab,selectedSlot);
   if(dialog==='album'){
     if(albumFrom==='guild')return guildMenu();

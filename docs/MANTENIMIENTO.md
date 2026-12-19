@@ -154,8 +154,8 @@ Los originales viven en data, como carpetas hermanas de Survivors. Ver [inventar
 
 La raíz de [Ecos de Prontera](https://github.com/Hausenpala/Ecos-de-Prontera) es la carpeta `Survivors`. El material fuente de la carpeta superior queda fuera del repositorio. Todo lo que se envía a las ramas públicas es visible, incluidos los archivos de `develop`.
 
-1. Trabajar en `develop`. Revisar los cambios y las altas de archivos con `git -C Survivors status`. Incluir los PNG y sus tablas JS en el mismo commit.
-2. Enviar la revisión a `origin/develop`. El jugador realiza las pruebas de juego. Para publicar la revisión elegida, integrar esos cambios en `main` conservando el historial. Volver a `develop` para el siguiente sprint.
+1. Trabajar en `arenas` para los mapas clásicos. Conservar el prototipo de terreno ilimitado en `develop` hasta nuevo aviso. Revisar los cambios y las altas de archivos con `git -C Survivors status`. Incluir los PNG y sus tablas JS en el mismo commit.
+2. Enviar la revisión a `origin/arenas`. El jugador realiza las pruebas de juego. Para publicar la revisión elegida, integrar esos cambios en `main` conservando el historial. Volver a `arenas` para el siguiente sprint.
 3. Verificar el despliegue en [Actions](https://github.com/Hausenpala/Ecos-de-Prontera/actions) y comprobar [el sitio público](https://hausenpala.github.io/Ecos-de-Prontera/). Conservar el archivo vacío `.nojekyll` en la raíz para que Pages incluya también sonidos como `assets/_heal_effect.wav`. Usar rutas relativas y respetar las mayúsculas de los nombres.
 
 ### Distribución local

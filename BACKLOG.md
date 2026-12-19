@@ -6,6 +6,14 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
+## Sprint 2 · arenas
+
+- [x] Encabezado de región y tramo sobre el reproductor. Warp sobre los accesos, cuenta atrás grande y mejoras de contraste en Noche.
+- [x] Equipo y cartas engarzadas intercambiables desde la mochila durante la aventura. Separar el almacén de Kafra y filtrar por tipo.
+- [x] Iconos de botín contrastados en el suelo. Aumentar en un 10 % el arbolado de los escenarios con árboles.
+- [x] Reiniciar Theme of Prontera al volver de una aventura y reproducir el sonido de viaje.
+- [ ] Jugador · revisar legibilidad y sonido, equipos con elementos distintos y rutas entre árboles.
+
 ## Arenas · rama de trabajo desde main
 
 - [x] Ampliar los dieciséis campos con bordes y conservar la plaza. Probar arboledas en las entradas de Prontera y Payon.
@@ -13,7 +21,7 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 - [x] Acotar las flechas para cofres lejanos y viajar con R o automáticamente a los 30 s del minijefe.
 - [ ] Jugador · revisar movilidad, aglomeración al inicio, presión al correr, rendimiento al final y tiempo para recoger botín.
 - [ ] Después · probar ríos, cruces y contrastes por región, legibilidad de copas y muertes breves. Reservar develop para campos ilimitados hasta nuevo aviso.
-- [ ] Más adelante · seguimiento de misiones y materiales, cambios de equipo y cartas en campo, contraste de Noche y textos que den pistas.
+- [ ] Más adelante · seguimiento de misiones y materiales y revisión de textos para dar pistas sin revelar los secretos.
 
 ## Interfaz y almacén · develop
 

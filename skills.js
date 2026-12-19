@@ -512,7 +512,7 @@ const {
     hero.cardSkills=new Set([...hero.stats.cards].map(id=>cardTable[id].skill).filter(Boolean));
     const known=new Set([...Object.keys(hero.skills),...hero.cardSkills]);
     hero.autoSkills=[...known].filter(id=>book[id].use);
-    if(hero.cast&&!hero.autoSkills.includes(hero.cast.skill.id)) hero.cast=null;
+    if(hero.cast&&(!hero.autoSkills.includes(hero.cast.skill.id)||weaponNeeded(hero.cast.skill)))hero.cast=null;
     hero.skillCursor%=Math.max(1,hero.autoSkills.length);
   }
   function initSkills() {

@@ -69,6 +69,7 @@ function recalculate() {
 
 function start(zoneName) {
   if (!ready) return;
+  const returning=zone==='field'&&zoneName==='town';
   if(zone==='field') mapId=run.route;
   closeDialog();
   zone = zoneName;
@@ -109,9 +110,9 @@ function start(zoneName) {
   updateHUD();
   if (!town) {
     notify(regions[mapId].name+' · '+modes[modeId].name+' · '+formatTime(run.duration),3);
-    play('warp',.1);
     progress();
   }
+  if(!town||returning)play('warp',.28);
 }
 
 function earnExperience(mob) {
@@ -673,13 +674,17 @@ function updateHUD() {
   if (zone === 'town')return setText('district',districtAt(townMap,hero.x,hero.y));
   setText('time',formatTime(Math.floor(sectorTime()+1e-7)));
   $('warp').hidden=!run.portal;
+  $('goal').classList.toggle('warpReady',!!run.portal);
   setText('kills',run.kills);
   const next = sectorLength();
   const upcoming = run.bosses[run.stage];
   const title = run.portal ? 'Viaje automático en '+Math.ceil(Math.max(0,run.portal.deadline-run.time))+' s' : run.boss ? monsters[run.boss.kind].name+' · '+elements[mobElements[run.boss.kind]] :
     monsters[upcoming]?.name+' en '+formatTime(Math.max(0,Math.ceil(next-sectorTime())));
   setText('goal',title);
-  setText('areaName',(run.sector+1)+'/'+run.bosses.length+' · '+currentSector().name+' · ◆ '+run.chests.length);
+  setText('regionName',regions[run.route].origin);
+  setText('sectorName',currentSector().name);
+  setText('sectorStep',(run.sector+1)+'/'+run.bosses.length);
+  setText('chestCount','◆ '+run.chests.length);
   $('bossBar').hidden = !run.boss;
   if (run.boss) $('bossBar').firstElementChild.style.width = 100*run.boss.hp/run.boss.maxHp+'%';
   updateSkillHUD();
@@ -907,7 +912,6 @@ function drawEffect(e) {
 }
 function drawField() {
   drawChests();
-  drawDrops();
   drawPortal();
   drawThreats();
   drawSkillEffects();
@@ -918,6 +922,7 @@ function drawField() {
     else drawEnemy(actor);
   }
   for (const e of effects) drawEffect(e);
+  drawDrops();
   for (const n of numbers) {
     if(!radio.numbers&&typeof n.text==='number')continue;
     ctx.globalAlpha = Math.min(1,n.life*4);

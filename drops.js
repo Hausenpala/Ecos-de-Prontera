@@ -87,28 +87,36 @@ function recoverDrops(){
   run.drops=[];
   saveInventory();
 }
+// El marco oscuro separa el icono del pasto, la arena y las animaciones.
+function lootIcon(g,d,x,y,size){
+  const r=size*.58;
+  g.fillStyle='#0c172ce6';
+  g.beginPath();g.arc(x,y,r+1,0,TAU);g.fill();
+  g.strokeStyle=d.color;g.lineWidth=size>=18?1.6:1.2;
+  g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();
+  const image=images[d.icon];
+  if(image)g.drawImage(image,Math.round(x-size/2),Math.round(y-size/2),size,size);
+  else {g.fillStyle=d.color;g.fillRect(x-2,y-2,4,4)}
+}
 function drawDrops(){
-  const labels=[];
+  const labels=[],unit=clamp(1/(view.scale||1),.7,1.5);
+  ctx.save();
   for(const d of run.drops){
-    if(d.x<view.x-100||d.x>view.x+view.w+100||d.y<view.y-40||d.y>view.y+view.h+80)continue;
-    const age=run.time-d.at,rare=d.kind!=='supply'||!!pickups[d.id]?.duration,size=rare?38:31;
-    const bob=Math.sin(age*4+d.x)*2;
-    const y=d.y-19-(age<.28?Math.sin(Math.PI*age/.28)*29:bob);
-    shadow(d.x,d.y,15);
-    ellipse(d.x,d.y,17,6,d.color+'80');
-    if(rare) {
-      ctx.fillStyle=d.color+'55';
-      ctx.fillRect(d.x-4,y-40,8,52);
-      spark(d.x,y-33,7+bob,d.color);
-    }
-    ctx.drawImage(images[d.icon],Math.round(d.x-size/2),Math.round(y-size/2),size,size);
-    if(rare||dist(hero,d)<116){
+    if(d.x<view.x-50||d.x>view.x+view.w+50||d.y<view.y-40||d.y>view.y+view.h+80)continue;
+    const age=run.time-d.at,rare=d.kind!=='supply'||!!pickups[d.id]?.duration;
+    const size=Math.round((rare?24:20)*unit),bob=Math.sin(age*4+d.x)*1.6;
+    const y=d.y-16*unit-(age<.28?Math.sin(Math.PI*age/.28)*24:bob);
+    shadow(d.x,d.y,14*unit);
+    lootIcon(ctx,d,d.x,y,size);
+    if(rare)spark(d.x+size*.42,y-size*.42,(4+bob*.55)*unit,d.color);
+    if(dist(hero,d)<(rare?195:116)){
       const value=d.name+(d.n>1?' ×'+d.n:'');
       const width=value.length*4+6;
-      let top=y-(rare?47:19);
+      let top=y-size*.66-10;
       while(labels.some(l=>Math.abs(l.x-d.x)<width+l.width&&Math.abs(l.top-top)<17))top-=18;
       labels.push({value,width,x:d.x,top,color:d.color});
     }
   }
   for(const l of labels)label(l.value,l.x,l.top,14,l.color);
+  ctx.restore();
 }

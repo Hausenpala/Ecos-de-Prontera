@@ -16,7 +16,8 @@ const radio=(()=>{
   let sceneId='town',auto=saved.musicByArea===true,brightness=Number.isFinite(saved.brightness)?Math.min(140,Math.max(60,saved.brightness)):100;
   let skin=['basic','ecos','night'].includes(saved.skin)?saved.skin:'basic';
   let map=saved.map!==false,numbers=saved.numbers!==false,shake=saved.shake!==false;
-  let index=Math.max(0,playlist.findIndex(t=>t.file==='08.mp3'));
+  const prontera=playlist.findIndex(t=>t.file==='08.mp3');
+  let index=Math.max(0,prontera);
   let volume=.16;
   let fx=Number.isFinite(saved.fx)?Math.max(0,Math.min(1,saved.fx)):1;
   let shuffle=!!saved.shuffle,paused=false,player,started=true,playing=false,lastSecond=-1;
@@ -90,7 +91,12 @@ const radio=(()=>{
   }
   function environment(id,force=false){
     if(!player||(!force&&sceneId===id))return;
+    const returning=id==='town'&&sceneId!=='town';
     sceneId=id;
+    if(returning&&prontera>=0&&!failed.has(prontera)){
+      history.length=0;
+      return choose(prontera,false);
+    }
     if(!auto)return;
     history.length=0;
     const list=queue();

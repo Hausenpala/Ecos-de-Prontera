@@ -17,7 +17,7 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 | J en Prontera | Misiones del gremio y sellos de ascenso. |
 | P en Prontera | Elegir personaje y consultar sus evoluciones. |
 | L en Prontera | Cambiar sexo y peinado en el Estilista. El servicio es gratuito. |
-| E en Prontera | Kafra ofrece Introducción, Gacha y Mejoras permanentes. |
+| E en Prontera | Kafra ofrece Introducción, Almacén, Gacha y Mejoras permanentes. |
 | C | Redistribuir los 48 puntos iniciales de cada clase en la ciudad. En el campo, asignar los que ganas con Base. |
 | K | Consultar el árbol, requisitos y coste de SP. Retomar un cambio de oficio aplazado. |
 | 1, 2, 3 en la elección | Aprender o mejorar una de las opciones ofrecidas. Las habilidades automáticas se pueden encender y apagar desde la barra o desde K. |
@@ -42,7 +42,9 @@ En la plaza, pulsa **L** o visita al Estilista al oeste de la fuente. Elige Homb
 
 En **I** el orden inteligente pone primero tu conjunto, luego lo que puedes equipar, las reservas, las cartas y los materiales de encargos. Las piezas de otras profesiones quedan al final. Puedes ordenar también por nombre, cantidad o tipo y buscar por nombre, ranura, profesión o destino de un material. Borra el filtro para recuperar las acciones en lote.
 
-Abre **E → Almacén de Kafra** o la pestaña Kafra en I. Puedes retirar una unidad, una pila o todo el almacén. El equipo guardado debe retirarse para usarlo. El Gremio, la Sombrerería y la forja muestran las existencias en ambos sitios. Cuando confirmas una operación, se usan primero tus materiales y después los de Kafra.
+Durante la aventura puedes cambiar de equipo con **I**. El cambio se guarda en tu conjunto. Las cartas engarzadas, los elementos y las habilidades que aportan cambian con la pieza. Para engarzar o quitar una carta, visita al herrero.
+
+En Prontera puedes enviar objetos desde la mochila. Abre **E → Almacén de Kafra** para retirar una unidad, una pila, una categoría o todo el almacén. El equipo guardado debe retirarse para usarlo. El Gremio, la Sombrerería y la forja muestran las existencias en ambos sitios. Cuando confirmas una operación, se usan primero tus materiales y después los de Kafra.
 
 ### Opciones y música local
 
@@ -50,7 +52,7 @@ En O → Apariencia elige **Basic Skin** (inicial), **Ecos de Prontera** (antigu
 
 En **O** o en Pausa → Opciones puedes elegir brillo de 60 % a 140 %, minimapa, números de daño y vibración de cámara. Se conservan en este navegador. El brillo afecta al escenario y a los personajes, sin alterar los menús.
 
-Por defecto, la biblioteca completa sigue sonando al cambiar de zona o enfrentarse a un jefe. Para usar las listas de abajo, activa **Cambiar música según la zona** en Opciones. El juego recuerda esa elección. N y el modo aleatorio recorren la lista de la zona activa. Elegir una pista fuera de ella desactiva el cambio automático.
+Al volver a Prontera se reinicia **Theme of Prontera**. El reproductor conserva la pausa, el volumen y el silencio. Por defecto, la biblioteca completa sigue sonando al cambiar de tramo o enfrentarse a un jefe. Para usar las listas de abajo, activa **Cambiar música según la zona** en Opciones. El juego recuerda esa elección. N y el modo aleatorio recorren la lista de la zona activa. Elegir una pista fuera de ella desactiva el cambio automático.
 
 | Entorno | Selección |
 |---|---|
@@ -68,7 +70,7 @@ Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una
 ### Niveles y equipo
 
 - **CL 1–100** pertenece a cada familia y se guarda al ganar experiencia, incluso al perder la aventura. Se obtiene por tiempo de combate activo, bajas e hitos. La curva acumulada es `redondear(100 × (CL−1)^1,8)`. El personaje rezagado recibe hasta un 50 % adicional según la diferencia con el más avanzado al salir.
-- **BL 1–99** corresponde a la aventura. Da puntos de atributo. El equipo se prepara en Prontera y se activa por CL y oficio. Al salir queda fijado el CL de acceso para esa partida. Las reservas de un oficio avanzado se activan al evolucionar.
+- **BL 1–99** corresponde a la aventura. Da puntos de atributo. El equipo se puede cambiar en Prontera y en el campo según tu CL y oficio. Al salir queda fijado el CL de acceso para esa partida. Las reservas de un oficio avanzado se activan al evolucionar.
 - **JL 1–20** corresponde al oficio actual. Empieza de nuevo en 1 al evolucionar. La experiencia de Job sobrante se reinicia. Conservas las técnicas elegidas y sus rangos. Al regresar a la ciudad se reinician BL, JL, habilidades y atributos de la salida.
 - Cada pieza equipada pertenece a una sola familia. Retírala en la ciudad con su dueño para transferirla. Si dos familias compartían una pieza en v1, tiene prioridad la seleccionada y la otra recibe equipo básico cuando lo necesita. Consulta el detalle de las reasignaciones en la mochila (I).
 

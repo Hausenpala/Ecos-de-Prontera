@@ -328,6 +328,87 @@ function audit(){
   console.log('Contratos OK · perfil, misiones, 20.000 intervalos de gacha, '+Object.keys(equipment).length+' equipos, '+Object.keys(workshopFrames.cloaks).length+' accesorios de espalda, '+materials.length+' exclusivos, '+Object.keys(hatRecipes).length+' recetas y '+Object.keys(soulStats).length+' mejoras.');
 }
 vm.runInContext('('+audit.toString()+')()',env);
+// Solo datos y componentes aislados. Sin inicializar el juego ni avanzar el reloj.
+function arenaChecks(){
+  profile=initRoster(emptyProfile());
+  zone='town';
+  hero={job:'sword',level:1,jobLevel:1,powers:startingStats('sword'),hp:30,maxHp:100,sp:10,maxSp:30};
+  const add=id=>storeEquipment(profile,id);
+  for(const id of ['guard','brooch','saber'])profile.gear[add(id)].stored=true;
+  Object.assign(profile.storage,{iron:2,jelly:3});
+  assert(!Object.hasOwn(bagTabs,'storage'));
+  assert.equal(inventorySlots('storage').length,5);
+  for(const [tab,id] of Object.entries({weapons:'saber',wear:'brooch',armor:'guard',metals:'iron',materials:'jelly'})){
+    assert.deepEqual(inventorySlots(tab).map(s=>s.id),[id]);
+    assert(!inventorySlots('all').some(s=>s.id===id));
+  }
+  assert.equal(moveKafraBatch(profile,'retrieveAll','metals'),2);
+  assert.equal(profile.storage.jelly,3);
+  assert.equal(moveKafraBatch(profile,'retrieveAll','weapons'),1);
+  assert.equal(inventorySlots('storage').length,3);
+  $('dialog').getBoundingClientRect=()=>({top:0,bottom:45});
+  openBag('storage');
+  assert($('dialog').innerHTML.includes('data-tab="metals"')&&!$('dialog').innerHTML.includes('class="paperDoll"'));
+  closeDialog();
+  zone='field';
+  run={startCL:4,time:0,route:'campo',sector:0,sectorStart:0,duration:1200,bosses:itinerary('campo'),
+    stage:0,kills:0,chests:[],loot:{soul:0,iron:0,ore:0}};
+  initSkills();
+  const wear=(id,place='weapon',remove=false)=>changeFieldGear(profile,hero.job,id,place,remove);
+  assert(!wear('guard','shield')&&!wear(add('rod'))&&!wear(add('claymore')));
+  assert(!wear(add('excalibur')));
+  Object.assign(profile.gear.saber,{slot:true,card:'hornet'});
+  openBag('gear');
+  assert(!$('dialog').innerHTML.includes('data-tab="storage"'));
+  onGearClick({gearAction:'equip',uid:'saber'});
+  assert.equal(bagOutfit().weapon,'saber');
+  assert.equal(hero.stats.weaponElement,'wind');
+  assert(hero.stats.cards.has('hornet'));
+  hero.job='knight';
+  run.startCL=18;
+  assert(wear('excalibur'));
+  assert.equal(bagOutfit().weapon,'excalibur');
+  assert(wear('claymore'));
+  assert.equal(bagOutfit().weapon,'claymore');
+  assert(!wear(add('buckler'),'shield'));
+  onGearClick({gearAction:'remove',uid:'claymore'});
+  assert.equal(bagOutfit().weapon,undefined);
+  assert(wear('blade'));
+  recalculate();
+  assert(!hero.stats.cards.has('hornet'));
+  assert.equal(profile.gear.saber.card,'hornet');
+  assert.equal(profile.loadouts.sword.weapon,'blade');
+  assert.equal(profile.gear.excalibur.owner,null);
+  closeDialog();
+  for(const icon of ['card',...Object.keys(pickups),...Object.keys(supplies),...Object.keys(equipment).map(id=>gearIcon({id}))])assert(exists(icon),icon);
+  console.log('OK · filtrado y retiros de Kafra, equipo de campo, cartas e iconos');
+}
+vm.runInContext('('+arenaChecks.toString()+')()',env);
+function audioChecks(){
+  let bgm;
+  globalThis.Audio=class {
+    constructor(src){if(!src)bgm=this;this.src=src;this.paused=true}
+    play(){this.paused=false;return Promise.resolve()}
+    pause(){this.paused=true}
+  };
+  $('game').toggleAttribute=()=>{};
+  $('map').parentElement={};
+  $('song').style.setProperty=()=>{};
+  radio.mount();
+  for(const scene of ['campo','boss']){
+    radio.environment(scene);
+    radio.step(1);
+    assert.notEqual(bgm.src,'BGM/08.mp3');
+    if(scene==='boss')radio.toggle();
+    radio.environment('town');
+    assert.equal(bgm.src,'BGM/08.mp3');
+    assert.equal(bgm.paused,scene==='boss');
+    assert.equal(bgm.volume,.16);
+  }
+  console.log('OK · regreso a Prontera con el reproductor en marcha y en pausa');
+}
+vm.runInContext('('+audioChecks.toString()+')()',env);
+if(!fs.statSync(path.join(__dirname,'assets','warp.wav')).size)throw Error('Falta el sonido de Warp');
 if(!fs.statSync(path.join(__dirname,'BGM','08.mp3')).size)throw Error('Falta Theme of Prontera');
 for(const name of ['salon','workshop']){
   const png=fs.readFileSync(path.join(__dirname,'assets',name+'.png'));

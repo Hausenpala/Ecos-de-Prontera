@@ -59,12 +59,12 @@
     </div>
     <div id="clock" class="fieldOnly">
       <div class="timer"><time id="time">00:00</time><span class="divider"></span><canvas id="mobIcon" width="36" height="36"></canvas><b id="kills">0</b></div>
-      <div id="goal"></div><div id="areaName"></div>
+      <div id="goal"></div>
       <div id="bossBar" hidden><i></i></div>
-      <button id="warp" class="primary" hidden>Warp listo · Viajar (R)</button>
       <div id="boostTimers" hidden></div>
     </div>
     <section id="deck" aria-label="Reproductor de música">
+      <div class="fieldOnly" id="areaName"><span id="regionName"></span><b id="sectorName"></b><span id="sectorStep"></span><span id="chestCount" title="Cofres restantes"></span></div>
       <button id="options" title="Opciones y apariencia (O)" aria-label="Opciones de juego y música">
         <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <span class="lcd"><small>NOW PLAYING <span id="position">00:00</span></small><span id="song"></span></span>
@@ -83,6 +83,7 @@
       <div class="panel map"><canvas id="map" width="208" height="208" aria-label="Minimapa"></canvas><span>N</span></div>
     </aside>
     <nav id="shortcuts" aria-label="Personaje y oficio">
+      <button id="warp" class="primary fieldOnly" hidden>Warp listo · Viajar (R)</button>
       <button id="statsButton" title="Atributos (C)" aria-label="Atributos (C)"><img src="assets/stats.png" alt="">Atributos<b id="statPoints" hidden></b></button>
       <button id="skillsButton" title="Habilidades (K)" aria-label="Habilidades (K)"><img src="assets/skills.png" alt="">Habilidades</button>
       <button id="bagButton" title="Inventario (I o Alt + E)" aria-label="Inventario (I o Alt + E)"><img src="assets/pack.png" alt="">Mochila</button>

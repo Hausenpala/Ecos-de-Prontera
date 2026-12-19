@@ -60,7 +60,6 @@ function drawPortal(){
     const a=elapsed*1.5+k*TAU/9;
     spark(x+43*Math.cos(a),y+17*Math.sin(a)-80*((elapsed*.6+k/9)%1),5,'#c3ffff');
   }
-  label('Warp listo · R',x,y-92,17,'#bcffff');
 }
 const mapProgress=()=>routeTime()/run.duration;
 function pressureLevel(){
@@ -196,7 +195,7 @@ function crossMap() {
   scene.setAttribute('aria-label',regions[run.route].name+' · '+area.name);
   seedField();
   follow(1);
-  play('warp',.18);
+  play('warp',.28);
   notify('Tramo '+(run.sector+1)+' / '+run.bosses.length+' · '+area.name,3);
 }
 function addChest(kind) {
@@ -280,12 +279,18 @@ function drawRadar(source,size) {
     map.fillStyle=m.king?'#ff995a':'#ff698a';
     map.fillRect(center+x*factor-r,center+y*factor-r,r*2,r*2);
   }
-  for(const d of run.drops){
-    if(d.kind==='supply')continue;
-    const x=d.x-hero.x,y=d.y-hero.y;
-    const factor=Math.min(scale,(center-6)/(Math.hypot(x,y)||1));
-    map.fillStyle=d.color;
-    map.fillRect(center+x*factor-4,center+y*factor-4,8,8);
+  // Un icono por zona del radar. El equipo y las cartas tienen prioridad.
+  const lootCells=new Set();
+  for(const kind of ['card','gear','supply'])for(const d of run.drops){
+    if(d.kind!==kind)continue;
+    const dx=d.x-hero.x,dy=d.y-hero.y,distance=Math.hypot(dx,dy);
+    if(kind==='supply'&&distance>radius)continue;
+    const factor=Math.min(scale,(center-10)/(distance||1));
+    const x=center+dx*factor,y=center+dy*factor;
+    const cell=Math.floor(x/15)+32*Math.floor(y/15);
+    if(lootCells.has(cell))continue;
+    lootCells.add(cell);
+    lootIcon(map,d,x,y,kind==='supply'?12:16);
   }
   for (const chest of run.chests) {
     const x=chest.x-hero.x,y=chest.y-hero.y;

@@ -200,3 +200,15 @@
 #game[data-night] #dialog .skinBody button:enabled:hover,#game[data-night] button:focus-visible{
   outline:2px solid #96d7ff;outline-offset:-2px
 }
+.gearWindow .inventoryPanes.warehouse{grid-template-columns:minmax(0,1fr)}
+#game[data-skin=basic] .gearWindow .warehouse .bagContents{grid-template-columns:78px minmax(0,1fr)}
+#game[data-night] #dialog .skinBody :is(.treeSkill.locked,.careerGain,.pointLine,.rarePiece,.bossTile,.statsPreview span),
+#game[data-night] #dialog:has(.destinations) .skinBody .actions:last-child{
+  background:#1b2b45;color:var(--ink);box-shadow:none
+}
+#game[data-night] #dialog .skinBody :is(.rareLabel,.rarePiece b){color:#e1c5ff}
+#game[data-night] #dialog .skinBody .slots button[aria-pressed=true]{outline:2px solid #9fdbff;outline-offset:-2px}
+#game[data-night] #dialog .skinBody button:disabled{opacity:.75;color:#cedcf3}
+#game[data-night] #dialog .skinBody .bagTabs button[aria-pressed=true]{
+  background:#365981;border-color:#97c4ff;color:white
+}

@@ -172,6 +172,33 @@ function equipGear(p,job,level,uid,place,plan=false){
   refreshOwners(p);
   return true;
 }
+// Guardar en la etapa que admite la pieza. Una espada de Warrior sigue siendo
+// de Warrior aunque la equipe un Knight. Las otras ramas conservan sus reservas.
+function changeFieldGear(p,job,uid,place,remove=false){
+  const info=gearInfo(p,uid);
+  if(!info||!p.unlocked.includes(job)||!fitsJob(info,job)||info.min>gearLevel(p,job))return false;
+  const family=jobs[job].family,owner=p.gear[uid].owner;
+  if(owner&&owner!==family)return false;
+  const active=activeGear(p,job),chain=lineage(job);
+  if(remove){
+    const slot=Object.keys(active).find(k=>active[k]===uid);
+    if(!slot)return false;
+    const tier=chain.find(j=>p.loadouts[j]?.[slot]===uid);
+    if(!tier)return false;
+    delete p.loadouts[tier][slot];
+  }else{
+    const tier=info.job||family;
+    if(place==='shield'&&twoHanded(gearInfo(p,active.weapon)))return false;
+    if(!equipGear(p,tier,gearLevel(p,job),uid,place))return false;
+    for(const j of chain.slice(chain.indexOf(tier)+1)){
+      const set=p.loadouts[j];
+      const override=gearInfo(p,set?.[place]);
+      if(override&&override.min<=gearLevel(p,job))delete set[place];
+    }
+  }
+  refreshOwners(p);
+  return true;
+}
 function pieceStats(item) {
   const info = equipment[item.id];
   const stats = {...info.stats};
