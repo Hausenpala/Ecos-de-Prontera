@@ -101,6 +101,14 @@ Job llega a 20 por etapa. Cada nivel par da un punto y Job 20 da dos, para un to
 
 [promotionOptions](../progression.js) comprueba los sucesores directos de jobs.from, desbloqueo del perfil y JL mínimo de gates, actualmente 15. Se puede aplazar en delayPromotion y retomar desde K. promote valida el destino y el diálogo, conserva Base, atributos y habilidades, cancela ataque y cast, reinicia JL a 1 y Job XP a cero, registra stepAt, concede firma, aplica 0,85 s de invencibilidad, recalcula y repone SP. Al ascender se reinicia Job sin puntos adicionales. El historial jobPeak por oficio habilita misiones en Prontera.
 
+### Bifurcaciones de Warrior y Thief
+
+Warrior puede elegir Knight o Crusader. El sello de Crusader reserva crossguard. activeGear descarta el escudo mientras haya un arma a dos manos. weaponNeeded filtra las técnicas que requieren escudo al elegirlas y al usarlas. skillGuard comprueba el equipo antes de bloquear o reflejar daño físico. Holy Cross impacta dos veces y Grand Cross recalcula el centro de la cruz en cada uno de sus tres pulsos, separados por 360 ms. Paladin recibe Shield Chain con escudo (cinco impactos) o Pressure sin él. Gospel usa el mantenimiento de auras. Sacrifice requiere un enemigo próximo y más HP que el coste del 8 % redondeado hacia arriba.
+
+Thief puede elegir Assassin o Rogue. El sello de Rogue reserva damascus. Raid y Close Confine usan cc. Back Stab gana un 40 % contra enemigos aturdidos, expuestos o durante Chase Walk. Strip Armor y Full Strip aplican durante cinco segundos el mayor valor por efecto. damageMob consulta armorLoss para daño físico y hurt aplica attackLoss al daño entrante.
+
+Plagiarism guarda en hero.imprint el elemento del último hechizo que atravesó las defensas. skillOnBasic programa un impacto mágico adicional contra el mismo blanco cada cuatro básicos. Preserve impide que un elemento neutral sustituya la copia de otro elemento y reduce el ciclo a tres básicos. El eco no dispara otro básico ni consume SP. La copia dura esa aventura.
+
 ### Bifurcación de Mage
 
 Mage muestra Wizard y Sage en K. Una vez elegido destino, sections excluye la rama hermana. Con dos sellos disponibles se requiere un destino explícito en promote. Sage hereda el equipo de Mage y prepara el grimorio en su conjunto. Professor hereda Mage y Sage. La vara del superviviente sigue reservada a Wizard y High Wizard.

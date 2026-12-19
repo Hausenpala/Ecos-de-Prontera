@@ -31,6 +31,8 @@
   <script defer src="world.js"></script>
   <link rel="stylesheet" href="sprint.css">
   <link rel="stylesheet" href="basic.css">
+  <link rel="stylesheet" href="bars.css">
+  <script defer src="bars.js"></script>
   <script defer src="playlist.js"></script>
   <script defer src="music.js"></script>
   <script defer src="effects.js"></script>
@@ -92,6 +94,7 @@
       </div>
     </aside>
     <nav id="shortcuts" aria-label="Personaje y oficio">
+      <span class="barGrip" title="Arrastra para mover los accesos" aria-hidden="true"></span>
       <button id="statsButton" title="Atributos (C)" aria-label="Atributos (C)"><img src="assets/stats.png" alt="">Atributos<b id="statPoints" hidden></b></button>
       <button id="skillsButton" title="Habilidades (K)" aria-label="Habilidades (K)"><img src="assets/skills.png" alt="">Habilidades</button>
       <button id="bagButton" title="Inventario (I o Alt + E)" aria-label="Inventario (I o Alt + E)"><img src="assets/pack.png" alt="">Mochila</button>
@@ -114,7 +117,10 @@
       <div class="hint keys"><kbd>WASD</kbd> o <kbd>↑ ← ↓ →</kbd> para moverte</div>
       <div class="hint touch">Arrastra para moverte</div>
     </div>
-    <section id="skills" class="fieldOnly" aria-label="Habilidades"></section>
+    <div id="skillDock" class="fieldOnly">
+      <span class="barGrip" title="Arrastra para mover las habilidades" aria-hidden="true"></span>
+      <section id="skills" aria-label="Habilidades"></section>
+    </div>
     <div id="loot" class="fieldOnly" aria-label="Botín de la aventura">
       <img src="assets/soul.png" alt="Almas"><b id="soulCount">0</b>
       <img src="assets/iron.png" alt="Hierro"><b id="ironCount">0</b>

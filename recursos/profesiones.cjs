@@ -84,10 +84,18 @@ function read(name){
 }
 const width=4096,buf=Buffer.alloc(width*4096*4),clips={},boxes=[];
 let u=1,v=1,rowHeight=0;
+const pages=[];
+function flushSalon(){
+  const id=pages.length?'salon'+(pages.length+1):'salon';
+  png(id,width,v+rowHeight+1,buf);
+  pages.push(id);
+  buf.fill(0);u=v=1;rowHeight=0;
+}
 function paint(layers){
   const left=Math.min(...layers.map(l=>l.x)),top=Math.min(...layers.map(l=>l.y));
   const w=Math.max(...layers.map(l=>l.x+l.frame.w))-left,h=Math.max(...layers.map(l=>l.y+l.frame.h))-top;
   if(!w||!h||!Number.isFinite(w+h))throw Error('Fotograma vacío');
+  if(process.argv.includes('--salon')&&v+h+(u+w>=width?rowHeight+2:0)>=4096)flushSalon();
   if(u+w>=width){u=1;v+=rowHeight+2;rowHeight=0}
   if(v+h>=4096)throw Error('Atlas lleno');
   for(const {frame,x,y,flip} of layers)for(let j=0;j<frame.h;j++)for(let i=0;i<frame.w;i++){
@@ -99,9 +107,10 @@ function paint(layers){
 }
 const bodies={"novice":"초보자","super":"슈퍼노비스","sword":"검사","knight":"기사","lord":"로드나이트","archer":"궁수","hunter":"헌터","sniper":"스나이퍼","mage":"마법사","wizard":"위저드","high":"하이위저드","thief":"도둑","assassin":"어세신","cross":"어쌔신크로스","sage":"세이지","professor":"프로페서"};
 const sexes={m:'남',f:'여'};
-// Las cuatro profesiones usan los dos trajes de escenario disponibles por etapa.
-const performer={m:'바드',f:'무희'},soloist={m:'클라운',f:'집시'};
-Object.assign(bodies,{bard:performer,dancer:performer,clown:soloist,gypsy:soloist});
+Object.assign(bodies,{bard:'바드',dancer:'무희',clown:'클라운',gypsy:'집시',
+  crusader:'크루세이더',paladin:'팔라딘',rogue:'로그',stalker:'스토커'});
+// El cuerpo y el accesorio de espalda son de la profesión. El pelo se elige por separado.
+const costume={bard:'m',clown:'m',dancer:'f',gypsy:'f'};
 if(process.argv.includes('--salon')){
   const queue=[];
   const enqueue=layers=>{
@@ -110,15 +119,17 @@ if(process.argv.includes('--salon')){
     queue.push({layers,height,index});
     return [index];
   };
-  const data=require('./salon.cjs')({read,paint:enqueue,files,root,bodies,sexes,icon});
+  const data=require('./salon.cjs')({read,paint:enqueue,files,root,bodies,sexes,costume,icon});
   for(const sound of ['guitar.wav','attack_whip.wav'])fs.copyFileSync(path.join(root,'wav',sound),path.join(out,sound));
   const ordered=[];
   for(const {index,layers} of queue.sort((a,b)=>b.height-a.height)){
-    ordered[index]=boxes[paint(layers)[0]].slice(0,4);
+    const box=boxes[paint(layers)[0]].slice(0,4);
+    if(pages.length)box.push(pages.length);
+    ordered[index]=box;
   }
-  png('salon',width,v+rowHeight+1,buf);
-  fs.writeFileSync(path.join(out,'salon.js'),'const salonFrames='+JSON.stringify({boxes:ordered,...data})+';\n');
-  console.log('Salón',boxes.length,'recortes',width,v+rowHeight+1);
+  flushSalon();
+  fs.writeFileSync(path.join(out,'salon.js'),'const salonFrames='+JSON.stringify({pages,boxes:ordered,...data})+';\n');
+  console.log('Salón',boxes.length,'recortes',pages);
   process.exit(0);
 }
 if(process.argv.includes('--taller')){
@@ -162,9 +173,12 @@ if(process.argv.includes('--taller')){
       const sources=folders(folders(backDirs.get(source)).get(suffix));
       for(const [model,body] of Object.entries(bodies)){
         const job=sex==='f'?model+'_f':model;
-        files.set(id,sources.get((body[sex]||body)+'_'+suffix+'.spr'));
+        const suit=sexes[costume[model]||sex];
+        const folder=suit===suffix?sources:folders(folders(backDirs.get(source)).get(suit));
+        files.set(id,folder.get(body+'_'+suit+'.spr'));
         const data=read(id),clips=byJob[job]={};
-        for(const a of actions){
+        const posesNeeded=['crusader','paladin'].includes(model)?actions.concat([32,33,34,35,36,37,38,39]):actions;
+        for(const a of posesNeeded){
           if(!data[a]?.length)throw Error(id+' sin acción '+a+' para '+job);
           clips[a]=data[a].map(part=>{
             if(!part.layers.length)return null;

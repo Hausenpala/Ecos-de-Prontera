@@ -66,14 +66,16 @@ function gachaMenu(){
         '<tr><td>'+label+'</td><td>'+percent(paid[k])+'</td><td>'+percent(field[k])+'</td></tr>').join('')}
     </tbody></table>
     <p class="record">${pool.length?'Clases posibles · '+pool.map(id=>jobs[id].name).join(', ')+'. Cada caja es independiente.':'Ya tienes todas las clases o puedes reclamarlas en el Gremio. Su probabilidad pasa al equipo raro.'}</p>
-    <details class="poolInfo"><summary>Ver todos los premios</summary>
+    <details class="poolInfo"><summary>Premios y pistas</summary>
       <p>Zeny en Kafra · ${draws.coins.map(zenyLabel).join(' / ')}<br>Zeny en campo · ${draws.fieldCoins.map(zenyLabel).join(' / ')}</p>
-      ${Object.entries(drawGear).map(([k,list])=>'<p><b>'+labels[k]+'</b> · '+list.map(id=>equipment[id].name).join(' · ')+'</p>').join('')}
+      ${Object.entries(drawGear).map(([k,list])=>'<p><b>'+labels[k]+'</b> · '+list.map(id=>modelRevealed(profile,id)?equipment[id].name:'???').join(' · ')+'</p>').join('')}
       <p>Puede salir la carta de cualquier especie. Dentro de cada categoría todos los premios son igual de probables.</p>
     </details>
     <div class="actions">${action('close','Volver a Kafra')}</div>`);
 }
 function initRoster(p) {
+  p.collection??={};
+  p.finds??={};
   p.talents=Object.fromEntries(Object.keys({...talents,...soulStats}).map(id=>[id,clamp(Math.trunc(p.talents?.[id])||0,0,talentLimit(id))]));
   p.characters ||= {};
   for(const family of baseJobs){
@@ -108,6 +110,7 @@ function initRoster(p) {
   p.selected = owned.has(p.selected) ? jobs[p.selected].family : 'sword';
   p.initialStats ||= {};
   ensureEquipment(p);
+  for(const piece of Object.values(p.gear))p.collection[piece.id]=true;
   p.version=2;
   return p;
 }
@@ -188,11 +191,13 @@ function promotionOptions(job,unit=hero) {
   return heirs(job).map(to=>{
     const step=gates[to],owned=profile.unlocked.includes(to);
     const ready=owned && unit.jobLevel>=step.job;
-    const weapon=gearInfo(profile,activeGear(profile,to).weapon);
+    const set=activeGear(profile,to),weapon=gearInfo(profile,set.weapon);
     const required=guildQuests[to]?.weapon||guildQuests[jobs[to].from]?.weapon;
     const hint=required&&['instrument','whip'].includes(equipment[required].type)&&weapon?.type!==equipment[required].type
       ?' · Falta '+(equipment[required].type==='whip'?'látigo':'instrumento')+' para la técnica de firma':'';
-    const text='Job '+unit.jobLevel+'/'+step.job+(owned&&weapon?' · '+weapon.name:'')+(owned?hint:'');
+    const guard=to==='crusader'||to==='paladin';
+    const text='Job '+unit.jobLevel+'/'+step.job+(owned&&weapon?' · '+weapon.name:'')+(owned?hint:'')+
+      (guard&&owned?' · '+(set.shield?gearInfo(profile,set.shield).name:to==='paladin'?'Sin escudo · Pressure':'Sin escudo'):'');
     return {...step,to,owned,ready,text};
   });
 }

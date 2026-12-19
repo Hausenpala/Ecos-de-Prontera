@@ -29,7 +29,7 @@ function startingStats(job) {
   return Object.fromEntries(Object.keys(attributes).map(k=>[k,keys.includes(k)?9:1]));
 }
 function emptyProfile() {
-  return {soul:0,iron:0,ore:0,zeny:0,storage:{},gear:{},cards:{},records:{},bestiary:{}};
+  return {soul:0,iron:0,ore:0,zeny:0,storage:{},gear:{},cards:{},records:{},bestiary:{},finds:{},collection:{}};
 }
 // Los porcentajes de VIT e INT se suman al equipo sin anular golpes débiles.
 function defenseFor(family,gear,bonus,vit,int){
@@ -84,7 +84,7 @@ function statsFor(hero, profile) {
     physicalCDR,magicCDR,reachBonus,angle,atkStep,spDiscount:bonus.spDiscount,auraGuard:bonus.auraGuard,
     weaponElement:hero.buffs?.as_enchantpoison>run?.time?'poison':gear.weaponElement,
     armorElement:gear.armorElement,
-    stats,cards:gear.cards,weaponType,hp,sp,power,powerLow,magic,magicLow,interval,mastery,
+    stats,cards:gear.cards,weaponType,shield:gear.shield,hp,sp,power,powerLow,magic,magicLow,interval,mastery,
     dodge:Math.min(.2,(gear.dodge+tens(luck))/100),
     perfectCrit:Math.min(.08,Math.floor(luck/12)/100),
     strikeBonus:1+soulBonus(profile,'force')+.004*mastery,
@@ -186,6 +186,14 @@ function loadProfile(saved) {
     p.selected ||= 'novice';
   }
   p.bestiary=Object.fromEntries(Object.keys(monsters).filter(id=>saved.bestiary?.[id]===true).map(id=>[id,true]));
+  // Una pieza antigua acredita el modelo, pero no identifica al monstruo que la dejó.
+  p.collection=Object.fromEntries(Object.keys(equipment).filter(id=>saved.collection?.[id]===true).map(id=>[id,true]));
+  for(const item of Object.values(p.gear))if(equipment[item?.id])p.collection[item.id]=true;
+  p.finds={};
+  for(const kind of Object.keys(monsters)){
+    const found=[rewards[kind].special,...gearSources(kind)].filter(id=>id&&saved.finds?.[kind]?.[id]===true);
+    if(found.length)p.finds[kind]=Object.fromEntries(found.map(id=>[id,true]));
+  }
   // Liquida el stock anterior al precio de venta de la antigua tienda.
   for (const stock of [p,p.storage]) {
     for (const [id,price] of Object.entries({potion:12,apple:5,carrot:7,honey:25})) {

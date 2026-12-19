@@ -473,7 +473,50 @@ function checks() {
     start('town');
   }
   console.log('OK · rutas de Archer, equipo, auras, SP, radio de grupo y prioridad por rango');
+  // Una reserva de escudo no debe desarmar a Warrior ni activar técnicas sin escudo.
+  const shield=storeEquipment(profile,'crossguard');
+  assert(equipGear(profile,'crusader',1,shield,'shield',true));
+  assert(!fitsJob(equipment.crossguard,'knight'));
+  const knife=storeEquipment(profile,'damascus');
+  assert(equipGear(profile,'rogue',1,knife,'weapon',true));
+  assert(!fitsJob(equipment.damascus,'cross'));
+  for(const [base,branch,last] of [['sword','crusader','paladin'],['thief','rogue','stalker']]){
+    profile.selected=base;
+    start('field');
+    hero.jobLevel=15;progress();
+    assert(promotionOptions(base).some(s=>s.ready&&s.to===branch));
+    promote(branch);
+    assert.equal(hero.job,branch);
+    assert.equal(hero.skills[signatures[branch]],1);
+    assert.equal(hero.stats.shield,base==='sword');
+    hero.jobLevel=15;progress();promote(last);
+    assert.equal(hero.job,last);
+    assert.equal(hero.skills[signatures[last]],1);
+    if(last==='paladin'){
+      hero.skills.pa_sacrifice=1;recalculate();
+      enemies=[];spawn(0,0,43,'poring');
+      hero.hp=1;manualSkill();assert.equal(hero.hp,1);
+      hero.hp=hero.maxHp;manualSkill();assert.equal(hero.hp,hero.maxHp-Math.ceil(hero.maxHp*.08));
+      delete profile.loadouts.crusader.shield;
+      delete hero.skills.pa_shieldchain;
+      recalculate();grantSignature();
+      assert(!hero.stats.shield&&hero.skills.pa_pressure&&!hero.skills.pa_shieldchain);
+      profile.loadouts.crusader.shield=shield;
+    }else{
+      hero.skills.rg_plagiarism=2;hero.skills.st_preserve=1;recalculate();
+      skillGuard(10,null,true,'water');skillGuard(10,null,true,'neutral');
+      assert.equal(hero.imprint,'water');
+      enemies=[];const victim=spawn(0,0,60,'poring');
+      hero.skills.tf_double=0;
+      for(let n=0;n<3;n++)skillOnBasic(victim);
+      assert(hero.strikes.some(event=>event.element==='water'));
+    }
+    start('town');
+  }
+  console.log('OK · Crusader, Paladin, Rogue y Stalker, escudo, sacrificio y copia');
   for(const [job,id,r,hits] of [
+    ['crusader','cr_holycross',1,2],['crusader','cr_grandcross',3,3],['paladin','pa_shieldchain',3,5],
+    ['rogue','rg_backstap',1,1],['stalker','rg_backstap',5,1],
     ['bard','ba_musicalstrike',1,1],['bard','ba_dissonance',4,6],
     ['dancer','dc_throwarrow',1,1],['dancer','dc_uglydance',3,5],
     ['clown','cg_arrowvulcan',1,9],['gypsy','cg_arrowvulcan',5,9],
@@ -561,6 +604,37 @@ function checks() {
     assert(!possibleJobs({unlocked:['novice',id,second]}).includes(third));
   }
   assert(exists('advanced'));
+  // Ver un monstruo revela lo común. Los premios especiales se anotan al recoger.
+  {
+    const saved=profile;
+    profile=initRoster(emptyProfile());
+    const kind='sand_man',piece='weeder',material=rewards[kind].special;
+    assert.equal(bestiaryLoot(profile,kind),'???');
+    assert(!modelRevealed(profile,piece));
+    assert(modelRevealed(profile,'bluewings'));
+    assert.equal(encounterName('mimic'),'???');
+    profile.bestiary[kind]=true;
+    const hints=bestiaryLoot(profile,kind);
+    assert(hints.includes(supplies[rewards[kind].misc].name));
+    assert(hints.includes('???')&&!hints.includes(equipment[piece].name));
+    assert(!hints.includes(supplies[material].name));
+    storeEquipment(profile,piece,'kafra');
+    assert(modelRevealed(profile,piece));
+    const legacy=JSON.parse(JSON.stringify(profile));
+    delete legacy.finds;
+    delete legacy.collection;
+    const migrated=loadProfile(legacy);
+    assert(modelRevealed(migrated,piece)&&!identifiedDrop(migrated,kind,piece));
+    assert(!identifiedDrop(profile,kind,piece));
+    collectLoot({kind,x:500,y:500,route:'morroc'},{zeny:0,soul:0,items:[material],gear:piece});
+    assert(!identifiedDrop(profile,kind,material));
+    for(const drop of run.drops.filter(d=>d.source===kind))takeDrop(drop,true);
+    const loaded=loadProfile(JSON.parse(JSON.stringify(profile)));
+    assert(identifiedDrop(loaded,kind,piece)&&identifiedDrop(loaded,kind,material));
+    assert(!identifiedDrop(loaded,'vagabond_wolf',piece));
+    assert(bestiaryLoot(loaded,kind).includes(equipment[piece].name));
+    profile=saved;
+  }
   console.log('OK · Lord Knight, Sniper, High Wizard, sellos, acciones manuales y amplificación');
   // Cuenta nueva, misiones de clase y entregas del gremio.
   start('town');
@@ -853,5 +927,53 @@ function checks() {
   console.log('OK · impactos por rango, intervalos, baja única, cambio de mapa y linajes');
   console.log('OK · progreso, mochila, herrero, 5 líneas, '+Object.keys(monsters).length+' monstruos, '+Object.keys(regions).length+' mapas y 2 modos');
 }
+function checkBars(){
+  let stored,clicked=-1;
+  const bar=()=>({
+    offsetWidth:100,offsetHeight:40,dataset:{},classList:{toggle:noop},
+    style:{setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}},
+    grip:{setPointerCapture:noop},querySelector(){return this.grip},
+    getBoundingClientRect:()=>({left:0,top:0})
+  });
+  function setup(){
+    const nodes={shortcuts:bar(),skillDock:bar(),barKeys:{},barSide:{},barReset:{},
+      skills:{querySelectorAll:()=>Array.from({length:9},(_,i)=>({click:()=>clicked=i}))}};
+    const ctx={$:id=>nodes[id],window:{addEventListener:noop},innerWidth:1200,innerHeight:800,
+      zone:'field',dialog:'',localStorage:{getItem:()=>stored,setItem:(_,v)=>stored=v},
+      skillHUD:()=>'',updateSkillHUD:noop};
+    const bars=vm.runInNewContext(read('bars.js')+'\nhudBars',ctx);
+    bars.mount();bars.options();
+    return {nodes,bars,ctx};
+  }
+  const {nodes,bars,ctx}=setup();
+  const press=(code,extra={})=>bars.shortcut({code,preventDefault:noop,...extra});
+  assert(press('Digit1'));assert.equal(clicked,0);
+  assert(press('Numpad9'));assert.equal(clicked,8);
+  ctx.dialog='level';assert(!press('Digit2'));ctx.dialog='';
+  assert(!press('Digit2',{ctrlKey:true}));
+  nodes.barKeys.value='function';nodes.barKeys.onchange();
+  assert(!press('Digit1'));assert(press('F5',{repeat:true}));assert.equal(clicked,8);
+  assert(press('F5'));assert.equal(clicked,4);
+  nodes.barSide.value='top';nodes.barSide.onchange();
+  assert.equal(nodes.skillDock.dataset.dock,'top');
+  for(const {grip} of [nodes.skillDock,nodes.shortcuts]){
+    grip.onpointerdown({button:0,pointerId:1,clientX:0,clientY:0,preventDefault:noop});
+    grip.onpointermove({pointerId:1,clientX:1600,clientY:1600});
+    grip.onlostpointercapture({pointerId:1});
+  }
+  const again=setup();
+  assert.equal(again.bars.label(4),'F5');
+  assert.equal(again.nodes.barSide.value,'free');
+  assert.equal(again.nodes.shortcuts.style['--bar-x'],'1096px');
+  again.ctx.zone='town';again.ctx.innerWidth=640;again.bars.layout();
+  assert.equal(again.nodes.shortcuts.style['--bar-x'],undefined);
+  assert.equal(again.nodes.skillDock.style['--bar-x'],'536px');
+  again.nodes.barReset.onclick();
+  assert.deepEqual(JSON.parse(stored).positions,{});
+  console.log('OK · atajos, menús, arrastre, recarga, cambio de tamaño y restauración de barras');
+}
 module.exports=env;
-if(require.main===module) vm.runInContext('('+checks.toString()+')()',env,{filename:'checks'});
+if(require.main===module){
+  checkBars();
+  vm.runInContext('('+checks.toString()+')()',env,{filename:'checks'});
+}

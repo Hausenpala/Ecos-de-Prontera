@@ -142,7 +142,7 @@ Los originales viven en data, como carpetas hermanas de Survivors. Ver [inventar
 | `node Survivors/recursos/indexar.cjs` | Recorre data, omite entradas ocultas por nombre, enlaces simbólicos y Survivors. Escribe recursos/indice.js y hojas spr-N.png para el visor. Usa nombres originales, decodificación de latin1 a euc-kr y lectura parcial de formatos. Una miniatura no valida toda la animación. |
 | `node Survivors/recursos/habilidades.cjs` | Cruza las tablas Markdown de propuestas/ECOS_DE_PRONTERA_FINAL.md con definiciones de skills.js, BMP y PNG. Escribe recursos/habilidades.json, un inventario de candidatos. Depende del formato del documento y alias propios. |
 | `node Survivors/recursos/profesiones.cjs` | Lee sprite/Main Hands y bitmaps de texture. Combina cuerpo, pelo y arma según acción y dirección para lord, sniper, high, thief, assassin y cross, además de las ocho criaturas del atlas avanzado. Escribe assets/advanced.png, advanced.js e iconos. Requiere zlib.crc32. |
-| `node Survivors/recursos/profesiones.cjs --salon` | Exporta salon.png, salon.js, Estilista, peinados, cuerpos, armas e iconos. Ver [recursos](../ASSETS.md#cuerpos-y-peinados). |
+| `node Survivors/recursos/profesiones.cjs --salon` | Exporta las páginas salon.png y salon2.png, salon.js, Estilista, peinados, cuerpos, armas e iconos. Ver [recursos](../ASSETS.md#cuerpos-y-peinados). |
 | `node Survivors/recursos/profesiones.cjs --taller` | Exporta workshop.png y workshop.js con 15 gorros masculinos, 20 femeninos y 5 modelos de espalda en ambos sexos. Incluye iconos, materiales y Zeny. |
 | `node Survivors/recursos/profesiones.cjs --regiones` | Compone los 20 enemigos de Morroc y Geffen en assets/regional.png y regional.js a partir de sus SPR y ACT. |
 | `node Survivors/recursos/terrenos.cjs` | Regenera assets/terrain.js y terrain.png con GND, GAT y texturas de las cuatro rutas. |
@@ -172,4 +172,4 @@ Una copia jugable incluye index.html, todos los JS de ejecución y CSS que enlaz
 
 ## Trabajo pendiente
 
-Se han incorporado el Estilista, Sage → Professor, el minimapa y las dos ramas musicales de Archer. El [backlog](../BACKLOG.md) propone alternar con una familia básica nueva. Antes de generar más cuerpos revisar la capacidad de [salon.png](../ASSETS.md#cuerpos-y-peinados). Quedan por evaluar las auras y la economía de las misiones, la dificultad por región y la selección musical. Consultar la [tabla de contenido](REFERENCIA.md).
+Las ramas de Archer, Mage, Warrior y Thief ya están en develop. El [atlas de personajes](../ASSETS.md#cuerpos-y-peinados) admite varias páginas. El [backlog](../BACKLOG.md) propone Acolyte como siguiente familia base. Queda evaluar en partidas las barras móviles, la lectura de pistas, las combinaciones de cabeza y traje, las auras y la economía de las misiones, la dificultad por región y la selección musical. Consultar la [tabla de contenido](REFERENCIA.md).

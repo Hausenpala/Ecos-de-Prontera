@@ -5,7 +5,7 @@ Juego local para una persona en HTML, JavaScript clásico y Canvas 2D. Este es e
 ## Arranque en cinco minutos
 
 1. Desde la carpeta **data**, abrir [Survivors/index.html](index.html) en un navegador moderno con Canvas 2D, Image.decode, Pointer Events, localStorage y audio MP3/WAV. Mantener las rutas relativas. Si el navegador bloquea el inicio de Theme of Prontera, hacer clic o pulsar una tecla para habilitar el sonido.
-2. Un perfil nuevo tiene Warrior y el sello de Knight. El jugador puede ascender desde Job 15. En Prontera usar **P** para elegir personaje, **L** para cambiar gratis el sexo y el peinado, **O** para elegir la interfaz, **E** para abrir Kafra y su almacén, **J** para reclamar clases y sellos y **Enter** para preparar la aventura. Elegir zona, modo e iniciar. Mover con WASD, flechas o arrastre. El ataque es automático. Con R viajas al derrotar al minijefe. V abre el bestiario, I la mochila con el catálogo de equipo y T la sombrerería con gorros y alas en ciudad. **Esc** pausa en el campo.
+2. Un perfil nuevo tiene Warrior y el sello de Knight. El jugador puede ascender desde Job 15. En Prontera usar **P** para elegir personaje, **L** para cambiar gratis el sexo y el peinado, **O** para elegir la interfaz, **E** para abrir Kafra y su almacén, **J** para reclamar clases y sellos y **Enter** para preparar la aventura. Elegir zona, modo e iniciar. Mover con WASD, flechas o arrastre. El ataque es automático. En combate, 1–9 controla las habilidades numeradas. **O** permite elegir F1–F9 y la posición de la barra. Arrastra los bordes punteados para mover las barras. Con R viajas al derrotar al minijefe. V abre el bestiario, I la mochila con el catálogo de equipo y T la sombrerería con gorros y alas en ciudad. **Esc** pausa en el campo.
 3. Para trabajar en el código, usar Node 24 (verificado en 24.24.0). Los comandos del manual se ejecutan desde **data**, un directorio por encima de este README. Para jugar basta el navegador. No hay instalación npm, compilación, backend ni servicio de cuentas.
 4. Ejecutar la verificación de abajo. Para probar cambios que toquen el guardado usar un perfil de navegador de prueba y leer [Datos](docs/DATOS.md#respaldo-y-recuperación) primero. El arranque puede reescribir el perfil.
 
@@ -47,6 +47,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [menus.js](menus.js) | Preparación, Kafra, guía, atributos, álbum, pausa, resultado, navegación y despacho onMenuClick. |
 | [inventory.js](inventory.js) | Pestañas, catálogo, maniquí, drag and drop, sombrerería, herrería y conexión de la UI con la economía. |
 | [progression.js](progression.js) | initRoster, mejoras permanentes, gacha, selección y ascensos de profesión. |
+| [bars.js](bars.js) y [bars.css](bars.css) | Atajos de combate, barras móviles y preferencias de posición. |
 | [stylist.js](stylist.js) y [assets/salon.js](assets/salon.js) | Estilista, normalización del aspecto y atlas por sexo. El cuerpo, la cabeza y el arma se combinan en sprite de game.js. |
 | [cities.js](cities.js) | Prontera, límites y obstáculos, distritos, habitantes y radar. [Cómo añadir otra ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad). |
 | [town.js](town.js) | Servicios de la plaza, progreso de misiones (J), entregas y registro de Job. |

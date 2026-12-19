@@ -187,6 +187,16 @@ const radio=(()=>{
           <option value="ecos">Ecos de Prontera (antigua)</option>
           <option value="night">Noche</option>
         </select></label>
+        <div class="barPrefs">
+          <label class="skinPicker">Atajos <select id="barKeys">
+            <option value="numbers">1–9</option><option value="function">F1–F9</option><option value="off">Sin teclas</option>
+          </select></label>
+          <label class="skinPicker">Habilidades <select id="barSide">
+            <option value="bottom">Abajo</option><option value="top">Arriba</option><option value="free" disabled>Movida</option>
+          </select></label>
+          <button type="button" class="secondary" id="barReset">Restaurar posiciones</button>
+        </div>
+        <small>Arrastra el borde punteado de cada barra. Si el navegador reserva alguna tecla F, usa 1–9.</small>
         <div class="toggles">
           <label><input type="checkbox" id="showMap" ${map?'checked':''}> Minimapa</label>
           <label><input type="checkbox" id="showDamage" ${numbers?'checked':''}> Daño en pantalla</label>
@@ -205,6 +215,7 @@ const radio=(()=>{
       ${action('askReset','Borrar progreso')}</div>`,true);
     $('dialog').dataset.fromPause=fromPause?'1':'0';
     $('skinPicker').value=skin;
+    hudBars.options();
     $('skinPicker').onchange=e=>{skin=e.target.value;display();persist()};
     $('brightness').oninput=e=>{
       brightness=Number(e.target.value);

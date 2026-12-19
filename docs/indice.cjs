@@ -34,7 +34,7 @@ write('# Índice técnico de Ecos de Prontera','',
   '',keys(jobs).length+' profesiones, '+keys(book).length+' habilidades definidas, '+keys(monsters).length+' enemigos, '+keys(equipment).length+' modelos y '+keys(supplies).length+' suministros.',
   '', '[Profesiones](#profesiones) · [Habilidades](#habilidades) · [Regiones](#regiones) · [Enemigos](#enemigos) · [Hechizos enemigos](#hechizos-enemigos) · [Equipo](#equipo) · [Suministros](#suministros) · [Animaciones](#animaciones) · [DOM](#dom) · [Funciones](#funciones)');
 title('Profesiones');
-write('Valores antes de equipo y atributos. El orden de las habilidades sigue paths. Knight con lanza recibe kn_pierce en lugar de la firma predeterminada.','');
+write('Valores antes de equipo y atributos. El orden de las habilidades sigue paths. Knight con lanza recibe kn_pierce y Paladin sin escudo recibe pa_pressure.','');
 table(['ID','Nombre','Anterior','HP / SP','Rango / intervalo','Firma','Arma inicial de familia'],entries(jobs).map(([id,j])=>{
   assert(paths[id]?.includes(signatures[id])&&book[signatures[id]],id);
   const familySkills=get('lineage('+JSON.stringify(id)+')').flatMap(job=>paths[job]);
@@ -77,7 +77,7 @@ table(['Caja','Zeny','Normal','Raro','Clase','Carta','Cantidades de Zeny'],[
 write('Al conseguir todas las clases, su probabilidad pasa a equipo raro. Cada caja contiene un premio.','');
 write('Warrior empieza con el sello de Knight. Las misiones de clase se acumulan sin inscripción. Las de ascenso requieren el Job previo y los materiales indicados.','');
 table(['Clase base','Misión','Objetivo','Cantidad'],entries(baseQuests).map(([id,q])=>[id,q.title,q.objective,q.goal]));
-table(['Sello','Profesión previa','Job histórico','Entrega','Arma recibida'],entries(guildQuests).map(([id,q])=>[id,jobs[id].from,q.job,compact(q.items),q.weapon]));
+table(['Sello','Profesión previa','Job histórico','Entrega','Equipo recibido'],entries(guildQuests).map(([id,q])=>[id,jobs[id].from,q.job,compact(q.items),q.weapon||q.shield]));
 table(['Sombrerería','Cacería','Materiales de mochila y Kafra'],entries(hatRecipes).map(([id,cost])=>{
   const [kind,n]=hatHunts[id]||[];
   return [equipment[id].name,kind&&monsters[kind].name+' × '+n,compact(cost)];
@@ -105,7 +105,7 @@ table(['Modelo','Nombre','Lugar','CL','Profesión','Propiedades del modelo','Fue
   const sources=keys(rewards).filter(k=>gearSources(k).includes(id));
   if(hatRecipes[id]) sources.push(hatHunts[id]?'encargo':'receta');
   if(drawGear.normal.includes(id)||drawGear.rare.includes(id))sources.push('gacha');
-  if(Object.values(guildQuests).some(q=>q.weapon===id))sources.push('gremio');
+  if(Object.values(guildQuests).some(q=>q.weapon===id||q.shield===id))sources.push('gremio');
   if(Object.values(starterWeapons).includes(id)||id==='shirt') sources.push('inicial');
   return [id,name,place,min,job,compact(stats),sources.join(', '),icon(gearIcon({id}))];
 }));
@@ -118,7 +118,7 @@ table(['Recogida inmediata','Nombre','Efecto'],entries(pickups).map(([id,{name,.
 title('Animaciones');
 write('Grupos de clips por atlas. Los intervalos de fotogramas indican el mínimo y máximo entre orientaciones, el multiplicador indica cuántas variantes existen.','');
 const {atlasFrames,advancedFrames,regionalFrames,salonFrames,avatarAtlases}=get('({atlasFrames,advancedFrames,regionalFrames,salonFrames,avatarAtlases})');
-write('Para los personajes jugables prevalece salon.js. Los cuerpos m y f usan los cortes SPR '+salonFrames.cuts.join(', ')+'. Expanded Super Novice comparte el cuerpo de Super Novice.','');
+write('Para los personajes jugables prevalece salon.js. Las cabezas m y f se combinan con el traje de cada oficio. Cortes SPR '+salonFrames.cuts.join(', ')+'. Expanded Super Novice comparte el cuerpo de Super Novice.','');
 for(const [f,atlas,label] of [['salon.js',avatarAtlases.m,'Hombre'],['salon.js',avatarAtlases.f,'Mujer'],
   ['frames.js',atlasFrames],['advanced.js',advancedFrames],['regional.js',regionalFrames]]){
   write('### '+(label?label+' · ':'')+'[assets/'+f+'](../assets/'+f+') · '+atlas.boxes.length+' cajas','');

@@ -23,11 +23,12 @@ function auraRanksFor(receiver,party,now){
 }
 // La recarga de utilidades y mejoras queda fija. Los ataques se clasifican por su fuente.
 const physicalAttacks=new Set(['tf_throwstone','tf_invenom','as_sonicblow','as_grimtooth','as_venomknife',
+  'cr_holycross','cr_shieldboomerang','cr_shieldcharge','pa_shieldchain','rg_backstap','rg_raid',
   'asc_meteorassault','doubleBash','sm_bash','sm_magnum','kn_bowlingbash','kn_pierce','kn_brandishspear',
   'kn_spearboomerang','lk_spiralpierce','lk_headcrush','lk_jointbeat','ac_double','ac_shower','ac_chargearrow',
   'ht_phantasmic','ht_blitzbeat','sn_falconassault','sn_sharpshooting','ba_musicalstrike','dc_throwarrow','cg_arrowvulcan']);
 function cooldownFor(skill,stats){
-  const magical=/^(mg_|wz_|hw_|sa_|pf_|al_)|^(sanctuary|buster|nova)$/.test(skill.id);
+  const magical=/^(mg_|wz_|hw_|sa_|pf_|al_)|^(sanctuary|buster|nova|cr_grandcross|pa_pressure)$/.test(skill.id);
   const reduction=magical?stats.magicCDR:physicalAttacks.has(skill.id)?stats.physicalCDR:0;
   return skill.delay*(1-reduction);
 }
@@ -461,6 +462,73 @@ const {
     ()=>field(hero,108,'#cae0ff',9,.5,f=>{f.fog=true;pulse(f,f.r,0,true,f.color,0,.74)}),{range:136});
   active('pf_spiderweb','Spider Web',3,r=>'Inmoviliza a los enemigos cercanos al objetivo durante '+(.6+.4*r).toFixed(1)+' s. Dura menos contra élites y jefes.',12,6,.2,
     (m,r)=>pulse(m,87,0,true,'#fff4d4',0,.6+.4*r,true),{range:195});
+  // Cruzados. El conjunto de la aventura decide qué técnicas de escudo se ofrecen.
+  active('cr_holycross','Holy Cross',5,r=>'Dos cortes sagrados de '+(90+15*r)+' % de ATQ cada uno.',7,3.4,0,
+    (m,r)=>barrage([m],2,atk()*(.90+.15*r),'impact',145),{range:88,perHitSound:true});
+  passive('cr_trust','Faith',4,r=>'HP máximos +'+4*r+' %.');
+  active('cr_grandcross','Grand Cross',4,r=>'Tres pulsos en cruz. Cada uno combina '+(42+9*r)+' % de ATQ y 40 % de MATK.',17,7,.48,
+    (_,r)=>{
+      const power=atk()*(.42+.09*r)+matk()*.4;
+      for(let i=0;i<3;i++)later(i*.36,()=>{
+        const {x,y}=hero;
+        effects.push({type:'crossLight',x,y,life:.35,max:.35});
+        for(const m of around(hero,158))if(Math.min(Math.abs(m.x-x),Math.abs(m.y-y))<=35+m.radius)
+          hit(m,power,45,true);
+      });
+    },{need:{cr_holycross:2},range:110});
+  passive('cr_autoguard','Auto Guard',4,r=>'Con escudo, '+4*r+' % de bloquear un impacto físico.');
+  passive('cr_reflectshield','Reflect Shield',4,r=>'Con escudo devuelve un '+(15+10*r)+' % del daño físico recibido.',{cr_autoguard:1});
+  active('cr_shieldboomerang','Shield Boomerang',4,r=>'El escudo rebota entre '+(1+r)+' enemigos por 110 % de ATQ cada uno.',9,4,.15,
+    (m,r)=>{
+      const targets=around(m,152).sort((a,b)=>dist(a,m)-dist(b,m)).slice(0,1+r);
+      const power=1.1*atk();
+      targets.forEach((t,i)=>later(i*.15,()=>{
+        if(t.hp<=0)return;
+        ring(t.x,t.y,32,'#9de6ff');hit(t,power,85);
+      }));
+    },{range:186});
+  active('cr_shieldcharge','Shield Charge',3,r=>'Repele a los enemigos cercanos por '+(115+25*r)+' % de ATQ y los aturde.',10,6,0,
+    (_,r)=>pulse(hero,102,atk()*(1.15+.25*r),false,'#cbdfff',395,.35+.15*r,true),{range:83,ready:crowd});
+  active('pa_shieldchain','Shield Chain',5,r=>'Cinco impactos de '+(57+9*r)+' % de ATQ con el escudo.',14,5.8,.32,
+    (m,r)=>barrage([m],5,atk()*(.57+.09*r),'impact',170),{range:184,perHitSound:true});
+  active('pa_pressure','Pressure',4,r=>'Luz sagrada por '+(115+28*r)+' % de ATQ y 12 % de tus HP máximos.',12,5,.34,
+    (m,r)=>pulse(m,78,atk()*(1.15+.28*r)+hero.maxHp*.12,true,'#ffe786'),{range:197});
+  aura('pa_gospel','Gospel',3,r=>'Reduce el daño un '+(4+3*r)+' % y acelera la recuperación de HP.',4,{cr_trust:1});
+  active('pa_sacrifice','Sacrifice',3,r=>'Con F, gasta 8 % de HP y golpea en área por '+(160+40*r)+' % de ATQ y 25 % de HP máximos.',6,13,0,
+    (_,r)=>{
+      hero.hp-=Math.ceil(.08*hero.maxHp);
+      pulse(hero,135,atk()*(1.6+.4*r)+hero.maxHp*.25,false,'#ffad96',245);
+    },{manual:true,need:{cr_trust:2},ready:()=>hero.hp>Math.ceil(.08*hero.maxHp)&&around(hero,135).length>0});
+
+  // La rama Rogue prepara emboscadas y recuerda el elemento del último hechizo recibido.
+  active('rg_backstap','Back Stab',5,r=>'Ataque de '+(165+32*r)+' % de ATQ. Daño +40 % si el objetivo está inmovilizado o debilitado.',6,2.9,0,
+    (m,r)=>{
+      const open=m.stunUntil>run.time||m.strippedUntil>run.time||activeBuff('st_chasewalk');
+      flash('impact',m.x,m.y-22,45,.19);hit(m,atk()*(1.65+.32*r)*(open?1.4:1),56);
+    },{range:78});
+  active('rg_raid','Raid',4,r=>'Golpea alrededor por '+(115+30*r)+' % de ATQ y aturde brevemente.',10,5,.12,
+    (_,r)=>pulse(hero,105,atk()*(1.15+.3*r),false,'#d5a0ff',70,.45+.13*r,true),{range:92,ready:crowd});
+  passive('rg_snatcher','Snatcher',4,r=>'Al derrotar enemigos, +'+(.4*r).toFixed(1)+' % de obtener otro material común.',{tf_steal:1});
+  passive('rg_tunneldrive','Tunnel Drive',3,r=>'Velocidad de movimiento +'+3*r+' %.');
+  passive('rg_plagiarism','Plagiarism',4,r=>'Copia el elemento de la última magia recibida. Cada cuarto básico repite ese elemento por '+(70+25*r)+' % de ATQ.');
+  active('rg_striparmor','Strip Armor',4,r=>'Expone durante 5 s al objetivo. Reduce su DEF un '+(15+10*r)+' %.',7,7,.12,
+    (m,r)=>strip(m,.15+.1*r,0),{range:139});
+  active('rg_closeconfine','Close Confine',3,r=>'Fija al objetivo y a quienes lo rodean durante '+(.7+.35*r).toFixed(2)+' s. Menos contra jefes.',8,5,.1,
+    (m,r)=>pulse(m,66,0,false,'#b69de4',0,.7+.35*r,true),{range:106});
+  function strip(m,defense,attack){
+    if(m.strippedUntil<=run.time||!m.strippedUntil)m.armorLoss=m.attackLoss=0;
+    m.strippedUntil=run.time+5;
+    m.armorLoss=Math.max(m.armorLoss,defense);
+    m.attackLoss=Math.max(m.attackLoss,attack);
+    ring(m.x,m.y,36,'#d792e6');
+  }
+  active('st_fullstrip','Full Strip',4,r=>'Durante 5 s, reduce la DEF del grupo un '+(25+10*r)+' % y su daño un '+(6+3*r)+' %.',13,8,.22,
+    (m,r)=>{for(const t of around(m,98))strip(t,.25+.1*r,.06+.03*r)},{range:160});
+  active('st_chasewalk','Chase Walk',4,r=>'Durante 5 s ganas '+(8+3*r)+' % de velocidad, esquiva y la ventaja de Back Stab.',11,11,0,
+    ()=>buff('st_chasewalk',5),{range:135});
+  passive('st_preserve','Preserve',3,r=>'Conserva la copia elemental frente a magia neutral. La repite cada tres básicos con '+15*r+' % de ATQ adicional.',{rg_plagiarism:1});
+  passive('st_rejectsword','Reject Sword',3,r=>'Probabilidad de '+(6+4*r)+' % de desviar la mitad del daño físico hacia el atacante.');
+
   // Repertorio adaptado de RateMyServer (oficios 19, 20, 4020 y 4021).
   // Las actuaciones siguen al músico. Solo se paga SP al iniciar la secuencia.
   function performance(count,interval,radius,color,power,slow=0){
@@ -509,12 +577,17 @@ const {
   function manualSkill(id=hero.autoSkills.find(k=>book[k].manual)){
     if(zone!=='field'||dialog||!id||!book[id]?.manual||!rank(id)||berserk())return;
     if(hero.skillReady[id]>run.time)return notify('Disponible en '+Math.ceil(hero.skillReady[id]-run.time)+' s');
+    if(id==='pa_sacrifice'&&!book[id].ready())return notify('Necesitas un enemigo cerca y suficiente vida.');
     if(hero.sp<costFor(book[id],rank(id)))return notify('Te faltan SP para usar '+book[id].name);
     hero.cast=null;
     release(book[id],hero);
   }
   // Cada oficio aporta solo sus técnicas propias. K muestra las ramas alcanzables.
   const paths = {
+    crusader:['cr_holycross','cr_trust','cr_grandcross','cr_autoguard','cr_shieldboomerang','cr_shieldcharge','cr_reflectshield'],
+    paladin:['pa_shieldchain','pa_pressure','pa_gospel','pa_sacrifice'],
+    rogue:['rg_backstap','rg_raid','rg_tunneldrive','rg_plagiarism','rg_striparmor','rg_closeconfine','rg_snatcher'],
+    stalker:['st_fullstrip','st_chasewalk','st_preserve','st_rejectsword'],
     novice:['nv_basic','nv_firstaid'],
     thief:['tf_double','tf_miss','tf_steal','tf_hiding','tf_invenom','detox','tf_pickstone','tf_throwstone','ricochet'],
     assassin:['as_sonicblow','as_katar','as_grimtooth','as_enchantpoison','as_venomdust','as_venomknife','as_cloaking'],
@@ -548,8 +621,9 @@ const {
   book.al_incagi.need={nv_basic:1};
   // Las firmas son gratuitas. Se conservan los rangos de todas las etapas.
   function grantSignature(){
-    const id=hero.job==='knight' && gearInfo(profile,activeGear(profile,hero.job).weapon)?.type==='spear'
-      ? 'kn_pierce' : signatures[hero.job];
+    const set=activeGear(profile,hero.job);
+    const id=hero.job==='knight' && gearInfo(profile,set.weapon)?.type==='spear'
+      ? 'kn_pierce' : hero.job==='paladin'&&!set.shield?'pa_pressure':signatures[hero.job];
     for(const skill of [id,jobs[hero.job].aura].filter(Boolean)){
       hero.signatures.add(skill);
       hero.skills[skill]=Math.max(hero.skills[skill]||0,1);
@@ -606,7 +680,7 @@ const {
     const wind=boost('sn_windwalk',.10,.02),rage=boost('lk_berserk',.2,0);
     const concentration = boost('ac_concentration',.08,.03);
     const agility = boost('al_incagi',.06,.03);
-    const cloak=boost('as_cloaking',8,5);
+    const cloak=boost('as_cloaking',8,5),chase=boost('st_chasewalk',.08,.03);
     const katar=gear.weaponType==='katar';
     const swords=['sword','twoHandSword','dagger'].includes(gear.weaponType);
     const mastery=swords ? .05*level('sm_sword') : 0;
@@ -616,20 +690,20 @@ const {
     const stagePower=.05*music+.04*dance+song('bd_drumbattlefield',.04,.03);
     return {
       dex:level('ac_owl'),vit:2*level('nv_basic'),
-      hit:(sight?10:0)+(focus?15:0)+song('dc_humming',6,6),flee:(wind?10:0)+cloak,armor:focus?.85:1,
+      hit:(sight?10:0)+(focus?15:0)+song('dc_humming',6,6),flee:(wind?10:0)+cloak+Math.round(100*chase),armor:focus?.85:1,
       power:1+training+stagePower+boost('asc_edp',.25,.1)+(katar?.06*level('as_katar'):0)+concentration+mastery+sight+focus+rage+.08*reach+(gear.weaponType==='spear'?.08*level('kn_spearmastery'):0),
       magic:1+training,
-      speed:(1+agility+wind+.02*dance+(cloak?.15:0))*(unit.buffs?.badge>run.time?1.25:1),
+      speed:(1+agility+wind+.02*dance+chase+.03*level('rg_tunneldrive')+(cloak?.15:0))*(unit.buffs?.badge>run.time?1.25:1),
       interval:(unit.buffs?.concentration>run.time?.9:1)/(1+agility+(rage?.3:0)+concentration+boost('kn_twohandquicken',.15,.05)+song('ba_assassincross',.08,.04)),
-      bragi:song('ba_poembragi',.06,.04),idun:song('ba_appleidun',.01,.01),
+      bragi:song('ba_poembragi',.06,.04),idun:song('ba_appleidun',.01,.01)+song('pa_gospel',0,.01),
       spDiscount:song('dc_serviceforyou',.10,.05),
-      auraGuard:(1-song('bd_drumbattlefield',.08,0))*(1-song('cg_hermode',.06,.04)),
-      hp:1, sp:1+.06*level('mg_srecovery'),
+      auraGuard:(1-song('bd_drumbattlefield',.08,0))*(1-song('cg_hermode',.06,.04))*(1-song('pa_gospel',.04,.03)),
+      hp:1+.04*level('cr_trust'), sp:1+.06*level('mg_srecovery'),
       regen:.45*level('mg_srecovery')+song('dc_serviceforyou',0,.4), crit:(katar?.02*level('asc_katar'):0)+.01*level('ac_owl')+(sight?.08:0)+song('dc_fortunekiss',.05,.03),
       range:15*level('ac_vulture')+3*reach+4*music, def:0
     };
   }
-  function skillGuard(damage) {
+  function skillGuard(damage,mob,magic=false,element='neutral') {
     const wall=hero.wall;
     if(berserk())return Math.max(1,Math.round(damage));
     if(wall && wall.until>run.time && wall.left && dist(hero,wall)<69) wall.left--;
@@ -637,11 +711,28 @@ const {
       delete hero.buffs.kn_autocounter;
       pulse(hero,108,atk()*(1.5+.5*rank('kn_autocounter')),false,'#ffda83',370);
     } else if(activeBuff('sm_endure')) delete hero.buffs.sm_endure;
-    else if(!rank('tf_miss') || Math.random()>=rank('tf_miss')*.04) {
+    else if(!magic&&hero.stats.shield&&rank('cr_autoguard')&&Math.random()<.04*rank('cr_autoguard')){
+      ring(hero.x,hero.y,52,'#92d7ff');
+    }else if(!rank('tf_miss') || Math.random()>=rank('tf_miss')*.04) {
       if(rank('pf_fogwall')&&hero.fields.some(f=>f.fog&&dist(hero,f)<=f.r))damage*=.90-.08*rank('pf_fogwall');
       if(activeBuff('mg_energycoat')) damage*=.85-.05*rank('mg_energycoat');
       damage*=hero.stats.auraGuard;
       if(activeBuff('sm_provoke')) damage*=1.1;
+      if(magic&&rank('rg_plagiarism')&&(!rank('st_preserve')||element!=='neutral'||!hero.imprint)){
+        if(hero.imprint!==element)floatText('Copia · '+elements[element],hero.x,hero.y-78,'#ceabff',14);
+        hero.imprint=element;
+      }
+      if(!magic&&mob?.hp>0){
+        const reject=rank('st_rejectsword');
+        const reflect=hero.stats.shield&&rank('cr_reflectshield');
+        if(reject&&Math.random()<.06+.04*reject){
+          damage*=.5;
+          later(.12,()=>damageMob(mob,damage,32,false,true,false,'neutral'));
+        }else if(reflect){
+          const recoil=damage*(.15+.1*reflect);
+          later(.12,()=>damageMob(mob,recoil,32,false,true,false,'neutral'));
+        }
+      }
       return Math.max(1,Math.round(damage));
     }
     floatText('MISS',hero.x,hero.y-72,'#a9edff',15);
@@ -649,6 +740,18 @@ const {
     return 0;
   }
   function skillOnBasic(target) {
+    if(hero.imprint&&rank('rg_plagiarism')&&target.hp>0){
+      const preserve=rank('st_preserve');
+      hero.echoCount=(hero.echoCount||0)+1;
+      if(hero.echoCount>=(preserve?3:4)){
+        hero.echoCount=0;
+        const power=atk()*(.7+.25*rank('rg_plagiarism')+.15*preserve);
+        withElement(hero.imprint,()=>later(.18,()=>{
+          if(target.hp<=0)return;
+          ring(target.x,target.y,42,'#bea1ff');hit(target,power,65,true);
+        }));
+      }
+    }
     if(rank('sa_magicrod')&&['rod','book'].includes(hero.stats.weaponType))
       hero.sp=Math.min(hero.maxSp,hero.sp+2*rank('sa_magicrod'));
     const auto=rank('sa_autospell');
@@ -697,6 +800,7 @@ const {
   }
   function weaponNeeded(skill) {
     const type=hero.stats.weaponType;
+    if(['cr_autoguard','cr_reflectshield','cr_shieldcharge','cr_shieldboomerang','pa_shieldchain'].includes(skill.id)&&!hero.stats.shield)return 'Requiere escudo';
     if(['ba_musicalstrike','ba_musicallesson'].includes(skill.id)&&type!=='instrument')return 'Requiere instrumento';
     if(['dc_throwarrow','dc_dancinglesson'].includes(skill.id)&&type!=='whip')return 'Requiere látigo';
     if(skill.id==='cg_arrowvulcan'&&!['instrument','whip'].includes(type))return 'Requiere instrumento o látigo';
@@ -710,7 +814,7 @@ const {
   }
   function targetFor(skill) {
     if (['sanctuary','detox','tf_hiding','nv_firstaid','nv_trickdead','al_heal','hw_ganbantein'].includes(skill.id)) return hero;
-    if(['lk_spiralpierce','sn_falconassault','cg_arrowvulcan'].includes(skill.id)){
+    if(['lk_spiralpierce','sn_falconassault','cg_arrowvulcan','pa_shieldchain','st_fullstrip'].includes(skill.id)){
       const group=around(hero,skill.range);
       const priority=group.find(m=>m.king)||group.find(m=>m.elite);
       if(priority)return priority;
@@ -1097,11 +1201,12 @@ const {
     const weapon={sword:'blade',twoHandSword:'katana',bow:'bow',instrument:'violin',whip:'whip',spear:'lance',rod:'rod',book:'grimoire',dagger:'dagger',katar:'katar'};
     const basic=weapon[hero.stats.weaponType]||'nv_basic';
     return `<div class="skill" title="Ataque básico">${icon(basic)}<i class="recharge"></i></div>`+
-      [...hero.autoSkills].sort((a,b)=>Number(!!book[b].manual)-Number(!!book[a].manual)).map(id=>{
+      [...hero.autoSkills].sort((a,b)=>Number(!!book[b].manual)-Number(!!book[a].manual)).map((id,i)=>{
         const skill=book[id], enabled=!hero.disabledSkills[id];
-        const title=(skill.manual?'Usar (F) ':enabled?'Desactivar ':'Activar ')+skill.name+' · '+details(skill,rank(id));
+        const key=hudBars.label(i);
+        const title=(key?key+' · ':'')+(skill.manual?'Usar (F) ':enabled?'Desactivar ':'Activar ')+skill.name+' · '+details(skill,rank(id));
         return `<button class="skill${skill.aura?' aura':''}" data-auto="${id}" aria-pressed="${enabled}" title="${title}" aria-label="${title}">
-          ${icon(skill.icon)}<i class="recharge"></i><b>${skill.manual?'F':rank(id)}</b>
+          ${icon(skill.icon)}<i class="recharge"></i>${key?'<kbd>'+key+'</kbd>':''}<b>${skill.manual?'F':rank(id)}</b>
         </button>`;
       }).join('');
   }

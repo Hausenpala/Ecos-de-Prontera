@@ -1,0 +1,59 @@
+/* Una empuñadura independiente permite deslizar los iconos sin arrastrar la barra. */
+#skillDock {
+  position:absolute; display:flex; align-items:stretch; gap:3px; width:max-content;
+  max-width:calc(100vw - 12px); left:50%; bottom:var(--inset); transform:translateX(-50%);
+}
+#skillDock #skills { position:static; transform:none; min-width:0; max-width:calc(100vw - 440px) }
+#skillDock[data-dock=top] { top:calc(var(--inset) + 132px); bottom:auto }
+#game :is(#skillDock,#shortcuts).placed[style] {
+  position:absolute; left:var(--bar-x); top:var(--bar-y); bottom:auto; transform:none; z-index:1;
+}
+.barGrip {
+  border-radius:5px; border:1px solid #a2bce1; background-color:#243956;
+  background-image:radial-gradient(circle,#d9e6ff 1.1px,transparent 1.4px);
+  background-size:6px 6px;background-position:center;box-shadow:0 1px 3px #10233890;
+  flex:none; width:20px; min-height:30px; touch-action:none; cursor:grab; pointer-events:auto;
+}
+.barGrip:hover,.barGrip:active {background-color:#406395;border-color:#ffde93}
+.barGrip:active {cursor:grabbing}
+#shortcuts .barGrip {align-self:stretch}
+#skills .skill kbd {
+  position:absolute;top:0;right:0;padding:1px 3px;border:none;border-radius:0 0 0 4px;
+  font:bold 11px/1.1 Tahoma,sans-serif;background:#14233de8;color:#fff4bd;text-shadow:none;
+}
+.barPrefs {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.barPrefs label {flex:1}
+.barPrefs select {min-width:80px}
+.barPrefs button.secondary {font-size:12px;padding:5px 7px}
+@media(min-width:731px) {
+  #game #shortcuts {
+    left:var(--inset); top:calc(var(--inset) + 128px); transform:none; bottom:auto;
+    display:grid; grid-template-columns:20px repeat(4,auto); gap:4px; width:max-content;
+  }
+  #game.town #shortcuts .barGrip {grid-row:span 2}
+  #game #shortcuts button {font-size:0;gap:0;width:39px;min-height:34px;justify-content:center}
+  #game #shortcuts button img {width:23px;height:23px}
+  #game #shortcuts button:hover::after {
+    content:attr(aria-label);position:absolute;top:100%;left:0;white-space:nowrap;padding:4px 7px;
+    color:white;background:#152842;border-radius:3px;font:12px Tahoma,sans-serif;text-shadow:none;pointer-events:none;z-index:1;
+  }
+  #game #shortcuts button {position:relative}
+}
+@media(max-width:960px) and (min-width:731px) {
+  #game #shortcuts {top:calc(var(--inset) + 106px)}
+}
+@media(max-width:850px) {
+  #skillDock{bottom:49px}
+  #skillDock #skills {max-width:calc(100vw - 44px)}
+}
+@media(max-width:730px) {
+  #game #shortcuts button {font-size:0;gap:0;width:clamp(26px,9vw,40px);justify-content:center}
+  #skillDock[data-dock=top]{top:28%}
+}
+@media(max-height:560px) and (min-width:561px) {
+  #game #shortcuts {top:calc(var(--inset) + 90px)}
+  #skillDock{bottom:7px}
+  #skillDock #skills{max-width:58vw}
+  #skillDock[data-dock=top]{top:30%}
+}
+@media(pointer:coarse) {#skillDock .barGrip{width:28px}}

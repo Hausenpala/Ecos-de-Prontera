@@ -73,6 +73,7 @@ function start(zoneName) {
   closeDialog();
   zone = zoneName;
   $('game').className = zone;
+  hudBars.layout();
   radio.mapZoom();
   const town = zone === 'town';
   radio.environment(town?'town':mapId);
@@ -242,6 +243,7 @@ window.addEventListener('keydown', event => {
   if (!ready || event.metaKey || event.ctrlKey) return;
   if (event.altKey && event.code !== 'KeyE') return;
   const code = event.code;
+  if(hudBars.shortcut(event))return;
   if(!dialog&&code==='Space'&&event.target.closest?.('.mapZoom'))return;
   if(dialog&&event.target?.tagName==='SELECT'&&code!=='Escape')return;
   if(dialog==='bag'&&event.target?.id==='bagSearch'){
@@ -377,7 +379,8 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   if (s.cards.has('bigfoot') && ['hornet','fabre','rocker','creamy','vocal','scorpion'].includes(mob.kind)) damage*=.7;
   if(element!=='neutral')damage*=1-s.ward;
   const hard = magic ? s.mdef : s.def;
-  damage = skillGuard(Math.max(1,damage*(1-hard/100)*affinity));
+  if(mob.strippedUntil>run.time)damage*=1-mob.attackLoss;
+  damage = skillGuard(Math.max(1,damage*(1-hard/100)*affinity),mob,magic,element);
   if (!damage) return;
   hero.hp = Math.max(0,hero.hp-damage);
   hero.invincible = .24;
@@ -401,7 +404,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   if(!affinity){floatText('Inmune',mob.x,mob.y-56,'#b2bcd1',15);return}
   const minRatio = magic ? s.magicLow/s.magic : s.powerLow/s.power;
   const roll = crit ? 1 : minRatio+Math.random()*(1-minRatio);
-  const resistance = crit ? 0 : (magic ? mob.mdef : mob.def);
+  const resistance = crit ? 0 : (magic ? mob.mdef : mob.def*(mob.strippedUntil>run.time?1-mob.armorLoss:1));
   if(!skill && hero.buffs.lk_aurablade>run.time)base*=1.12+.03*hero.skills.lk_aurablade;
   const amount = Math.max(1,Math.round(base*s.strikeBonus*affinity*roll*(1-resistance/100)*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(s.cards.has('king')&&mob.king?1.12:1)));
   mob.hp -= amount;
@@ -588,22 +591,24 @@ function drawCloak(context,pose,x,y,scale,id){
 function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false, preview = null) {
   const look=jobs[name] ? (preview===false?defaultLook:preview?.look||appearanceOf(name)) : null;
   const atlas=spriteAtlas(name,look),sheet=atlas.clips[name];
+  const gear=atlas.heads&&jobs[name]&&preview!==false&&!preview?.hideGear ? activeGear(profile,name) : null;
+  if(gear?.shield&&clip.startsWith('idle')&&sheet.guard0)clip='guard'+clip.slice(-1);
   const frames = sheet[clip];
   const frame = Math.floor(tick)%frames.length;
-  const [index,dx,dy,action,anchorX,anchorY,weapon] = frames[frame];
+  const [index,dx,dy,action,anchorX,anchorY,weapon,shield] = frames[frame];
   const [sx,sy,w,h,extra] = atlas.boxes[index];
   context.imageSmoothingEnabled = false;
   context.save();
   context.translate(Math.round(x),Math.round(y));
   if (mirror) context.scale(-1,1);
   const suffix=atlas===avatarAtlases.f?'_f':'';
-  const gear=action!==undefined&&jobs[name]&&preview!==false&&!preview?.hideGear ? activeGear(profile,name) : null;
   const cloak=gear&&(preview?.cloak||profile.gear[gear.cloak]?.id);
   const track=cloak&&workshopFrames.cloaks[cloak]?.[(name==='hyper'?'super':name)+suffix]?.[action];
   const pose=track&&workshopFrames.poses[track[frame]??track[0]];
   const backFacing=action%8>=3&&action%8<=5;
   if(pose&&!backFacing)drawCloak(context,pose,anchorX,anchorY,scale,cloak);
   if(atlas.heads){
+    if(shield&&gear?.shield&&backFacing)drawSalonTile(context,shield,0,0,scale);
     if(weapon&&backFacing)drawSalonTile(context,weapon,0,0,scale);
     drawSalonTile(context,frames[frame],0,0,scale);
     if(action!==undefined){
@@ -611,6 +616,7 @@ function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false, prev
       drawSalonTile(context,head[frame]||head[0],anchorX,anchorY,scale);
     }
     if(weapon&&!backFacing)drawSalonTile(context,weapon,0,0,scale);
+    if(shield&&gear?.shield&&!backFacing)drawSalonTile(context,shield,0,0,scale);
   }else context.drawImage(extra===3?images.regional:extra===2?images.advanced:extra?images.field:images.sprites,sx,sy,w,h,Math.round(dx*scale),Math.round(dy*scale),
     Math.round(w*scale),Math.round(h*scale));
   if(pose&&backFacing)drawCloak(context,pose,anchorX,anchorY,scale,cloak);
@@ -1001,6 +1007,7 @@ async function init() {
   const icons=['card',...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
   files.push(...icons.map(id=>id+'.png'));
   const pending=[...new Set(files)];
+  for(const page of salonFrames.pages.slice(1))pending.push(page+'.png');
   async function loadImages(){
     while(pending.length){
       const file=pending.shift();
@@ -1022,6 +1029,7 @@ async function init() {
   ready = true;
   if(persistent)saveInventory();
   radio.mount();
+  hudBars.mount();
   $('saveWarning').hidden=persistent;
   updateSound();
   start('town');

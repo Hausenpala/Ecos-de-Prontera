@@ -23,27 +23,28 @@ function routePreview(id,region){
   }
   return routePreviews.get(id);
 }
+const encounterName=id=>profile.bestiary[id]?monsters[id].name:'???';
 function expedition() {
   const maps = Object.entries(regions).map(([id,region])=>`
     <button data-map="${id}" aria-pressed="${mapId===id}" class="destination">
       <canvas class="landscape" width="400" height="260" aria-hidden="true"></canvas>
       <b>${region.name}</b>
       <small class="difficulty">${region.difficulty}</small>
-      <small>4 tramos · ${monsters[region.sectors.at(-1).boss].name}</small>
+      <small>4 tramos · ${encounterName(region.sectors.at(-1).boss)}</small>
       <canvas class="bossPreview" width="128" height="128" aria-hidden="true"></canvas>
     </button>`).join('');
   const buttons = Object.entries(modes).map(([id,mode])=>`
     <button class="secondary" data-mode="${id}" aria-pressed="${modeId===id}">${mode.name} · ${mode.seconds/60} min</button>`).join('');
   const region = regions[mapId];
   const milestones = itinerary(mapId).map((id,i)=>`
-    <div><b>${'Tramo '+(i+1)}</b>${region.sectors[i].name}<br><strong>${monsters[id].name}</strong></div>`).join('');
+    <div><b>${'Tramo '+(i+1)}</b>${region.sectors[i].name}<br><strong>${encounterName(id)}</strong></div>`).join('');
   const record = profile.records[mapId+'-'+modeId];
   showDialog('expedition',`
     ${heading('Prontera · '+jobs[hero.job].name,'Elige tu aventura')}
     <div class="destinations">${maps}</div>
-    <p class="mapAdvice"><b>${region.sectors.map(s=>s.code).join(' → ')}</b><br>${region.advice}</p>
+    <p class="mapAdvice">${region.advice}</p>
     <div class="actions">${buttons}</div>
-    <p class="record">Tienes ${formatTime(modes[modeId].seconds/4)} por tramo antes de cada jefe. Tras vencerlo, pulsa R o Warp listo cuando quieras viajar. Busca la ★ violeta para desafiar a ${monsters[region.hunt.leader].name} y su escolta. Es opcional.</p>
+    <p class="record">Un jefe cada ${formatTime(modes[modeId].seconds/4)}. La ★ marca una cacería opcional.</p>
     <div class="milestones">${milestones}</div>
     <p class="record">${modeId==='rush'?'EXP Base y Job ×2':'EXP Base y Job ×1'}${record?' · Récord de '+record+' bajas':''}</p>
     <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>`,true);
@@ -53,6 +54,7 @@ function expedition() {
     const landscape=button.querySelector('.landscape');
     landscape.getContext('2d').drawImage(routePreview(id,regions[id]),0,0,landscape.width,landscape.height);
     const context=button.querySelector('.bossPreview').getContext('2d');
+    if(!profile.bestiary[boss])context.filter='brightness(0.12)';
     drawPortrait(context,boss,128,128);
   });
 }
@@ -76,14 +78,11 @@ function guide() {
   showDialog('guide',`
     ${heading('Prontera · Kafra','Antes de salir')}
     <div class="guideBody">${icon('kafra')}<div>
-      <p><b>Tu primera aventura.</b> Elige Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Viaja con R o Warp listo. El tiempo de combate con el jefe no se descuenta del tramo siguiente.</p>
-      <p><b>Elige cómo crecer.</b> Cada cinco niveles Base, reparte puntos en Atributos (C). Cada dos niveles de Job eliges entre habilidades al azar. Puedes evolucionar desde Job 15. Job 20 da dos puntos. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con F o su icono si las aprendiste.</p>
-      <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
-      <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
-      <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
-      <p><b>De vuelta en Prontera.</b> En el Gremio (J) reclama nuevas clases por tus hazañas y entrega materiales para conseguir los sellos de ascenso. Selecciona tu clase en Personajes (P) y cambia su aspecto gratis en el Estilista (L). En Kafra (E) puedes gastar almas en mejoras permanentes o en el gacha. En Mochila (I) abre el catálogo para ver dónde encontrar equipo. Haz encargos en la Sombrerería (T) y busca las alas en el gacha de Kafra.</p>
-      <p><b>Minimapa.</b> Usa − para ver más terreno y + para acercar. Pulsa el Poring para volver a 1×. Los puntos celestes son materiales, las cruces indican curación y los triángulos verdes, mejoras temporales. Busca escudos para encontrar equipo y rectángulos rosados para encontrar cartas. Si están lejos, verás sus marcas en el borde.</p>
-      <p><b>Opciones (O).</b> Ajusta apariencia, brillo, minimapa, vibración y sonido. Pulsa N para cambiar de canción.</p>
+      <p><b>En marcha.</b> Muévete con WASD, las flechas o arrastrando. Atacas al acercarte. Tras cada jefe, pulsa R para cruzar el portal.</p>
+      <p><b>En el camino.</b> No todos los cofres guardan lo que esperas. Sigue los rombos dorados y la ★. El Poring restablece el zoom.</p>
+      <p><b>Tu personaje.</b> Reparte atributos en C y elige técnicas en K. Puedes ascender desde Job 15 si tienes el sello.</p>
+      <p><b>De vuelta en la plaza.</b> Pasa por el Gremio (J) y revisa tus hallazgos en el Bestiario (V). Kafra guarda tus objetos y acepta almas.</p>
+      <p><b>Accesos.</b> Pulsa O para personalizar las barras, los atajos y el sonido.</p>
     </div></div>
     <div class="actions">${action('close','Volver a Kafra')}${action('guild','Gremio')}${action('expedition','Elegir aventura',true)}</div>`,true);
 }
@@ -165,21 +164,37 @@ function habitats(id,includeSummons=true){
   const found={};
   for(const [key,r] of Object.entries(regions)){
     const clues=[];
-    if(id==='mimic')clues.push('Dentro de cofres');
+    if(id==='mimic')clues.push(profile.bestiary[id]?'Dentro de cofres':'Cerca de un tesoro');
     if(r.mobs.includes(id))clues.push('Todos los tramos');
     if(id===r.hunt.leader)clues.push('★ Cacería en cada tramo');
-    if(id===r.hunt.guard)clues.push('★ Escolta de '+monsters[r.hunt.leader].name);
+    if(id===r.hunt.guard)clues.push('★ Escolta de '+encounterName(r.hunt.leader));
     r.sectors.forEach((s,i)=>{
       const area=(i+1)+' · '+s.name;
       if(s.boss===id)clues.push('Jefe '+area);
       if(s.featured.includes(id))clues.push('Frecuente en '+area);
-      if(includeSummons&&id==='poporing'&&enemyCycles[s.boss]?.includes('angels'))clues.push('Invocado por '+monsters[s.boss].name);
+      if(includeSummons&&id==='poporing'&&enemyCycles[s.boss]?.includes('angels'))clues.push('Invocado por '+encounterName(s.boss));
     });
     if(clues.length)found[key]=clues;
   }
   return found;
 }
 let albumFrom='';
+function identifiedDrop(p,kind,id){
+  return !!p.bestiary[kind]&&((rewards[kind].special!==id&&!equipment[id]?.rare)||!!p.finds[kind]?.[id]);
+}
+function bestiaryLoot(p,kind){
+  if(!p.bestiary[kind])return '???';
+  const reward=rewards[kind],items=[supplies[reward.misc].name];
+  if(reward.food)items.push(pickups[reward.food]?.name);
+  let mystery=false;
+  for(const id of [reward.special,...gearSources(kind)].filter(Boolean)){
+    if(!identifiedDrop(p,kind,id)){mystery=true;continue;}
+    const info=equipment[id];
+    items.push(info?(info.rare?'★ ':'')+info.name:supplies[id].name);
+  }
+  if(mystery)items.push('???');
+  return items.filter(Boolean).join(', ');
+}
 function album(filter='all'){
   if(dialog!=='album')albumFrom=dialog;
   if(unsavedLoot)saveInventory();
@@ -189,28 +204,25 @@ function album(filter='all'){
     .map(([id,title])=>'<button data-region="'+id+'" aria-pressed="'+(id===filter)+'">'+title+'</button>').join('');
   const entries=list.map(([id,mob])=>{
     const known=profile.bestiary[id],reward=rewards[id];
+    const hidden=!known&&(id==='mimic'||Object.values(regions).some(r=>r.hunt.leader===id||r.sectors.some(s=>s.boss===id)));
     const equipped=Object.values(profile.gear).filter(item=>item.card===id).length;
     const total=(profile.cards[id]||0)+equipped;
     const place=Object.entries(habitats(id)).filter(([key])=>filter==='all'||key===filter)
-      .map(([key,tips])=>regions[key].origin+' · '+tips.join(' · ')).join('<br>');
-    const loot=known?[supplies[reward.misc].name,reward.special&&supplies[reward.special].name+' (exclusivo)',reward.food&&pickups[reward.food]?.name,
-      ...gearSources(id).map(k=>(equipment[k].rare?'★ ':'')+equipment[k].name),id==='mimic'&&'Materiales extra'].filter(Boolean).join(', '):'???';
+      .map(([key,tips])=>regions[key].origin+(known?' · '+tips.join(' · '):'')).join('<br>');
+    const loot=bestiaryLoot(profile,id);
     return `<div class="dataRow collectible ${known?'':'missing'}">
       <canvas width="56" height="56" data-monster="${id}" aria-hidden="true"></canvas>
-      <span><b>${mob.name}</b><small class="habitat">${place}</small>
+      <span><b>${hidden?'???':mob.name}</b><small class="habitat">${place}</small>
       <small><strong>Botín</strong> · ${loot}</small>
       ${known?`<small>${reward.base} Base · ${reward.job} Job · ${elementSummary(mobElements[id])}</small>`:''}
-      ${known||total?`<small><strong>Carta ×${total}</strong>${equipped?' · '+equipped+' en uso':''} · ${cardEffect(id)}</small>`:''}</span>
+      ${total?`<small><strong>Carta ×${total}</strong>${equipped?' · '+equipped+' en uso':''} · ${cardEffect(id)}</small>`:known?'<small>Carta · ???</small>':''}</span>
     </div>`;
   });
   const label=albumFrom==='guild'?'Volver al gremio':albumFrom==='hats'?'Volver al taller':albumFrom==='smith'?'Volver a la forja':albumFrom==='pause'?'Volver a pausa':zone==='field'?'Continuar':'Cerrar';
   showDialog('album',`
     <div class="bookHead"><h1 id="heading">Bestiario</h1><strong>${seen} / ${list.length} vistos</strong>${action('close',label,true)}</div>
     <div class="bookTabs">${tabs}</div>
-    <p class="record">Encuentra a un monstruo para descubrir su botín. Probabilidad base de carta · 0,01 %. Las invocaciones de los jefes no dan botín ni EXP.</p>
-    <details class="bookInfo"><summary>Botín común y recompensas garantizadas</summary>
-      <p>Almas, pociones rojas, potenciadores y minerales. Cada jefe deja una poción. El jefe final garantiza equipo y Oridecon. Las cacerías dan ambos potenciadores y pueden dejar una pieza. El equipo empieza en 0,11 % por baja normal y 0,9 % por élite. Las cacerías dan equipo el 40 % de las veces y los minijefes el 45 %. ★ indica una pieza rara. La probabilidad por baja ordinaria disminuye en cada tramo. El equipo y los minerales son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %).</p>
-    </details>
+    <p class="record">Cada encuentro deja una pista. Recoge los hallazgos para revelar los ???.</p>
     <div class="statGrid album">${entries.join('')}</div>
     <div class="actions">${action('close',label,true)}</div>`,true);
   for(const c of $('dialog').querySelectorAll('[data-monster]'))drawPortrait(c.getContext('2d'),c.dataset.monster,c.width,c.height);

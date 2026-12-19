@@ -12,18 +12,19 @@ La única base de datos es localStorage del navegador. Cada guardado de inventar
 | prontera-inventory-v1 | Inventario antiguo | Alternativa solo si la clave v2 es nula o ausente |
 | prontera-best | Récord numérico inicial | Si el número es verdadero se copia a records.prototype al cargar |
 | prontera-player | JSON con fx, shuffle, musicByArea, map, numbers, shake, brightness, skin, zoom | [music.js](../music.js) guarda volumen de efectos 0…1, orden, música por zona y ajustes de pantalla. zoom.town y zoom.field son factores independientes. Si faltan o son inválidos se usa 1. |
+| prontera-bars | Preferencias del HUD | [bars.js](../bars.js) guarda mode (numbers, function, off), dock (top, bottom) y positions. town y field guardan los accesos por zona, skills la barra de habilidades. Coordenadas x e y de 0 a 1 respecto del espacio libre. Restaurar borra posiciones y ancla abajo sin alterar las teclas. |
 | prontera-muted y prontera-music-off | Claves antiguas | Se ignoran al arrancar. La sesión empieza con música activa al 16 %. |
 
 La aventura en memoria tiene sus propios contadores. Al volver a ciudad o recargar desaparecen Base, Job, habilidades, temporizadores, enemigos y objetos del suelo. Sí persisten EXP de personaje, profesiones disponibles, atributos de creación confirmados, posesiones, talentos y récords. Las opciones de audio y visualización se escriben por separado.
 
 ## Respaldo y recuperación
 
-Antes de abrir una versión que cambie el formato, respaldar desde la versión anterior y el mismo navegador. En herramientas de desarrollo, sección de almacenamiento local, comprobar el origen y copiar los valores literales. Este fragmento de consola solo lee las seis claves. Guardar el JSON resultante en un archivo personal.
+Antes de abrir una versión que cambie el formato, respaldar desde la versión anterior y el mismo navegador. En herramientas de desarrollo, sección de almacenamiento local, comprobar el origen y copiar los valores literales. Este fragmento de consola solo lee las siete claves. Guardar el JSON resultante en un archivo personal.
 
 ```js
 JSON.stringify(Object.fromEntries([
   'prontera-inventory-v2', 'prontera-inventory-v1', 'prontera-best',
-  'prontera-muted', 'prontera-player', 'prontera-music-off'
+  'prontera-muted', 'prontera-player', 'prontera-music-off', 'prontera-bars'
 ].map(k => [k, localStorage.getItem(k)])), null, 2)
 ```
 
@@ -63,6 +64,8 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
   "cards": {},
   "records": {},
   "bestiary": {},
+  "finds": {},
+  "collection": {},
   "talents": {
     "reroll": 0,
     "banish": 0,
@@ -171,6 +174,8 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | storage | Diccionario de cantidades en Kafra, por ID de suministro. |
 | gear | UID → {id, grade, plus, slot, card, owner, origin?}. id referencia equipment. grade es 0 o 1, plus es 0…10, slot es booleano. card es ID de monstruo o null. Las piezas nuevas pueden carecer temporalmente de owner. |
 | nextUid | Contador opcional para nombres repetidos como coat-2. No representa el total de piezas. |
+| finds | Especie → modelo o material especial → true. takeDrop registra la fuente al recoger, incluida la recuperación al viajar. loadProfile valida cada combinación contra rewards y gearSources. |
+| collection | Modelo → true al obtenerlo por cualquier vía. La carga recupera también los modelos de gear de perfiles antiguos. No atribuye un enemigo de origen sin prueba de recogida. |
 | bestiary | ID de especie → true al verla en cámara o derrotarla. Los perfiles anteriores empiezan con el registro vacío. Las cartas obtenidas por otros medios se pueden consultar sin revelar el botín. |
 | cards | ID de especie → cantidad de cartas **libres**. Las insertadas se encuentran en gear[uid].card. |
 | loadouts | ID de profesión → diccionario de posición → UID. Las etapas superiores superponen reservas a su línea base. |
@@ -258,7 +263,7 @@ Una copia obtenida por storeEquipment recibe el ID de modelo si está disponible
 - fitsJob permite una pieza sin restricción o con profesión presente en lineage. El UID solo puede pertenecer a una familia. outfit superpone conjuntos. activeGear hace el filtrado final por propietario, compatibilidad y CL, con posibles reemplazos iniciales. Una reserva y el equipo que da estadísticas pueden diferir.
 - gearLevel usa run.startCL en campo para el perfil activo. El parámetro level heredado de equipGear no sustituye ese cálculo. plan permite reservar por adelantado. Una subida de CL en combate no activa la reserva hasta la próxima salida.
 - pieceStats calcula ATK del arma más 3 por grado y techo(plus × factor) con factores 1, 1,2, 1,6 y 2 por nivel de arma. Armaduras reciben 6 HP por grado, 2 HP por plus y redondeo(2 × plus / 3) DEF. Accesorios quedan fuera de esa mejora.
-- Los bonos adicionales sp, crit y pickup del modelo suman SP, puntos de crítico y radio base de recogida respectivamente. Mochila → Catálogo usa los modelos del equipo en profile.gear, incluidas las copias en almacén. Al vender la última se pierde la marca de posesión. Las fuentes por especie se filtran por profile.bestiary.
+- Los bonos adicionales sp, crit y pickup del modelo suman SP, puntos de crítico y radio base de recogida respectivamente. Mochila → Catálogo usa los modelos del equipo en profile.gear, incluidas las copias en almacén. Al vender la última se pierde la marca de posesión. identifiedDrop combina bestiary y finds para revelar fuentes. modelRevealed usa collection en Catálogo y Gacha. Los gorros y las capas permiten vista previa.
 - gearModifiers suma efectos por pieza y guarda las identidades de cartas en un Set para efectos por presencia y parejas. No deducir que todos los bonos repetidos se anulan. syncSkills aplica los rangos prestados. Insertar mueve una unidad libre a item.card. Retirar hace la operación inversa, conserva la ranura y devuelve la carta.
 - gearPrice da cero si la pieza es inicial, tiene carta o aparece en algún conjunto. En otro caso paga 100 + 40 × CL mínimo + 150 × grado + 20 × plus. sellGear elimina la copia. El precio de suministros usa supplies[id].price.
 

@@ -22,6 +22,17 @@ function monsterVisual(mark) {
 }
 function drawSpell(e,t) {
   const {x,y,radius:r}=e;
+  if(e.type==='crossLight'){
+    ctx.translate(x,y);
+    for(let i=0;i<2;i++){
+      const grad=ctx.createLinearGradient(-158,0,158,0);
+      grad.addColorStop(0,'#fff59b00');grad.addColorStop(.5,'#ffeca876');grad.addColorStop(1,'#fff59b00');
+      ctx.fillStyle=grad;ctx.fillRect(-158,-35,316,70);
+      ctx.fillStyle='#fffce3';ctx.fillRect(-150,-2,300,4);
+      ctx.rotate(Math.PI/2);
+    }
+    return true;
+  }
   if(e.type==='lightning'||e.type==='frost') {
     const bolt=e.type==='lightning';
     ctx.globalCompositeOperation='lighter';

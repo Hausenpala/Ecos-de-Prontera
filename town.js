@@ -33,6 +33,15 @@ function recordJobPeak(){
 function materialSources(key){
   return Object.keys(rewards).filter(k=>rewards[k].misc===key||rewards[k].special===key);
 }
+function materialHint(key){
+  const all=materialSources(key);
+  const found=all.filter(k=>identifiedDrop(profile,k,key));
+  if(found.length)return found.map(k=>monsters[k].name).join(', ');
+  if(key==='ore')return 'Busca entre los grandes jefes';
+  if(key==='iron')return 'Prueba suerte en los cofres';
+  const places=new Set(all.flatMap(k=>Object.keys(habitats(k,false)).map(id=>regions[id].origin)));
+  return places.size?'Pistas en '+[...places].slice(0,2).join(' y '):'Material de forja';
+}
 const baseMissionIds=Object.keys(baseQuests);
 const missionIds=[...baseMissionIds,...Object.keys(guildQuests)];
 function creditBaseQuests(p,event){
@@ -63,13 +72,13 @@ function completeQuest(id) {
   if(state.from&&!spendMaterials(profile,guildQuests[id].items))return;
   profile.unlocked.push(id);
   ensureEquipment(profile);
-  const weapon=guildQuests[id]?.weapon;
-  if(weapon) equipGear(profile,id,1,storeEquipment(profile,weapon),'weapon',true);
+  const gift=guildQuests[id]?.weapon||guildQuests[id]?.shield;
+  if(gift)equipGear(profile,id,1,storeEquipment(profile,gift),equipment[gift].place,true);
   saveInventory();
   play('st_job_level_up',.22);
   updateCharacter();
   if(!state.from)return guildMenu(jobs[id].name+' disponible. Elige tu nueva clase en Personajes (P).');
-  guildMenu('Sello de '+jobs[id].name+' obtenido. Evoluciona desde '+jobs[state.from].name+' en Job '+gates[id].job+'.'+(weapon?' Recibes un '+equipment[weapon].name+' equipado para el ascenso.':''));
+  guildMenu('Sello de '+jobs[id].name+' obtenido. Asciende desde Job '+gates[id].job+'.'+(gift?' Equipo reservado · '+equipment[gift].name+'.':'')+(gift==='crossguard'?' Usa un arma de una mano para llevarlo.':''));
 }
 function guildMenu(message=''){
   if(zone!=='town')return;
@@ -87,14 +96,12 @@ function guildMenu(message=''){
   const lines=ids.map(id=>{
     const q=guildQuests[id],{owned,allowed,from,peak,needs,ready}=questState(profile,id);
     const items=needs.map(({key,n,have})=>{
-      const sources=materialSources(key);
-      const origin=key==='ore'?'Jefes finales y otros enemigos':key==='iron'?'Monstruos y cofres':
-        sources.map(k=>monsters[k].name+' ('+Object.keys(habitats(k,false)).map(r=>regions[r].origin).join(', ')+')').join(' / ')||'Enemigos y cofres';
+      const origin=materialHint(key);
       return `<div class="need ${have>=n?'met':''}">${icon(key)} <span>${supplies[key].name} · ${have}/${n}<small>${stockLabel(key)}</small><small>${origin}</small></span></div>`;
     }).join('');
     return `<article class="quest ${owned?'finished':ready?'ready':''}">
       <div class="questTitle"><canvas data-job="${id}" width="50" height="68"></canvas>
-        <div><b>${jobs[id].name}</b><small>${q.title}${q.weapon?' · Incluye '+equipment[q.weapon].name:''}</small>
+        <div><b>${jobs[id].name}</b><small>${q.title}${q.weapon||q.shield?' · Incluye '+equipment[q.weapon||q.shield].name:''}</small>
         ${owned?'<strong>Sello obtenido</strong>':
         allowed?`<span class="${peak>=q.job?'met':''}">${jobs[from].name} · Mejor Job ${peak}/${q.job}</span>`:
         `<span>Primero consigue ${jobs[from].name}</span>`}</div></div>
@@ -106,10 +113,10 @@ function guildMenu(message=''){
     ${heading('Prontera · Gremio de aventureros','Misiones de oficio')}
     ${message?`<p class="townNotice" role="status">${message}</p>`:''}
     <h2>Clases base</h2>
-    <p class="record">Las misiones empiezan solas. Tus bajas se suman entre aventuras en Clásico y Rush. Vuelve aquí a reclamar tu clase.</p>
+    <p class="record">Tus hazañas cuentan entre aventuras. Reclama aquí tu clase.</p>
     <div class="questGrid">${bases}</div>
     <h2>Profesiones avanzadas</h2>
-    <p class="record">Busca los materiales y alcanza el Job indicado con la profesión anterior. Se guarda tu récord. La entrega usa primero la mochila y luego Kafra. Con el sello ya puedes ascender desde Job 15 en cada aventura.</p>
+    <p class="record">Entrega materiales de la mochila o Kafra. Con el sello podrás ascender desde Job 15.</p>
     <div class="questGrid">${lines}</div>
     <div class="actions">${action('album','Bestiario')}${action('roster','Personajes')}${action('close','Volver',true)}</div>`,true);
   for(const el of $('dialog').querySelectorAll('[data-job]')){

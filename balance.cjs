@@ -178,6 +178,19 @@ function audit(){
   assert(exists('comb')&&exists('salon')&&salonFrames.cuts.length>=4);
   const checkTile=tile=>assert(tile&&salonFrames.boxes[tile[0]]&&tile.slice(0,3).every(Number.isFinite));
   salonFrames.stylist.forEach(checkTile);
+  for(const job of ['bard','dancer','clown','gypsy']){
+    const m=spriteAtlas(job,{sex:'m'}),f=spriteAtlas(job,{sex:'f'});
+    assert.deepEqual(m.clips[job],f.clips[job]);
+    assert.notEqual(m.heads,f.heads);
+  }
+  for(const sex of ['m','f']){
+    const {clips}=spriteAtlas('archer',{sex});
+    assert.notEqual(clips.bard.idle0[0][0],clips.dancer.idle0[0][0]);
+    assert.notEqual(clips.clown.idle0[0][0],clips.gypsy.idle0[0][0]);
+    for(const job of ['crusader','paladin'])for(let d=0;d<8;d++){
+      assert(clips[job]['guard'+d][0][7]&&clips[job]['twoHandSword'+d].length);
+    }
+  }
   for(const sex of ['m','f']){
     for(const job of Object.keys(jobs)){
       const atlas=spriteAtlas(job,{sex}),clips=atlas.clips[job];
@@ -190,6 +203,7 @@ function audit(){
         checkTile(frame);
         assert(frame.slice(3,6).every(Number.isFinite));
         if(frame[6])checkTile(frame[6]);
+        if(frame[7])checkTile(frame[7]);
         for(const cut of salonFrames.cuts){
           const heads=atlas.heads[cut][frame[3]];
           checkTile(heads[t]||heads[0]);
@@ -316,8 +330,9 @@ function audit(){
 vm.runInContext('('+audit.toString()+')()',env);
 if(!fs.statSync(path.join(__dirname,'BGM','08.mp3')).size)throw Error('Falta Theme of Prontera');
 for(const name of ['salon','workshop']){
-  const png=fs.readFileSync(path.join(__dirname,'assets',name+'.png'));
-  for(const [x,y,w,h] of vm.runInContext(name+'Frames.boxes',env)){
+  const pages=(name==='salon'?vm.runInContext('salonFrames.pages',env):[name]).map(file=>fs.readFileSync(path.join(__dirname,'assets',file+'.png')));
+  for(const [x,y,w,h,page=0] of vm.runInContext(name+'Frames.boxes',env)){
+    const png=pages[name==='salon'?page:0];
     if(x<0||y<0||w<=0||h<=0||x+w>png.readUInt32BE(16)||y+h>png.readUInt32BE(20))throw Error('Caja fuera de '+name);
   }
 }

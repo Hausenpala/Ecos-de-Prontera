@@ -69,7 +69,7 @@ aside { top:calc(var(--inset) + 58px) }
 .radioMenu small{display:block;font-size:12px;margin-top:7px}
 #dialog:has(.radioMenu) #tracks{height:clamp(110px,22vh,225px)}
 #shortcuts button{font-size:12px}
-#skills button[data-auto="lk_berserk"],#skills button[data-auto="nv_trickdead"]{border:2px solid #ffc258}
+#skills button:is([data-auto="lk_berserk"],[data-auto="nv_trickdead"],[data-auto="pa_sacrifice"]){border:2px solid #ffc258}
 @media(max-width:730px) and (min-height:561px){
   #toast{top:auto;bottom:16%;text-align:center;font-size:13px;max-width:85%}
   #clock{pointer-events:none}

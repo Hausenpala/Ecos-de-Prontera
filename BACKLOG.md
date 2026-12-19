@@ -6,7 +6,15 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
-## Sprint actual · escenarios de Archer · develop
+## Sprint actual · descubrimiento, controles y ramas · develop
+
+- [x] Mostrar pistas antes del hallazgo y conservar fuentes descubiertas en el bestiario, las misiones y el catálogo.
+- [x] Atajos numerados o F1–F9, barras móviles, posición por entorno y restauración.
+- [x] Separar cuerpo y cabeza en Bard, Clown, Dancer y Gypsy. Dividir el atlas para incorporar más oficios.
+- [x] Abrir Warrior → Crusader → Paladin y Thief → Rogue → Stalker.
+- [ ] Jugador · revisar legibilidad, atajos del navegador, movimiento de barras y balance antes de publicar.
+
+## Escenarios de Archer · develop
 
 - [x] Abrir Archer → Bard → Clown y Archer → Dancer → Gypsy junto a Hunter. Los sellos, las armas de cada rama y el aspecto se guardan por separado.
 - [x] Dar desde el ascenso una actuación y un ataque. Auras con radio, coste periódico, interruptor y prioridad del rango más alto. Arrow Vulcan dispara nueve veces.
@@ -15,11 +23,11 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 ## Próximos pasos de la épica · orden recomendado
 
-1. [ ] Ampliar la capacidad del atlas de personajes antes de añadir otra familia. Propuesta de siguiente clase base para variar el inicio, Acolyte → Priest → High Priest. Evaluar Merchant y su economía de Zeny después.
+1. [ ] Probar Acolyte → Priest → High Priest como siguiente familia base. El atlas ya admite más páginas.
 2. [ ] Completar raza y tamaño de monstruos, modificadores de armas y control de activaciones en ataques múltiples. Comparar ascensos, SP y dificultad de las cuatro regiones.
 3. [ ] Probar afijos con una familia de armas, encantamientos y búsqueda de fuentes en el bestiario. Conservar cartas, origen, refinado y propiedad.
 4. [ ] Separar dificultad de duración. Probar Normal, Difícil y Experto en dos regiones con botín dirigido antes de abrir más mapas.
-5. [ ] Alternar más familias base y ramas. Quedan Merchant, Crusader y Rogue como candidatos. Perfiles y clasificación siguen en el horizonte.
+5. [ ] Evaluar Merchant y su economía de Zeny, y las profesiones alternativas de las próximas familias. Perfiles y clasificación siguen en el horizonte.
 
 ## Minimapa y botín · develop
 

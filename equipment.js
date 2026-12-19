@@ -43,6 +43,10 @@ function itemLabel(uid) {
   const item = profile.gear[uid];
   return (equipment[item.id].rare?'★ ':'')+'+'+item.plus+' '+equipment[item.id].name+(item.grade?' de '+(regions[item.origin]?.origin||'Payon'):'');
 }
+function modelRevealed(p,id){
+  const item=equipment[id];
+  return !item.rare||!!p.collection?.[id]||['head','cloak'].includes(item.place);
+}
 function newGear(id,grade=0) {
   return {id,grade,plus:0,slot:false,card:null};
 }
@@ -129,6 +133,7 @@ function storeEquipment(p,id,origin='campo') {
   let uid=id;
   while(p.gear[uid])uid=id+'-'+(p.nextUid=(p.nextUid||1)+1);
   p.gear[uid]={...newGear(id,grade),origin,owner:null};
+  (p.collection??={})[id]=true;
   return uid;
 }
 function refreshOwners(p){
@@ -196,7 +201,7 @@ function gearModifiers(p,job,level) {
     cards:new Set(),sp:0,crit:0,pickup:0,damage:0,flee:0,dodge:0,
     attack:0,refineAttack:0,hp:0,def:0,mdef:0,stats:{str:0,agi:0,vit:0,int:0,dex:0,luck:0},
     weaponElement:pieceElement(p.gear[equipped.weapon]),armorElement:pieceElement(p.gear[equipped.body]),
-    weaponLevel:weapon?.weapon || 1, weaponType:weapon?.type || 'fist'
+    weaponLevel:weapon?.weapon || 1, weaponType:weapon?.type || 'fist',shield:!!equipped.shield
   };
   for (const uid of Object.values(equipped)) {
     const bonus = pieceStats(p.gear[uid]);

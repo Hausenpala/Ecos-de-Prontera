@@ -10,7 +10,8 @@ function collectLoot(mob,loot=rollLoot(mob)){
   if(run.kills%10===0)saveInventory();
   const items=[...loot.items];
   if(run.kills===3&&!items.includes('potion'))items.push('potion');
-  if(hero.skills.tf_steal && Math.random()<.004*hero.skills.tf_steal*lootFactor(mob))items.push(rewards[mob.kind].misc);
+  const steal=(hero.skills.tf_steal||0)+(hero.skills.rg_snatcher||0);
+  if(steal&&Math.random()<.004*steal*lootFactor(mob))items.push(rewards[mob.kind].misc);
   if(loot.iron)items.push('iron');
   if(loot.ore)items.push('ore');
   let index=0;
@@ -21,7 +22,7 @@ function collectLoot(mob,loot=rollLoot(mob)){
     const color=kind==='card'?'#ffaaff':kind==='gear'?(equipment[id].rare?'#deb0ff':'#ffdc68'):id==='potion'?'#ff9992':id==='honey'?'#ffcf59':pickups[id]?.duration?'#b8ff83':'#c4fcff';
     const name=kind==='card'?'Carta de '+monsters[id].name:kind==='gear'?(equipment[id].rare?'★ ':'')+equipment[id].name:(pickups[id]||supplies[id]).name;
     const icon=kind==='card'?'card':kind==='gear'?gearIcon({id}):id;
-    run.drops.push({kind,id,n,x,y,icon,name,color,route:mob.route,boss:mob.king,at:run.time});
+    run.drops.push({kind,id,n,x,y,icon,name,color,source:mob.kind,route:mob.route,boss:mob.king,at:run.time});
   }
   for(const key of items)drop('supply',key);
   if(mob.kind==='mimic'||hero.stats.cards.has('mimic')&&Math.random()<.004*lootFactor(mob))drop('supply',...randomMaterials());
@@ -30,6 +31,9 @@ function collectLoot(mob,loot=rollLoot(mob)){
 }
 function takeDrop(d,quiet=false){
   const {id,n,kind}=d;
+  if(d.source&&(kind==='gear'||(kind==='supply'&&rewards[d.source]?.special===id))){
+    (profile.finds[d.source]??={})[id]=true;
+  }
   if(kind==='supply' && pickups[id]){
     const item=pickups[id];
     if(item.duration){

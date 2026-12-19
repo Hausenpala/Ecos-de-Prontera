@@ -20,13 +20,14 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 | E en Prontera | Kafra ofrece Introducción, Gacha y Mejoras permanentes. |
 | C | Redistribuir los 48 puntos iniciales de cada clase en la ciudad. En el campo, asignar los que ganas con Base. |
 | K | Consultar el árbol, requisitos y coste de SP. Retomar un cambio de oficio aplazado. |
+| 1–9 en combate | Activar o desactivar la técnica indicada en la barra, o ejecutar la acción manual. En **O** se pueden elegir F1–F9 o desactivar estos atajos. Arrastra el borde punteado para mover cualquiera de las dos barras. En **O** también puedes fijar las habilidades arriba o abajo y restaurar ambas posiciones. |
 | 1, 2, 3 en la elección | Aprender o mejorar una de las opciones ofrecidas. Las habilidades automáticas se pueden encender y apagar desde la barra o desde K. |
 | I o Alt + E | Abrir la mochila, el equipo y el catálogo de modelos. Seleccionar o arrastrar una pieza. En Prontera se puede reservar para cuando cumplas el nivel. |
 | H en Prontera | Poner una pieza en el herrero y revisar el precio y el riesgo. También permite abrir ranuras y gestionar cartas. |
 | T, V | Sombrerería para gorros y accesorios de espalda en Prontera. Bestiario para ver criaturas y botín. |
 | R | Viajar al siguiente tramo tras vencer al minijefe. |
 | WASD, flechas o arrastre | Moverse en ocho direcciones, sin dash. El ataque básico es automático y gratuito. Sigue las flechas doradas del radar hasta los rombos de los cofres. |
-| F o icono con F | Usar Play Dead o Berserk si lo aprendiste. La acción interrumpe el lanzamiento actual. |
+| F o icono con F | Usar la acción manual aprendida, por ejemplo Berserk o Sacrifice. La acción interrumpe el lanzamiento actual. |
 | Esc | Pausa o volver. Desde el árbol, vuelve a la misma oferta si hay una elección pendiente. |
 | O, B, N y M | Opciones de juego y sonido, pausa musical, siguiente pista y silencio general. |
 
@@ -93,7 +94,9 @@ La tasa de almas parte en 5,5 %, las cartas en 0,01 % y el equipo en 0,11 % para
 
 ### Colección y equipo
 
-En **Mochila → Catálogo de equipo** se pueden comparar 77 modelos y filtrar por ranura, rareza, gacha o piezas que faltan. Cuenta los modelos de la mochila y del almacén, incluidos los equipados. Descubrir una especie en el bestiario revela sus fuentes de equipo. Al vender la última copia deja de figurar como poseída.
+En **Mochila → Catálogo de equipo** hay 85 modelos. Los filtros distinguen lo que tienes actualmente de lo que aún te falta. Una pieza rara conserva su ficha al vender la última copia. Gorros y capas se pueden previsualizar desde el principio.
+
+**Pistas en el bestiario.** Al principio solo conoces la región. Los jefes, líderes de cacería y Mimic ocultan también su nombre. Ver una especie revela su hábitat y botín común. Para identificar un material especial o una pieza rara de esa criatura hay que recogerla. Conseguir el mismo modelo por otro medio descubre el objeto, pero conserva el misterio de su procedencia. Las cartas muestran su efecto si están en tu poder o engarzadas.
 
 En Sombrerería (T) hay 17 encargos de gorros por cacería y materiales. Las bajas cuentan automáticamente entre partidas. En el gacha raro se consiguen los otros tres gorros (Angeling, Deviling y bruja) y los cuatro pares de alas. Puedes verlos en T antes de obtenerlos. La mochila de Poring sigue siendo fabricable. Los monstruos ya no sueltan gorros ni alas. Los jefes tienen un 6 % de dar su material común y un 2 % de dar su material exclusivo si tienen uno.
 
@@ -126,14 +129,20 @@ Con el sello y Job 15 puedes aceptar el cambio, aplazarlo o quedarte hasta Job 2
 |---|---|---|---|
 | Novice | Basic Skill | Super Novice · Heal | Expanded Super Novice · Sanctuary |
 | Thief | Double Attack | Assassin · Sonic Blow | Assassin Cross · Soul Breaker |
+| Thief | Double Attack | Rogue · Back Stab | Stalker · Full Strip |
 | Warrior | Bash | Knight · Bowling Bash o Pierce con lanza | Lord Knight · Aura Blade |
+| Warrior | Bash | Crusader · Holy Cross | Paladin · Shield Chain con escudo o Pressure sin él |
 | Archer | Double Strafe | Hunter · Falconry Mastery | Sniper · True Sight |
 | Archer | Double Strafe | Bard · Musical Strike + Poem of Bragi | Clown · Arrow Vulcan |
 | Archer | Double Strafe | Dancer · Throw Arrow + Fortune’s Kiss | Gypsy · Arrow Vulcan |
 | Mage | Fire Bolt | Wizard · Jupitel Thunder | High Wizard · Amplify Magic Power |
 | Mage | Fire Bolt | Sage · Auto Spell | Professor · Double Casting |
 
-**Tres caminos para Archer.** Hunter conserva el arco y el halcón. Bard recibe un violín que ataca a distancia. Dancer recibe un látigo que barre un arco corto. Los tres usan DEX y conservan sus técnicas de Archer. El Gremio reserva cada arma para su rama. Puedes encontrar otro violín en Rocker, otro látigo en Yoyo o Scorpion, el arpa rara en Vocal o Mimic y el látigo raro en Orc Lady o Phreeoni. El aspecto del Estilista permite elegir cualquier ruta.
+**Warrior.** Crusader recibe un escudo del Gremio. Con una mano puede bloquear y devolver daño. Con un arma a dos manos conserva Holy Cross y Grand Cross. Paladin combina protección de grupo con Sacrifice, un golpe manual que consume vida. Adaptación de [Crusader](https://ratemyserver.net/index.php?jid=14&page=skill_db) y [Shield Chain](https://ratemyserver.net/index.php?page=skill_db&skid=480).
+
+**Thief.** Rogue recibe una daga, inmoviliza al grupo y aprovecha las aperturas con Back Stab. Plagiarism se adapta al combate automático copiando el elemento de la magia recibida para añadir un golpe periódico. Stalker conserva la copia con Preserve y debilita grupos con Full Strip. Referencia de [Rogue](https://ratemyserver.net/index.php?jid=17&page=skill_db).
+
+**Tres caminos para Archer.** Hunter conserva el arco y el halcón. Bard recibe un violín que ataca a distancia. Dancer recibe un látigo que barre un arco corto. Los tres usan DEX y conservan sus técnicas de Archer. El Gremio reserva cada arma para su rama. Puedes encontrar otro violín en Rocker, otro látigo en Yoyo o Scorpion, el arpa rara en Vocal o Mimic y el látigo raro en Orc Lady o Phreeoni. Bard, Clown, Dancer y Gypsy conservan el cuerpo propio del oficio con la cabeza y el peinado que elijas en el Estilista. Todas las rutas están abiertas a ambas opciones.
 
 **Actuaciones ♫.** Al ascender recibes una técnica ofensiva y un aura. El círculo de notas te sigue. Cada aura consume SP cada tres segundos mientras siga activada, incluso al desplazarte sin enemigos. En K ves el coste total y puedes apagar cada una. También puedes usar la barra. Si se agotan los SP, la actuación se reanuda cuando vuelves a tener suficiente.
 

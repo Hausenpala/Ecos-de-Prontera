@@ -199,8 +199,7 @@ function slotDetails(slot,selling=false) {
   const {id,count} = slot;
   const item = supplies[id];
   const stored = bagTab==='storage';
-  const origin = materialSources(id);
-  const source = origin.length ? origin.map(k=>monsters[k].name).join(', ') : 'Material de forja';
+  const source=materialHint(id);
   let controls = '';
   if (town && stored) {
     if(count>1)controls+=supplyButton('withdraw','Retirar 1',1);
@@ -498,7 +497,7 @@ function catalogMenu(filter='all'){
   const sources={};
   for(const kind of Object.keys(monsters)){
     if(!profile.bestiary[kind])continue;
-    for(const id of gearSources(kind))(sources[id]??=[]).push(monsters[kind].name);
+    for(const id of gearSources(kind))if(identifiedDrop(profile,kind,id))(sources[id]??=[]).push(monsters[kind].name);
   }
   const models=Object.entries(equipment);
   const rows=models.filter(([id,m])=>{
@@ -509,8 +508,10 @@ function catalogMenu(filter='all'){
     return filter==='all'||m.place===filter;
   }).sort((a,b)=>a[1].min-b[1].min||a[1].name.localeCompare(b[1].name,'es'));
   const tiles=rows.map(([id,m])=>{
+    if(!owned.has(id)&&!modelRevealed(profile,id))
+      return `<article class="rarePiece"><div><b>★ ???</b><small>${pieceType(m)} · Por descubrir</small></div></article>`;
     const where=[(Object.values(starterWeapons).includes(id)||id==='shirt')&&'Inicial',hatHunts[id]?'Encargo · Sombrerería':hatRecipes[id]&&'Sombrerería',
-      gacha.has(id)&&'Gacha',Object.values(guildQuests).some(q=>q.weapon===id)&&'Gremio',...(sources[id]||[])].filter(Boolean);
+      gacha.has(id)&&'Gacha',Object.values(guildQuests).some(q=>q.weapon===id||q.shield===id)&&'Gremio',...(sources[id]||[])].filter(Boolean);
     return `<article class="${m.rare?'rarePiece':''}">
       ${icon(gearIcon({id}))}<div><b>${m.rare?'★ ':''}${m.name}</b>
       <small>${pieceType(m)} · CL ${m.min} · ${m.job?jobs[m.job].name+' y evoluciones':'Todos'}</small>
@@ -521,7 +522,7 @@ function catalogMenu(filter='all'){
   showDialog('catalog',`
     <div class="bookHead"><h1 id="heading">Catálogo de equipo</h1><strong>${models.filter(([id])=>owned.has(id)).length} / ${models.length} en tu colección</strong>${action('close','Volver a la mochila',true)}</div>
     <div class="bookTabs">${Object.entries(tabs).map(([key,t])=>`<button data-catalog="${key}" aria-pressed="${filter===key}">${t}</button>`).join('')}</div>
-    <p class="record">✓ En tu mochila o en Kafra · ★ Equipo raro. Encuentra monstruos para descubrir qué piezas dejan.</p>
+    <p class="record">✓ En tu colección · ★ Equipo raro · ??? Por descubrir</p>
     <div class="catalogGrid">${tiles||'<p>Ya tienes todos los modelos.</p>'}</div>`,true);
 }
 let workshopTab='head';
@@ -535,7 +536,7 @@ function hatMenu(tab='head'){
     const count=huntProgress(profile,id),done=!kind||count>=goal;
     const owned=hasModel(profile,id);
     const sources=Object.keys(cost||{}).filter(k=>k!=='zeny'&&materialBalance(profile,k).total<cost[k])
-      .map(k=>supplies[k].name+' · '+materialSources(k).map(m=>monsters[m].name).slice(0,3).join(', '));
+      .map(k=>supplies[k].name+' · '+materialHint(k));
     return `<article class="${equipment[id].rare?'rarePiece':''}"><b>${icon(id)} ${equipment[id].rare?'★ ':''}${equipment[id].name}</b>
       <canvas width="124" height="116" data-preview="${id}" aria-hidden="true"></canvas>
       <small>CL ${equipment[id].min} · ${gearBonuses(pieceStats(newGear(id)))}</small>
