@@ -115,11 +115,19 @@ function start(zoneName) {
   if(!town||returning)playTeleport();
 }
 
+function baseWaveFactor(mob) {
+  const floor=run.sector;
+  if(!floor||mob.king||mob.huntLeader)return 1;
+  const from=baseMilestones[floor-1];
+  const target=from+(baseMilestones[floor]-from)*sectorTime()/sectorLength();
+  // Solo se modera el adelanto. Una baja siempre sigue aportando EXP.
+  return 1-.65*clamp((hero.level-target)/14,0,1);
+}
 function earnExperience(mob) {
   const reward=rewards[mob.kind],p=mapProgress();
   const rate=modes[modeId].xp*(mob.elite ? 3 : 1)*(1+soulBonus(profile,'wisdom'));
   const tranche=p<.1?3:p<.25?8:p<.5?13:p<.75?9:6;
-  hero.xp+=Math.round(reward.base*rate*tranche);
+  hero.xp+=Math.round(reward.base*rate*tranche*baseWaveFactor(mob));
   const earlyTarget=Math.min(10,1+Math.floor((routeTime()-(run.stepAt||0))*40/run.duration));
   const help=hero.jobLevel<earlyTarget ? 1.25 : 1;
   const pace=lineage(hero.job).length===1 ? (p<.06 ? 2.5 : p<.25 ? 1.4 : 1) : .86;

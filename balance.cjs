@@ -366,6 +366,27 @@ function arenaChecks(){
   run={startCL:4,time:0,route:'campo',sector:0,sectorStart:0,duration:1200,bosses:itinerary('campo'),
     stage:0,kills:0,chests:[],loot:{soul:0,iron:0,ore:0}};
   initSkills();
+  for(const mode of Object.values(modes)){
+    run.duration=mode.seconds;
+    for(const [floor,level] of baseMilestones.entries()){
+      run.sector=floor;
+      run.time=sectorLength();
+      hero.level=level;
+      assert.equal(baseWaveFactor({}),1);
+      hero.level=level+14;
+      assert.equal(baseWaveFactor({}),floor===0?1:.35);
+      assert.equal(baseWaveFactor({king:true}),1);
+      assert.equal(baseWaveFactor({huntLeader:true}),1);
+    }
+    run.sector=2;
+    run.time=sectorLength()/2;
+    hero.level=62;
+    assert.equal(baseWaveFactor({}),1);
+    hero.level=69;
+    assert.equal(baseWaveFactor({}),.675);
+  }
+  Object.assign(run,{time:0,sector:0,duration:1200});
+  hero.level=1;
   const wear=(id,place='weapon',remove=false)=>changeFieldGear(profile,hero.job,id,place,remove);
   assert(!wear('guard','shield')&&!wear(add('rod'))&&!wear(add('claymore')));
   assert(!wear(add('excalibur')));

@@ -7,7 +7,7 @@ const baseXP=n=>Math.round(10*(n-1)**2.2);
 const characterXP=n=>Math.round(100*(n-1)**1.8);
 const jobXP=(n,stage)=>Math.round(40*[1,1.25,1.5][stage]*(n-1)**1.6);
 const chance=(p,n)=>1-(1-p)**n;
-const levels=[13,28,52,72,85];
+const levels=[13,...vm.runInContext('baseMilestones',env)];
 const minutes=[2,5,10,15,20];
 const threshold1=jobXP(10,0),threshold2=threshold1+jobXP(10,1);
 const levelAt=xp=>Array.from({length:99},(_,i)=>i+1).filter(l=>baseXP(l)<=xp).pop();

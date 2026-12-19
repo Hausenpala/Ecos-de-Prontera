@@ -6,6 +6,12 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
+## Sprint 2.5 · Balance de EXP Base · arenas
+
+- [x] Moderar la EXP Base de las oleadas por encima de la curva sin bajar la densidad. Conservar Job, CL y recompensas de jefes y líderes.
+- [ ] Jugador · comparar Base al entrar al piso 3, a 1:44 y al llegar al piso 4. Anotar región, modo y bajas.
+- [ ] Sprint 8 · jefes con dos barras de vida y ataques más fuertes durante la segunda.
+
 ## v0.1.0 · Archer y el regreso a Prontera · arenas
 
 - [x] Integrar Archer → Bard → Clown y Archer → Dancer → Gypsy, con misiones, instrumentos, látigos, auras y Arrow Vulcan.

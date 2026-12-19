@@ -16,9 +16,9 @@ El factor de etapa es 1, 1,25 o 1,5 según la longitud de lineage. JL15 inicial 
 
 ### De una baja a la siguiente decisión
 
-`damageMob` solo procesa una muerte si el objetivo seguía vivo. Suma una baja, invoca earnExperience y después collectLoot. La EXP se paga directamente. Sea p el menor entre 1 y run.time / run.duration. La tasa es 1 en Clásico o 2 en Rush, multiplicada por 3 para élite.
+`damageMob` solo procesa una muerte si el objetivo seguía vivo. Suma una baja, invoca earnExperience y después collectLoot. La EXP se paga directamente. El progreso p es routeTime() / run.duration. La tasa es 1 en Clásico o 2 en Rush, multiplicada por 3 para élite y por el bono de EXP de almas.
 
-- **Base.** Redondear rewards[kind].base × tasa × tramo. El tramo vale 3 antes del 10 %, 8 hasta el 25 %, 13 hasta el 50 %, 9 hasta el 75 % y 6 después.
+- **Base.** Redondear rewards[kind].base × tasa × tramo × baseWaveFactor(mob). El tramo vale 3 antes del 10 %, 8 hasta el 25 %, 13 hasta el 50 %, 9 hasta el 75 % y 6 después. Desde el segundo piso la referencia de Base avanza linealmente según el reloj del piso entre los hitos 28, 52, 72 y 85. Con cero adelanto se recibe el 100 %. Con 7 niveles de adelanto se recibe el 67,5 % y con 14 o más el 35 %. Jefes de piso y líderes de cacería conservan la recompensa completa.
 - **Job.** Redondear rewards[kind].job × tasa × ayuda × etapa. Sumar 300 por el jefe de etapa 1. Ayuda vale 1,25 si JL va por debajo de min(10, 1 + piso(40 × segundos desde ascenso / duración)), o 1 en el resto. La primera profesión usa 2,5 antes del 6 %, luego 1,4 hasta el 25 % y después 1. Las posteriores usan 0,86.
 - **CL.** Por baja se pagan los segundos enteros desde la baja anterior, máximo 12, más 1 en bajas pares, 150 por jefe y 250 extra por el cuarto. Al salir se fija catchUp = 1 + min(0,5, (CL mayor − CL de salida) / 100). gainCharacterXP redondea el producto, limita la XP acumulada y actualiza run.clEarned. Estar quieto sin derrotar enemigos no produce pagos periódicos.
 

@@ -74,6 +74,8 @@ const regions = {
   }
 };
 // Reloj local de cada tramo. La dificultad de las criaturas sigue el reloj de la ruta.
+// Base de referencia al completar cada piso. No son límites de nivel.
+const baseMilestones=[28,52,72,85];
 const pressure = {
   stages:[[1,3],[2,4],[4,5],[5,6]],
   rate:[.6,1,1.6,2.4,3.6,5],
