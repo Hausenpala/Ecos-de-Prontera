@@ -213,13 +213,9 @@ Cada tramo tiene una ★ violeta opcional. [Vocal](https://ratemyserver.net/inde
 
 [Atlas de los 16 sectores](recursos/tramos.html) · [Población por tramo](docs/REFERENCIA.md#regiones)
 
-**Puerta sur · piloto del sprint 3.** Empiezas en el claro entre dos ríos. Los pasos centrales son más anchos. Si una patrulla corta el paso, puedes bordear el río y regresar por otro cruce.
+**Puerta sur · piloto del sprint 3.** Cada aventura genera un trazado y lo conserva hasta salir del tramo. Empiezas en el claro entre dos ríos. Cambian sus curvas, la ubicación y orientación de los cruces, los caminos y los obstáculos. Cada río conserva tres pasos. Si una patrulla corta el camino, puedes bordear el río y regresar por otro puente.
 
-| Zona | Río oeste | Río este |
-| --- | --- | --- |
-| Norte | Puente de madera en diagonal entre la arboleda y los troncos apilados | Calzada de piedra junto a las columnas en ruinas y la ladera seca |
-| Centro | Puente recto y ancho junto al molino de agua | Puente de piedra con una estrella en el pavimento, entre los torreones de acceso |
-| Sur | Pasarela estrecha entre juncos y nenúfares | Dos tramos de madera unidos por un islote |
+Los dos cruces centrales son anchos. Uno tiene un molino y el otro una calzada con un sol y dos torreones. En los extremos puedes encontrar los troncos apilados del bosque, las columnas de la ladera seca, una pasarela entre juncos y dos tramos de madera unidos por un islote. Su posición varía. En **Esc** puedes leer la semilla del terreno y reproducirla en el [atlas](recursos/tramos.html).
 
 El personaje y los enemigos cruzan por los puentes y rodean los troncos y las rocas. Los caminos orientan y conservan la velocidad habitual. El agua limita el movimiento y permite los ataques a distancia. Los cofres y la cacería se reparten entre doce lugares posibles en tierra firme. La plaza, el resto de los tramos y la curva de EXP del sprint 2.5 se conservan.
 

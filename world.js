@@ -1,6 +1,9 @@
 'use strict';
 function itinerary(id) {return regions[id].sectors.map(s=>s.boss)}
-function currentSector() {return regions[run.route].sectors[run.sector]}
+function currentSector(){
+  const template=regions[run.route].sectors[run.sector];
+  return run.landscape?.code===template.code?run.landscape:template;
+}
 // Un solo cambio de escala para arte, posiciones, límites y radar. Ciudad independiente.
 const arenaScale=7/6;
 const arena={width:Math.round(3168*arenaScale),height:Math.round(2484*arenaScale)};
@@ -10,12 +13,19 @@ const fieldX=(x,margin=183)=>clamp(x,margin*arenaScale,arena.width-margin*arenaS
 const fieldY=(y,top=173,bottom=226)=>clamp(y,top*arenaScale,arena.height-bottom*arenaScale);
 const clearOfTrees=(x,y,r)=>run.trees.every(([a,b])=>(a-x)**2+(b-y)**2>=r*r);
 const clearSite=(x,y,r)=>clearOfTrees(x,y,r) && (!run.navigation || run.navigation.dry(x,y,r));
+let fallbackLandSeed=2177;
 function loadSector(){
+  const template=regions[run.route].sectors[run.sector];
+  if(template.rivers){
+    // La VM sin crypto usa una serie reproducible sin consumir tiradas de combate.
+    run.landSeed??=globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??fallbackLandSeed++>>>0;
+    run.landscape??=buildLandscape(template,run.landSeed);
+  }else run.landscape=null;
   const area=currentSector();
   run.trees=sectorObstacles(area).map(arenaPoint);
   run.navigation=area.rivers?createNavigation(area,run.trees):null;
   const base=terrainAtlas.grounds[area.code]?null:images[run.route];
-  run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area,arenaScale,base);
+  run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area,arenaScale,base,images);
 }
 function fieldImage() {return run.background || images[run.route]}
 // Tiempo real de la aventura para estados y recargas. Cada tramo tiene su propio reloj.

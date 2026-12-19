@@ -152,7 +152,7 @@ table(['ID','Etiqueta','Coincidencias JS'],[...html.matchAll(/<(\w+)\b[^>]*\bid=
 }));
 title('Funciones');
 write('En orden de carga y declaración. Funciones con nombre, constantes y variables de primer nivel, incluidas las constantes de las clausuras de skills y music. Buscar los manejadores anónimos por evento o ID de DOM.','');
-for(const f of [...keys(src),'tests.cjs','geografia.cjs','balance.cjs','navegador.cjs','evaluar.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/habilidades.cjs']){
+for(const f of [...keys(src),'tests.cjs','geografia.cjs','balance.cjs','navegador.cjs','evaluar.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/riberas.cjs','recursos/habilidades.cjs']){
   write('### ['+f+'](../'+f+')','');
   const list=[];
   read(f).split('\n').forEach((s,i)=>{

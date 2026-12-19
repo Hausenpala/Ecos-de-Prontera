@@ -77,7 +77,11 @@ Desde data, `node Survivors/recursos/profesiones.cjs --piel` convierte nueve BMP
 
 ### Puerta sur · sprint 3
 
-[rivers.js](rivers.js) pinta los senderos con una muestra de tierra de [campo.webp](assets/campo.webp). Canvas dibuja el agua, los puentes de tablones y piedra, el molino, las ruinas y los torreones. [terrain.js](terrain.js) reutiliza la vegetación y las rocas de terrain.png en las riberas. El dibujo se realiza al componer el fondo con una semilla local. No se necesitan archivos nuevos de imagen ni regenerar el atlas de texturas. Los cauces y puentes se definen en `prt_fild08` de [catalog.js](catalog.js). [Cómo ajustar el trazado](docs/MANTENIMIENTO.md#editar-puerta-sur).
+Desde la raíz del repositorio, `node recursos/riberas.cjs` reconstruye [riberas.png](assets/riberas.png) y copia [water000.jpg](assets/water000.jpg) de la extracción local. La hoja usa ocho recuadros de 256 × 256. En orden de lectura contiene pradera y tierra de Prontera, izld-br1, izld-br2, izld-br5, bri-1, prt_column y prt-fie-h1. El exportador conserva los nombres de carpeta del cliente.
+
+El escenario local prt_fild08.rsw referencia el puente, los pilares y el acceso de Izlude. Sus RSM permiten identificar los BMP de piedra, pavimento y el sol. [rivers.js](rivers.js) aplica estas texturas en Canvas 2D. Los volúmenes de los puentes, el molino, las columnas y los torreones se dibujan en código. El juego no carga los modelos RSM en vivo. Los SPR/ACT de personajes y criaturas siguen en sus atlas.
+
+[terrain.js](terrain.js) conserva el perímetro de [campo.webp](assets/campo.webp) y reutiliza la vegetación y las rocas de terrain.png. El interior se compone por semilla. [Cómo ajustar el trazado](docs/MANTENIMIENTO.md#editar-puerta-sur).
 
 ### Evaluación inicial de zonas candidatas
 

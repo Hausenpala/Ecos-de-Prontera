@@ -5,7 +5,7 @@ function sectorObstacles(area){
 }
 
 // Una superficie por tramo. El lienzo se reutiliza entre mapas y en el radar.
-function paintSector(canvas,atlas,sector,scale=1,base=null) {
+function paintSector(canvas,atlas,sector,scale=1,base=null,sources={}) {
   const {cols,rows,tileSize,stride,first,grounds}=terrainAtlas;
   const grid=grounds[sector.code]?.grid;
   const width=3168,height=2484;
@@ -23,6 +23,7 @@ function paintSector(canvas,atlas,sector,scale=1,base=null) {
   // La decoración nunca altera la secuencia de tiradas de combate.
   let seed=sector.code.startsWith('pay')?103:59;
   seed+=Number(sector.code.slice(-2));
+  if(sector.seed!==undefined)seed=sector.seed;
   function random(){
     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
     return seed/4294967296;
@@ -116,15 +117,21 @@ function paintSector(canvas,atlas,sector,scale=1,base=null) {
     if(forest)g.drawImage(atlas,768,first,130,256,-58,-118,124,120);
     g.restore();
   }
-  // Las dos entradas WebP ya tienen su borde y sus árboles originales.
+  // Prontera conserva el borde del WebP y recoloca los árboles con cada semilla.
   if(base){
-    if(sector.rivers)paintRivers(g,sector,base,random,bush,stone,shade);
+    if(sector.rivers)paintRivers(g,sector,sources,random,bush,stone,shade);
     for(const [x,y] of sector.rocks||[]){
       shade(x+9,y,77,27,.56);
       stone(x,y,86);stone(x-36,y+4,39);stone(x+37,y+8,31);
       bush(x-23,y+10,28,true);
     }
-    for(const [x,y] of [...(sector.groves||[])].sort((a,b)=>a[1]-b[1]))tree(x,y,.84+random()*.18);
+    const trees=sector.rivers?[...sector.trees,...sector.groves]:[...(sector.groves||[])];
+    const bridges=sector.rivers?.flatMap(r=>bridgeSpans(r));
+    for(const [x,y] of trees.sort((a,b)=>a[1]-b[1])){
+      const near=bridges?.some(b=>x>b.left-94 && x<b.right+94 && Math.abs(y-90-b.at(x))<b.half+118);
+      tree(x,y,near?.62:.84+random()*.18);
+    }
+    if(sector.rivers)paintLandmarks(g,sector.landmarks,bush,stone,shade,sources.riberas);
     return canvas;
   }
   for(let i=0;i<155;i++){

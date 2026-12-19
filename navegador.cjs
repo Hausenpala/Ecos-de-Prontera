@@ -159,11 +159,20 @@ async function check(){
         await wait(100);
       }
       assert.match(await js("document.getElementById('detail').textContent"),/2 ríos · 6 puentes/);
+      const layout=()=>js("JSON.stringify(buildLandscape(regions.campo.sectors[0],Number(seed.value)).rivers)");
+      const initial=await layout();
+      let clip;
       if(process.argv.includes('--atlas') && process.argv.includes('--capturas')){
         await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1520,deviceScaleFactor:1,mobile:false});
         const rect=await js("document.getElementById('surface').getBoundingClientRect().toJSON()");
-        await capture({x:rect.x,y:rect.y,width:rect.width,height:rect.height,scale:1});
+        clip={x:rect.x,y:rect.y,width:rect.width,height:rect.height,scale:1};
+        await capture(clip);
       }
+      await js("seed.value=42;pilot.requestSubmit()");
+      assert.notEqual(await layout(),initial);
+      if(clip)await capture(clip);
+      await js("seed.value=2177;pilot.requestSubmit()");
+      assert.equal(await layout(),initial);
       const atlas=await js(`(()=>{
         const ids=[],selector=document.getElementById('regions');
         document.getElementById('collisions').click();

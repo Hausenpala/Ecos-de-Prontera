@@ -126,7 +126,7 @@ Para cambiar el viaje seguir openPortal, update, crossMap, fieldImage, paintSect
 ### Editar Puerta sur
 
 1. Buscar `prt_fild08` en [catalog.js](../catalog.js). Ordenar cada `course` de norte a sur en ternas `[y, centro X, semiancho]`. Cada entrada de `bridges` contiene `[y, semiancho vertical, pendiente, tipo]`. La pendiente positiva baja hacia el este. `bridgeSpans` calcula los extremos y el eje del paso para el dibujo y la navegación. Las bases de `landmarks` son obstáculos incluidos en `run.trees`. Los senderos de `trails` son visuales.
-2. Mantener accesibles la llegada y los doce puntos de `sites`, con espacio para las escoltas. Evitar troncos o rocas sobre los accesos a un puente. En el [atlas](../recursos/tramos.html) marcar **Ver colisiones** y contrastar el agua en celeste, los obstáculos en amarillo y los posibles destinos en blanco.
+2. Revisar la plantilla y sus variantes de [landscape.js](../landscape.js). Mantener accesibles la llegada y los doce puntos de `sites`, con espacio para las escoltas. En el [atlas](../recursos/tramos.html) usar la semilla de **Esc**, pulsar **Ver** y marcar **Ver colisiones**. El agua aparece en celeste, los obstáculos en amarillo y los posibles destinos en blanco.
 3. Desde la raíz del repositorio ejecutar `node geografia.cjs`, `node navegador.cjs --atlas` y `node docs/indice.cjs`. Si cambian las definiciones actualizar el índice con `--actualizar`. La prueba del jugador figura en el [backlog](../BACKLOG.md).
 
 ### Añadir equipo, suministros o cartas
@@ -154,6 +154,7 @@ Los originales viven en data, como carpetas hermanas de Survivors. Ver [inventar
 | `node Survivors/recursos/profesiones.cjs --taller` | Exporta workshop.png y workshop.js con 15 gorros masculinos, 20 femeninos y 5 modelos de espalda en ambos sexos. Incluye iconos, materiales y Zeny. |
 | `node Survivors/recursos/profesiones.cjs --regiones` | Compone los 20 enemigos de Morroc y Geffen en assets/regional.png y regional.js a partir de sus SPR y ACT. |
 | `node Survivors/recursos/terrenos.cjs` | Regenera assets/terrain.js y terrain.png con GND, GAT y texturas de las cuatro rutas. |
+| `node Survivors/recursos/riberas.cjs` | Compone assets/riberas.png con ocho BMP y copia water000.jpg. Requiere la carpeta original texture. |
 | `node Survivors/indexar-bgm.cjs` | Lee MP3 de Survivors/BGM, ordena numéricamente e intenta obtener TIT2 en los primeros 65536 bytes. Si falta usa BGM y el nombre base. Reemplaza playlist.js. Revisar títulos y los archivos esperados por scores. |
 
 **Conservar los archivos sin productor local identificado.** Los scripts disponibles no reconstruyen el atlas base completo, headgear, todos los fondos WebP ni los WAV originales de ejecución. Preservar frames.js, sprites.png, field.png y headgear.png juntos. El atlas avanzado tiene su propia pareja de PNG y JS. No renombrar archivos de data al corregir sus etiquetas visibles. En nombres con codificación histórica la comparación debe respetar el nombre real en disco.

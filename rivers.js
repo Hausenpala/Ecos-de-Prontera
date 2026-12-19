@@ -61,12 +61,15 @@ function drawRiverLimits(g,area){
   g.restore();
 }
 
-// Los senderos toman su textura de un claro de tierra del mismo fondo.
-function paintTrails(g,trails,base,random){
+// Patrones recortados del atlas de texturas originales de la instalación.
+function groundPattern(g,image,x,y,width,height){
   const tile=document.createElement('canvas');
-  tile.width=126;tile.height=104;
-  tile.getContext('2d').drawImage(base,1440,944,126,104,0,0,126,104);
-  const dirt=g.createPattern(tile,'repeat');
+  tile.width=width;tile.height=height;
+  tile.getContext('2d').drawImage(image,x,y,width,height,0,0,width,height);
+  return g.createPattern(tile,'repeat');
+}
+
+function paintTrails(g,trails,dirt,random){
   g.save();
   g.lineJoin=g.lineCap='round';
   g.beginPath();
@@ -101,7 +104,7 @@ function paintTrails(g,trails,base,random){
   g.restore();
 }
 
-function paintBridge(g,span,random,bush,rock){
+function paintBridge(g,span,random,bush,rock,materials){
   const {left,right,at,slope,half,type}=span;
   if(type==='islet'){
     const x=(left+right)/2,y=at(x);
@@ -130,8 +133,8 @@ function paintBridge(g,span,random,bush,rock){
       if(i%2)bush(u,v,34,true);else rock(u,v,23+random()*15);
     }
     g.restore();
-    paintBridge(g,{...span,right:x-68,type:'timber'},random);
-    paintBridge(g,{...span,left:x+68,type:'timber'},random);
+    paintBridge(g,{...span,right:x-68,type:'timber'},random,bush,rock,materials);
+    paintBridge(g,{...span,left:x+68,type:'timber'},random,bush,rock,materials);
     return;
   }
   g.save();
@@ -145,42 +148,16 @@ function paintBridge(g,span,random,bush,rock){
   if(stone){
     const royal=type==='gate';
     g.fillStyle='#948976';g.fillRect(0,-half,length,2*half);
-    const rows=royal?13:9;
-    for(let j=0;j<rows;j++){
-      const h=2*half/rows,y=-half+j*h;
-      let x=0;
-      while(x<length){
-        const w=Math.min(length-x,13+random()*(royal?13:21));
-        g.fillStyle=['#c8b89c','#c1b59b','#d0c4a6','#bcb59d'][Math.floor(random()*4)];
-        g.beginPath();g.roundRect(x,y,w-.3,h-.6,Math.min(4,w/3));g.fill();
-        g.fillStyle='#fff2c95c';g.fillRect(x+1,y+1,Math.max(0,w-3),2);
-        for(let i=0;i<5;i++){
-          g.fillStyle=i%2?'#67604a4d':'#ffedb961';
-          g.fillRect(x+random()*w,y+random()*h,1.6,1.2);
-        }
-        if(!royal && random()<.36){
-          g.fillStyle='#73803862';g.fillRect(x,y+h-4,w*.7,5);
-        }
-        x+=w;
-      }
-    }
+    g.fillStyle=royal?materials.paving:materials.bricks;
+    g.fillRect(0,-half,length,2*half);
+    g.fillStyle=royal?'#ffebad35':'#c4ba8161';
+    g.fillRect(0,-half,length,2*half);
     for(const side of [-1,1]){
       const y=side*(half-24);
       g.fillStyle='#5c4c375e';g.fillRect(0,y-6,length,12);
       g.fillStyle=royal?'#e1be6f':'#acb170';g.fillRect(0,y-3,length,5);
     }
-    if(royal){
-      g.save();g.translate(length/2,0);
-      for(const [r,color] of [[42,'#73604a'],[39,'#e9c580'],[35,'#88785c']]){
-        g.fillStyle=color;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();
-      }
-      g.fillStyle='#efd99a';g.beginPath();
-      for(let j=0;j<16;j++){
-        const a=j*Math.PI/8,r=j%2?10:j%4?21:32;
-        g.lineTo(r*Math.cos(a),r*Math.sin(a));
-      }
-      g.closePath();g.fill();g.restore();
-    }
+    if(royal)g.drawImage(materials.sheet,131,258,122,119,length/2-45,-45,90,90);
     for(const edge of [-half,half]){
       g.fillStyle='#564e42';g.fillRect(0,edge-13,length,18);
       for(let x=0;x<length;x+=42){
@@ -203,6 +180,9 @@ function paintBridge(g,span,random,bush,rock){
     const x=i*step,top=-half+random()*(marsh?10:3);
     g.fillStyle=boards[Math.floor(random()*4)];
     g.fillRect(x,top,step-1.5,half*2-2);
+    g.globalAlpha=marsh?.64:.39;
+    g.drawImage(materials.sheet,340+Math.floor(random()*64),260,24,247,x,top,step-1.5,half*2-2);
+    g.globalAlpha=1;
     g.fillStyle='#ffe7a791';g.fillRect(x,top,2,half*2-2);
     g.fillStyle='#63371759';g.fillRect(x+step-4,top,2,half*2-2);
     for(let n=0;n<12;n++){
@@ -236,18 +216,39 @@ function paintBridge(g,span,random,bush,rock){
   g.restore();
 }
 
-function paintRivers(g,area,base,random,bush,stone,shade){
-  // Suelo de bosque, ladera seca y humedal. Mantener el claro inicial luminoso.
-  for(const [x,y,w,h,tint] of [[910,475,655,426,'#234820a6'],[2440,575,662,452,'#d5b465b0'],
-    [766,1915,585,510,'#496335bf'],[2490,2020,505,368,'#b59854a3']]){
+function paintRivers(g,area,sources,random,bush,stone,shade){
+  const sheet=sources.riberas;
+  const grass=groundPattern(g,sheet,0,0,256,256),dirt=groundPattern(g,sheet,256,0,256,256);
+  const materials={sheet,bricks:groundPattern(g,sheet,514,24,252,204),
+    paving:groundPattern(g,sheet,794,1,112,181)};
+  // Conservar solo la orla del antiguo campo. El interior se crea con la semilla.
+  g.save();g.fillStyle=grass;
+  for(let i=0;i<10;i++){
+    const m=85+i*8;
+    g.globalAlpha=i===9?1:.23;
+    g.fillRect(m,m-17,3168-2*m,2484-2*m+17);
+  }
+  g.restore();
+  for(let i=0;i<270;i++){
+    const x=180+random()*2808,y=168+random()*2090;
+    shade(x,y,45+random()*142,26+random()*60,.15);
+    if(i%2) bush(x,y,15+random()*24,true);
+  }
+  // Los colores de suelo acompañan a cada referencia aunque cambie de orilla.
+  const zones={timber:'#234820aa',ruins:'#dfbc69ba',marsh:'#496335ce',islet:'#b59854a3'};
+  const crossings=area.rivers.map(river=>bridgeSpans(river));
+  for(const {left,right,at,type} of crossings.flat()){
+    const tint=zones[type];
+    if(!tint)continue;
+    const x=(left+right)/2,y=at(x),w=575,h=446;
     g.save();g.translate(x,y);g.scale(w,h);
     const light=g.createRadialGradient(0,0,.22,0,0,1);
     light.addColorStop(0,tint);light.addColorStop(1,tint.slice(0,7)+'00');
     g.fillStyle=light;g.fillRect(-1,-1,2,2);g.restore();
   }
-  paintTrails(g,area.trails,base,random);
-  for(const river of area.rivers){
-    const spans=bridgeSpans(river);
+  paintTrails(g,area.trails,dirt,random);
+  for(const [i,river] of area.rivers.entries()){
+    const spans=crossings[i];
     const marsh=spans.find(b=>b.type==='marsh');
     g.save();
     // Tierra húmeda, espuma de orilla, aguas someras y canal profundo.
@@ -259,8 +260,11 @@ function paintRivers(g,area,base,random,bush,stone,shade){
     g.save();
     riverPath(g,river,0,2484);
     g.clip();
-    g.globalAlpha=.12;
-    g.drawImage(base,0,0,3168,2484);
+    g.globalAlpha=.23;
+    if(sources.water000){
+      g.fillStyle=g.createPattern(sources.water000,'repeat');
+      g.fillRect(0,0,3168,2484);
+    }
     g.globalAlpha=1;
     for(let i=0;i<1550;i++){
       const y=random()*2484,[a,b]=riverBanks(river,y);
@@ -301,14 +305,13 @@ function paintRivers(g,area,base,random,bush,stone,shade){
         }
       }
     }
-    for(const span of spans)paintBridge(g,span,random,bush,stone);
+    for(const span of spans)paintBridge(g,span,random,bush,stone,materials);
     g.restore();
   }
-  paintLandmarks(g,area.landmarks,bush,stone,shade);
 }
 
 // Las bases de las construcciones son también los centros de colisión.
-function paintLandmarks(g,{logs,mill,ruins,gate},bush,stone,shade){
+function paintLandmarks(g,{logs,mill,ruins,gate},bush,stone,shade,sheet){
   function rect(x,y,w,h,color){
     g.fillStyle=color;g.fillRect(x,y,w,h);
   }
@@ -342,7 +345,7 @@ function paintLandmarks(g,{logs,mill,ruins,gate},bush,stone,shade){
     shade(x+18,y,90,36,.65);
     rect(x-39,y-18,78,27,'#695e47');rect(x-39,y-22,78,22,'#bbae8e');
     rect(x-27,y-h,54,h-15,'#8f8168');rect(x-24,y-h,37,h-15,'#d6c8a4');
-    for(let j=-18;j<20;j+=9)rect(x+j,y-h,3,h-16,'#6554404f');
+    g.drawImage(sheet,514,280,123,156,x-24,y-h,48,h-16);
     if(!i){
       rect(x-35,y-h-12,70,20,'#96866e');rect(x-34,y-h-11,59,12,'#cdbf9e');
       bush(x-14,y-h,45,true);
@@ -351,11 +354,8 @@ function paintLandmarks(g,{logs,mill,ruins,gate},bush,stone,shade){
   }
   for(const [x,y] of gate){
     shade(x+7,y,94,32,.66);
-    for(let i=0;i<7;i++){
-      const v=y-15*i;
-      rect(x-36,v-14,72,17,'#5d5749');rect(x-35,v-14,70,14,'#c3b79c');
-      rect(x+17,v-14,18,14,'#95876c');rect(x-15+20*(i%2),v-14,2,14,'#7e705a');
-    }
+    g.drawImage(sheet,770,257,139,92,x-36,y-106,72,108);
+    rect(x+17,y-106,19,108,'#4b392b59');
     rect(x-12,y-83,20,43,'#74604b');rect(x-10,y-80,16,37,'#31343c');
     rect(x-5,y-74,6,25,'#ffc85e');
     roof(x,y-115,53,65,['#273e4e','#426374','#517989']);

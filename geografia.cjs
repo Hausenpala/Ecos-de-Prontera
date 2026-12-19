@@ -6,9 +6,30 @@ const env=require('./tests.cjs');
 
 function checkGeography(){
   images.campo=images.payon=images.terrain={};
-  run={route:'campo',sector:0};
+  run={route:'campo',sector:0,landSeed:2177};
   loadSector();
   const area=currentSector(),nav=run.navigation;
+  const source=regions.campo.sectors[0];
+  loadSector();
+  assert.equal(currentSector(),area);
+  assert.deepEqual(buildLandscape(source,2177),area);
+  run={route:'campo',sector:0};loadSector();
+  const first=currentSector();
+  run={route:'campo',sector:0};loadSector();
+  assert.notDeepEqual(currentSector().rivers,first.rivers);
+  run={route:'campo',sector:0,landSeed:2177};loadSector();
+  const layouts=new Set();
+  for(let seed=0;seed<64;seed++){
+    const variant=buildLandscape(source,seed);
+    assert(landscapeClear(variant) && variant.rivers!==source.rivers,'Semilla '+seed);
+    layouts.add(JSON.stringify(variant.rivers));
+    const grid=createNavigation(variant,sectorObstacles(variant).map(arenaPoint));
+    grid.routeTo({x:arrival[0],y:arrival[1]});
+    for(const [x,y] of variant.sites.map(arenaPoint)){
+      assert(grid.reachable(x,y),'Destino aislado en '+seed);
+    }
+  }
+  assert.equal(layouts.size,64);
   const point=pair=>{const [x,y]=arenaPoint(pair);return {x,y}};
   const entry={x:arrival[0],y:arrival[1]},sites=area.sites.map(point);
   assert.equal(area.rivers.length,2);
@@ -71,21 +92,21 @@ function checkGeography(){
   const places=[entry,...sites];
   for(const end of places)for(const start of places)if(start!==end)trace(start,end);
   // Comprobar la salida desde la baranda hacia la orilla junto a las ruinas.
-  const ne=bridgeSpans(area.rivers[1])[0],corner=ne.right-80;
-  trace(point([corner,ne.at(corner)+ne.half-1]),point([ne.right+35,840]));
+  const ne=bridgeSpans(area.rivers[1]).find(s=>s.type==='ruins'),corner=ne.right-80;
+  trace(point([corner,ne.at(corner)+ne.half-1]),point(area.sites[8]));
   let seed=652;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const sample=()=>nav.safePoint(fieldX(random()*arena.width),fieldY(random()*arena.height));
   for(let i=0;i<250;i++)trace(sample(),sample());
   for(const [route,region] of Object.entries(regions)){
     for(const [sector,other] of region.sectors.entries()){
-      if(other===area)continue;
+      if(other===source)continue;
       run.route=route;run.sector=sector;
       loadSector();
       assert.equal(run.navigation,null);
     }
   }
-  console.log('OK · 6 puentes, '+sectorObstacles(area).length+' obstáculos, 12 sitios, 407 rutas y 15 tramos sin navegación fluvial');
+  console.log('OK · 64 semillas distintas, 6 puentes, '+sectorObstacles(area).length+' obstáculos, 12 sitios, 407 rutas y 15 tramos sin navegación fluvial');
 }
 
 vm.runInContext('('+checkGeography.toString()+')()',env,{filename:'geografia'});
