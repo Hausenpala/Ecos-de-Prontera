@@ -154,3 +154,49 @@
   #game[data-skin=basic] #dialog .actions{margin-top:6px}
   #game[data-skin=basic] #dialog .skinBody{padding:7px}
 }
+
+/* Noche conserva la geometría de Basic Skin y los colores de los sprites. */
+#game[data-night]{
+  color-scheme:dark;--ink:#e4edff;--edge:#627caa;--rule:#384b68;--paper:#111c30;
+  --title:linear-gradient(#345484,#1d3358 52%,#28446e);
+  --stripe:repeating-linear-gradient(#18273e 0 2px,#1a2b46 2px 4px);
+  --metal:linear-gradient(#344d72,#20334f);--frame:0 2px 7px #02081599
+}
+#game[data-night] #overlay{background:#03092080}
+#game[data-night] #status::before,#game[data-night] :is(#dialog,#status,#loot,.name span,.skinBar){
+  color:var(--ink);text-shadow:none;scrollbar-color:#6382b3 var(--paper)
+}
+#game[data-night] :is(.square,#shortcuts button,#departure button,#warp,.skill){
+  background:var(--metal);color:var(--ink);box-shadow:var(--frame);text-shadow:none;border-color:var(--edge)
+}
+#game[data-night] #dialog .skinBody :is(.viewSettings,.career,.treeSkill,.choice,.quest,.seal,.results,
+  .dataRow,.jobSummary,.destination,.promotionHint,.statsPreview,.pointLine,.skillHead,.statEdit>b,
+  article,.huntTally>div,.gearBag,.equipWindow,.forgeWindow,.itemInfo,.gearSummary,.quote,.forgeTarget,
+  .paperDoll,.capacity,.price,.mirror,.gachaOdds th,.hatShop summary,.evolvePair,.reveal,.careerGain,kbd){
+  background:#1b2b45;border-color:var(--rule);box-shadow:none
+}
+#game[data-night] #dialog .skinBody :is(h1,h2,h3,p,span,b,small,strong,label,summary,article,div,td,th,kbd,output,em){
+  color:var(--ink);text-shadow:none
+}
+#game[data-night] #dialog .skinBody :is(small,.record,.tag,.partLabel,.gearNote,.catalogSource){color:#b3c7e8}
+#game[data-night] #dialog .skinBody :is(select,input[type=search],.slots,.slots .emptySlot,.paperDoll button strong){
+  background:#0d172a;color:var(--ink);border-color:var(--rule)
+}
+#game[data-night] #dialog .skinBody button:not(:where(#tracks button)){
+  color:var(--ink);background:var(--metal);text-shadow:none;box-shadow:none;border-color:var(--edge)
+}
+#game[data-night] #dialog .skinBody :is(.slots,.paperDoll) button:not(.rarePiece){background:#20314c}
+#game[data-night] #dialog .skinBody .rarePiece{border-color:#c194ff;box-shadow:inset 0 0 0 1px #c194ff}
+#game[data-night] #dialog .skinBody .choice[data-gain="2"]{border-color:#6db6ff}
+#game[data-night] #dialog .skinBody :is(.choice[data-gain="3"],.reveal.rare){border-color:#ffca62;box-shadow:inset 0 0 0 1px #ffca62}
+#game[data-night] #dialog .skinBody :is(.missing,.shortfall,.shortfall small,.need){color:#ffaba7}
+#game[data-night] #dialog .skinBody :is(.ready,.met,.learned,.available){color:#86e5bd;border-color:#65bfaa}
+#game[data-night] #dialog .skinBody :is(.radioDisplay,#radioTitle){color:#a8ffb1}
+#game[data-night] #dialog .skinBody #radioTime{color:#ffda7c}
+#game[data-night] #dialog .skinBody button:is(.primary,[aria-pressed=true],.planned,.accepts):not(#tracks button),
+#game[data-night] #departure #start,#game[data-night] #warp{
+  background:linear-gradient(#38649f,#254675);border-color:#9ac6ff;color:white
+}
+#game[data-night] #dialog .skinBody button:enabled:hover,#game[data-night] button:focus-visible{
+  outline:2px solid #96d7ff;outline-offset:-2px
+}

@@ -107,7 +107,7 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 
 [Basic Skin](../basic.css) se activa con data-skin=basic en #game. El valor ecos mantiene el diseño anterior. display en music.js lee la selección de O y persist la conserva en prontera-player. showDialog construye una barra con el texto de #heading, un botón de cierre cuando se permite y el contenido en .skinBody. La opción de cierre usa el mismo back que Esc. Los paneles de recompensa obligatoria conservan su flujo.
 
-Para otra apariencia registrar su valor y selector en music.js, añadir una hoja al final de index.html y limitar sus reglas a ese data-skin. Mantener los atributos data-* de las acciones, el foco, la lectura de #heading y las teclas nativas de búsqueda y selección. Los recursos de [basic](../assets/basic) se regeneran con la [receta local](../ASSETS.md#basic-skin).
+O → Apariencia guarda basic, ecos o night. Noche reutiliza data-skin=basic y añade data-night en #game para la paleta oscura al final de basic.css. Para otra apariencia registrar su valor y selector en music.js y limitar sus reglas al tema correspondiente. Mantener los atributos data-* de las acciones, el foco, la lectura de #heading y las teclas nativas de búsqueda y selección. Los recursos de [basic](../assets/basic) se regeneran con la [receta local](../ASSETS.md#basic-skin).
 
 ## Música y efectos sonoros
 

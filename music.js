@@ -14,7 +14,7 @@ const radio=(()=>{
   const all=playlist.map((_,i)=>i);
   // La clave anterior «auto» se guardaba incluso sin haber elegido música por zona.
   let sceneId='town',auto=saved.musicByArea===true,brightness=Number.isFinite(saved.brightness)?Math.min(140,Math.max(60,saved.brightness)):100;
-  let skin=saved.skin==='ecos'?'ecos':'basic';
+  let skin=['basic','ecos','night'].includes(saved.skin)?saved.skin:'basic';
   let map=saved.map!==false,numbers=saved.numbers!==false,shake=saved.shake!==false;
   let index=Math.max(0,playlist.findIndex(t=>t.file==='08.mp3'));
   let volume=.16;
@@ -38,7 +38,7 @@ const radio=(()=>{
       $('song').replaceChildren(text);
       resizeTitle();
     }
-    $('options').title=label+' · Opciones (O)';
+    $('options').title=label+' · Opciones y apariencia (O)';
     $('playSong').setAttribute('aria-label',playing?'Pausar música':'Reproducir música');
     $('playSong').textContent=playing?'Ⅱ':'▶';
     $('deck').classList.toggle('playing',playing);
@@ -113,7 +113,9 @@ const radio=(()=>{
     choose(next,user);
   }
   function display(){
-    $('game').dataset.skin=skin;
+    const game=$('game');
+    game.dataset.skin=skin==='night'?'basic':skin;
+    game.toggleAttribute('data-night',skin==='night');
     scene.style.filter=brightness===100?'':'brightness('+brightness+'%)';
     $('map').parentElement.hidden=!map;
   }
@@ -161,8 +163,10 @@ const radio=(()=>{
       <div class="radioHead"><h1 id="heading">Opciones</h1>${action('close',fromPause?'Volver a la pausa':'Listo',true)}</div>
       <section class="viewSettings">
         <label class="brightness">Brillo del mapa <input id="brightness" type="range" min="60" max="140" step="5" value="${brightness}"><output id="percent">${brightness} %</output></label>
-        <label class="skinPicker">Interfaz <select id="skinPicker">
-          <option value="basic">Basic Skin</option><option value="ecos">Ecos de Prontera</option>
+        <label class="skinPicker">Apariencia <select id="skinPicker">
+          <option value="basic">Basic Skin</option>
+          <option value="ecos">Ecos de Prontera (antigua)</option>
+          <option value="night">Noche</option>
         </select></label>
         <div class="toggles">
           <label><input type="checkbox" id="showMap" ${map?'checked':''}> Minimapa</label>

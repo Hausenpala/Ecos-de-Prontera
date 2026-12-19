@@ -46,7 +46,7 @@ Abre **E → Almacén de Kafra** o la pestaña Kafra en I. Puedes retirar una un
 
 ### Opciones y música local
 
-En O → Interfaz elige **Basic Skin** (inicial) o **Ecos de Prontera**. El cambio se ve en el momento y queda guardado.
+En O → Apariencia elige **Basic Skin** (inicial), **Ecos de Prontera** (antigua) o **Noche**. El cambio se ve en el momento y queda guardado. Noche oscurece los menús y el HUD sin alterar el brillo del mapa.
 
 En **O** o en Pausa → Opciones puedes elegir brillo de 60 % a 140 %, minimapa, números de daño y vibración de cámara. Se conservan en este navegador. El brillo afecta al escenario y a los personajes, sin alterar los menús.
 
