@@ -6,6 +6,13 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
+## Interfaz y almacén · develop
+
+- [x] Alejar la cámara de Prontera sin tocar la de combate.
+- [x] Añadir orden por utilidad, buscador y transferencias individuales. Mostrar el saldo repartido y consumir también desde Kafra al entregar, fabricar o refinar.
+- [x] Integrar los recursos locales de Basic Skin y permitir elegir la apariencia en O.
+- [ ] Jugador · revisar tamaño de la plaza y legibilidad en escritorio y celular. Otras apariencias quedan para una ampliación.
+
 ## Combate, colección y ciudad · develop
 
 - [x] P0 · Separar el ritmo de los ataques físicos por AGI de la recarga mágica por DEX. Mostrar en C los bonos por decenas, ángulo por STR, alcance por AGI y esquiva perfecta por LUK.

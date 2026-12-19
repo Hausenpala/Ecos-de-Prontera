@@ -77,7 +77,7 @@ write('Al conseguir todas las clases, su probabilidad pasa a equipo raro. Cada c
 write('Warrior empieza con el sello de Knight. Las misiones de clase se acumulan sin inscripción. Las de ascenso requieren el Job previo y los materiales indicados.','');
 table(['Clase base','Misión','Objetivo','Cantidad'],entries(baseQuests).map(([id,q])=>[id,q.title,q.objective,q.goal]));
 table(['Sello','Profesión previa','Job histórico','Entrega','Arma recibida'],entries(guildQuests).map(([id,q])=>[id,jobs[id].from,q.job,compact(q.items),q.weapon]));
-table(['Sombrerería','Cacería','Ingredientes en mochila'],entries(hatRecipes).map(([id,cost])=>{
+table(['Sombrerería','Cacería','Materiales de mochila y Kafra'],entries(hatRecipes).map(([id,cost])=>{
   const [kind,n]=hatHunts[id]||[];
   return [equipment[id].name,kind&&monsters[kind].name+' × '+n,compact(cost)];
 }));

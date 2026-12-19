@@ -30,6 +30,7 @@
   <script defer src="town.js"></script>
   <script defer src="world.js"></script>
   <link rel="stylesheet" href="sprint.css">
+  <link rel="stylesheet" href="basic.css">
   <script defer src="playlist.js"></script>
   <script defer src="music.js"></script>
   <script defer src="effects.js"></script>
@@ -37,7 +38,7 @@
   <script defer src="game.js"></script>
 </head>
 <body>
-  <main id="game" class="town">
+  <main id="game" class="town" data-skin="basic">
     <canvas id="scene" aria-label="Plaza de Prontera"></canvas>
     <div class="light"></div>
     <section id="status" class="panel" aria-label="Personaje">
@@ -74,7 +75,7 @@
       <div class="tools">
         <button id="music" class="square" aria-label="Opciones" title="Opciones de sonido (O)">⚙</button>
         <button id="sound" class="square" aria-label="Silenciar" title="Silenciar (M)"><span class="speaker"></span></button>
-        <button id="guide" class="square townOnly" title="Kafra (E) · Introducción, gacha y mejoras" aria-label="Kafra (E)"><img src="assets/guide.png" alt=""></button>
+        <button id="guide" class="square townOnly" title="Kafra (E) · Almacén, introducción, gacha y mejoras" aria-label="Kafra (E)"><img src="assets/guide.png" alt=""></button>
         <button id="pause" class="square fieldOnly" title="Pausa (Esc)" aria-label="Pausa"><span class="bars"></span></button>
       </div>
       <div class="panel map"><canvas id="map" width="208" height="208" aria-label="Minimapa"></canvas><span>N</span></div>

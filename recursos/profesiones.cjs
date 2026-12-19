@@ -25,7 +25,9 @@ function png(name,w,h,rgba){
 const itemsDir=path.join(root,'texture','À¯ÀúÀÎÅÍÆäÀÌ½º','item');
 const bmp=new Map(fs.readdirSync(itemsDir).map(f=>[kr.decode(Buffer.from(f,'latin1')).toLowerCase(),f]));
 function icon(id,source=id){
-  const p=path.join(itemsDir,bmp.get(source+'.bmp'));
+  exportBitmap(id,path.join(itemsDir,bmp.get(source+'.bmp')));
+}
+function exportBitmap(id,p){
   const b=fs.readFileSync(p),w=b.readInt32LE(18),h=b.readInt32LE(22),depth=b.readUInt16LE(28);
   const pixels=Buffer.alloc(w*h*4),stride=Math.ceil(w*depth/32)*4;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
@@ -35,6 +37,15 @@ function icon(id,source=id){
     pixels.set([b[i+2],b[i+1],b[i],255],4*(y*w+x));
   }
   png(id,w,h,pixels);
+}
+if(process.argv.includes('--piel')){
+  const folder=path.join(itemsDir,'..','basic_interface');
+  fs.mkdirSync(path.join(out,'basic'),{recursive:true});
+  for(const name of ['titlebar_mid','sys_base_off','sys_close_off','sys_close_on','itemwin_mid',
+    'gzeblue_mid','gzered_mid','gze_bg','btnbar_mid']){
+    exportBitmap('basic/'+name,path.join(folder,name+'.bmp'));
+  }
+  process.exit(0);
 }
 function read(name){
   const file=files.get(name);

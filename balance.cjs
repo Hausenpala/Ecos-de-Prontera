@@ -112,6 +112,10 @@ function audit(){
     assert(!questState(account,id).ready,id);
     account.jobPeak[from]++;
     assert(questState(account,id).ready,id);
+    moveKafraBatch(account,'misc');
+    assert(questState(account,id).ready,id);
+    assert(spendMaterials(account,q.items));
+    for(const key of Object.keys(q.items))assert.equal(materialBalance(account,key).total,0);
   }
   for(const [tier,pool] of Object.entries(drawGear)){
     assert.equal(new Set(pool).size,pool.length);
@@ -135,12 +139,42 @@ function audit(){
       for(let i=0;i<goal;i++)creditBaseQuests(artisan,{mob:{kind}});
       assert.equal(huntProgress(initRoster(loadProfile(JSON.parse(JSON.stringify(artisan)))),id),goal);
     }
+    moveKafraBatch(artisan,'misc');
     assert(craftHat(artisan,id),id);
-    for(const key of Object.keys(price))assert.equal(artisan[key],0);
+    for(const key of Object.keys(price))assert.equal(materialBalance(artisan,key).total,0);
     Object.assign(artisan,price);
     assert(!craftHat(artisan,id));
     assert.equal(artisan.zeny,price.zeny);
   }
+  const bank=initRoster({...emptyProfile(),iron:2,ore:1,storage:{iron:7,ore:3}});
+  const before=JSON.stringify(bank);
+  assert(!spendMaterials(bank,{iron:9,ore:5}));
+  assert.equal(JSON.stringify(bank),before);
+  assert(forge(bank,'blade','slot'));
+  assert.deepEqual(materialBalance(bank,'iron'),{bag:0,stored:3,total:3});
+  assert.deepEqual(materialBalance(bank,'ore'),{bag:0,stored:2,total:2});
+  bank.storage.phracon=1;
+  bank.zeny=smithCost(bank.gear.blade).zeny;
+  assert(forge(bank,'blade','upgrade'));
+  assert.equal(bank.storage.phracon,0);
+  assert.equal(bank.zeny,0);
+  const testItems=['guard','guard','guard','guard','guard','guard'].map(()=>storeEquipment(bank,'guard'));
+  bank.gear[testItems[0]].plus=2;
+  bank.gear[testItems[1]].slot=true;
+  bank.gear[testItems[2]].grade=1;
+  assert.equal(moveKafraBatch(bank,'duplicates'),3);
+  assert(testItems.slice(0,3).every(uid=>!bank.gear[uid].stored));
+  assert(testItems.slice(3).every(uid=>bank.gear[uid].stored));
+  const items=[{id:'ore',kind:'supply',name:'Oridecon',count:8},
+    {id:bank.starters.sword,kind:'gear',compatible:true,active:true},
+    {id:'iron',kind:'supply',name:'Hierro',count:12},
+    {id:'blade',kind:'gear',compatible:true,active:true},
+    {id:'apple',kind:'card',name:'Carta de Ángel',count:1}];
+  const ordered=(order,q)=>sortItems(items,bank,'sword',order,q).map(i=>i.id);
+  assert.deepEqual(ordered('smart').slice(0,2),['blade',bank.starters.sword]);
+  assert.deepEqual(ordered('count').slice(0,2),['iron','ore']);
+  assert.deepEqual(ordered('name','ANGEL'),['apple']);
+  assert.equal(items[0].id,'ore');
   assert(exists('comb')&&exists('salon')&&salonFrames.cuts.length>=4);
   const checkTile=tile=>assert(tile&&salonFrames.boxes[tile[0]]&&tile.slice(0,3).every(Number.isFinite));
   salonFrames.stylist.forEach(checkTile);

@@ -38,7 +38,15 @@ Puedes recorrer la plaza, los dos mercados, los jardines y el paseo sur. La cám
 
 En la plaza, pulsa **L** o visita al Estilista al oeste de la fuente. Elige Hombre o Mujer y uno de ocho peinados. Gira el modelo, activa **Ver equipo** y prueba cómo se verá al evolucionar. Puedes ver profesiones que todavía no tienes. Guardar aspecto afecta solo a la familia seleccionada en P y sus evoluciones. Cancelar o Esc descarta los cambios. El aspecto es cosmético y se puede cambiar tantas veces como quieras.
 
+### Mochila y almacén
+
+En **I** el orden inteligente pone primero tu conjunto, luego lo que puedes equipar, las reservas, las cartas y los materiales de encargos. Las piezas de otras profesiones quedan al final. Puedes ordenar también por nombre, cantidad o tipo y buscar por nombre, ranura, profesión o destino de un material. Borra el filtro para recuperar las acciones en lote.
+
+Abre **E → Almacén de Kafra** o la pestaña Kafra en I. Puedes retirar una unidad, una pila o todo el almacén. El equipo guardado debe retirarse para usarlo. El Gremio, la Sombrerería y la forja muestran las existencias en ambos sitios. Cuando confirmas una operación, se usan primero tus materiales y después los de Kafra.
+
 ### Opciones y música local
+
+En O → Interfaz elige **Basic Skin** (inicial) o **Ecos de Prontera**. El cambio se ve en el momento y queda guardado.
 
 En **O** o en Pausa → Opciones puedes elegir brillo de 60 % a 140 %, minimapa, números de daño y vibración de cámara. Se conservan en este navegador. El brillo afecta al escenario y a los personajes, sin alterar los menús.
 

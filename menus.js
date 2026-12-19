@@ -64,6 +64,7 @@ function kafraMenu(){
       ${icon('kafra')}
       <div>
         <div class="summonLine">${icon('soul')} <b>${profile.soul} almas</b></div>
+        ${action('storage',icon('pack')+'Almacén de Kafra')}
         ${action('guide',icon('guide')+'Introducción')}
         ${action('gacha',icon('soul')+'Gacha')}
         ${action('upgrades',icon('stats')+'Mejoras permanentes')}
@@ -318,6 +319,7 @@ function onMenuClick(event) {
     case 'settings': radio.open();break;
     case 'askReset': confirmReset();break;
     case 'reset': resetProgress();break;
+    case 'storage': if(zone==='town')openBag('storage');break;
     case 'guide': guide(); break;
     case 'gacha': gachaMenu(); break;
     case 'upgrades': upgradesMenu(); break;

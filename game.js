@@ -203,10 +203,13 @@ function showDialog(mode, content, wide = false) {
   dialog = mode;
   for (const el of document.querySelectorAll('#game > :not(#overlay)')) el.inert = true;
   $('dialog').classList.toggle('wide', wide);
-  $('dialog').innerHTML = content;
+  const close=['level','end'].includes(mode)?'':'<button class="skinClose" data-action="close" aria-label="Cerrar" title="Cerrar (Esc)"></button>';
+  const panel=$('dialog');
+  panel.innerHTML=`<div class="skinBar"><span aria-hidden="true"></span>${close}</div><div class="skinBody">${content}</div>`;
+  panel.querySelector('.skinBar span').textContent=panel.querySelector('#heading')?.textContent||'Prontera';
   $('overlay').hidden = false;
   $('dialog').scrollTop = 0;
-  $('dialog').querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+  $('dialog').querySelector('.skinBody button:not(:disabled)')?.focus({preventScroll:true});
 }
 function closeDialog() {
   dialog = '';
@@ -238,6 +241,11 @@ window.addEventListener('keydown', event => {
   if (!ready || event.metaKey || event.ctrlKey) return;
   if (event.altKey && event.code !== 'KeyE') return;
   const code = event.code;
+  if(dialog&&event.target?.tagName==='SELECT'&&code!=='Escape')return;
+  if(dialog==='bag'&&event.target?.id==='bagSearch'){
+    if(code!=='Escape'||event.target.value)return;
+    event.preventDefault();back();return;
+  }
   if(dialog==='music' && code==='Escape'){event.preventDefault();back();return;}
   if(dialog==='music' && event.target.tagName==='INPUT' && (event.target.type==='search'||code.startsWith('Arrow')||code==='Space'))return;
   if((!dialog||dialog==='pause') && !event.repeat && code==='KeyO')return radio.open();
@@ -693,7 +701,7 @@ function resize() {
   scene.width = Math.round(innerWidth*view.ratio);
   scene.height = Math.round(innerHeight*view.ratio);
   const town = zone === 'town';
-  const scale = Math.max(innerWidth/1130,innerHeight/748);
+  const scale = Math.max(innerWidth/1310,innerHeight/862);
   view.scale = town ? scale : Math.max(.55, innerWidth/1860,innerHeight/1100,Math.min(innerHeight/890,innerWidth/1380));
   view.w = innerWidth/view.scale;
   view.h = innerHeight/view.scale;

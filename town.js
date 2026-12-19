@@ -53,18 +53,14 @@ function questState(p,id) {
   const {job,items}=guildQuests[id],from=jobs[id].from;
   const allowed=p.unlocked.includes(from);
   const peak=Math.max(allowed?1:0,p.jobPeak[from]||0);
-  const needs=Object.entries(items).map(([key,n])=>({key,n,have:(p[key]||0)+(p.storage[key]||0)}));
+  const needs=Object.entries(items).map(([key,n])=>({key,n,have:materialBalance(p,key).total}));
   return {owned,allowed,from,peak,needs,ready:!owned&&allowed&&peak>=job&&needs.every(t=>t.have>=t.n)};
 }
 function completeQuest(id) {
   if(zone!=='town'||dialog!=='guild'||!missionIds.includes(id))return;
   const state=questState(profile,id);
   if(!state.ready)return;
-  for(const {key,n} of state.needs){
-    const carried=Math.min(profile[key]||0,n);
-    profile[key]=(profile[key]||0)-carried;
-    if(carried<n)profile.storage[key]-=n-carried;
-  }
+  if(state.from&&!spendMaterials(profile,guildQuests[id].items))return;
   profile.unlocked.push(id);
   ensureEquipment(profile);
   const weapon=guildQuests[id]?.weapon;
@@ -94,7 +90,7 @@ function guildMenu(message=''){
       const sources=materialSources(key);
       const origin=key==='ore'?'Jefes finales y otros enemigos':key==='iron'?'Monstruos y cofres':
         sources.map(k=>monsters[k].name+' ('+Object.keys(habitats(k,false)).map(r=>regions[r].origin).join(', ')+')').join(' / ')||'Enemigos y cofres';
-      return `<div class="need ${have>=n?'met':''}">${icon(key)} <span>${supplies[key].name} · ${have}/${n}<small>${origin}</small></span></div>`;
+      return `<div class="need ${have>=n?'met':''}">${icon(key)} <span>${supplies[key].name} · ${have}/${n}<small>${stockLabel(key)}</small><small>${origin}</small></span></div>`;
     }).join('');
     return `<article class="quest ${owned?'finished':ready?'ready':''}">
       <div class="questTitle"><canvas data-job="${id}" width="50" height="68"></canvas>

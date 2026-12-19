@@ -11,7 +11,7 @@ La única base de datos es localStorage del navegador. Cada guardado de inventar
 | prontera-inventory-v2 | Perfil JSON vigente | [game.js](../game.js), inicio y saveInventory |
 | prontera-inventory-v1 | Inventario antiguo | Alternativa solo si la clave v2 es nula o ausente |
 | prontera-best | Récord numérico inicial | Si el número es verdadero se copia a records.prototype al cargar |
-| prontera-player | JSON con fx, shuffle, musicByArea, map, numbers, shake, brightness | [music.js](../music.js) guarda volumen de efectos 0…1, orden, cambio de música por zona y ajustes de pantalla. |
+| prontera-player | JSON con fx, shuffle, musicByArea, map, numbers, shake, brightness, skin | [music.js](../music.js) guarda volumen de efectos 0…1, orden, cambio de música por zona y ajustes de pantalla. |
 | prontera-muted y prontera-music-off | Claves antiguas | Se ignoran al arrancar. La sesión empieza con música activa al 16 %. |
 
 La aventura en memoria tiene sus propios contadores. Al volver a ciudad o recargar desaparecen Base, Job, habilidades, temporizadores, enemigos y objetos del suelo. Sí persisten EXP de personaje, profesiones disponibles, atributos de creación confirmados, posesiones, talentos y récords. Las opciones de audio y visualización se escriben por separado.
@@ -244,7 +244,9 @@ Al cruzar de mapa o vencer, recoverDrops recoge equipo, cartas y materiales solt
 
 ### Suministros y curación
 
-receive suma todo en la raíz del perfil, con una pila por tipo sin límites de peso ni espacios. Kafra conserva lo almacenado. En ciudad, moveKafraBatch mueve Varios (sin consumibles) o equipo duplicado por modelo y calidad. Conserva al menos una copia y protege conjuntos, equipo inicial, refinado o con ranura. gear[uid].stored oculta la pieza hasta retirarla de Kafra. Ordenar cambia la vista por tipo y nombre durante la sesión.
+receive suma todo en la raíz del perfil, con una pila por tipo sin límites de peso ni espacios. Kafra conserva lo almacenado. En ciudad, moveKafraBatch mueve Varios (sin consumibles) o equipo duplicado por modelo y calidad. Conserva al menos una copia y protege conjuntos, equipo inicial, refinado o con ranura. gear[uid].stored oculta la pieza hasta retirarla de Kafra. sortItems construye una vista por prioridad, ranura, rareza, nombre y calidad sin modificar los UID. bagOrder conserva el orden elegido por sesión. bagQuery se aplica a la pestaña visible y bloquea transferencias en lote para evitar mover piezas ocultas.
+
+materialBalance(p,key) devuelve bag, stored y total. Solo los ID de supplies suman el almacén. spendMaterials valida el coste completo antes de descontar. Las entregas de oficio, los encargos de sombreros, el refinado y la apertura de ranuras usan esta operación. Se descuenta primero la mochila y después Kafra. El Zeny se cobra exclusivamente del saldo. Las ventas solo consideran la mochila.
 
 manageSupply valida ID, entero positivo y existencias. En ciudad permite sell, deposit y withdraw. El retiro descuenta del almacén antes de volver a aplicar receive, así admite entrega parcial. En campo, takeDrop aplica la curación al recoger el objeto. La poción roja recupera 20 % del HP máximo más 3 % por rango de Recolector, la miel recupera 25 HP y 16 SP. Berserk bloquea la curación de HP. Los objetos de recuperación quedan fuera de recoverDrops.
 
@@ -284,7 +286,7 @@ El Gremio (J) usa questState para mostrar el avance y completeQuest para reclama
 
 [progression.js](../progression.js) limita possibleJobs a clases base pendientes sin misión lista. Las compras se hacen en Kafra (E). awardDraw cobra 65 almas en ciudad y da un premio por caja. draws.weights y draws.field contienen las probabilidades de [ambas tablas](REFERENCIA.md#misiones-y-comercio). Se usan 10.000 intervalos equiprobables. Si se agotan las clases disponibles, drawTable suma su peso al equipo raro. Las profesiones avanzadas quedan fuera del sorteo.
 
-Sombrerería permite obtener 17 gorros mediante bajas acumuladas de la especie señalada y entrega de ingredientes de mochila con Zeny. craftHat valida ambos requisitos. La mochila de Poring conserva su receta simple. La tabla de gacha raro incluye cuatro alas y tres gorros exclusivos (Angeling, Deviling y bruja). Ningún monstruo entrega alas ni gorros directamente. El equipo ya obtenido se conserva.
+Sombrerería permite obtener 17 gorros mediante bajas acumuladas de la especie señalada y entrega de ingredientes de mochila y Kafra con Zeny. craftHat valida ambos requisitos. La mochila de Poring conserva su receta simple. La tabla de gacha raro incluye cuatro alas y tres gorros exclusivos (Angeling, Deviling y bruja). Ningún monstruo entrega alas ni gorros directamente. El equipo ya obtenido se conserva.
 
 Los modelos de drawGear.normal y drawGear.rare son independientes de los materiales de drawPools, que se usan para provisiones y Mimics. awardDraw usa storeEquipment y devuelve uid para las piezas. Los premios en dinero usan draws.coins o draws.fieldCoins. revealDraw añade solo el premio recibido al resumen de campo y guarda el perfil una vez.
 

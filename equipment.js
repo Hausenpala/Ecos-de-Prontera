@@ -240,8 +240,22 @@ function refineChance(item) {
   const rule = refineRules[equipment[item.id].weapon||0];
   return item.plus<rule.safe ? 100 : rule.odds[item.plus-rule.safe];
 }
+// Una entrega es atómica. Kafra solo aporta materiales, nunca Zeny ni equipo.
+function materialBalance(p,key){
+  const bag=p[key]||0,stored=Object.hasOwn(supplies,key)?p.storage?.[key]||0:0;
+  return {bag,stored,total:bag+stored};
+}
 function canPay(p,cost) {
-  return !!cost && Object.entries(cost).every(([key,n])=>p[key]>=n);
+  return !!cost && Object.entries(cost).every(([key,n])=>materialBalance(p,key).total>=n);
+}
+function spendMaterials(p,cost){
+  if(!canPay(p,cost))return false;
+  for(const [key,n] of Object.entries(cost)){
+    const {bag}=materialBalance(p,key);
+    p[key]=Math.max(0,bag-n);
+    if(n>bag)p.storage[key]-=n-bag;
+  }
+  return true;
 }
 function buyMineral(p,key) {
   if (!Object.hasOwn(mineralPrices,key) || p.zeny<mineralPrices[key]) return false;
@@ -276,8 +290,7 @@ function forge(p,uid,action,card,random=Math.random) {
     item.card = null;
   } else {
     const cost = smithCost(item,action);
-    if (!canPay(p,cost)) return false;
-    for (const [key,n] of Object.entries(cost)) p[key] -= n;
+    if (!spendMaterials(p,cost)) return false;
     if (action==='slot') item.slot = true;
     else {
       const chance = refineChance(item);
@@ -331,8 +344,7 @@ function craftHat(p,id) {
   if (!Object.hasOwn(hatRecipes,id) || hasModel(p,id)) return false;
   const cost=hatRecipes[id];
   if (hatHunts[id]&&huntProgress(p,id)<hatHunts[id][1])return false;
-  if (!canPay(p,cost)) return false;
-  for (const [key,n] of Object.entries(cost)) p[key]-=n;
+  if (!spendMaterials(p,cost)) return false;
   p.gear[id]=newGear(id);
   return true;
 }

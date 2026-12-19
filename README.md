@@ -5,7 +5,7 @@ Juego local para una persona en HTML, JavaScript clásico y Canvas 2D. Este es e
 ## Arranque en cinco minutos
 
 1. Desde la carpeta **data**, abrir [Survivors/index.html](index.html) en un navegador moderno con Canvas 2D, Image.decode, Pointer Events, localStorage y audio MP3/WAV. Mantener las rutas relativas. Si el navegador bloquea el inicio de Theme of Prontera, hacer clic o pulsar una tecla para habilitar el sonido.
-2. Un perfil nuevo tiene Warrior y el sello de Knight. El jugador puede ascender desde Job 15. En Prontera usar **P** para elegir personaje, **L** para cambiar gratis el sexo y el peinado, **E** para abrir Kafra, **J** para reclamar clases y sellos y **Enter** para preparar la aventura. Elegir zona, modo e iniciar. Mover con WASD, flechas o arrastre. El ataque es automático. Con R viajas al derrotar al minijefe. V abre el bestiario, I la mochila con el catálogo de equipo y T la sombrerería con gorros y alas en ciudad. **Esc** pausa en el campo.
+2. Un perfil nuevo tiene Warrior y el sello de Knight. El jugador puede ascender desde Job 15. En Prontera usar **P** para elegir personaje, **L** para cambiar gratis el sexo y el peinado, **O** para elegir la interfaz, **E** para abrir Kafra y su almacén, **J** para reclamar clases y sellos y **Enter** para preparar la aventura. Elegir zona, modo e iniciar. Mover con WASD, flechas o arrastre. El ataque es automático. Con R viajas al derrotar al minijefe. V abre el bestiario, I la mochila con el catálogo de equipo y T la sombrerería con gorros y alas en ciudad. **Esc** pausa en el campo.
 3. Para trabajar en el código, usar Node 24 (verificado en 24.24.0). Los comandos del manual se ejecutan desde **data**, un directorio por encima de este README. Para jugar basta el navegador. No hay instalación npm, compilación, backend ni servicio de cuentas.
 4. Ejecutar la verificación de abajo. Para probar cambios que toquen el guardado usar un perfil de navegador de prueba y leer [Datos](docs/DATOS.md#respaldo-y-recuperación) primero. El arranque puede reescribir el perfil.
 
@@ -56,7 +56,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [effects.js](effects.js) | Representación de efectos especiales. Seguir también drawEffect y drawSkillEffects. |
 | [drops.js](drops.js) | Separación de recompensa inmediata y botín físico, recogida, curación y potenciadores temporales. |
 | [game.js](game.js) | Composición final. Estado global, guardado, inicio, entradas, reloj, daño, cámara, sprites y HUD. |
-| [style.css](style.css) → [equipment.css](equipment.css) → [skills.css](skills.css) → [journey.css](journey.css) → [sprint.css](sprint.css) | Cascada de estilos. Localizar la regla ganadora en el inspector antes de modificar la base. |
+| [style.css](style.css) → [equipment.css](equipment.css) → [skills.css](skills.css) → [journey.css](journey.css) → [sprint.css](sprint.css) → [basic.css](basic.css) | Cascada de estilos. Localizar la regla ganadora en el inspector antes de modificar la base. |
 | [tests.cjs](tests.cjs), [evaluar.cjs](evaluar.cjs) | Contexto aislado, pruebas por aserción y simulaciones de balance. |
 | [indexar-bgm.cjs](indexar-bgm.cjs), [recursos/](recursos/) | Herramientas de producción de recursos, separadas del arranque. |
 | [docs/indice.cjs](docs/indice.cjs) | Verifica o reconstruye solo el índice técnico. |

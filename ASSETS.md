@@ -53,6 +53,10 @@ El taller usa las carpetas de la extracción local. Regenerar [workshop.png](ass
 
 Para regenerar [advanced.png](assets/advanced.png), [advanced.js](assets/advanced.js) y los iconos de profesiones, armas y potenciadores, ejecutar `node Survivors/recursos/profesiones.cjs` desde data con Node 24. El compilador espera los SPR indexados y ACT 2.3 a 2.5 de esta instalación. El cuerpo aporta la posición de la cabeza y el juego superpone los sombreros según la acción. Regenerar después el manifiesto con `node Survivors/recursos/habilidades.cjs`.
 
+### Basic Skin
+
+Desde data, `node Survivors/recursos/profesiones.cjs --piel` convierte nueve BMP de `texture/À¯ÀúÀÎÅÍÆäÀÌ½º/basic_interface` a PNG en [assets/basic](assets/basic). titlebar_mid se repite por la barra, sys_base_off y sys_close_* indican el menú y el cierre, gzeblue_mid, gzered_mid y gze_bg forman las barras, itemwin_mid marca los huecos y btnbar_mid aporta el rayado. Los textos y posiciones se componen en HTML y [basic.css](basic.css) para admitir traducciones y distintos anchos.
+
 ### Prontera recorrible
 
 [Cómo preparar una ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad). El fondo prontera.webp se reutiliza también en el radar, con el mismo espacio de coordenadas que [cities.js](cities.js). prontera-map.png muestra la ciudad completa y se conserva como referencia.

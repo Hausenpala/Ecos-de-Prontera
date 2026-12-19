@@ -14,6 +14,7 @@ const radio=(()=>{
   const all=playlist.map((_,i)=>i);
   // La clave anterior «auto» se guardaba incluso sin haber elegido música por zona.
   let sceneId='town',auto=saved.musicByArea===true,brightness=Number.isFinite(saved.brightness)?Math.min(140,Math.max(60,saved.brightness)):100;
+  let skin=saved.skin==='ecos'?'ecos':'basic';
   let map=saved.map!==false,numbers=saved.numbers!==false,shake=saved.shake!==false;
   let index=Math.max(0,playlist.findIndex(t=>t.file==='08.mp3'));
   let volume=.16;
@@ -21,7 +22,7 @@ const radio=(()=>{
   let shuffle=!!saved.shuffle,paused=false,player,started=true,playing=false,lastSecond=-1;
   const history=[],failed=new Set(),lastTrack={};
   function persist(){
-    try {localStorage.setItem('prontera-player',JSON.stringify({fx,shuffle,musicByArea:auto,map,numbers,shake,brightness}));}catch{}
+    try {localStorage.setItem('prontera-player',JSON.stringify({fx,shuffle,musicByArea:auto,map,numbers,shake,brightness,skin}));}catch{}
   }
   function resizeTitle(){
     const song=$('song');
@@ -112,6 +113,7 @@ const radio=(()=>{
     choose(next,user);
   }
   function display(){
+    $('game').dataset.skin=skin;
     scene.style.filter=brightness===100?'':'brightness('+brightness+'%)';
     $('map').parentElement.hidden=!map;
   }
@@ -159,6 +161,9 @@ const radio=(()=>{
       <div class="radioHead"><h1 id="heading">Opciones</h1>${action('close',fromPause?'Volver a la pausa':'Listo',true)}</div>
       <section class="viewSettings">
         <label class="brightness">Brillo del mapa <input id="brightness" type="range" min="60" max="140" step="5" value="${brightness}"><output id="percent">${brightness} %</output></label>
+        <label class="skinPicker">Interfaz <select id="skinPicker">
+          <option value="basic">Basic Skin</option><option value="ecos">Ecos de Prontera</option>
+        </select></label>
         <div class="toggles">
           <label><input type="checkbox" id="showMap" ${map?'checked':''}> Minimapa</label>
           <label><input type="checkbox" id="showDamage" ${numbers?'checked':''}> Daño en pantalla</label>
@@ -176,6 +181,8 @@ const radio=(()=>{
       <div id="tracks"></div><small id="areaHelp">Elegir otra canción fuera de esta lista desactiva la música por zona.</small>
       ${action('askReset','Borrar progreso')}</div>`,true);
     $('dialog').dataset.fromPause=fromPause?'1':'0';
+    $('skinPicker').value=skin;
+    $('skinPicker').onchange=e=>{skin=e.target.value;display();persist()};
     $('brightness').oninput=e=>{
       brightness=Number(e.target.value);
       $('percent').textContent=brightness+' %';

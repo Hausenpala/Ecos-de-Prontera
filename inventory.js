@@ -5,7 +5,49 @@ const bagTabs = {
 };
 let bagTab = 'all';
 let selectedSlot = 0;
-let bagSorted = false;
+let bagOrder='smart',bagQuery='';
+const bagOrders={smart:'Inteligente',name:'Nombre',count:'Cantidad',type:'Tipo'};
+const bagNames=new Intl.Collator('es',{numeric:true,sensitivity:'base'});
+const bagText=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function materialUses(p){
+  const uses={};
+  const add=(cost,label)=>{
+    for(const key of Object.keys(cost))if(key!=='zeny')(uses[key]??=[]).push(label);
+  };
+  for(const [id,quest] of Object.entries(guildQuests))
+    if(!p.unlocked.includes(id)&&p.unlocked.includes(jobs[id].from))add(quest.items,jobs[id].name);
+  for(const [id,cost] of Object.entries(hatRecipes))if(!hasModel(p,id))add(cost,equipment[id].name);
+  return uses;
+}
+// Solo reordena la vista. Los UID, los conjuntos y el almacén se mantienen.
+function sortItems(slots,p,job,order,query=''){
+  const uses=materialUses(p),level=gearLevel(p,job),places=Object.keys(gearSlots);
+  const needle=bagText(query);
+  const rows=slots.map(slot=>{
+    const item=slot.kind==='gear'||slot.kind==='storedGear'?p.gear[slot.id]:null;
+    const info=item&&equipment[item.id];
+    const name=info?.name||slot.name;
+    const group=info?places.indexOf(info.place):slot.kind==='card'?20:30;
+    let priority;
+    if(info){
+      const now=slot.compatible&&fitsJob(info,job)&&info.min<=level;
+      priority=slot.active?0:now?1:slot.compatible?2:7;
+    }else if(slot.kind==='card')priority=3;
+    else priority=uses[slot.id]?4:['iron','ore','elunium','phracon','emveretarcon'].includes(slot.id)?5:6;
+    return {slot,name,group,priority,qty:item?1:slot.count,rare:Number(!!info?.rare),
+      grade:item?.grade||0,plus:item?.plus||0,socket:Number(!!item?.slot),
+      tags:info?gearSlots[info.place]+' '+(jobs[info.job]?.name||''):(uses[slot.id]||[]).join(' ')};
+  }).filter(row=>!needle||bagText(row.name+' '+row.tags).includes(needle));
+  return rows.sort((a,b)=>{
+    if(order==='count'&&a.qty!==b.qty)return b.qty-a.qty;
+    if(order==='smart'&&a.priority!==b.priority)return a.priority-b.priority;
+    if(order==='type'||order==='smart'){
+      if(a.group!==b.group)return a.group-b.group;
+      if(a.rare!==b.rare)return b.rare-a.rare;
+    }
+    return bagNames.compare(a.name,b.name)||b.grade-a.grade||b.plus-a.plus||b.socket-a.socket;
+  }).map(row=>row.slot);
+}
 let smithUid = '';
 const zenyLabel = amount => amount.toLocaleString('es-CL')+' z';
 
@@ -26,7 +68,7 @@ function gearSlotsInBag(stored=false) {
     }))
     .sort((a,b)=>Number(b.compatible)-Number(a.compatible));
 }
-function inventorySlots(tab) {
+function inventorySlots(tab,query=bagQuery) {
   const slots = [];
   if (tab==='all' || tab==='misc' || tab==='storage') {
     const stock = tab==='storage' ? profile.storage : profile;
@@ -43,8 +85,7 @@ function inventorySlots(tab) {
       if (count) slots.push({id,kind:'card',icon:'card',name:'Carta de '+mob.name,count,used});
     }
   }
-  if (bagSorted) slots.sort((a,b)=>a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name,'es',{numeric:true}));
-  return slots;
+  return sortItems(slots,profile,hero.job,bagOrder,query);
 }
 function gearButton(op,label,uid='',extra='',disabled=false) {
   return `<button data-gear-action="${op}" data-uid="${uid}" ${extra} ${disabled?'disabled':''}>${label}</button>`;
@@ -57,11 +98,12 @@ function bagGrid(slots,selected,smith=false) {
     const slot = slots[i];
     if (!slot) return '<span class="emptySlot"></span>';
     const gear = slot.kind==='gear';
-    const badge = gear ? '+'+profile.gear[slot.id].plus : slot.count;
+    const piece=gear||slot.kind==='storedGear';
+    const badge=piece?(profile.gear[slot.id].plus?'+'+profile.gear[slot.id].plus:''):slot.count;
     const drag = gear ? `draggable="true" data-uid="${slot.id}"` : '';
     const attrs = smith ? 'data-gear-action="smith"' : `data-slot="${i}"`;
     const active = slot.active ? '<i>E</i>' : '';
-    const rare=(gear||slot.kind==='storedGear')&&equipment[profile.gear[slot.id].id].rare;
+    const rare=piece&&equipment[profile.gear[slot.id].id].rare;
     const title = (rare?'Raro · ':'')+slot.name+(slot.active?' · En tu conjunto':'')+(gear?' · '+gearJobs(profile.gear[slot.id].id):'');
     return `<button title="${title}" aria-label="${title}" ${attrs} ${drag} aria-pressed="${i===selected}"
       class="${rare?'rarePiece ':''}${slot.compatible===false && !smith?'otherJob':''}">${icon(slot.icon)}${active}<b>${badge}</b></button>`;
@@ -127,6 +169,7 @@ function pieceDetails(uid,selling) {
     }
     if (zone==='town') {
       controls.push(gearButton('smith','Ir a la forja',uid));
+      if(price)controls.push(supplyButton('storePiece','Guardar en Kafra',1));
       if (price) controls.push(gearButton('askSale','Vender · '+zenyLabel(price),uid));
     }
     if (owners.length) note += ' En uso por '+owners.join(', ')+'.';
@@ -138,6 +181,7 @@ function pieceDetails(uid,selling) {
 function slotDetails(slot,selling=false) {
   const town = zone==='town';
   if (!slot) {
+    if(bagQuery)return '<p>Sin coincidencias en esta pestaña.</p>';
     const messages = {
       cards:'Cada monstruo puede dejar su carta. El herrero las engarza en tu equipo.',
       storage:'Aquí puedes retirar lo guardado en Kafra.',
@@ -146,7 +190,7 @@ function slotDetails(slot,selling=false) {
     return `<p>${messages[bagTab]||'Los objetos que recojas durante la aventura aparecerán aquí.'}</p>`;
   }
   const title = `<div class="slotTitle">${icon(slot.icon)}<b>${slot.name}</b></div>`;
-  if (slot.kind==='storedGear') return title+(town?supplyButton('retrieve','Retirar de Kafra',1):'<p>Retira tu equipo en la ciudad.</p>');
+  if (slot.kind==='storedGear') return title+'<p>'+gearBonuses(pieceStats(profile.gear[slot.id]))+'</p>'+(town?supplyButton('retrieve','Retirar de Kafra',1):'<p>Retira tu equipo en la ciudad.</p>');
   if (slot.kind==='gear') return title+pieceDetails(slot.id,selling);
   if (slot.kind==='card') {
     const detail = cardName(slot.id)+' · '+(slot.count-slot.used)+' disponibles · '+slot.used+' en uso';
@@ -155,19 +199,22 @@ function slotDetails(slot,selling=false) {
   const {id,count} = slot;
   const item = supplies[id];
   const stored = bagTab==='storage';
-  const stock = stored ? profile.storage : profile;
   const origin = materialSources(id);
   const source = origin.length ? origin.map(k=>monsters[k].name).join(', ') : 'Material de forja';
   let controls = '';
   if (town && stored) {
-    controls = supplyButton('withdraw','Retirar todo ×'+count,count);
+    if(count>1)controls+=supplyButton('withdraw','Retirar 1',1);
+    controls+=supplyButton('withdraw','Retirar todo ×'+count,count);
   } else if (town) {
     controls = supplyButton('sell','Vender 1 · '+zenyLabel(item.price),1);
     if (count>1) controls += supplyButton('sell','Vender '+count+' · '+zenyLabel(item.price*count),count);
-    controls += supplyButton('deposit','Guardar en Kafra ×'+count,count);
+    if(count>1)controls+=supplyButton('deposit','Guardar 1',1);
+    controls+=supplyButton('deposit','Guardar en Kafra ×'+count,count);
   }
+  const uses=materialUses(profile)[id];
   return title+`<p>${source}</p>
-    <p>${stock[id]} en total</p>
+    ${uses?'<p>Para '+uses.join(' · ')+'</p>':''}
+    <p>${stockLabel(id)} · Total ${materialBalance(profile,id).total}</p>
     <div class="itemActions">${controls||'Gestiona tus objetos en Prontera.'}</div>`;
 }
 function mannequin(slot) {
@@ -182,7 +229,7 @@ function mannequin(slot) {
     const drag = item ? `draggable="true" data-uid="${uid}"` : '';
     return `<button data-drop="${place}" data-gear-action="place" data-place="${place}" ${drag}
       title="${title} · ${hint}" aria-label="${title} · ${hint}" class="${accepts?'accepts':''} ${pending?'planned':''}">
-      <span>${title}</span>${item ? icon(gearIcon(item)) : `<strong>${locked?'2 manos':'+'}</strong>`}
+      <span class="partLabel">${title}</span>${item?`<span class="partName">${equipment[item.id].name}</span>`:''}${item ? icon(gearIcon(item)) : `<strong>${locked?'2 manos':'+'}</strong>`}
       ${item?`<b>${pending?'CL'+equipment[item.id].min:'+'+item.plus}</b>`:''}</button>`;
   }).join('');
   const bonus = gearModifiers(profile,hero.job,hero.level);
@@ -200,7 +247,7 @@ function mannequin(slot) {
 function bagTitle(image,title) {
   return `<div class="bagTitle">${icon(image)}<h1 id="heading">${title}</h1>
     <button data-action="close" aria-label="Cerrar">×</button></div>
-    <div class="capacity"><b>Mochila sin límite</b><b>${zenyLabel(profile.zeny)} · Zeny</b></div>`;
+    <div class="capacity"><b>${image==='pack'&&bagTab==='storage'?'Almacén sin límite':'Mochila sin límite'}</b><b>${zenyLabel(profile.zeny)} · Zeny</b></div>`;
 }
 function renderInventory(mode,html,selected) {
   const reuse = dialog===mode;
@@ -223,22 +270,30 @@ function renderInventory(mode,html,selected) {
   bindGearDrag(old.querySelector('.gearWindow'));
 }
 function openBag(tab='all',index=0,message='',selling=false) {
+  if(tab!==bagTab||!['bag','catalog'].includes(dialog))bagQuery='';
   bagTab = tab;
   const slots = inventorySlots(tab);
   selectedSlot = Math.max(0,Math.min(index,slots.length-1));
   const buttons = Object.entries(bagTabs).map(([id,label])=>
     `<button data-tab="${id}" aria-pressed="${id===tab}">${label}</button>`).join('');
-  let quick = supplyButton('sort',bagSorted?'Orden original':'Ordenar',1);
-  if (zone==='town') quick += tab==='storage'
-    ? supplyButton('retrieveAll','Retirar todo',1,!slots.length)
-    : supplyButton('misc','Varios a Kafra',1)+supplyButton('duplicates','Duplicados a Kafra',1);
-  const help='Kafra guarda equipo duplicado sin refinar, sin ranura y fuera de tus conjuntos.';
+  let quick='';
+  if(zone==='town'){
+    if(tab==='storage')quick=supplyButton('retrieveAll','Retirar todo',1,!slots.length||!!bagQuery);
+    if(tab==='all'||tab==='misc')quick+=supplyButton('misc','Varios a Kafra',1,!!bagQuery);
+    if(tab==='all'||tab==='gear')quick+=supplyButton('duplicates','Duplicados a Kafra',1,!!bagQuery);
+  }
+  const help=zone!=='town'?'Puedes mover materiales y equipo al volver a Prontera.':tab==='storage'?'El Gremio, la Sombrerería y la forja usan primero la mochila y después Kafra. Retira el equipo para usarlo.':
+    'Duplicados conserva una copia por calidad y protege conjuntos, refinados, cartas y ranuras.';
   renderInventory('bag',`
-    ${bagTitle('pack','Mochila y equipo')}
+    ${bagTitle('pack',tab==='storage'?'Almacén de Kafra':'Mochila y equipo')}
     <div class="inventoryPanes">
       <section class="gearBag">
-        <div class="bagTabs">${buttons}</div>
-        <div class="itemActions">${quick}</div>${bagGrid(slots,selectedSlot)}
+        <div class="bagTools">
+          <input id="bagSearch" type="search" aria-label="Buscar en esta pestaña" placeholder="Buscar objeto…">
+          <label>Orden <select id="bagOrder">${Object.entries(bagOrders).map(([id,label])=>`<option value="${id}" ${id===bagOrder?'selected':''}>${label}</option>`).join('')}</select></label>
+        </div>
+        <div class="bagContents"><div class="bagTabs">${buttons}</div>${bagGrid(slots,selectedSlot)}</div>
+        ${quick?'<div class="itemActions batchActions">'+quick+'</div>':''}
         <section class="itemInfo">${slotDetails(slots[selectedSlot],selling)}</section>
       </section>
       ${mannequin(slots[selectedSlot])}
@@ -248,6 +303,28 @@ function openBag(tab='all',index=0,message='',selling=false) {
       <p>${profile.transfers.map(t=>jobs[t.from].name+' → '+jobs[t.to].name+' · '+(profile.gear[t.uid]?itemLabel(t.uid):'Pieza transferida')).join('<br>')}</p></details>`:''}
     <div class="actions">${action('catalog','Catálogo de equipo')}${zone==='town'?action('forge',icon('anvil')+' Herrero'):''}
     ${action('close',zone==='town'?'Volver':'Continuar',true)}</div>`,selectedSlot);
+  const search=$('bagSearch'),order=$('bagOrder');
+  search.value=bagQuery;
+  search.oninput=()=>{
+    bagQuery=search.value;
+    const matches=inventorySlots(tab);
+    selectedSlot=0;
+    const root=$('dialog');
+    root.querySelector('.slots').outerHTML=bagGrid(matches,0);
+    root.querySelector('.itemInfo').innerHTML=slotDetails(matches[0]);
+    const first=matches[0],piece=first?.kind==='gear'&&gearInfo(profile,first.id);
+    for(const cell of root.querySelectorAll('.paperDoll [data-place]'))
+      cell.classList.toggle('accepts',!!piece&&matchesPlace(piece,cell.dataset.place)&&!equipBlock(first.id));
+    for(const button of root.querySelectorAll('.batchActions button'))button.disabled=!!bagQuery||!matches.length;
+    root.querySelector('[role="status"]').textContent=bagQuery?'Resultados · '+matches.length+' · Borra la búsqueda para mover en lote.':help;
+  };
+  order.onchange=()=>{
+    const current=inventorySlots(tab)[selectedSlot];
+    bagOrder=order.value;
+    const next=inventorySlots(tab).findIndex(s=>s.kind===current?.kind&&s.id===current.id);
+    openBag(tab,next,bagOrder==='smart'?'Primero tu conjunto, luego equipo compatible, cartas y materiales de encargos.':'');
+    $('bagOrder').focus({preventScroll:true});
+  };
   const ctx = $('dialog').querySelector('.gearAvatar canvas').getContext('2d');
   const cloak=profile.gear[activeGear(profile,hero.job).cloak]?.id;
   sprite(ctx,hero.job,'idle7',0,65,141,workshopFrames.cloaks[cloak]?1.1:1.48);
@@ -285,11 +362,13 @@ function inventoryAction(data) {
   if (data.slot!==undefined) return openBag(bagTab,Number(data.slot));
   const slot = inventorySlots(bagTab)[selectedSlot];
   const op = data.supply;
-  if (op==='sort') {
-    bagSorted=!bagSorted;
-    const index=inventorySlots(bagTab).findIndex(s=>s.kind===slot?.kind && s.id===slot.id);
-    return openBag(bagTab,index,bagSorted?'Ordenado por tipo y nombre.':'Orden original.');
+  if(zone==='town'&&op==='storePiece'){
+    if(slot?.kind!=='gear'||!gearPrice(profile,slot.id))return;
+    profile.gear[slot.id].stored=true;
+    saveGear();
+    return openBag(bagTab,selectedSlot,slot.name+' en Kafra.');
   }
+  if(bagQuery&&['misc','duplicates','retrieveAll'].includes(op))return;
   if (zone==='town' && ['misc','duplicates','retrieveAll','retrieve'].includes(op)) {
     let moved;
     if (op==='retrieve') {
@@ -299,7 +378,8 @@ function inventoryAction(data) {
     } else moved=moveKafraBatch(profile,op);
     if (moved) { saveInventory(); updateHUD(); }
     const label=op==='misc'||op==='duplicates'?'Enviado a Kafra':'Retirado de Kafra';
-    return openBag(bagTab,selectedSlot,moved?label+' ×'+moved:'Sin objetos para mover.');
+    const index=inventorySlots(bagTab).findIndex(s=>s.kind===slot?.kind&&s.id===slot.id);
+    return openBag(bagTab,index<0?selectedSlot:index,moved?label+' ×'+moved:'Sin objetos para mover.');
   }
   if (slot?.kind!=='supply') return;
   const count = Number(data.count);
@@ -315,7 +395,8 @@ function inventoryAction(data) {
   };
   saveInventory();
   updateHUD();
-  openBag(bagTab,selectedSlot,messages[data.supply]);
+  const next=inventorySlots(bagTab).findIndex(s=>s.kind===slot.kind&&s.id===slot.id);
+  openBag(bagTab,next<0?selectedSlot:next,messages[data.supply]);
 }
 
 function saveGear() {
@@ -326,6 +407,7 @@ function saveGear() {
 }
 function inspectPiece(uid,message='',selling=false) {
   const tab = ['all','gear'].includes(bagTab)?bagTab:'gear';
+  bagQuery='';
   const i = inventorySlots(tab).findIndex(slot=>slot.kind==='gear' && slot.id===uid);
   openBag(tab,Math.max(0,i),message,selling);
 }
@@ -371,10 +453,16 @@ function bindGearDrag(root) {
   });
   root.addEventListener('dragend',()=>{dragging='';});
 }
+function stockLabel(key){
+  const {bag,stored}=materialBalance(profile,key);
+  return 'Mochila '+bag+' · Kafra '+stored;
+}
 function forgePrice(cost) {
   return Object.entries(cost).map(([key,n])=>{
-    const text = key==='zeny'?zenyLabel(n):icon(key)+supplies[key].name+' '+(profile[key]||0)+'/'+n;
-    return `<span class="${profile[key]>=n?'':'shortfall'}">${text}</span>`;
+    const {total}=materialBalance(profile,key);
+    const text = key==='zeny'?zenyLabel(n):icon(key)+supplies[key].name+' '+total+'/'+n+
+      '<small>'+stockLabel(key)+'</small>';
+    return `<span class="${total>=n?'':'shortfall'}">${text}</span>`;
   }).join(' + ');
 }
 function forgeDetails(uid) {
@@ -446,7 +534,7 @@ function hatMenu(tab='head'){
     const cost=hatRecipes[id],[kind,goal]=hatHunts[id]||[];
     const count=huntProgress(profile,id),done=!kind||count>=goal;
     const owned=hasModel(profile,id);
-    const sources=Object.keys(cost||{}).filter(k=>k!=='zeny'&&!(profile[k]>=cost[k]))
+    const sources=Object.keys(cost||{}).filter(k=>k!=='zeny'&&materialBalance(profile,k).total<cost[k])
       .map(k=>supplies[k].name+' · '+materialSources(k).map(m=>monsters[m].name).slice(0,3).join(', '));
     return `<article class="${equipment[id].rare?'rarePiece':''}"><b>${icon(id)} ${equipment[id].rare?'★ ':''}${equipment[id].name}</b>
       <canvas width="124" height="116" data-preview="${id}" aria-hidden="true"></canvas>
@@ -461,7 +549,7 @@ function hatMenu(tab='head'){
   }).join('');
   showDialog('hats',`
     ${heading('Prontera · '+zenyLabel(profile.zeny),'Sombrerería')}
-    <p class="record">Los encargos cuentan tus bajas entre aventuras. Trae los materiales en la mochila. Las alas solo se obtienen en el gacha.</p>
+    <p class="record">Los encargos cuentan tus bajas entre aventuras. La entrega usa primero la mochila y luego Kafra. Las alas solo se obtienen en el gacha.</p>
     <div class="bookTabs"><button data-workshop="head" aria-pressed="${workshopTab==='head'}">Gorros</button>
       <button data-workshop="cloak" aria-pressed="${workshopTab==='cloak'}">Alas y mochilas</button></div>
     <div class="actions">${action('album','Bestiario')}${action('close','Volver',true)}</div>
@@ -484,7 +572,7 @@ function smithMenu(uid='',message='') {
       </section>
       <section class="forgeWindow">${forgeDetails(smithUid)}</section>
     </div>
-    <p class="record" role="status">${message||'Cada intento consume los minerales y Zeny indicados.'}</p>
+    <p class="record" role="status">${message||'La forja usa primero los materiales de tu mochila y luego los de Kafra.'}</p>
     <div class="actions">${action('inventory','Mochila')}${action('album','Bestiario')}${action('close','Volver',true)}</div>`,selected);
 }
 function onGearClick(data) {
