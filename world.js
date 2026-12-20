@@ -16,14 +16,14 @@ const clearSite=(x,y,r)=>clearOfTrees(x,y,r) && (!run.navigation || run.navigati
 let fallbackLandSeed=2177;
 function loadSector(){
   const template=regions[run.route].sectors[run.sector];
-  if(template.pilot){
+  if(template.river){
     // La VM sin crypto usa una serie reproducible sin consumir tiradas de combate.
     run.landSeed??=globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??fallbackLandSeed++>>>0;
-    run.landscape??=buildLandscape(template,run.landSeed);
+    if(run.landscape?.code!==template.code)run.landscape=buildLandscape(template,run.landSeed);
   }else run.landscape=null;
   const area=currentSector();
   run.trees=sectorObstacles(area).map(arenaPoint);
-  run.navigation=area.rivers?createNavigation(area,run.trees):null;
+  run.navigation=createNavigation(area,run.trees);
   const base=terrainAtlas.grounds[area.code]?null:images[run.route];
   run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area,arenaScale,base,images);
 }
@@ -192,6 +192,7 @@ function crossMap() {
   loadSector();
   enemies=enemies.filter(m=>m.kind==='mimic'&&m.hp>0);
   for (const mob of enemies) {
+    Object.assign(mob,run.navigation.safePoint(mob.x,mob.y,true));
     mob.cast=mob.attack=null;
     mob.lastNumber=-1;
     mob.nextSkill=run.time+2;

@@ -159,33 +159,70 @@ async function check(){
         await wait(100);
       }
       assert.match(await js("document.getElementById('detail').textContent"),/1 río · 1 puente/);
-      const layout=()=>js("JSON.stringify(buildLandscape(regions.campo.sectors[0],Number(seed.value)).rivers)");
+      const layout=()=>js("JSON.stringify(buildLandscape(regions[region.value].sectors[selected],Number(seed.value)).rivers)");
       const initial=await layout();
       async function captureBridge(){
         await js(`(()=>{
-          const area=buildLandscape(regions.campo.sectors[0],Number(seed.value));
+          const area=buildLandscape(regions[region.value].sectors[selected],Number(seed.value));
           const {x,y}=area.bridge;
-          paintSector(surface,sources.terrain,area,7/6,sources.campo,sources);
+          paintSector(surface,sources.terrain,area,7/6,sources[region.value],sources);
           Object.assign(surface.style,{position:'fixed',width:surface.width+'px',height:surface.height+'px',
             maxHeight:'none',left:Math.round(475-x*7/6)+'px',top:Math.round(256-y*7/6)+'px'});
         })()`);
         await capture({x:0,y:0,width:950,height:586,scale:1});
-        await js("surface.removeAttribute('style');show(0)");
+        await js("surface.removeAttribute('style');show(selected)");
       }
       let clip;
+      async function captureMap(){
+        const rect=await js("document.getElementById('surface').getBoundingClientRect().toJSON()");
+        await capture({x:rect.x,y:rect.y,width:rect.width,height:rect.height,scale:1});
+      }
       if(process.argv.includes('--atlas') && process.argv.includes('--capturas')){
         await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1520,deviceScaleFactor:1,mobile:false});
-        const rect=await js("document.getElementById('surface').getBoundingClientRect().toJSON()");
-        clip={x:rect.x,y:rect.y,width:rect.width,height:rect.height,scale:1};
+        clip=true;
         if(process.argv.includes('--puentes'))await captureBridge();
-        else await capture(clip);
+        else await captureMap();
       }
       await js("seed.value=42;pilot.requestSubmit()");
       assert.notEqual(await layout(),initial);
       if(clip && process.argv.includes('--puentes'))await captureBridge();
-      else if(clip)await capture(clip);
+      else if(clip)await captureMap();
       await js("seed.value=2177;pilot.requestSubmit()");
       assert.equal(await layout(),initial);
+      for(const [key,index,model] of [['payon',1,'piedra'],['geffen',2,'madera']]){
+        await js(`region.value='${key}';show(${index});seed.value=42;pilot.requestSubmit()`);
+        assert.equal(await js("selected"),index);
+        assert.match(await js("document.getElementById('detail').textContent"),new RegExp('1 puente de '+model));
+        const before=await layout();
+        await js("seed.value=2177;pilot.requestSubmit()");
+        assert.notEqual(await layout(),before);
+        if(clip && process.argv.includes('--puentes'))await captureBridge();
+        else if(clip)await captureMap();
+        await js("document.getElementById('shuffle').click()");
+        assert.equal(await js("selected"),index);
+        await js("seed.value=2177;pilot.requestSubmit()");
+      }
+      if(clip && process.argv.includes('--terrenos')){
+        for(const limits of [false,true]){
+          await js(`(()=>{
+            const board=document.createElement('canvas');
+            board.id='preview';board.width=1360;board.height=1072;
+            Object.assign(board.style,{position:'fixed',inset:'0',width:'1360px',maxHeight:'none',zIndex:9});
+            const g=board.getContext('2d');
+            g.imageSmoothingQuality='high';
+            collision.checked=${limits};
+            for(const [row,opt] of [...region.options].entries()){
+              region.value=opt.value;
+              for(let i=0;i<4;i++){
+                show(i);g.drawImage(surface,340*i,268*row,340,268);
+              }
+            }
+            document.body.append(board);
+          })()`);
+          await capture({x:0,y:0,width:1360,height:1072,scale:1});
+          await js("document.getElementById('preview').remove();collision.checked=false");
+        }
+      }
       const atlas=await js(`(()=>{
         const ids=[],selector=document.getElementById('regions');
         document.getElementById('collisions').click();

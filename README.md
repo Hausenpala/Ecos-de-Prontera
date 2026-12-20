@@ -1,10 +1,10 @@
 # Ecos de Prontera · Manual de ingeniería
 
-## Sprint 3 · Piloto de exploración en `arenas`
+## Sprint 3 · Exploración en `arenas`
 
-Puerta sur tiene un río y un único puente por aventura. Los accesos de tierra se pierden en la pradera. En el atlas, la semilla **2177** muestra el puente de madera de Geffen y la **42** el de piedra de Izlude. Ambos proceden de [modelos RSM locales](ASSETS.md#puerta-sur--sprint-3).
+Solo tres de los 16 tramos tienen un río y un puente por aventura. **Puerta sur** alterna madera y piedra. **Sendero de sauces** usa piedra sobre el bosque de Payon. En **Bosque del héroe**, el puente de madera queda al este de los riscos de Geffen. Morroc conserva el desierto.
 
-En Puerta sur, primer tramo de Campos de Prontera, el mapa cambia al iniciar una aventura y se mantiene estable durante la partida. Pulsa **Esc** para consultar la semilla. En el [atlas](recursos/tramos.html) ingrésala y pulsa **Ver** para reproducir el terreno o **Otro trazado** para explorar variantes. [Diseño](DISENO.md#mapas-y-presión) · [Pruebas del jugador](BACKLOG.md) · [Navegación](docs/MOTOR.md#movimiento-y-dibujo).
+Pulsa **Esc** en uno de esos tramos para leer la semilla. Elige la región y el tramo en el [atlas](recursos/tramos.html), escribe la semilla y pulsa **Ver**. **Ver colisiones** muestra los desniveles bloqueados en rojo. En Puerta sur, 2177 da madera y 42 da piedra. [Cómo reconstruir la versión aprobada y sus variantes](docs/RIBERAS.md) · [Pruebas del jugador](BACKLOG.md) · [Diseño](DISENO.md#mapas-y-presión).
 
 Desde la raíz de este repositorio, abre [index.html](index.html) para jugar. Para verificar solo la geometría y el atlas ejecuta `node geografia.cjs` y `node navegador.cjs --atlas`. En los comandos históricos, `Survivors/` representa la carpeta del repositorio. Omite ese prefijo si ya estás dentro.
 
@@ -67,7 +67,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [cities.js](cities.js) | Prontera, límites y obstáculos, distritos, habitantes y radar. [Cómo añadir otra ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad). |
 | [town.js](town.js) | Servicios de la plaza, progreso de misiones (J), entregas y registro de Job. |
 | [terrain.js](terrain.js), [assets/terrain.js](assets/terrain.js) | Fondo por sector a partir de [terrenos.cjs](recursos/terrenos.cjs) y terrain.png. |
-| [landscape.js](landscape.js), [rivers.js](rivers.js), [navigation.js](navigation.js) | Trazado por semilla, dibujo, colisiones y rutas de Puerta sur. [Verificación geométrica](geografia.cjs). |
+| [landscape.js](landscape.js), [rivers.js](rivers.js), [navigation.js](navigation.js) | Trazado por semilla, dibujo, colisiones y rutas de los 16 tramos. [Verificación geométrica](geografia.cjs). |
 | [world.js](world.js) | itinerary, patrullas, control de densidad, crossMap, cofres, radar. |
 | [playlist.js](playlist.js), [music.js](music.js) | Catálogo musical generado, reproductor radio, listas por escena y opciones del juego. |
 | [effects.js](effects.js) | Representación de efectos especiales. Seguir también drawEffect y drawSkillEffects. |

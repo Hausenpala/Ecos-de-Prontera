@@ -166,7 +166,7 @@ King Poring abre con jellyFan de agua, cinco proyectiles o siete por debajo del 
 
 ## Rutas y jefes
 
-En Puerta sur, la aparición de enemigos, los cofres, la cacería y el Warp buscan tierra firme. Patrullas, escoltas, Mimics y Mastering comparten la [navegación](MOTOR.md#movimiento-y-dibujo). El alcance y la detección se siguen midiendo en línea recta. La colisión con las orillas se aplica a desplazamientos, empujes y cargas. Los proyectiles y efectos de área conservan sus reglas. Se mantienen la densidad, los tiempos y la EXP del sprint 2.5.
+En las cuatro regiones, la aparición de enemigos, los cofres, la cacería y el Warp buscan tierra firme. Patrullas, escoltas, Mimics y jefes comparten la [navegación](MOTOR.md#movimiento-y-dibujo). El alcance y la detección se siguen midiendo en línea recta. La colisión con orillas y desniveles se aplica a desplazamientos, empujes y cargas. Los proyectiles y efectos de área conservan sus reglas. Se mantienen la densidad, los tiempos y la EXP del sprint 2.5.
 
 Cada jefe aparece tras 5 min de tramo en Clásico o 2 min 30 s en Rush. run.stage cuenta apariciones. run.cleared cuenta muertes. run.boss apunta al jefe destacado. La siguiente aparición espera a que concluya la transición del anterior. Al vencer uno se repone SP y, salvo Berserk, se cura el 38 % del HP máximo y se concede protección. La victoria exige cuatro muertes. El reloj puede superar la duración indicada.
 

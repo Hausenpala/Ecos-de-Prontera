@@ -286,24 +286,24 @@ El ID enlaza al registro. Costes y tiempos base del rango 1 al máximo, antes de
 | morroc | III · Experto | 1.51 | 0 | 1.22 | 1.14 | 1.7 | desert_wolf + desert_wolf_b | 11, 38, 46 |
 | geffen | IV · Maestro | 1.68 | 0 | 1.32 | 1.19 | 1.9 | kobold_leader + kobold_1 | 13, 48, 44 |
 
-| Ruta | Tramo | Mapa | Jefe | Población | Mayor frecuencia | Obstáculos |
-| --- | --- | --- | --- | --- | --- | --- |
-| campo | Puerta sur | prt_fild08 | mastering | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | roda_frog, poring | Por semilla |
-| campo | Senda del trébol | prt_fild07 | eclipse | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | lunatic, rocker, fabre | 11 |
-| campo | Colina del ángel | prt_fild06 | angeling | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | hornet, creamy, poring | 13 |
-| campo | Camino real | prt_fild05 | king | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | poring, hornet, lunatic | 13 |
-| payon | Linde del bosque | pay_fild01 | poison_spore | spore, wilow, poporing, wolf, smokie, yoyo, zombie | smokie, spore | 21 |
-| payon | Sendero de sauces | pay_fild02 | elder_wilow | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wilow, zombie, poporing | 14 |
-| payon | Paso del oso | pay_fild03 | bigfoot | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wolf, spore, yoyo | 16 |
-| payon | Guarida de Eddga | pay_fild06 | eddga | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wolf, poporing, wilow | 18 |
-| morroc | Ruta de las caravanas | moc_fild11 | pecopeco | picky, muka, desert_wolf_b, scorpion, pecopeco, hode, sand_man | picky, pecopeco, muka | 12 |
-| morroc | Mar de arena | moc_fild07 | sand_man | picky, muka, desert_wolf_b, scorpion, pecopeco, hode, sand_man | scorpion, hode, sand_man | 15 |
-| morroc | Garganta de piedra | moc_fild14 | golem | picky, muka, desert_wolf_b, scorpion, pecopeco, hode, sand_man | hode, muka, scorpion | 19 |
-| morroc | Nido de Phreeoni | moc_fild17 | phreeoni | picky, muka, desert_wolf_b, scorpion, pecopeco, hode, sand_man | sand_man, scorpion, hode, hode | 17 |
-| geffen | Llanura de los kobolds | gef_fild07 | orc_lady | orc_baby, kobold_1, ork_warrior, orc_archer, orc_lady, orc_zombie, high_orc | kobold_1, kobold_1, orc_baby | 18 |
-| geffen | Paso de los arqueros | gef_fild05 | high_orc | orc_baby, kobold_1, ork_warrior, orc_archer, orc_lady, orc_zombie, high_orc | orc_archer, ork_warrior, orc_archer | 20 |
-| geffen | Bosque del héroe | gef_fild12 | ork_hero | orc_baby, kobold_1, ork_warrior, orc_archer, orc_lady, orc_zombie, high_orc | orc_lady, high_orc, orc_zombie | 22 |
-| geffen | Aldea de los orcos | gef_fild10 | orc_lord | orc_baby, kobold_1, ork_warrior, orc_archer, orc_lady, orc_zombie, high_orc | ork_warrior, high_orc, orc_archer | 22 |
+| Ruta | Tramo | Mapa | Jefe | Población | Mayor frecuencia | Obstáculos | Celdas de relieve | Puente |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| campo | Puerta sur | prt_fild08 | mastering | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | roda_frog, poring | 24 por semilla | 0 | Variable |
+| campo | Senda del trébol | prt_fild07 | eclipse | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | lunatic, rocker, fabre | 11 | 169 | — |
+| campo | Colina del ángel | prt_fild06 | angeling | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | hornet, creamy, poring | 11 | 739 | — |
+| campo | Camino real | prt_fild05 | king | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | poring, hornet, lunatic | 13 | 0 | — |
+| payon | Linde del bosque | pay_fild01 | poison_spore | spore, wilow, poporing, wolf, smokie, yoyo, zombie | smokie, spore | 21 | 238 | — |
+| payon | Sendero de sauces | pay_fild02 | elder_wilow | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wilow, zombie, poporing | 24 por semilla | 36 | Piedra |
+| payon | Paso del oso | pay_fild03 | bigfoot | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wolf, spore, yoyo | 12 | 801 | — |
+| payon | Guarida de Eddga | pay_fild06 | eddga | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wolf, poporing, wilow | 13 | 718 | — |
+| morroc | Ruta de las caravanas | moc_fild11 | pecopeco | picky, muka, desert_wolf_b, scorpion, pecopeco, hode, sand_man | picky, pecopeco, muka | 12 | 245 | — |
+| morroc | Mar de arena | moc_fild07 | sand_man | picky, muka, desert_wolf_b, scorpion, pecopeco, hode, sand_man | scorpion, hode, sand_man | 15 | 36 | — |
+| morroc | Garganta de piedra | moc_fild14 | golem | picky, muka, desert_wolf_b, scorpion, pecopeco, hode, sand_man | hode, muka, scorpion | 19 | 0 | — |
+| morroc | Nido de Phreeoni | moc_fild17 | phreeoni | picky, muka, desert_wolf_b, scorpion, pecopeco, hode, sand_man | sand_man, scorpion, hode, hode | 17 | 112 | — |
+| geffen | Llanura de los kobolds | gef_fild07 | orc_lady | orc_baby, kobold_1, ork_warrior, orc_archer, orc_lady, orc_zombie, high_orc | kobold_1, kobold_1, orc_baby | 18 | 133 | — |
+| geffen | Paso de los arqueros | gef_fild05 | high_orc | orc_baby, kobold_1, ork_warrior, orc_archer, orc_lady, orc_zombie, high_orc | orc_archer, ork_warrior, orc_archer | 20 | 174 | — |
+| geffen | Bosque del héroe | gef_fild12 | ork_hero | orc_baby, kobold_1, ork_warrior, orc_archer, orc_lady, orc_zombie, high_orc | orc_lady, high_orc, orc_zombie | 24 por semilla | 613 | Madera |
+| geffen | Aldea de los orcos | gef_fild10 | orc_lord | orc_baby, kobold_1, ork_warrior, orc_archer, orc_lady, orc_zombie, high_orc | ork_warrior, high_orc, orc_archer | 22 | 0 | — |
 
 Cada región conserva su itinerario. La vida de jefes se calcula por etapa en spawn.
 
@@ -908,7 +908,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [catalog.js](../catalog.js)
 
-[regions 6](../catalog.js#L6) · [baseMilestones 78](../catalog.js#L78) · [pressure 79](../catalog.js#L79) · [modes 85](../catalog.js#L85) · [jobs 90](../catalog.js#L90) · [defenseProfiles 114](../catalog.js#L114) · [attributes 115](../catalog.js#L115) · [baseJobs 124](../catalog.js#L124) · [gates 126](../catalog.js#L126) · [signatures 127](../catalog.js#L127) · [heirs 134](../catalog.js#L134) · [descendants 137](../catalog.js#L137) · [lineage 140](../catalog.js#L140) · [limits 145](../catalog.js#L145) · [draws 147](../catalog.js#L147) · [dropRates 151](../catalog.js#L151) · [drawPools 153](../catalog.js#L153) · [baseQuests 159](../catalog.js#L159) · [guildQuests 171](../catalog.js#L171) · [monsters 190](../catalog.js#L190) · [enemyStats 244](../catalog.js#L244) · [enemyBook 247](../catalog.js#L247) · [rewards 296](../catalog.js#L296) · [gearSlots 346](../catalog.js#L346) · [starterWeapons 350](../catalog.js#L350) · [equipment 351](../catalog.js#L351) · [extraDrops 434](../catalog.js#L434) · [drawGear 483](../catalog.js#L483) · [cardTable 492](../catalog.js#L492)
+[regions 6](../catalog.js#L6) · [baseMilestones 81](../catalog.js#L81) · [pressure 82](../catalog.js#L82) · [modes 88](../catalog.js#L88) · [jobs 93](../catalog.js#L93) · [defenseProfiles 117](../catalog.js#L117) · [attributes 118](../catalog.js#L118) · [baseJobs 127](../catalog.js#L127) · [gates 129](../catalog.js#L129) · [signatures 130](../catalog.js#L130) · [heirs 137](../catalog.js#L137) · [descendants 140](../catalog.js#L140) · [lineage 143](../catalog.js#L143) · [limits 148](../catalog.js#L148) · [draws 150](../catalog.js#L150) · [dropRates 154](../catalog.js#L154) · [drawPools 156](../catalog.js#L156) · [baseQuests 162](../catalog.js#L162) · [guildQuests 174](../catalog.js#L174) · [monsters 193](../catalog.js#L193) · [enemyStats 247](../catalog.js#L247) · [enemyBook 250](../catalog.js#L250) · [rewards 299](../catalog.js#L299) · [gearSlots 349](../catalog.js#L349) · [starterWeapons 353](../catalog.js#L353) · [equipment 354](../catalog.js#L354) · [extraDrops 437](../catalog.js#L437) · [drawGear 486](../catalog.js#L486) · [cardTable 495](../catalog.js#L495)
 
 ### [elements.js](../elements.js)
 
@@ -916,7 +916,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [rivers.js](../rivers.js)
 
-[riverBanks 4](../rivers.js#L4) · [bridgeSpans 13](../rivers.js#L13) · [riverPath 19](../rivers.js#L19) · [drawRiverLimits 25](../rivers.js#L25) · [drawCrossing 45](../rivers.js#L45) · [fieldPattern 53](../rivers.js#L53) · [paintTrails 59](../rivers.js#L59) · [paintRivers 81](../rivers.js#L81) · [plant 125](../rivers.js#L125)
+[riverBanks 4](../rivers.js#L4) · [bridgeSpans 13](../rivers.js#L13) · [riverPath 19](../rivers.js#L19) · [drawRiverLimits 25](../rivers.js#L25) · [drawCrossing 45](../rivers.js#L45) · [fieldPattern 53](../rivers.js#L53) · [paintTrails 59](../rivers.js#L59) · [paintRivers 81](../rivers.js#L81) · [plant 127](../rivers.js#L127)
 
 ### [landscape.js](../landscape.js)
 
@@ -924,11 +924,11 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [terrain.js](../terrain.js)
 
-[sectorObstacles 3](../terrain.js#L3) · [paintSector 8](../terrain.js#L8) · [random 27](../terrain.js#L27) · [texture 33](../terrain.js#L33) · [shade 37](../terrain.js#L37) · [bush 46](../terrain.js#L46) · [stone 51](../terrain.js#L51) · [cactus 61](../terrain.js#L61) · [stem 63](../terrain.js#L63) · [dryLand 73](../terrain.js#L73) · [tree 92](../terrain.js#L92)
+[reliefWidth 5](../terrain.js#L5) · [reliefSpans 6](../terrain.js#L6) · [reliefTest 7](../terrain.js#L7) · [sectorObstacles 19](../terrain.js#L19) · [paintSector 25](../terrain.js#L25) · [random 44](../terrain.js#L44) · [texture 50](../terrain.js#L50) · [shade 54](../terrain.js#L54) · [bush 63](../terrain.js#L63) · [stone 68](../terrain.js#L68) · [cactus 78](../terrain.js#L78) · [stem 80](../terrain.js#L80) · [dryLand 90](../terrain.js#L90) · [tree 109](../terrain.js#L109)
 
 ### [navigation.js](../navigation.js)
 
-[createNavigation 5](../navigation.js#L5) · [deckAt 22](../navigation.js#L22) · [dry 28](../navigation.js#L28) · [walkable 35](../navigation.js#L35) · [move 50](../navigation.js#L50) · [nearest 84](../navigation.js#L84) · [safePoint 99](../navigation.js#L99) · [routeTo 106](../navigation.js#L106) · [straight 119](../navigation.js#L119) · [aim 126](../navigation.js#L126) · [reachable 140](../navigation.js#L140)
+[createNavigation 4](../navigation.js#L4) · [deckAt 24](../navigation.js#L24) · [ground 30](../navigation.js#L30) · [walkable 38](../navigation.js#L38) · [move 54](../navigation.js#L54) · [nearest 99](../navigation.js#L99) · [accessible 114](../navigation.js#L114) · [dry 118](../navigation.js#L118) · [safePoint 121](../navigation.js#L121) · [routeTo 136](../navigation.js#L136) · [straight 155](../navigation.js#L155) · [aim 162](../navigation.js#L162) · [reachable 176](../navigation.js#L176)
 
 ### [adventure.js](../adventure.js)
 
@@ -972,7 +972,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [world.js](../world.js)
 
-[itinerary 2](../world.js#L2) · [currentSector 3](../world.js#L3) · [arenaScale 8](../world.js#L8) · [arena 9](../world.js#L9) · [arenaPoint 10](../world.js#L10) · [arrival 11](../world.js#L11) · [fieldX 12](../world.js#L12) · [fieldY 13](../world.js#L13) · [clearOfTrees 14](../world.js#L14) · [clearSite 15](../world.js#L15) · [fallbackLandSeed 16](../world.js#L16) · [loadSector 17](../world.js#L17) · [fieldImage 30](../world.js#L30) · [sectorLength 32](../world.js#L32) · [sectorTime 33](../world.js#L33) · [routeTime 34](../world.js#L34) · [useWarp 35](../world.js#L35) · [openPortal 40](../world.js#L40) · [drawPortal 56](../world.js#L56) · [mapProgress 76](../world.js#L76) · [pressureLevel 77](../world.js#L77) · [pressureAt 81](../world.js#L81) · [mobLimit 85](../world.js#L85) · [waveRate 86](../world.js#L86) · [patrolSight 87](../world.js#L87) · [treasureSites 88](../world.js#L88) · [seedField 90](../world.js#L90) · [seedHunt 106](../world.js#L106) · [scatterPatrols 134](../world.js#L134) · [reinforcementPoint 153](../world.js#L153) · [fieldWaves 165](../world.js#L165) · [crossMap 184](../world.js#L184) · [addChest 214](../world.js#L214) · [randomMaterials 226](../world.js#L226) · [giveMaterials 230](../world.js#L230) · [checkTreasure 238](../world.js#L238) · [drawChests 264](../world.js#L264) · [chestInRange 275](../world.js#L275) · [drawRadar 276](../world.js#L276)
+[itinerary 2](../world.js#L2) · [currentSector 3](../world.js#L3) · [arenaScale 8](../world.js#L8) · [arena 9](../world.js#L9) · [arenaPoint 10](../world.js#L10) · [arrival 11](../world.js#L11) · [fieldX 12](../world.js#L12) · [fieldY 13](../world.js#L13) · [clearOfTrees 14](../world.js#L14) · [clearSite 15](../world.js#L15) · [fallbackLandSeed 16](../world.js#L16) · [loadSector 17](../world.js#L17) · [fieldImage 30](../world.js#L30) · [sectorLength 32](../world.js#L32) · [sectorTime 33](../world.js#L33) · [routeTime 34](../world.js#L34) · [useWarp 35](../world.js#L35) · [openPortal 40](../world.js#L40) · [drawPortal 56](../world.js#L56) · [mapProgress 76](../world.js#L76) · [pressureLevel 77](../world.js#L77) · [pressureAt 81](../world.js#L81) · [mobLimit 85](../world.js#L85) · [waveRate 86](../world.js#L86) · [patrolSight 87](../world.js#L87) · [treasureSites 88](../world.js#L88) · [seedField 90](../world.js#L90) · [seedHunt 106](../world.js#L106) · [scatterPatrols 134](../world.js#L134) · [reinforcementPoint 153](../world.js#L153) · [fieldWaves 165](../world.js#L165) · [crossMap 184](../world.js#L184) · [addChest 215](../world.js#L215) · [randomMaterials 227](../world.js#L227) · [giveMaterials 231](../world.js#L231) · [checkTreasure 239](../world.js#L239) · [drawChests 265](../world.js#L265) · [chestInRange 276](../world.js#L276) · [drawRadar 277](../world.js#L277)
 
 ### [bars.js](../bars.js)
 
@@ -1000,7 +1000,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [geografia.cjs](../geografia.cjs)
 
-[vm 4](../geografia.cjs#L4) · [env 5](../geografia.cjs#L5) · [checkGeography 7](../geografia.cjs#L7) · [trace 91](../geografia.cjs#L91)
+[vm 4](../geografia.cjs#L4) · [env 5](../geografia.cjs#L5) · [checkGeography 7](../geografia.cjs#L7) · [checkRiver 53](../geografia.cjs#L53) · [trace 142](../geografia.cjs#L142)
 
 ### [balance.cjs](../balance.cjs)
 
@@ -1008,7 +1008,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [navegador.cjs](../navegador.cjs)
 
-[fs 3](../navegador.cjs#L3) · [assert 6](../navegador.cjs#L6) · [browser 8](../navegador.cjs#L8) · [check 11](../navegador.cjs#L11) · [js 58](../navegador.cjs#L58) · [capture 63](../navegador.cjs#L63) · [checkStart 83](../navegador.cjs#L83) · [checkAtlas 154](../navegador.cjs#L154) · [captureBridge 164](../navegador.cjs#L164)
+[fs 3](../navegador.cjs#L3) · [assert 6](../navegador.cjs#L6) · [browser 8](../navegador.cjs#L8) · [check 11](../navegador.cjs#L11) · [js 58](../navegador.cjs#L58) · [capture 63](../navegador.cjs#L63) · [checkStart 83](../navegador.cjs#L83) · [checkAtlas 154](../navegador.cjs#L154) · [captureBridge 164](../navegador.cjs#L164) · [captureMap 176](../navegador.cjs#L176)
 
 ### [evaluar.cjs](../evaluar.cjs)
 
@@ -1028,11 +1028,11 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [recursos/terrenos.cjs](../recursos/terrenos.cjs)
 
-[fs 3](../recursos/terrenos.cjs#L3) · [assert 4](../recursos/terrenos.cjs#L4) · [root 5](../recursos/terrenos.cjs#L5) · [read 6](../recursos/terrenos.cjs#L6) · [selections 7](../recursos/terrenos.cjs#L7) · [cols 13](../recursos/terrenos.cjs#L13) · [tiles 14](../recursos/terrenos.cjs#L14) · [bitmap 15](../recursos/terrenos.cjs#L15) · [connectivity 30](../recursos/terrenos.cjs#L30) · [foliage 78](../recursos/terrenos.cjs#L78) · [first 80](../recursos/terrenos.cjs#L80) · [height 81](../recursos/terrenos.cjs#L81) · [paint 83](../recursos/terrenos.cjs#L83) · [chunk 100](../recursos/terrenos.cjs#L100) · [header 106](../recursos/terrenos.cjs#L106)
+[fs 3](../recursos/terrenos.cjs#L3) · [assert 4](../recursos/terrenos.cjs#L4) · [root 5](../recursos/terrenos.cjs#L5) · [read 6](../recursos/terrenos.cjs#L6) · [selections 7](../recursos/terrenos.cjs#L7) · [cols 13](../recursos/terrenos.cjs#L13) · [tiles 14](../recursos/terrenos.cjs#L14) · [bitmap 15](../recursos/terrenos.cjs#L15) · [terrainData 30](../recursos/terrenos.cjs#L30) · [component 40](../recursos/terrenos.cjs#L40) · [korean 74](../recursos/terrenos.cjs#L74) · [ledge 75](../recursos/terrenos.cjs#L75) · [foliage 114](../recursos/terrenos.cjs#L114) · [first 116](../recursos/terrenos.cjs#L116) · [height 117](../recursos/terrenos.cjs#L117) · [paint 119](../recursos/terrenos.cjs#L119) · [chunk 136](../recursos/terrenos.cjs#L136) · [header 142](../recursos/terrenos.cjs#L142) · [output 144](../recursos/terrenos.cjs#L144)
 
 ### [recursos/riberas.cjs](../recursos/riberas.cjs)
 
-[fs 5](../recursos/riberas.cjs#L5) · [assert 6](../recursos/riberas.cjs#L6) · [data 7](../recursos/riberas.cjs#L7) · [width 8](../recursos/riberas.cjs#L8) · [bitmap 9](../recursos/riberas.cjs#L9) · [model 23](../recursos/riberas.cjs#L23) · [uint 28](../recursos/riberas.cjs#L28) · [real 29](../recursos/riberas.cjs#L29) · [render 50](../recursos/riberas.cjs#L50) · [triangle 53](../recursos/riberas.cjs#L53) · [bridge 85](../recursos/riberas.cjs#L85) · [scenery 107](../recursos/riberas.cjs#L107) · [tiles 122](../recursos/riberas.cjs#L122) · [chunk 143](../recursos/riberas.cjs#L143) · [header 149](../recursos/riberas.cjs#L149)
+[fs 5](../recursos/riberas.cjs#L5) · [assert 6](../recursos/riberas.cjs#L6) · [data 7](../recursos/riberas.cjs#L7) · [width 8](../recursos/riberas.cjs#L8) · [bitmap 9](../recursos/riberas.cjs#L9) · [model 23](../recursos/riberas.cjs#L23) · [uint 28](../recursos/riberas.cjs#L28) · [real 29](../recursos/riberas.cjs#L29) · [render 50](../recursos/riberas.cjs#L50) · [triangle 53](../recursos/riberas.cjs#L53) · [bridge 85](../recursos/riberas.cjs#L85) · [scenery 107](../recursos/riberas.cjs#L107) · [tiles 122](../recursos/riberas.cjs#L122) · [chunk 143](../recursos/riberas.cjs#L143) · [header 149](../recursos/riberas.cjs#L149) · [output 151](../recursos/riberas.cjs#L151)
 
 ### [recursos/habilidades.cjs](../recursos/habilidades.cjs)
 

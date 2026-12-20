@@ -27,27 +27,52 @@ function bitmap(name){
   return sample;
 }
 // Comprueba el área conexa de los tipos 0 y 3 del GAT de origen.
-function connectivity(name,left,top){
+function terrainData(name,left,top,cliffs,raised){
   const gat=read(name+'.gat'), w=cols*2,h=rows*2, row=gat.readUInt32LE(6);
-  const open=new Set();
+  assert(gat.toString('ascii',0,4)==='GRAT' && (left*2+w)<=row && (top*2+h)<=gat.readUInt32LE(10));
+  const open=new Set(),blocked=new Set();
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const type=gat.readUInt32LE(14+20*((top*2+y)*row+left*2+x)+16);
     if(type===0||type===3)open.add(y*(w+1)+x);
+    const tile=(y>>1)*cols+(x>>1);
+    if((type!==0 && type!==3 && cliffs[tile]) || raised[tile]?.[(y%2)*2+x%2])blocked.add(y*(w+1)+x);
   }
-  let largest=0;
-  while(open.size){
-    const pending=[open.values().next().value];
-    let n=0;
+  function component(set){
+    const pending=[set.values().next().value],group=[];
     while(pending.length){
       const k=pending.pop();
-      if(!open.delete(k))continue;
-      n++;
+      if(!set.delete(k))continue;
+      group.push(k);
       pending.push(k-1,k+1,k-w-1,k+w+1);
     }
-    largest=Math.max(largest,n);
+    return group;
   }
-  return Math.round(100*largest/(w*h));
+  let largest=0;
+  while(open.size)largest=Math.max(largest,component(open).length);
+  // Ignorar restos aislados de objetos RSW ausentes en el fondo 2D.
+  const mask=new Set(),relief=[];
+  while(blocked.size){
+    const group=component(blocked);
+    if(group.length>=6)for(const k of group)mask.add(k);
+  }
+  // El núcleo oscuro de los hormigueros también es un hueco en el plano.
+  // El GAT original permite pisar incluso el centro del primero.
+  const pits={moc_fild11:[[32,14]],moc_fild17:[[50,32],[74,64]]};
+  for(const [cx,cy] of pits[name]||[])for(let y=cy-4;y<cy+4;y++)for(let x=cx-4;x<cx+4;x++){
+    if(Math.hypot(x+.5-cx,y+.5-cy)<=3.6)mask.add(y*(w+1)+x);
+  }
+  for(let y=0;y<h;y++)for(let x=0;x<w;){
+    const start=x;
+    while(mask.has(y*(w+1)+x))x++;
+    if(x>start)relief.push([y,start,x]);
+    else x++;
+  }
+  return {connected:Math.round(100*largest/(w*h)),relief};
 }
+// Solo superficies de talud visibles en estos recortes. En el GAT también
+// hay bloqueos sobre hierba plana de árboles y edificios que aquí no existen.
+const korean=new TextDecoder('euc-kr');
+const ledge=/^(?:prt_언덕\d+|게펜언덕-\d+|숲속바닥-0[23459]|moc_맨땅0[239]|개미지옥.*)\.bmp$/i;
 for(const [name,[left,top]] of Object.entries(selections)){
   const b=read(name+'.gnd'),int=o=>b.readUInt32LE(o);
   assert(b.toString('ascii',0,4)==='GRGN'&&b[4]===1&&b[5]===7);
@@ -55,13 +80,24 @@ for(const [name,[left,top]] of Object.entries(selections)){
   const light=26+count*size,faces=light+16+int(light)*int(light+4)*int(light+8)*int(light+12)*4;
   const cells=faces+4+40*int(faces);
   assert(cells+w*h*28===b.length && left+cols<=w && top+rows<=h);
-  const grid=[];
+  const grid=[],cliffs=[],raised=[];
   for(let y=top;y<top+rows;y++)for(let x=left;x<left+cols;x++){
-    const tile=b.readInt32LE(cells+28*(y*w+x)+16);
+    const cell=cells+28*(y*w+x),tile=b.readInt32LE(cell+16);
     assert(tile>=0 && tile<int(faces));
     const record=faces+4+40*tile;
     const at=26+b.readUInt16LE(record+32)*size;
     const file=b.toString('latin1',at,at+size).split('\0')[0];
+    const texture=korean.decode(Buffer.from(file,'latin1')).split('\\').pop();
+    cliffs.push(ledge.test(texture));
+    // En Mar de arena el GAT deja libre el afloramiento. Interpolar la
+    // altura de sus cuatro vértices en el centro de cada subcelda.
+    if(name==='moc_fild07' && texture==='moc_맨땅04.bmp'){
+      const [a,b1,c,d]=[0,4,8,12].map(offset=>b.readFloatLE(cell+offset));
+      raised[grid.length]=[0,1,2,3].map(i=>{
+        const u=i%2*.5+.25,v=(i>>1)*.5+.25;
+        return (a*(1-u)+b1*u)*(1-v)+(c*(1-u)+d*u)*v<=-1.5;
+      });
+    }
     const uv=Array.from({length:8},(_,i)=>b.readFloatLE(record+i*4));
     const key=file+':'+uv.join(',');
     if(!indices.has(key)){
@@ -70,10 +106,10 @@ for(const [name,[left,top]] of Object.entries(selections)){
     }
     grid.push(indices.get(key));
   }
-  const connected=connectivity(name,left,top);
-  console.log(name,left,top,connected+' % área conexa');
+  const {connected,relief}=terrainData(name,left,top,cliffs,raised);
+  console.log(name,left,top,connected+' % área conexa ·',relief.reduce((n,[,a,b])=>n+b-a,0),'celdas de relieve');
   assert(connected>=80,'Conectividad insuficiente en '+name);
-  grounds[name]={left,top,connected,grid};
+  grounds[name]={left,top,connected,grid,relief};
 }
 const foliage=['prt-leaf1','prt-leaf2','prt-fie-tree2','pay-bamboo2',
   'des_cactus','desert_branches','desert_tree02','moro_tree1_01','newtree_02','gl_di_tree.01','rachel_rock01','mo-leaves3'];
@@ -105,7 +141,8 @@ function chunk(name,data){
 }
 const header=Buffer.alloc(13);
 header.writeUInt32BE(width);header.writeUInt32BE(height,4);header[8]=8;header[9]=6;
-fs.writeFileSync(path.join(out,'terrain.png'),Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),
+const output=require('./exportar.cjs');
+output(out,'terrain.png',Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),
   chunk('IHDR',header),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]));
-fs.writeFileSync(path.join(out,'terrain.js'),'const terrainAtlas='+JSON.stringify({cols,rows,tileSize,stride,first,grounds,foliage})+';\n');
+output(out,'terrain.js','const terrainAtlas='+JSON.stringify({cols,rows,tileSize,stride,first,grounds,foliage})+';\n');
 console.log(tiles.length,'baldosas en el atlas');

@@ -1,7 +1,24 @@
 'use strict';
 
+// Cada baldosa GND cubre 2 × 2 celdas GAT. Las franjas [fila,inicio,fin)
+// conservan la orientación y la escala del suelo en el atlas y en el campo.
+const reliefWidth=3168/(terrainAtlas.cols*2),reliefHeight=2484/(terrainAtlas.rows*2);
+const reliefSpans=area=>area.relief||terrainAtlas.grounds[area.code]?.relief||[];
+function reliefTest(area){
+  const rows=[];
+  for(const [y,a,b] of reliefSpans(area))(rows[y]??=[]).push([a*reliefWidth,b*reliefWidth]);
+  return (x,y,r=0)=>{
+    const last=Math.floor((y+r)/reliefHeight);
+    for(let j=Math.floor((y-r)/reliefHeight);j<=last;j++){
+      if(!rows[j])continue;
+      for(const [a,b] of rows[j])if(x+r>=a && x-r<b)return true;
+    }
+    return false;
+  };
+}
 function sectorObstacles(area){
-  return [...area.trees,...(area.groves||[])];
+  const blocked=reliefTest(area);
+  return [...area.trees,...(area.groves||[])].filter(([x,y])=>!blocked(x,y,48));
 }
 
 // Una superficie por tramo. El lienzo se reutiliza entre mapas y en el radar.
@@ -114,7 +131,7 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={}) {
     if(forest)g.drawImage(atlas,768,first,130,256,-58,-118,124,120);
     g.restore();
   }
-  if(sector.pilot){
+  if(sector.rivers){
     paintRivers(g,sector,sources,random,shade);
     return canvas;
   }
@@ -122,8 +139,13 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={}) {
     for(const [x,y] of [...(sector.groves||[])].sort((a,b)=>a[1]-b[1]))tree(x,y,.84+random()*.18);
     return canvas;
   }
+  const blocked=reliefTest(sector);
   for(let i=0;i<155;i++){
     const x=random()*width,y=random()*height;
+    if(blocked(x,y,32)){
+      if(!desert || i%4!==0)random(); // Mantener las variantes de los demás obstáculos.
+      continue;
+    }
     if(desert){
       shade(x,y,23,11,.19);
       if(i%4===0)texture('desert_branches',2,19,130,227,x-12,y-29,25,32);
@@ -142,7 +164,7 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={}) {
     tree(52+35*random(),y,1.25);
     tree(3090+36*random(),y,1.22);
   }
-  for(const [x,y] of [...sector.trees].sort((a,b)=>a[1]-b[1]))tree(x,y,.85+random()*.24);
+  for(const [x,y] of sectorObstacles(sector).sort((a,b)=>a[1]-b[1]))tree(x,y,.85+random()*.24);
   g.fillStyle=sector.tint;
   g.fillRect(0,0,width,height);
   return canvas;

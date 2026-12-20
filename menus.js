@@ -218,7 +218,7 @@ function pause() {
   if (dialog || zone!=='field') return;
   showDialog('pause',`
     ${heading(regions[mapId].name+' · '+modes[modeId].name,'Pausa')}
-    ${run.landscape?'<p>Puerta sur · Semilla '+run.landSeed+'</p>':''}
+    ${run.landscape?'<p>'+currentSector().name+' · Semilla '+run.landSeed+'</p>':''}
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel} · ${formatTime(run.time)}</p>
     <p class="record">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
     ${bag(run.loot)}

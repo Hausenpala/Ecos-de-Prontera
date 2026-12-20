@@ -12,7 +12,7 @@ const regions = {
     hunt:{leader:'vocal',guard:'rocker'},
     sectors:[
       {code:'prt_fild08',name:'Puerta sur',boss:'mastering',featured:['roda_frog','poring'],
-        pilot:true,trees:[]},
+        river:{salt:0},trees:[]},
       {code:'prt_fild07',name:'Senda del trébol',boss:'eclipse',featured:['lunatic','rocker','fabre'],
         tint:'#d1e68118',trees:[[649,620],[839,675],[1312,830],[1326,1015],[1950,675],[2465,1120],[2140,1470],[2260,1640],[1050,1550],[740,1942],[2066,757]]},
       {code:'prt_fild06',name:'Colina del ángel',boss:'angeling',featured:['hornet','creamy','poring'],
@@ -29,9 +29,12 @@ const regions = {
     hunt:{leader:'vagabond_wolf',guard:'wolf'},
     sectors:[
       {code:'pay_fild01',groves:[[555,645],[749,694],[1275,650],[1505,657],[2320,610],[2505,691],[710,1735],[923,1568],[2050,1512],[2235,1460],[574,1057],[2164,1307],[835,558]],name:'Linde del bosque',boss:'poison_spore',featured:['smokie','spore'],
+        // Los dos riscos superiores están integrados en payon.webp.
+        relief:[[0,0,10],[1,0,10],[2,0,10],[3,0,10],[4,0,10],[5,0,10],[6,0,10],[7,0,9],[8,0,9],[9,0,8],[10,0,8],[11,0,7],
+          [0,76,88],[1,76,88],[2,76,88],[3,76,88],[4,76,88],[5,76,88],[6,76,88],[7,77,88],[8,78,88],[9,79,88],[10,80,88],[11,83,88]],
         trees:[[690,560],[1390,732],[2450,560],[819,1645],[1378,1910],[2128,1410],[2540,1750],[455,1136]]},
       {code:'pay_fild02',name:'Sendero de sauces',boss:'elder_wilow',featured:['wilow','zombie','poporing'],
-        tint:'#127b9830',trees:[[545,860],[711,710],[866,825],[1510,802],[1560,590],[2015,1040],[2250,850],[2450,945],[1115,1520],[1140,1660],[1320,1780],[2160,1660],[2370,1870],[977,1634]]},
+        tint:'#127b9824',river:{model:'stone',salt:0x70617902},trees:[]},
       {code:'pay_fild03',name:'Paso del oso',boss:'bigfoot',featured:['wolf','spore','yoyo'],
         tint:'#4b38772b',trees:[[500,688],[700,725],[920,729],[1110,800],[1880,585],[2010,715],[2140,800],[2490,1290],[2230,1440],[2040,1570],[780,1700],[850,1840],[1575,1605],[1460,1645],[1640,1820],[2390,1408]]},
       {code:'pay_fild06',name:'Guarida de Eddga',boss:'eddga',featured:['wolf','poporing','wilow'],
@@ -67,7 +70,7 @@ const regions = {
       {code:'gef_fild05',name:'Paso de los arqueros',boss:'high_orc',featured:['orc_archer','ork_warrior','orc_archer'],
         tint:'#6979cb23',trees:[[480,690],[635,790],[920,1050],[1080,1020],[1250,1060],[1530,685],[1590,540],[1940,830],[2120,920],[2380,1050],[2640,1150],[720,1740],[1010,1470],[1450,1540],[1620,1640],[1800,1560],[1993,697],[840,1680],[2200,1830],[2570,1660]]},
       {code:'gef_fild12',name:'Bosque del héroe',boss:'ork_hero',featured:['orc_lady','high_orc','orc_zombie'],
-        tint:'#53327732',trees:[[450,740],[680,900],[820,975],[750,1210],[830,1490],[760,1600],[1000,1800],[1310,840],[1460,700],[1760,655],[1930,845],[2270,790],[2380,900],[2540,1280],[2350,1470],[2270,1630],[1810,1710],[1670,1830],[1350,1570],[1300,1980],[684,1390],[2139,799]]},
+        tint:'#53327726',river:{model:'wood',salt:0x67656612,east:true},trees:[]},
       {code:'gef_fild10',name:'Aldea de los orcos',boss:'orc_lord',featured:['ork_warrior','high_orc','orc_archer'],
         tint:'#ad512933',trees:[[500,460],[750,590],[1070,590],[1300,540],[1500,820],[1680,820],[2200,620],[2510,550],[2710,950],[2250,1050],[2160,1195],[2410,1750],[2070,1630],[1910,1820],[1580,1940],[1200,1670],[1130,1560],[930,1170],[645,1470],[760,1920],[674,1594],[2046,710]]}
     ]

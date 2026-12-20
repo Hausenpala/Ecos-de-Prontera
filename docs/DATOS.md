@@ -207,7 +207,7 @@ Opciones → Borrar progreso solicita confirmación. resetProgress borra v1 y pr
 
 ## De la baja a la mochila
 
-En Puerta sur, `collectLoot` comprueba cada posición dispersada con `run.navigation.safePoint`. Si cae en agua o dentro de un obstáculo, elige una posición transitable cercana. Se puede recoger botín sobre los puentes. El trazado, la navegación y los objetos del suelo solo existen durante la aventura. El perfil v2 se conserva sin migraciones.
+En todos los tramos, `collectLoot` comprueba cada posición dispersada con `run.navigation.safePoint`. Si cae en agua, sobre un talud o dentro de un obstáculo, elige una posición transitable cercana. Se puede recoger botín sobre los puentes. El trazado, la navegación y los objetos del suelo solo existen durante la aventura. El perfil v2 se conserva sin migraciones.
 
 ```text
 damageMob → creditBaseQuests → baseProgress

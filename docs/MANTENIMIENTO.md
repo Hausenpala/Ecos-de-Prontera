@@ -8,8 +8,8 @@ Todos los comandos parten del directorio **data**. Usar Node 24. Los archivos .c
 
 | Objetivo | Comando | Alcance |
 | --- | --- | --- |
-| Geometría del piloto | `node Survivors/geografia.cjs` | Comprueba los cruces, el agua, los obstáculos, los sitios y la conectividad sin iniciar una partida. |
-| Solo atlas | `node Survivors/navegador.cjs --atlas` | Revisa los 16 tramos con colisiones en un perfil temporal, sin abrir el juego. Añadir `--capturas` para obtener el mapa piloto en JPEG base64. |
+| Geometría de los 16 tramos | `node Survivors/geografia.cjs` | Comprueba los cruces, el agua, los obstáculos, los sitios y la conectividad sin iniciar una partida. |
+| Solo atlas | `node Survivors/navegador.cjs --atlas` | Revisa los 16 tramos con colisiones en un perfil temporal, sin abrir el juego. Añadir `--capturas` para obtener las cuatro vistas de los cruces en JPEG base64. |
 | Datos sin partidas | `node Survivors/balance.cjs` | Perfil inicial, migración, precios, materiales, recetas, anclas de espalda y las 20.000 posibilidades de las dos tablas del gacha. No inicia el juego. |
 | Regresión funcional | `node Survivors/tests.cjs` | Aserciones con perfil, DOM, reloj y lienzos simulados. Un error de aserción detiene el proceso. |
 | Navegador | `node Survivors/navegador.cjs` | Abre el juego local con Edge o Chrome en un perfil temporal. |
@@ -123,10 +123,10 @@ Mantener las zonas de regions[id].sectors en [catalog.js](../catalog.js). Cada u
 
 Para cambiar el viaje seguir openPortal, update, crossMap, fieldImage, paintSector y drawRadar. El identificador de región rige música, dificultad y objetos. La posición del tramo es run.sector. Las coordenadas de autoría siguen en 3168 × 2484. El campo se pinta a 3696 × 2898 con arenaScale en world.js. En Puerta sur, run.trees contiene solo los árboles generados. En la entrada de Payon, sectorObstacles reúne los árboles ya pintados y los de groves.
 
-### Editar Puerta sur
+### Editar los cruces y el relieve
 
-1. `prt_fild08` en [catalog.js](../catalog.js) activa el piloto. [landscape.js](../landscape.js) genera un cauce ordenado de norte a sur en ternas `[y, centro X, semiancho]` y un puente. Su centro, pendiente y semiancho deben coincidir con las proyecciones de [riberas.cjs](../recursos/riberas.cjs). Las huellas de tierra son visuales.
-2. En el [atlas](../recursos/tramos.html) usar la semilla de **Esc**, pulsar **Ver** y marcar **Ver colisiones**. El agua aparece en celeste, los obstáculos en amarillo y los posibles destinos en blanco. Revisar la 2177 para madera y la 42 para piedra. `node navegador.cjs --atlas --capturas --puentes` devuelve dos vistas a escala de campo sin iniciar partida.
+1. Seguir la [receta de creación y reconstrucción](RIBERAS.md). `river` en [catalog.js](../catalog.js) activa el cruce exclusivamente en `prt_fild08`, `pay_fild02` y `gef_fild12`. Usar `--verificar` con los exportadores para detectar diferencias sin escribir en assets.
+2. Seleccionar región y tramo en el [atlas](../recursos/tramos.html). Reproducir la semilla de **Esc**. Activar **Ver colisiones** y comparar las franjas rojas con los riscos visibles. `node navegador.cjs --atlas --capturas --terrenos` incluye vistas de los 16 tramos con y sin colisiones. `--puentes` en lugar de `--terrenos` acerca los cruces.
 3. Desde la raíz del repositorio ejecutar `node geografia.cjs`, `node navegador.cjs --atlas` y `node docs/indice.cjs`. Si cambian las definiciones actualizar el índice con `--actualizar`. La prueba del jugador figura en el [backlog](../BACKLOG.md).
 
 ### Añadir equipo, suministros o cartas

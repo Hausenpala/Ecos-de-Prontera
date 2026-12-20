@@ -12,9 +12,10 @@ function landscapeRandom(seed){
 }
 
 function buildLandscape(source,seed){
-  const random=landscapeRandom(seed),pick=(min,max)=>Math.round(min+random()*(max-min));
-  const wood=random()<.5,x=pick(785,985),y=pick(665,1815),tilt=random()<.5?-1:1;
-  const east=random()<.5,worldX=u=>east?3168-u:u;
+  const {model,salt,east:fixedEast}=source.river;
+  const random=landscapeRandom(seed^salt),pick=(min,max)=>Math.round(min+random()*(max-min));
+  const wood=model?model==='wood':random()<.5,x=pick(785,985),y=pick(665,1815),tilt=random()<.5?-1:1;
+  const east=fixedEast??(random()<.5),worldX=u=>east?3168-u:u;
   const bridge={x:worldX(x),y,type:wood?'wood':'stone',slope:tilt*(wood?.16:.21),half:wood?48:58};
   // Los estribos quedan sobre terreno firme. Lejos del cruce el río se ensancha
   // y serpentea sin invadir el claro de llegada ni cerrar la orilla exterior.
@@ -32,7 +33,9 @@ function buildLandscape(source,seed){
   const river={course,bridges:[bridge]};
   const trees=[],sites=[];
   const area={...source,seed,bridge,rivers:[river],trees,sites};
+  const blocked=reliefTest(source);
   const clear=(u,v,r)=>{
+    if(blocked(u,v,r))return false;
     const [a,b]=riverBanks(river,v);
     if(u>a-r && u<b+r)return false;
     return Math.abs(u-bridge.x)>365 || Math.abs(v-bridge.y-bridge.slope*(u-bridge.x))>150;
@@ -64,7 +67,14 @@ function buildLandscape(source,seed){
   }
   // Solo las huellas de entrada y salida. Se pierden en la hierba.
   area.trails=[-1,1].map(side=>{
-    const run=pick(230,side===(east?1:-1)?405:825),bend=pick(-225,225);
+    let run=pick(230,side===(east?1:-1)?405:825);
+    const bend=pick(-225,225);
+    // Acortar la huella antes de un risco, con margen para el borde difuminado.
+    for(let d=345;d<340+run;d+=30){
+      if(blocked(bridge.x+d*side,y+side*302*bridge.slope+bend*(d-315)/(run+25),120)){
+        run=d-340;break;
+      }
+    }
     return [155,245,315,345+run*.5,340+run].map((d,i)=>{
       const u=bridge.x+d*side;
       const v=y+side*Math.min(d,302)*bridge.slope+(i<2?0:bend*(i-1)/3+pick(-55,55));

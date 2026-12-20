@@ -40,17 +40,17 @@ const region=document.getElementById('regions'),buttons=document.getElementById(
 const surface=document.getElementById('surface'),collision=document.getElementById('collisions');
 const sources={};
 const pilot=document.getElementById('pilot'),seed=document.getElementById('seed');
-pilot.onsubmit=e=>{e.preventDefault();show(0)};
+pilot.onsubmit=e=>{e.preventDefault();show(selected)};
 document.getElementById('shuffle').onclick=()=>{
-  seed.value=crypto.getRandomValues(new Uint32Array(1))[0];show(0);
+  seed.value=crypto.getRandomValues(new Uint32Array(1))[0];show(selected);
 };
 let selected=0;
 for(const [key,r] of Object.entries(regions))region.add(new Option(r.name,key));
 function show(index){
   selected=index;
   const route=regions[region.value],template=route.sectors[index];
-  pilot.hidden=!template.pilot;
-  const area=template.pilot?buildLandscape(template,Number(seed.value)):template;
+  pilot.hidden=!template.river;
+  const area=template.river?buildLandscape(template,Number(seed.value)):template;
   buttons.replaceChildren();
   route.sectors.forEach((s,i)=>{
     const button=document.createElement('button');
@@ -63,6 +63,8 @@ function show(index){
   const obstacles=sectorObstacles(area);
   paintSector(surface,sources.terrain,area,1,terrainAtlas.grounds[area.code]?null:sources[region.value],sources);
   if(collision.checked){
+    g.fillStyle='#ff504ba8';
+    for(const [row,a,b] of reliefSpans(area))g.fillRect(a*reliefWidth,row*reliefHeight,(b-a)*reliefWidth,reliefHeight);
     g.strokeStyle='#ffdf87';g.lineWidth=6;
     g.strokeRect(183,173,2802,2085);
     if(area.rivers)drawRiverLimits(g,area);
@@ -74,7 +76,8 @@ function show(index){
   document.getElementById('detail').innerHTML='<b>'+area.code+' · '+monsters[area.boss].name+'</b><span>'+
     obstacles.length+' obstáculos · '+(area.rivers?'1 río · 1 puente de '+(area.bridge.type==='wood'?'madera':'piedra'):
     ground?ground.connected+' % de área conexa en el GAT de origen':'Punto de partida')+'</span>'+
-    (area.rivers && collision.checked?'<span>Amarillo · límites y obstáculos. Celeste · agua bloqueada. Blanco · posibles cofres y cacería.</span>':'');
+    (collision.checked?'<span>Amarillo · límites y obstáculos. Rojo · desniveles bloqueados.'+
+      (area.rivers?' Celeste · agua bloqueada. Blanco · posibles cofres y cacería.':'')+'</span>':'');
 }
 Promise.all(['campo.webp','payon.webp','terrain.png','riberas.png','water000.jpg'].map(file=>{
   const img=sources[file.split('.')[0]]=new Image();

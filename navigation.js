@@ -1,8 +1,10 @@
 'use strict';
 
-// Solo se construye al entrar en una arena con ríos. Todas las distancias aquí
-// están ya en unidades de juego, incluidos los límites muestreados por fila.
+// Se construye una vez por tramo. Los límites de paso usan unidades de juego.
 function createNavigation(area,obstacles){
+  const relief=reliefTest(area);
+  const blocked=reliefSpans(area).length?
+    (x,y,pad=0)=>relief(x/arenaScale,y/arenaScale,Math.max(0,pad)/arenaScale):()=>false;
   const radius=45*arenaScale;
   const nearby=Array.from({length:arena.height+1},()=>[]);
   for(const obstacle of obstacles){
@@ -10,7 +12,7 @@ function createNavigation(area,obstacles){
     const row=Math.round(obstacle[1]);
     for(let y=row-reach;y<=row+reach;y++)nearby[y].push(obstacle);
   }
-  const banks=area.rivers.map(river=>{
+  const banks=(area.rivers||[]).map(river=>{
     const spans=bridgeSpans(river,arenaScale);
     const rows=[];
     for(let y=0;y<=arena.height;y++){
@@ -25,7 +27,8 @@ function createNavigation(area,obstacles){
     }
   }
   // Las apariciones se reservan para tierra firme. El tránsito sí admite tableros.
-  function dry(x,y,pad=0){
+  function ground(x,y,pad=0){
+    if(blocked(x,y,pad))return false;
     for(const {rows} of banks){
       const {left,right}=rows[Math.round(y)];
       if(x>left-pad && x<right+pad)return false;
@@ -33,6 +36,7 @@ function createNavigation(area,obstacles){
     return true;
   }
   function walkable(x,y,pad=0){
+    if(blocked(x,y,pad))return false;
     const row=Math.round(y);
     for(const {rows,spans} of banks){
       const {left,right}=rows[row];
@@ -51,7 +55,7 @@ function createNavigation(area,obstacles){
     const steps=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/10)||1;
     for(let i=0;i<steps;i++){
       const oldX=unit.x,oldY=unit.y;
-      unit.x+=dx/steps;unit.y+=dy/steps;
+      unit.x=fieldX(oldX+dx/steps,150);unit.y=fieldY(oldY+dy/steps,148,196);
       for(const {rows,spans} of banks){
         const {left,right}=rows[Math.round(unit.y)];
         if(unit.x<=left || unit.x>=right || deckAt(spans,unit.x,unit.y))continue;
@@ -61,9 +65,20 @@ function createNavigation(area,obstacles){
           unit.y=clamp(unit.y,center-bridge.half,center+bridge.half);
         }else unit.x=unit.x<(left+right)/2?left:right;
       }
-      for(const [x,y] of nearby[Math.round(unit.y)]){
-        if(Math.abs(unit.x-x)<radius && Math.abs(unit.y-y)<radius)pushFrom(unit,x,y,radius);
+      // Deslizar por el talud sin saltar esquinas al empujar en diagonal.
+      if(blocked(unit.x,unit.y) || (dx && dy && blocked(oldX,unit.y) && blocked(unit.x,oldY))){
+        if(!blocked(oldX,unit.y))unit.x=oldX;
+        else if(!blocked(unit.x,oldY))unit.y=oldY;
+        else {unit.x=oldX;unit.y=oldY}
       }
+      let pushed=false;
+      for(const [x,y] of nearby[Math.round(unit.y)]){
+        if(Math.abs(unit.x-x)<radius && Math.abs(unit.y-y)<radius){
+          pushFrom(unit,x,y,radius);
+          pushed=true;
+        }
+      }
+      if(pushed && !walkable(unit.x,unit.y,-.001)){unit.x=oldX;unit.y=oldY}
     }
   }
 
@@ -89,22 +104,38 @@ function createNavigation(area,obstacles){
       for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){
         if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;
         const i=center+a+cols*b,p=nodes[i];
-        if(!p || (land && !dry(p.x,p.y,20)))continue;
+        if(!p || (land && !ground(p.x,p.y,20)))continue;
         const d=Math.hypot(p.x-x,p.y-y);
         if(d<distance){distance=d;best=i}
       }
     }
     return best;
   }
+  function accessible(x,y){
+    const p=nodes[nearest(x,y)];
+    return !!p && Math.abs(x-p.x)<=step*2 && Math.abs(y-p.y)<=step*2 && straight({x,y},p,0);
+  }
+  function dry(x,y,pad=0){
+    return ground(x,y,pad) && accessible(x,y);
+  }
   function safePoint(x,y,land=false){
-    if(walkable(x,y) && (!land || dry(x,y,12)))return {x,y};
-    const p=nodes[nearest(x,y,land)];
-    if(!p)throw Error('Sin suelo accesible en '+area.code+' ('+x+', '+y+')');
+    if(walkable(x,y) && (!land || ground(x,y,12)) && accessible(x,y))return {x,y};
+    let p=nodes[nearest(x,y,land)];
+    // Algunos riscos son más anchos que las diez celdas de búsqueda local.
+    if(!p){
+      let best=Infinity;
+      for(const node of nodes){
+        if(!node)continue;
+        const d=(node.x-x)**2+(node.y-y)**2;
+        if(d<best && (!land || ground(node.x,node.y,20))){p=node;best=d}
+      }
+    }
     return {x:p.x,y:p.y};
   }
   let goal=-1;
   function routeTo(target){
-    const id=nearest(target.x,target.y);
+    const nearestId=nearest(target.x,target.y);
+    const id=nearestId<0?home:nearestId;
     if(id===goal)return;
     goal=id;next.fill(-1);
     next[goal]=goal;queue[0]=goal;
@@ -116,11 +147,16 @@ function createNavigation(area,obstacles){
       }
     }
   }
-  function straight(a,b){
+  // Descartar islas cerradas por el borde del recorte antes de repartir objetos.
+  const home=nearest(...arrival);
+  if(home<0 || !walkable(...arrival))throw Error('Llegada bloqueada en '+area.code);
+  routeTo({x:arrival[0],y:arrival[1]});
+  for(let i=0;i<size;i++)if(next[i]<0)nodes[i]=undefined;
+  function straight(a,b,pad=6){
     const dx=b.x-a.x,dy=b.y-a.y;
     const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/12);
     // Holgura entre muestras para no apuntar a través de la esquina del tablero.
-    for(let i=1;i<n;i++)if(!walkable(a.x+dx*i/n,a.y+dy*i/n,6))return false;
+    for(let i=1;i<n;i++)if(!walkable(a.x+dx*i/n,a.y+dy*i/n,pad))return false;
     return true;
   }
   function aim(unit,target){
@@ -138,7 +174,7 @@ function createNavigation(area,obstacles){
     return nodes[at];
   }
   function reachable(x,y){
-    return goal>=0 && walkable(x,y) && next[nearest(x,y)]>=0;
+    return goal>=0 && walkable(x,y) && accessible(x,y) && next[nearest(x,y)]>=0;
   }
   return {dry,walkable,move,safePoint,routeTo,aim,reachable};
 }

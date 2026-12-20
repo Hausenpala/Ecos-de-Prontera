@@ -213,9 +213,9 @@ Cada tramo tiene una ★ violeta opcional. [Vocal](https://ratemyserver.net/inde
 
 [Atlas de los 16 sectores](recursos/tramos.html) · [Población por tramo](docs/REFERENCIA.md#regiones)
 
-**Puerta sur · piloto del sprint 3.** Cada aventura genera un río y un solo cruce, de madera o de piedra. El cauce puede quedar al este o al oeste del claro inicial. Cambian el trazado, la ubicación y la orientación del puente. Las huellas de tierra se desvanecen cerca de los accesos. Los cofres y la cacería pueden estar en plena pradera.
+**Un río en tres tramos.** En Puerta sur (Prontera I) el puente puede ser de piedra o madera. En Sendero de sauces (Payon II) es de piedra. Ambos cauces pueden aparecer al este o al oeste. Bosque del héroe (Geffen III) reserva el oeste a los riscos y sitúa el puente de madera al este. Cambian el cauce, la posición y la inclinación entre aventuras. Las huellas se desvanecen cerca de los accesos. Los otros trece tramos quedan sin cruce fluvial.
 
-Tanto el personaje como los enemigos tienen que buscar el puente para cambiar de orilla. El agua permite los ataques a distancia. El trazado se mantiene durante el tramo. En **Esc** puedes consultar la semilla para reproducir el terreno en el [atlas](recursos/tramos.html). La plaza, los demás tramos y la curva de EXP del sprint 2.5 se conservan.
+El trazado permanece estable durante la aventura. En **Esc** puedes consultar la semilla para reproducirlo en el [atlas](recursos/tramos.html). El personaje y los enemigos cruzan por el tablero y rodean los taludes, los pozos y los obstáculos sólidos. La tierra, los fósiles planos y las piedras pequeñas de decoración permiten el paso. El agua y los riscos mantienen las reglas de los ataques a distancia. Se conserva la curva de EXP del sprint 2.5. [Proceso de creación y comprobación](docs/RIBERAS.md).
 
 | Región | Jefes en orden |
 | --- | --- |

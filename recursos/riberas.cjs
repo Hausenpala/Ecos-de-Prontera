@@ -148,7 +148,8 @@ function chunk(type,data){
 }
 const header=Buffer.alloc(13);
 header.writeUInt32BE(width);header.writeUInt32BE(height,4);header[8]=8;header[9]=6;
-fs.writeFileSync(path.join(out,'riberas.png'),Buffer.concat([
+const output=require('./exportar.cjs');
+output(out,'riberas.png',Buffer.concat([
   Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',header),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))
 ]));
-fs.copyFileSync(path.join(data,'texture/¿öÅÍ/water000.jpg'),path.join(out,'water000.jpg'));
+output(out,'water000.jpg',fs.readFileSync(path.join(data,'texture/¿öÅÍ/water000.jpg')));

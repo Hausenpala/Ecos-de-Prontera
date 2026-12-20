@@ -82,8 +82,10 @@ function paintRivers(g,area,sources,random,shade){
   const sheet=sources.riberas,river=area.rivers[0],bridge=area.bridge;
   const grass=fieldPattern(g,sheet,0);
   g.save();g.imageSmoothingEnabled=true;g.fillStyle=grass;
-  // El perímetro de campo.webp queda fuera del terreno regenerado.
-  for(let i=0;i<10;i++){
+  // Conservar los suelos GND de Payon y Geffen y el perímetro de campo.webp.
+  const regional=!!terrainAtlas.grounds[area.code];
+  const blocked=reliefTest(area);
+  if(!regional)for(let i=0;i<10;i++){
     const m=85+i*8;
     g.globalAlpha=i===9?1:.23;
     g.fillRect(m,m-17,3168-2*m,2484-2*m+17);
@@ -91,7 +93,7 @@ function paintRivers(g,area,sources,random,shade){
   for(let i=0;i<155;i++){
     const x=180+random()*2808,y=168+random()*2090;
     shade(x,y,65+random()*188,42+random()*85,.21);
-    if(i%6===0){
+    if(!regional && i%6===0){
       g.globalAlpha=.18+random()*.19;
       g.drawImage(sheet,768,0,256,256,x-140,y-146,280,292);
       g.globalAlpha=1;
@@ -126,9 +128,25 @@ function paintRivers(g,area,sources,random,shade){
     const w=256*size;
     g.drawImage(sheet,index*256,1024,256,320,x-w/2,y-232*size,w,320*size);
   }
+  const oak=area.code==='pay_fild02'?.14:area.code==='gef_fild12'?.88:.64;
+  if(regional){
+    const edge=(x,y)=>{
+      shade(x+16,y-9,125,54,.6);
+      plant(random()<oak?0:1,x,y,1.12+random()*.3);
+    };
+    for(let x=0;x<3280;x+=96){
+      for(const y of [90+random()*62,2540+random()*62]){
+        const [a,b]=riverBanks(river,y);
+        if(x<a-72 || x>b+72)edge(x,y);
+      }
+    }
+    for(let y=160;y<2600;y+=88){
+      edge(44+35*random(),y);edge(3090+35*random(),y);
+    }
+  }
   for(let i=0;i<145;i++){
     const x=206+random()*2760,y=166+random()*2112,[a,b]=riverBanks(river,y);
-    if(x>a-50 && x<b+50)continue;
+    if((x>a-50 && x<b+50) || blocked(x,y,66))continue;
     if(Math.abs(x-bridge.x)<356 && Math.abs(y-bridge.y)<190)continue;
     for(let j=0;j<1+i%4;j++)plant(j===2?3:2,x+random()*52,y+random()*35,j===2?.1:.09+random()*.17);
   }
@@ -146,8 +164,11 @@ function paintRivers(g,area,sources,random,shade){
   for(const [x,y] of [...area.trees].sort((a,b)=>a[1]-b[1])){
     const scale=.82+random()*.32;
     shade(x+22,y-10,128*scale,58*scale,.68);
-    plant(random()<.64?0:1,x,y,scale);
+    plant(random()<oak?0:1,x,y,scale);
     if(random()<.6)plant(4,x-35,y+7,.31);
+  }
+  if(regional){
+    g.fillStyle=area.tint;g.fillRect(0,0,3168,2484);
   }
   g.restore();
 }

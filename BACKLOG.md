@@ -6,18 +6,21 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 [Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
 
-## Sprint 3 · Exploración · piloto de Puerta sur en arenas
+## Sprint 3 · Exploración en arenas
 
 - [x] Generar un trazado por aventura dentro de los límites de la arena. Mantenerlo al recorrerla y al abrir menús. Mostrar la semilla en pausa y reproducirla en el atlas.
 - [x] Incorporar pradera, tierra, agua, piedra, pavimento y detalles arquitectónicos de los [recursos locales](ASSETS.md#puerta-sur--sprint-3).
-- [x] Conservar la llegada central y los otros quince tramos. En [Puerta sur](recursos/tramos.html) usar un río y un puente por aventura. Limitar las huellas al entorno del cruce. Retirar las construcciones dibujadas a mano y sus colisiones.
+- [x] Conservar la llegada central, un río, un puente y huellas cortas en el piloto de Puerta sur aprobado. Retirar las construcciones dibujadas a mano y sus colisiones.
 - [x] Proyectar los RSM de madera y piedra con las texturas del cliente. Separar la baranda que se superpone a los actores. Compartir la geometría del cruce entre campo, radar y atlas.
 - [x] Retirar las cuatro rocas de la pradera, sus sombras y sus colisiones. Conservar los árboles y el trazado de cada semilla.
 - [x] Verificar la conectividad con `node geografia.cjs` y los 16 fondos con `node navegador.cjs --atlas` desde la raíz del repositorio.
 - [ ] Jugador · comparar dos aventuras. Revisar que el trazado cambie al salir de nuevo y que al volver sobre tus pasos todo siga en su sitio. Anotar la semilla de Esc para reproducir un problema.
 - [ ] Jugador · recorrer las dos orillas en Clásico y Rush. Revisar si se reconoce el puente en el radar y en Noche y si es posible retirarse ante una oleada.
 - [ ] Jugador · atraer una patrulla y a Mastering a un puente. Revisar atascos, facilidad para escapar, botín junto al agua y fluidez. Probar el Warp y la llegada a Senda del trébol.
-- [ ] Decidir tras la prueba si conviene ajustar anchuras o extender el diseño a otro tramo. Para informar un problema basta con modo, clase, lugar de referencia y qué ocurrió.
+- [x] Extender el cruce solo a Sendero de sauces (Payon II) y Bosque del héroe (Geffen III). Mantener trece tramos sin río y los suelos regionales.
+- [x] Revisar los 16 fondos. Aplicar el relieve a movimiento, cargas, empujes, apariciones y botín. Mostrarlo en rojo en el [atlas](recursos/tramos.html).
+- [x] Documentar la [reconstrucción del piloto y de los recortes](docs/RIBERAS.md) y añadir la comprobación sin escritura con `--verificar`.
+- [ ] Jugador · comparar el paso de piedra de Payon II con el de madera de Geffen III. En Paso del oso y Guarida de Eddga, rodear el risco con una patrulla. Revisar la roca del noreste de Mar de arena y los pozos de Morroc. Anotar tramo, semilla si aparece y lugar si hay un atasco.
 
 ## Sprint 2.5 · Balance de EXP Base · aprobado en arenas
 
