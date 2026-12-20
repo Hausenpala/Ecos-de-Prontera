@@ -78,7 +78,7 @@ function checks() {
   const mixed=initRoster(loadProfile({selected:'hunter',unlocked:['novice','archer','hunter','hyper'],
     gear:{shirt:{plus:7,card:'wolf'}},loadouts:{novice:{body:'shirt'},archer:{body:'shirt'}},soul:99,misses:3}));
   assert.equal(mixed.gear.shirt.owner,'archer');
-  assert.equal(mixed.gear.shirt.card,'wolf');
+  assert.equal(mixed.cards.wolf,1);
   assert.equal(mixed.gear.shirt.plus,7);
   assert.equal(mixed.transfers.length,1);
   assert.notEqual(mixed.loadouts.novice.body,'shirt');
@@ -101,26 +101,26 @@ function checks() {
   assert(!forge(p,'training','upgrade'));
   Object.assign(p,{iron:6,ore:2,phracon:20,zeny:8000,cards:{poring:1}});
   assert(forge(p,'training','slot'));
-  assert(forge(p,'training','insert','poring'));
+  assert(selectCard(p,'novice','weapon','poring'));
   assert.equal(characterLevel(p,'novice'),1);
   assert.equal(smithCost(item).zeny,25);
   assert.equal(smithCost(p.gear.shirt).zeny,100);
-  for(let i=0;i<7;i++) assert(forge(p,'training','upgrade',null,()=>.99));
+  for(let i=0;i<7;i++) assert(forge(p,'training','upgrade',()=>.99));
   assert.equal(p.zeny,7825);
   assert.equal(item.plus,7);
-  assert(forge(p,'training','upgrade',null,()=>.99));
+  assert(forge(p,'training','upgrade',()=>.99));
   assert.equal(item.plus,6);
-  assert.equal(item.card,'poring');
-  assert(forge(p,'training','remove'));
+  assert.equal(activeCard(p,'novice','weapon'),'poring');
+  assert(selectCard(p,'novice','weapon',null));
   assert.equal(p.cards.poring,1);
-  while(item.plus<10) assert(forge(p,'training','upgrade',null,()=>0));
+  while(item.plus<10) assert(forge(p,'training','upgrade',()=>0));
   assert(!forge(p,'training','upgrade'));
   const testWeapon=storeEquipment(p,'blade');
-  Object.assign(p.gear[testWeapon],{plus:7,slot:true,card:'poring'});
+  Object.assign(p.gear[testWeapon],{plus:7,slot:true});
   const rolls=[.99,.01];
-  assert.equal(forge(p,testWeapon,'upgrade',null,()=>rolls.shift()),'broken');
+  assert.equal(forge(p,testWeapon,'upgrade',()=>rolls.shift()),'broken');
   assert(!p.gear[testWeapon]);
-  assert.equal(p.cards.poring,2);
+  assert.equal(p.cards.poring,1);
   assert(!craftHat(p,'bunny'));
   Object.assign(p,{feather:2,clover:8,fluff:12});
   p.hatKills.lunatic=hatHunts.bunny[1];
@@ -269,13 +269,20 @@ function checks() {
   }
   start('town');
   profile.selected='mage';
-  p.gear.rod.card='poison_spore';
+  p.gear[p.starters.mage].slot=true;
+  collectCard(p,'poison_spore');
+  assert(selectCard(p,'mage','body','poison_spore'));
   start('field');
   assert(hero.autoSkills.includes('tf_invenom'));
-  p.gear.rod.card='poporing';
+  selectCard(p,'mage','body',null);
+  const boots=storeEquipment(p,'sandals');
+  p.gear[boots].slot=true;
+  collectCard(p,'poporing');
+  assert(equipGear(p,'mage',1,boots,'feet'));
+  assert(selectCard(p,'mage','feet','poporing'));
   recalculate();
   assert(!hero.autoSkills.includes('tf_invenom') && hero.autoSkills.includes('detox'));
-  p.gear.rod.card=null;
+  selectCard(p,'mage','feet',null);
   assert.equal(baseCost(limits.base),Infinity);
   assert.equal(jobCost('mage',limits.job),Infinity);
   const chest=run.chests.find(c=>c.kind==='mimic');
@@ -728,7 +735,7 @@ function checks() {
   assert.equal(elementRate('wind','water'),1.75);
   assert.equal(elementRate('fire','water'),.5);
   for(const card of armorCards){
-    const element=pieceElement({id:'knife',card});
+    const element=pieceElement({id:'knife'},card);
     for(const region of Object.values(regions))for(const sector of region.sectors){
       assert(elementRate(element,mobElements[sector.boss])>0,card+' contra '+sector.boss);
     }
@@ -813,8 +820,10 @@ function checks() {
   // Las ráfagas y las zonas conservan la propiedad después de que termine el cast.
   start('town');profile.selected='mage';
   profile.unlocked.push('mage');ensureEquipment(profile);
-  profile.gear.rod.card='hornet';
-  profile.gear[profile.starters.mage].card='poring';
+  profile.gear.rod.slot=profile.gear[profile.starters.mage].slot=true;
+  collectCard(profile,'hornet');
+  assert(selectCard(profile,'mage','weapon','hornet'));
+  assert(selectCard(profile,'mage','body','poring'));
   start('field');
   assert.equal(hero.stats.armorElement,'water');assert.equal(hero.stats.weaponElement,'wind');
   enemies=[];

@@ -44,7 +44,7 @@ function itemLabel(uid) {
   return (equipment[item.id].rare?'★ ':'')+'+'+item.plus+' '+equipment[item.id].name+(item.grade?' de '+(regions[item.origin]?.origin||'Payon'):'');
 }
 function newGear(id,grade=0) {
-  return {id,grade,plus:0,slot:false,card:null};
+  return {id,grade,plus:0,slot:false};
 }
 function starterWeapon(job) {
   return starterWeapons[jobs[job].family || job];
@@ -63,7 +63,7 @@ function ensureEquipment(p) {
     item.id ||= uid;
     item.plus = Math.max(0,Math.min(10,Math.floor(Number(item.plus)||0)));
     item.grade = item.grade ? 1 : 0;
-    if (item.card) item.slot = true;
+    item.slot = !!item.slot;
   }
   p.loadouts ||= {};
   p.starters ||= {};
@@ -125,7 +125,7 @@ function rollEquipment(mob,earned,random=Math.random,bonus=regions[mob.route||'c
 }
 function storeEquipment(p,id,origin='campo') {
   const grade=Object.hasOwn(regions,origin)&&origin!=='campo' ? 1 : 0;
-  // Cada hallazgo conserva su propio refinado, carta y procedencia.
+  // Cada hallazgo conserva su propio refinado, ranura y procedencia.
   let uid=id;
   while(p.gear[uid])uid=id+'-'+(p.nextUid=(p.nextUid||1)+1);
   p.gear[uid]={...newGear(id,grade),origin,owner:null};
@@ -202,8 +202,6 @@ function changeFieldGear(p,job,uid,place,remove=false){
 function pieceStats(item) {
   const info = equipment[item.id];
   const stats = {...info.stats};
-  const card=cardTable[item.card];
-  for (const [key,n] of Object.entries(card?.stats||{})) stats[key]=(stats[key]||0)+n;
   // El ATQ clásico se reduce para la escala de daño del juego. La defensa
   // suma 2 puntos cada 3 niveles y el HP aumenta incluso al redondear DEF.
   const armor = !info.weapon && info.place!=='ring';
@@ -211,7 +209,7 @@ function pieceStats(item) {
   return {
     refineAttack,
     attack:info.weapon ? info.attack+3*item.grade+refineAttack : 0,
-    hp:(card?.hp||0)+(info.hp||0)+(armor ? 6*item.grade+2*item.plus : 0),
+    hp:(info.hp||0)+(armor ? 6*item.grade+2*item.plus : 0),
     def:(info.def||0)+(armor ? Math.round(item.plus*2/3) : 0),
     mdef:info.mdef||0,sp:info.sp||0,crit:info.crit||0,pickup:info.pickup||0,stats
   };
@@ -222,28 +220,29 @@ function gearModifiers(p,job,level) {
   const total = {
     cards:new Set(),sp:0,crit:0,pickup:0,damage:0,flee:0,dodge:0,
     attack:0,refineAttack:0,hp:0,def:0,mdef:0,stats:{str:0,agi:0,vit:0,int:0,dex:0,luck:0},
-    weaponElement:pieceElement(p.gear[equipped.weapon]),armorElement:pieceElement(p.gear[equipped.body]),
+    magicGuard:0,insectGuard:0,bossDamage:0,treasure:0,
+    weaponElement:pieceElement(p.gear[equipped.weapon],activeCard(p,job,'weapon',equipped)),
+    armorElement:pieceElement(p.gear[equipped.body],activeCard(p,job,'body',equipped)),
     weaponLevel:weapon?.weapon || 1, weaponType:weapon?.type || 'fist'
   };
-  for (const uid of Object.values(equipped)) {
-    const bonus = pieceStats(p.gear[uid]);
-    const key=p.gear[uid].card,card=cardTable[key];
-    if(card) {
-      total.cards.add(key);
-      total.sp+=card.sp||0;
-      total.crit+=card.crit||0;
-      total.damage+=card.attack||0;
-      total.dodge+=card.dodge||0;
+  for(const [place,uid] of Object.entries(equipped)){
+    const bonus=pieceStats(p.gear[uid]);
+    const id=activeCard(p,job,place,equipped);
+    if(id&&!total.cards.has(id)){
+      total.cards.add(id);
+      const card=cardPowers(p,id);
+      for(const k of ['hp','sp','crit','damage','dodge','magicGuard','insectGuard','bossDamage','treasure'])total[k]+=card[k];
+      for(const [k,n] of Object.entries(card.stats))total.stats[k]+=n;
     }
     for (const key of ['attack','refineAttack','hp','def','mdef','sp','crit','pickup']) total[key] += bonus[key];
     for (const [key,n] of Object.entries(bonus.stats)) total.stats[key] += n;
   }
-  for(const key of total.cards) if (total.cards.has(cardTable[key].pair)) total.flee+=18;
+  for(const key of total.cards)if(total.cards.has(cardTable[key].pair))total.flee+=cardPowers(p,key).flee;
   return total;
 }
 function gearPrice(p,uid) {
   const item = p.gear[uid], info = gearInfo(p,uid);
-  if (!info || item.card || [...Object.values(p.starters),...Object.values(starterWeapons)].includes(uid)) return 0;
+  if (!info || [...Object.values(p.starters),...Object.values(starterWeapons)].includes(uid)) return 0;
   if (Object.values(p.loadouts).some(set=>Object.values(set).includes(uid))) return 0;
   return 100+info.min*40+item.grade*150+item.plus*20;
 }
@@ -293,7 +292,6 @@ function buyMineral(p,key) {
 const weaponBreakRate=.20;
 function breakWeapon(p,uid){
   const item=p.gear[uid];
-  if(item.card)p.cards[item.card]=(p.cards[item.card]||0)+1;
   // Reponer el arma básica sin mejoras. Las demás copias se pierden.
   if(Object.values(starterWeapons).includes(uid))p.gear[uid]=newGear(item.id);
   else {
@@ -304,34 +302,24 @@ function breakWeapon(p,uid){
   }
   refreshOwners(p);
 }
-function forge(p,uid,action,card,random=Math.random) {
+function forge(p,uid,action,random=Math.random) {
   const item = p.gear[uid];
   if (!gearInfo(p,uid)) return false;
-  if (action==='insert') {
-    if (!item.slot || item.card || !Object.hasOwn(monsters,card) || !(p.cards[card]>0)) return false;
-    p.cards[card]--;
-    item.card = card;
-  } else if (action==='remove') {
-    if (!item.card) return false;
-    p.cards[item.card] = (p.cards[item.card]||0)+1;
-    item.card = null;
-  } else {
-    const cost = smithCost(item,action);
-    if (!spendMaterials(p,cost)) return false;
-    if (action==='slot') item.slot = true;
-    else {
-      const chance = refineChance(item);
-      if(chance===100 || random()*100<chance)item.plus++;
-      else if(equipment[item.id].weapon && random()<weaponBreakRate){
-        breakWeapon(p,uid);
-        return 'broken';
-      }else item.plus--;
-    }
+  const cost=smithCost(item,action);
+  if(!spendMaterials(p,cost))return false;
+  if(action==='slot')item.slot=true;
+  else {
+    const chance=refineChance(item);
+    if(chance===100 || random()*100<chance)item.plus++;
+    else if(equipment[item.id].weapon && random()<weaponBreakRate){
+      breakWeapon(p,uid);
+      return 'broken';
+    }else item.plus--;
   }
   return true;
 }
 
-// El taller usa los materiales de la mochila.
+// El taller combina los materiales de la mochila y Kafra.
 const hatRecipes = {
   poringhat:{largejelly:3,jelly:5,zeny:500},
   froghat:{webfoot:3,shell:3,zeny:850},

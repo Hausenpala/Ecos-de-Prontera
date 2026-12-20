@@ -108,6 +108,7 @@ function initRoster(p) {
   p.selected = owned.has(p.selected) ? jobs[p.selected].family : 'sword';
   p.initialStats ||= {};
   ensureEquipment(p);
+  initCards(p);
   p.version=2;
   return p;
 }
@@ -145,8 +146,8 @@ function awardDraw(p,free=false,random=Math.random,route='campo') {
   }
   if (kind==='card') {
     const id=pick(Object.keys(monsters));
-    p.cards[id]=(p.cards[id]||0)+1;
-    return {kind,id,icon:'card',label:'Carta de '+monsters[id].name,tag:cardTable[id].text};
+    const rank=collectCard(p,id);
+    return {kind,id,icon:'card',label:'Carta de '+monsters[id].name+(rank?' · +'+rank:' · Nueva'),tag:cardEffect(id,p)};
   }
   const id=pick(drawGear[kind]);
   const uid=storeEquipment(p,id,free?route:'kafra');
@@ -160,6 +161,7 @@ function revealDraw(free=false) {
   const reward=awardDraw(profile,free,Math.random,run.route);
   if (!reward) return;
   saveInventory();
+  if(reward.kind==='card'&&hero.stats.cards.has(reward.id))recalculate();
   if (free) {
     if (reward.zeny) run.loot.zeny+=reward.zeny;
     if (reward.kind==='card') run.loot.cards.push(reward.id);

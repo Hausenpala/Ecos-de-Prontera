@@ -1,10 +1,14 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 5 · Cartas y encargos en `arenas`
+
+Abre **I → Cartas**, elige una posición y selecciona una especie. Cada repetida mejora la misma carta. Hollgrehenn abre la ranura y Boya muestra cuánto falta para cada sello. [Reglas y migración](docs/DATOS.md#colección-de-cartas) · [Medición de entregas](docs/ECONOMIA.md) · [Pruebas del jugador](BACKLOG.md#sprint-5--misiones-y-economía-de-progresión).
+
 ## Sprint 4 · Prontera, interfaz y sonido en `arenas`
 
 Abre [index.html](index.html). Para salir, busca a **Ur** al sur de la fuente, entre los estandartes. Pulsa sobre él para acercarte y vuelve a pulsar, usa **Hablar** o presiona **Espacio**. El resto de los servicios funciona igual. [Guía de la plaza](DISENO.md#plaza-de-prontera) · [Preparar otra ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad) · [Pruebas del jugador](BACKLOG.md#sprint-4--legibilidad-interfaz-y-sonido).
 
-El indicador de Zeny y fichas de Kafra muestra el saldo en ciudad y las ganancias en campo. Consulta el detalle de lo recogido en pausa o en el resultado. **O** permite ajustar la apariencia y los cuatro volúmenes. Para verificar solo la interfaz y el dibujo, ejecuta `node navegador.cjs --plaza` desde la raíz del repositorio. Los recursos se verifican con `node recursos/profesiones.cjs --plaza --verificar` si tienes las fuentes locales.
+El indicador de Zeny y fichas de Kafra muestra el saldo en ciudad y las ganancias en campo. Consulta el detalle de lo recogido en pausa o en el resultado. **O** permite ajustar la apariencia y los tres volúmenes. Para verificar solo la interfaz y el dibujo, ejecuta `node navegador.cjs --plaza` desde la raíz del repositorio. Los recursos se verifican con `node recursos/profesiones.cjs --plaza --verificar` si tienes las fuentes locales.
 
 ## Sprint 3 · Exploración en `arenas`
 
@@ -64,6 +68,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [elements.js](elements.js) | Tabla de daño por propiedad, afinidades de especies, cartas, armas y habilidades. |
 | [adventure.js](adventure.js) | statsFor, costes de nivel, CL de familia, atributos iniciales, emptyProfile, loadProfile, mochila, consumos y rollLoot. |
 | [equipment.js](equipment.js) | Amplía supplies, normaliza piezas, resuelve propietarios y bonificaciones, genera equipo, valida forja, venta y recetas. |
+| [cards.js](cards.js) | Colección, migración, niveles, asignación por familia y panel de cartas. |
 | [skills.js](skills.js) | Registro privado book, paths, elecciones, guardias, pasivas, rotación, campos y golpes diferidos. |
 | [enemies.js](enemies.js) | spawn, movimiento, ataques, casteos y dibujo de peligros y enemigos. |
 | [menus.js](menus.js) | Preparación, Kafra, guía, atributos, álbum, pausa, resultado, navegación y despacho onMenuClick. |
@@ -75,7 +80,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [terrain.js](terrain.js), [assets/terrain.js](assets/terrain.js) | Fondo por sector a partir de [terrenos.cjs](recursos/terrenos.cjs) y terrain.png. |
 | [landscape.js](landscape.js), [rivers.js](rivers.js), [navigation.js](navigation.js) | Trazado por semilla, dibujo, colisiones y rutas de los 16 tramos. [Verificación geométrica](geografia.cjs). |
 | [world.js](world.js) | itinerary, patrullas, control de densidad, crossMap, cofres, radar. |
-| [playlist.js](playlist.js), [music.js](music.js), [ambience.js](ambience.js) | Catálogo musical, reproductor, música por escena, fuentes ambientales y alertas. |
+| [playlist.js](playlist.js), [music.js](music.js), [ambience.js](ambience.js) | Catálogo musical, reproductor, música por escena y fuentes ambientales. |
 | [effects.js](effects.js) | Representación de efectos especiales. Seguir también drawEffect y drawSkillEffects. |
 | [drops.js](drops.js) | Separación de recompensa inmediata y botín físico, recogida, curación y potenciadores temporales. |
 | [game.js](game.js) | Composición final. Estado global, guardado, inicio, entradas, reloj, daño, cámara, sprites y HUD. |

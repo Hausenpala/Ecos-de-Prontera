@@ -63,7 +63,7 @@ autoAttack descuenta cooldown y retira la animación al llegar a min(0,284 s, in
 `damageMob(mob,base,force,magic,skill,allowCrit,element)` recibe daño ya multiplicado por el coeficiente de la habilidad. El valor por defecto de skill es verdadero.
 
 1. Puede haber crítico físico en un básico o si se permite explícitamente. La probabilidad de impacto normal es 80 + HIT − FLEE del blanco + 10 para habilidad, limitada a 52…100 % o 58…100 % contra jefe. Magia y crítico omiten esa tirada.
-2. Escoge una proporción uniforme entre mínimo/máximo y 1 del tipo de ataque. Multiplica base por esa proporción y por 1 − DEF/100 o 1 − MDEF/100. El crítico usa máximo, ignora defensa y multiplica por 1,4. Aura Blade modifica básicos. La carta king añade un factor 1,12 contra jefes.
+2. Escoge una proporción uniforme entre mínimo/máximo y 1 del tipo de ataque. Multiplica base por esa proporción y por 1 − DEF/100 o 1 − MDEF/100. El crítico usa máximo, ignora defensa y multiplica por 1,4. Aura Blade modifica básicos. La carta king activa aplica un factor de 1,12 a 1,24 contra jefes según su nivel.
 3. Redondea con mínimo 1. Aplica impulso salvo jefe o Endure, muestra un número por impacto, alternando columnas, y procesa la muerte una vez. La animación de un proyectil no garantiza que el daño ocurra al final de su vuelo. Revisar la llamada real a hit o damageMob.
 
 ### Propiedades elementales
@@ -71,7 +71,7 @@ autoAttack descuenta cooldown y retira la animación al llegar a min(0,284 s, in
 [elements.js](../elements.js) usa los diez tipos de la [tabla clásica de RateMyServer](https://ratemyserver.net/index.php?page=misc_table_attr) con defensa de nivel 1. La fila es el ataque y la columna es el objetivo. Los porcentajes negativos se convierten en inmunidad. La afinidad multiplica el daño saliente antes de redondear y el entrante tras DEF/MDEF y defensa blanda. Un cero impide el daño. Los números verdes indican ventaja y los grises resistencia.
 
 - mobElements indexa todas las especies. enemyElements cubre acciones activas y golpes especiales. Los contactos comunes son neutrales.
-- weaponCards y armorCards controlan qué cartas cambian la propiedad de una pieza. Una carta válida sustituye la propiedad del modelo. Enchant Poison sustituye temporalmente la del arma. Los críticos conservan las afinidades.
+- weaponCards y armorCards controlan qué cartas cambian la propiedad de una pieza. Una carta activa en una pieza con ranura sustituye la propiedad del modelo. Enchant Poison sustituye temporalmente la del arma. Los críticos conservan las afinidades.
 - release aplica skillElements o la propiedad del arma. withElement restaura el contexto al retornar. later y field capturan el elemento para proyectiles, impactos y pulsos. Un efecto dañino fuera de esa ruta debe indicar su propiedad a damageMob o usar el valor por defecto. El segundo golpe de Soul Breaker usa MATK neutral.
 - El álbum muestra elementSummary, Atributos muestra arma y armadura, y K identifica el elemento fijo de la técnica.
 

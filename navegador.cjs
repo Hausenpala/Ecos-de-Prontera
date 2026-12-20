@@ -120,9 +120,34 @@ async function check(){
         await js('closeDialog()');
       }
       await js("radio.open();document.getElementById('skinPicker').value='compact';document.getElementById('skinPicker').dispatchEvent(new Event('change'))");
-      assert(await js("document.getElementById('game').hasAttribute('data-compact') && !!document.getElementById('ambientVolume') && !!document.getElementById('alertVolume')"));
+      assert(await js("document.getElementById('game').hasAttribute('data-compact') && !!document.getElementById('ambientVolume') && !document.getElementById('alertVolume') && document.querySelectorAll('.mix input').length===3"));
       await capture();await js("closeDialog()");
       await capture();
+      // Solo el perfil temporal. La asignación puede viajar entre familias y quedar inactiva.
+      await js(`(()=>{
+        profile.unlocked.push('mage');ensureEquipment(profile);
+        for(const id of ['wolf','hornet','poring','eddga','scorpion'])collectCard(profile,id);
+        for(let i=0;i<37;i++)collectCard(profile,'wolf');
+        profile.gear.rod.slot=true;profile.iron=6;profile.ore=2;
+        selectCard(profile,'mage','weapon','wolf');
+        if(!forge(profile,'blade','slot'))throw Error('Ranura inicial');
+        openBag();
+        document.querySelector('[data-tab=cards]').click();
+      })()`);
+      assert(await js("document.querySelector('[data-choose-card=wolf]').textContent.includes('Mage')"));
+      await js("document.querySelector('[data-choose-card=wolf]').click()");
+      assert(await js("!profile.cardSets.mage.weapon&&activeCard(profile,'sword','weapon')==='wolf'&&cardRank(profile,'wolf')===37"));
+      if(process.argv.includes('--cartas'))await capture();
+      await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+      if(process.argv.includes('--cartas'))await capture({x:0,y:0,width:390,height:844,scale:1});
+      await js("document.querySelector('[data-card-place=feet]').click()");
+      assert(await js("document.querySelector('[data-choose-card=eddga]').disabled"));
+      await js("document.querySelector('[data-tab=gear]').click();closeDialog()");
+      await call('Emulation.clearDeviceMetricsOverride');
+      await visit('guild');
+      assert(await js("document.querySelector('.need').textContent.includes('Kafra')"));
+      if(process.argv.includes('--cartas'))await capture();
+      await js("closeDialog()");
       // Componer fotogramas estáticos sin crear una partida, enemigos ni recompensas.
       const draws=await js(`(()=>{
         let frames=0;

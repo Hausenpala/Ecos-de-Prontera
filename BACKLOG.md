@@ -6,25 +6,25 @@
 
 ## Próximos sprints de arenas
 
-El **sprint 4** está implementado en `arenas`, pendiente de la revisión del jugador. Las pruebas de jugabilidad quedan a cargo del jugador. Las del [sprint 3](#sprint-3--exploración-en-arenas) siguen abiertas. Los mapas infinitos quedan en `develop`, fuera de este ciclo.
+El **sprint 5** está implementado en `arenas`, pendiente de la revisión del jugador. Las pruebas de jugabilidad quedan a cargo del jugador. Las del [sprint 3](#sprint-3--exploración-en-arenas) siguen abiertas. Los mapas infinitos quedan en `develop`, fuera de este ciclo.
 
 ### Sprint 4 · Legibilidad, interfaz y sonido
 
 - [x] [Prontera caminable](DISENO.md#plaza-de-prontera) con personajes más pequeños, vecinos en movimiento y seis puestos con nombre. Caminar hasta el NPC para hablar y conservar los atajos personales. [Cómo reutilizar la plaza](docs/MANTENIMIENTO.md#preparar-una-ciudad).
 - [x] Distinguir el saldo de Zeny y fichas de Kafra de lo ganado en campo. Mostrar el detalle de materiales, cartas y equipo en pausa y al terminar. Conservar precios y partidas.
 - [x] Ajustar el contraste regional, hacer transparentes las copas que ocultan actores y acortar la caída de las 45 especies. Revisar la plaza en tres tamaños y añadir Clásica compacta.
-- [x] [Música por escena](DISENO.md#opciones-y-música-local), ambiente por distancia y volúmenes independientes para efectos, ambiente y alertas.
-- [ ] **Jugador** · Probar clic, teclado y toque en Prontera. Visitar los dos mercados, depositar y retirar con Misty, revisar encargos con Boya y preparar una aventura con Ur. Confirmar que las distancias se sienten naturales y que el saldo se mantiene al recargar.
-- [ ] **Jugador** · Comparar Noche y Clásica compacta en plaza y campo. Revisar copas, alas, gorros, caídas y botín en pausa. Escuchar los cambios de música, el regreso a Prontera y las alertas en combates largos.
+- [x] [Música por escena](DISENO.md#opciones-y-música-local), ambiente por distancia y volúmenes independientes para música, efectos y ambiente.
+- [x] Aprobación del jugador con un ajuste final. Se retiraron el timbre de ataque y la prueba de sonido del control de alertas. Se mantienen los avisos visuales.
 
 ### Sprint 5 · Misiones y economía de progresión
 
-- [ ] Evaluar el valor de las cartas por rareza y el uso de duplicadas para fusionar o mejorar cartas. Comparar el tiempo de obtención y la utilidad antes de aumentar la tasa de caída.
-- [ ] Variar los peinados de los NPC de Prontera con los cortes disponibles del cliente.
-- [ ] Mostrar el avance de los objetivos, los materiales reunidos y los que faltan para cada entrega, contando la mochila y Kafra.
-- [ ] Revisar los textos de las misiones para orientar la búsqueda sin revelar secretos.
-- [ ] Evaluar los requisitos y recompensas de las misiones, los precios en fichas de Kafra y la frecuencia de sellos, cartas y materiales.
-- [ ] **Jugador** · Registrar cuántas aventuras lleva conseguir el primer sello y desbloquear cada clase. Comparar el botín con y sin desvíos por cofres y revisar qué materiales se acumulan en Kafra.
+- [x] Una carta por especie, caída base de 0,15 % y niveles +0 a +100 por repetidas. [Reglas y migración](docs/DATOS.md#colección-de-cartas).
+- [x] **I → Cartas** en ciudad y campo. Selección por posición, traslado entre personajes y pausa automática del efecto sin ranura. Hollgrehenn abre una ranura por pieza.
+- [x] Variar peinados de Boya, Ur y tres vecinos con los cortes del salón.
+- [x] Mostrar objetivos, existencias en mochila y Kafra, faltantes y pistas de procedencia según el bestiario.
+- [x] Ajustar ocho entregas para buscar el primer sello adicional en dos o tres aventuras enfocadas. [Resultados y límites de la muestra](docs/ECONOMIA.md).
+- [ ] **Jugador** · Confirmar que desapareció el timbre. Revisar cartas antiguas, probar una repetida, cambiar a equipo sin ranura y volver. Mover una carta a otro personaje, recargar y verificar que solo él la conserva.
+- [ ] **Jugador** · Registrar cuántas aventuras lleva conseguir el primer sello después de Knight y desbloquear cada clase. Comparar el botín con y sin desvíos por cofres y revisar qué materiales se acumulan en Kafra.
 
 ### Sprint 6 · Balance regional y equipamiento
 

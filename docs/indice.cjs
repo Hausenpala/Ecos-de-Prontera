@@ -9,8 +9,8 @@ const entries=Object.entries, keys=Object.keys;
 const html=read('index.html');
 const files=[...html.matchAll(/script defer src="(.+?)"/g)].map(m=>m[1]);
 const src=Object.fromEntries(files.filter(f=>!f.startsWith('assets/') && f!=='playlist.js').map(f=>[f,read(f)]));
-const {jobs,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,baseQuests,guildQuests}=
-  get('({jobs,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,baseQuests,guildQuests})');
+const {jobs,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,baseQuests,guildQuests,cardPosition,cardGrowth}=
+  get('({jobs,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,baseQuests,guildQuests,cardPosition,cardGrowth})');
 // Extraer el catálogo privado con sus ajustes finales sin exponer otra API en el navegador.
 const skills=src['skills.js'], start=skills.indexOf('const book ='), end=skills.indexOf('function grantSignature(');
 assert(start>=0 && end>start,'Revisar límites del catálogo de habilidades');
@@ -97,9 +97,9 @@ table(['ID','Nombre','Propiedad','Nv.','HP','Vel.','ATK','DEF / MDEF','Intervalo
   const b=enemyBook[id], s=fieldSpells[id];
   return [id,m.name,elements[mobElements[id]],b.level,m.hp??'por etapa',b.speed,b.min+'–'+b.max,b.def+' / '+b.mdef,[b.delay,b.windup,b.recovery].join(' / '),meleeProcs[id],s?compact(s):enemyCycles[id]?.join(' → ')];
 }));
-table(['ID','Base / Job','Material','Exclusivo','Recuperación','Equipo','Carta','Efectos'],entries(rewards).map(([id,r])=>{
+table(['ID','Base / Job','Material','Exclusivo','Recuperación','Equipo','Carta +0','Posición','Mejora','Efectos'],entries(rewards).map(([id,r])=>{
   const {text,...effects}=cardTable[id];
-  return [id,r.base+' / '+r.job,r.misc,r.special,r.food,gearSources(id).join(', '),text,compact(effects)];
+  return [id,r.base+' / '+r.job,r.misc,r.special,r.food,gearSources(id).join(', '),text,cardPosition(id),cardGrowth(id),compact(effects)];
 }));
 title('Hechizos enemigos');
 table(['ID','Nombre','Cast base','Factor','Propiedad'],entries(enemySpells).map(([id,s])=>[id,...s,elements[enemyElements[id]||'neutral']]));

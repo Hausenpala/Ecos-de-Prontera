@@ -9,7 +9,7 @@ module.exports=({files,read,paint,boxes,png,icon,exportBitmap,itemsDir,root,out,
   }
   const audio=['se_prtbird_01','se_prtbird_05','se_prtchbell_03','se_prtmarket01','se_prtmarket_04',
     'se_prtthewaterofabrook','se_field_wind_02','se_field_wind_05','se_moc_wind_little','se_moc_wind_middle',
-    'se_get_coin','party_alarm'];
+    'se_get_coin'];
   for(const name of audio)output(out,name+'.wav',fs.readFileSync(path.join(root,'wav',name+'.wav')));
   // Grupo ACT 4 de monstruos, entre una y cuatro poses por orientación.
   const catalog=fs.readFileSync(path.join(out,'../catalog.js'),'utf8');

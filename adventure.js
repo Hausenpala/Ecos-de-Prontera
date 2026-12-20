@@ -72,7 +72,7 @@ function statsFor(hero, profile) {
   // El componente de nivel de combate se comprime para BL 99.
   const growth = Math.min(24,(hero.level-1)*.30);
   const hp = Math.floor(((job.hp-12*learning+growth*(job.family==='sword'?4.25:3.8))*(1+vit/100)+gear.hp)*(bonus.hp ?? 1)*(gear.cards.has('eddga')?.8:1));
-  const sp = gear.sp+Math.floor((job.sp+growth*(rod?2.4:1.55))*(1+int/100)*(bonus.sp ?? 1));
+  const sp = Math.floor(gear.sp+(job.sp+growth*(rod?2.4:1.55))*(1+int/100)*(bonus.sp ?? 1));
   const melee=!ranged&&!rod;
   const reachBonus=2*Math.min(10,tens(agi));
   const angle=melee?(weaponType==='dagger'?118:weaponType==='whip'?126:154)+5*Math.min(10,tens(str)):0;
@@ -84,7 +84,8 @@ function statsFor(hero, profile) {
     physicalCDR,magicCDR,reachBonus,angle,atkStep,spDiscount:bonus.spDiscount,auraGuard:bonus.auraGuard,
     weaponElement:hero.buffs?.as_enchantpoison>run?.time?'poison':gear.weaponElement,
     armorElement:gear.armorElement,
-    stats,cards:gear.cards,weaponType,hp,sp,power,powerLow,magic,magicLow,interval,mastery,
+    stats,cards:gear.cards,magicGuard:gear.magicGuard,insectGuard:gear.insectGuard,
+    bossDamage:gear.bossDamage,treasure:gear.treasure,weaponType,hp,sp,power,powerLow,magic,magicLow,interval,mastery,
     dodge:Math.min(.2,(gear.dodge+tens(luck))/100),
     perfectCrit:Math.min(.08,Math.floor(luck/12)/100),
     strikeBonus:1+soulBonus(profile,'force')+.004*mastery,

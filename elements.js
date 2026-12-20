@@ -53,11 +53,11 @@ const enemyElements={
 // Una infusión permanente de veneno o sagrado podría impedir derrotar a un jefe.
 const weaponCards=new Set(['poring','fabre','hornet','elder_wilow','creamy','roda_frog','desert_wolf','sand_man','kobold_leader']);
 const armorCards=new Set([...weaponCards,'zombie','angeling','poison_spore']);
-function pieceElement(item){
+function pieceElement(item,card){
   if(!item)return 'neutral';
   const model=equipment[item.id];
-  if(model.place==='weapon' && weaponCards.has(item.card))return mobElements[item.card];
-  if(model.place==='body' && armorCards.has(item.card))return mobElements[item.card];
+  if(model.place==='weapon' && weaponCards.has(card))return mobElements[card];
+  if(model.place==='body' && armorCards.has(card))return mobElements[card];
   return model.element||'neutral';
 }
 function elementSummary(defense){

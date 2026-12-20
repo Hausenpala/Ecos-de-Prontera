@@ -102,7 +102,7 @@ function showStats(keep=false) {
   const points = remainingPoints(editingStats,hero.level);
   const stats = statsFor({...hero,powers:editingStats},profile);
   const rows = Object.entries(attributes).map(([k,a])=>{
-    const value=editingStats[k], plus=stats.stats[k]-value;
+    const value=editingStats[k], plus=Number((stats.stats[k]-value).toFixed(2));
     const cost = statCost(value);
     const min = town ? 1 : hero.powers[k];
     return `<div class="statEdit">${icon(k)}<span><b>${a.name}</b><small>${a.text}</small></span>
@@ -113,7 +113,7 @@ function showStats(keep=false) {
   }).join('');
   const range = (a,b)=>Math.round(a)===Math.round(b)?Math.round(a):Math.round(a)+'–'+Math.round(b);
   const metrics = {ATQ:range(stats.powerLow,stats.power),MATK:range(stats.magicLow,stats.magic),
-    ASPD:stats.aspd,'Golpe':stats.interval.toFixed(2)+' s',HIT:stats.hit,FLEE:stats.flee,
+    ASPD:stats.aspd,'Golpe':stats.interval.toFixed(2)+' s',HIT:Number(stats.hit.toFixed(2)),FLEE:Number(stats.flee.toFixed(2)),
     DEF:stats.def+' %',MDEF:stats.mdef+' %',HP:stats.hp,SP:stats.sp,
     CRIT:Math.round(stats.crit*100)+' %','SP/s':stats.regen.toFixed(1)};
   const expanded=keep&&$('dialog').querySelector('.bookInfo')?.open;
@@ -197,8 +197,7 @@ function album(filter='all'){
     .map(([id,title])=>'<button data-region="'+id+'" aria-pressed="'+(id===filter)+'">'+title+'</button>').join('');
   const entries=list.map(([id,mob])=>{
     const known=profile.bestiary[id],reward=rewards[id];
-    const equipped=Object.values(profile.gear).filter(item=>item.card===id).length;
-    const total=(profile.cards[id]||0)+equipped;
+    const owner=cardOwner(profile,id),owned=!!profile.cards[id];
     const place=Object.entries(habitats(id)).filter(([key])=>filter==='all'||key===filter)
       .map(([key,tips])=>regions[key].origin+' · '+tips.join(' · ')).join('<br>');
     const loot=known?[supplies[reward.misc].name,reward.special&&supplies[reward.special].name+' (exclusivo)',reward.food&&pickups[reward.food]?.name,
@@ -208,14 +207,14 @@ function album(filter='all'){
       <span><b>${mob.name}</b><small class="habitat">${place}</small>
       <small><strong>Botín</strong> · ${loot}</small>
       ${known?`<small>${reward.base} Base · ${reward.job} Job · ${elementSummary(mobElements[id])}</small>`:''}
-      ${known||total?`<small><strong>Carta ×${total}</strong>${equipped?' · '+equipped+' en uso':''} · ${cardEffect(id)}</small>`:''}</span>
+      ${known||owned?`<small><strong>Carta ${owned?'+'+cardRank(profile,id):'sin obtener'}</strong>${owner?' · '+jobs[owner.family].name:''} · ${cardPosition(id)} · ${cardEffect(id)}</small>`:''}</span>
     </div>`;
   });
   const label=albumFrom==='guild'?'Volver al gremio':albumFrom==='hats'?'Volver al taller':albumFrom==='smith'?'Volver a la forja':albumFrom==='pause'?'Volver a pausa':zone==='field'?'Continuar':'Cerrar';
   showDialog('album',`
     <div class="bookHead"><h1 id="heading">Bestiario</h1><strong>${seen} / ${list.length} vistos</strong>${action('close',label,true)}</div>
     <div class="bookTabs">${tabs}</div>
-    <p class="record">Encuentra a un monstruo para descubrir su botín. Probabilidad base de carta · 0,01 %. Las invocaciones de los jefes no dan botín ni EXP.</p>
+    <p class="record">Encuentra a un monstruo para descubrir su botín. Probabilidad base de carta · ${(dropRates.card*100).toLocaleString('es-CL')} %. Las invocaciones de los jefes no dan botín ni EXP.</p>
     <details class="bookInfo"><summary>Botín común y recompensas garantizadas</summary>
       <p>Fichas de Kafra, pociones rojas, potenciadores y minerales. Cada jefe deja una poción. El jefe final garantiza equipo y Oridecon. Las cacerías dan ambos potenciadores y pueden dejar una pieza. El equipo empieza en 0,11 % por baja normal y 0,9 % por élite. Las cacerías dan equipo el 40 % de las veces y los minijefes el 45 %. ★ indica una pieza rara. La probabilidad por baja ordinaria disminuye en cada tramo. El equipo y los minerales son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %).</p>
     </details>
@@ -311,6 +310,9 @@ function onMenuClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
   const data = button.dataset;
+  if(dialog==='bag'&&data.browse)return cardDeskFor(data.browse);
+  if(dialog==='bag'&&bagTab==='cards'&&data.cardPlace)return cardDesk(data.cardPlace);
+  if(dialog==='bag'&&bagTab==='cards'&&data.chooseCard!==undefined)return changeCard(data.chooseCard);
   if (dialog==='bag' && (data.tab || data.slot!==undefined || data.supply)) return inventoryAction(data);
   if(dialog==='catalog'&&data.catalog)return catalogMenu(data.catalog);
   if(dialog==='hats'&&data.workshop)return hatMenu(data.workshop);

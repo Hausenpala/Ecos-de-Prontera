@@ -22,7 +22,7 @@
 .lootList summary {cursor:pointer;font-weight:bold;padding:6px}
 .lootList div {display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;max-height:24vh;overflow:auto;padding:5px}
 .lootList img {width:23px;image-rendering:pixelated}
-#dialog .mix {display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+#dialog .mix {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto}
 #dialog .mix label,#dialog .mix input {min-width:0;width:100%}
 #game[data-compact] #portrait {display:none}
 #game[data-compact] #status {width:218px;min-height:0;padding:5px 7px}
@@ -38,7 +38,7 @@
 }
 @media(max-width:760px){
   #dialog .mix {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #dialog #radioMute {grid-column:1/-1}
+  #dialog #radioMute {align-self:center}
   #game.town #departure {bottom:calc(var(--inset) + 40px);transform:translateX(-50%)}
   #game.town #loot {left:50%;transform:translateX(-50%);white-space:nowrap}
   #game #loot {gap:6px;padding:4px 7px;font-size:12px}
@@ -57,4 +57,43 @@
 @media(max-width:560px) and (max-height:560px){
   #game.town #departure{bottom:43px}
   #game.town #deck{left:auto;right:var(--inset);transform-origin:bottom right;transform:scale(.58)}
+}
+
+/* Cartas y entregas */
+.cardDesk nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:8px 0}
+.cardDesk nav b{margin-left:auto;font-size:12px}
+.cardDesk .secondary{padding:6px 10px;font-size:13px}
+.cardPanes{display:grid;grid-template-columns:1fr 1.08fr;gap:10px;text-align:left}
+.cardPanes section{min-width:0;border:1px solid #9cb0c9;border-radius:5px;overflow:hidden}
+.cardPanes h2{margin:0;padding:6px;font-size:14px}
+.cardBody{display:grid;grid-template-columns:1fr 28% 1fr;gap:4px;padding:6px;background:#8cabc924}
+.cardBody canvas{grid-area:1/2/5/3;width:100%;align-self:center;image-rendering:pixelated}
+.cardBody button{display:grid;align-content:center;gap:3px;text-align:center;min-width:0;min-height:74px;font-size:12px;
+  overflow-wrap:anywhere;border:1px solid #abbcd2;border-radius:5px;background:#eff5fc;color:#21395a;padding:4px}
+.cardBody small{font-size:11px}
+.cardBody .met{color:#176d47}
+#game .cardDesk [aria-pressed=true]{background:#285588;color:white;border-color:#153765;box-shadow:inset 0 0 0 1px #96d2ff}
+#game .cardDesk [aria-pressed=true] .met{color:#bfffdc}
+.cardOptions{max-height:290px;overflow:auto}
+.cardOptions article{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:7px;padding:9px 6px;border-top:1px solid #93a8c76b;font-size:13px}
+.cardOptions article canvas{max-width:100%;image-rendering:pixelated}
+.cardOptions article button{max-width:94px;white-space:normal;min-height:36px}
+.cardOptions button:disabled{opacity:.55;cursor:default}
+#game #dialog .cardDesk p{padding:2px 8px;margin:6px 0;line-height:1.35}
+#game #dialog .cardOptions article p{padding:0}
+#game[data-night] .cardBody button{background:#203247;color:#e7f1ff}
+#game[data-night] .cardBody button .met{color:#93e1be}
+.quest .need{align-items:flex-start;border-bottom:1px solid #91adca60;padding:3px 0}
+.quest .need span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:720px){
+  .cardPanes{grid-template-columns:1fr}
+  .cardBody{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px}
+  .cardBody canvas{display:none}
+  .cardBody button{font-size:11px;padding:2px}
+  .cardDesk nav .secondary{padding:5px 7px}
+  .cardOptions article{grid-template-columns:40px minmax(0,1fr) auto}
+  .cardOptions article button{max-width:78px;padding:5px}
+  .cardOptions{max-height:none}
+  .questGrid{grid-template-columns:1fr}
+  .questTitle{flex-direction:row;text-align:left;min-height:0}
 }

@@ -19,7 +19,7 @@ const radio=(()=>{
   let map=saved.map!==false,numbers=saved.numbers!==false,shake=saved.shake!==false;
   const prontera=playlist.findIndex(t=>t.file===String(townMap.returnSong).padStart(2,'0')+'.mp3');
   const level=(v,base)=>Number.isFinite(v)?Math.max(0,Math.min(1,v)):base;
-  let ambience=level(saved.ambience,.38),alerts=level(saved.alerts,.75);
+  let ambience=level(saved.ambience,.38);
   let transition=0,gain=1;
   let index=Math.max(0,prontera);
   let volume=.16;
@@ -27,7 +27,7 @@ const radio=(()=>{
   let shuffle=!!saved.shuffle,paused=false,player,started=true,playing=false,lastSecond=-1;
   const history=[],failed=new Set(),lastTrack={};
   function persist(){
-    try {localStorage.setItem('prontera-player',JSON.stringify({fx,ambience,alerts,shuffle,musicByArea:auto,map,numbers,shake,brightness,skin}));}catch{}
+    try {localStorage.setItem('prontera-player',JSON.stringify({fx,ambience,shuffle,musicByArea:auto,map,numbers,shake,brightness,skin}));}catch{}
   }
   function resizeTitle(){
     const song=$('song');
@@ -223,7 +223,6 @@ const radio=(()=>{
       <div class="mix"><label title="Al abrir el juego, la música vuelve al 16 %">Música <input id="musicVolume" type="range" min="0" max="100" value="${Math.round(volume*100)}"></label>
       <label>Efectos <input id="fxVolume" type="range" min="0" max="100" value="${Math.round(fx*100)}"></label>
       <label>Ambiente <input id="ambientVolume" type="range" min="0" max="100" value="${Math.round(ambience*100)}"></label>
-      <label>Alertas <input id="alertVolume" type="range" min="0" max="100" value="${Math.round(alerts*100)}"></label>
       <button id="radioMute"></button></div>
       <input type="search" id="searchSong" placeholder="Buscar en las ${playlist.length} pistas por título o número" aria-label="Buscar canción">
       <div id="tracks"></div><small id="areaHelp">Elegir otra canción fuera de esta lista desactiva la música por zona.</small>
@@ -268,8 +267,6 @@ const radio=(()=>{
     $('searchSong').oninput=filter;
     $('musicVolume').oninput=e=>{volume=e.target.value/100;player.volume=volume*gain};
     $('ambientVolume').oninput=e=>{ambience=e.target.value/100;persist();soundscape.sync()};
-    $('alertVolume').oninput=e=>{alerts=e.target.value/100;persist()};
-    $('alertVolume').onchange=()=>play('party_alarm',.28,'alerts');
     $('ambientVolume').onchange=()=>play('se_prtbird_01',.26,'ambience');
     $('fxVolume').oninput=e=>{fx=e.target.value/100;persist()};
     $('fxVolume').onchange=()=>play('poring_attack');
@@ -282,5 +279,5 @@ const radio=(()=>{
     filter();seekDisplay();
     $('tracks').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
   }
-  return {mount,sync,toggle,open,step,environment,get alerts(){return alerts},get ambience(){return ambience},get fx(){return fx},get numbers(){return numbers},get shake(){return shake},get map(){return map}};
+  return {mount,sync,toggle,open,step,environment,get ambience(){return ambience},get fx(){return fx},get numbers(){return numbers},get shake(){return shake},get map(){return map}};
 })();

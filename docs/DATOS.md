@@ -11,7 +11,7 @@ La única base de datos es localStorage del navegador. Cada guardado de inventar
 | prontera-inventory-v2 | Perfil JSON vigente | [game.js](../game.js), inicio y saveInventory |
 | prontera-inventory-v1 | Inventario antiguo | Alternativa solo si la clave v2 es nula o ausente |
 | prontera-best | Récord numérico inicial | Si el número es verdadero se copia a records.prototype al cargar |
-| prontera-player | JSON con fx, ambience, alerts, shuffle, musicByArea, map, numbers, shake, brightness, skin | [music.js](../music.js) guarda volúmenes de efectos, ambiente y alertas de 0 a 1, orden, cambio de música por zona y ajustes de pantalla. |
+| prontera-player | JSON con fx, ambience, shuffle, musicByArea, map, numbers, shake, brightness, skin | [music.js](../music.js) guarda volúmenes de efectos y ambiente de 0 a 1, orden, cambio de música por zona y ajustes de pantalla. |
 | prontera-muted y prontera-music-off | Claves antiguas | Se ignoran al arrancar. La sesión empieza con música activa al 16 %. |
 
 La aventura en memoria tiene sus propios contadores. Al volver a ciudad o recargar desaparecen Base, Job, habilidades, temporizadores, enemigos y objetos del suelo. Sí persisten EXP de personaje, profesiones disponibles, atributos de creación confirmados, posesiones, talentos y récords. Las opciones de audio y visualización se escriben por separado.
@@ -48,7 +48,6 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
       "grade": 0,
       "plus": 0,
       "slot": false,
-      "card": null,
       "owner": "sword"
     },
     "shirt_sword": {
@@ -56,11 +55,11 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
       "grade": 0,
       "plus": 0,
       "slot": false,
-      "card": null,
       "owner": "sword"
     }
   },
   "cards": {},
+  "cardSets": {},
   "records": {},
   "bestiary": {},
   "talents": {
@@ -169,10 +168,11 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | soul, zeny | Fichas de Kafra y Zeny. Se conservan las claves, los saldos y los costes anteriores. |
 | Campos con ID de supplies | Cantidades en la raíz, por ejemplo potion, ore o jelly. Ausente equivale a cero para la lectura de existencias. Evitar colisión con nombres estructurales. |
 | storage | Diccionario de cantidades en Kafra, por ID de suministro. |
-| gear | UID → {id, grade, plus, slot, card, owner, origin?}. id referencia equipment. grade es 0 o 1, plus es 0…10, slot es booleano. card es ID de monstruo o null. Las piezas nuevas pueden carecer temporalmente de owner. |
+| gear | UID → {id, grade, plus, slot, owner, origin?}. id referencia equipment. grade es 0 o 1, plus es 0…10, slot es booleano. Las piezas nuevas pueden carecer temporalmente de owner. |
 | nextUid | Contador opcional para nombres repetidos como coat-2. No representa el total de piezas. |
 | bestiary | ID de especie → true al verla en cámara o derrotarla. Los perfiles anteriores empiezan con el registro vacío. Las cartas obtenidas por otros medios se pueden consultar sin revelar el botín. |
-| cards | ID de especie → cantidad de cartas **libres**. Las insertadas se encuentran en gear[uid].card. |
+| cards | ID de especie → 1 + nivel de la carta. Ausencia significa sin descubrir. |
+| cardSets | Familia → posición → ID de especie. Cada especie se asigna una sola vez. |
 | loadouts | ID de profesión → diccionario de posición → UID. Las etapas superiores superponen reservas a su línea base. |
 | starters, transfers | UID de camisa inicial por familia y anotaciones de migración de piezas duplicadas {uid,from,to}. |
 | hatKills | Bajas válidas por especie de hatHunts, con el tope del mayor encargo. Inicia en cero en perfiles anteriores. Los invocados no cuentan. |
@@ -198,8 +198,8 @@ Opciones → Borrar progreso solicita confirmación. resetProgress borra v1 y pr
 1. [emptyProfile y loadProfile](../adventure.js) crean el inventario inicial. game.js lee v2 o v1 con el operador de coalescencia nula. Un JSON v2 roto impide llegar a la alternativa v1. La lectura está protegida por try/catch.
 2. loadProfile hace una mezcla superficial con los valores iniciales y mezcla gear un nivel adicional. Si falta storage, reinicia iron y ore y los vuelve a pasar por receive, sin límite de cantidad. Las pociones, manzanas, zanahorias y mieles antiguas de mochila y Kafra se convierten a Zeny a su precio de venta.
 3. [initRoster](../progression.js) limita talentos y contadores de misión. Si falta questVersion, las misiones base que cumplían priorGoal se llevan a la nueva meta para que el jugador pueda reclamarlas. El progreso parcial conserva su recuento. Normaliza la EXP de cada familia hasta characterXP(100). Canjea cada vale anterior por 65 fichas de Kafra y elimina vouchers y misses. La siguiente carga ya no repite ese abono. Asegura Warrior (sword) y Knight, conserva Novice en perfiles que ya lo tenían y en perfiles antiguos sin lista, filtra IDs desconocidos de unlocked, incorpora ancestros siguiendo from y reduce selected a su familia. Restaura initialStats si falta.
-4. [ensureEquipment](../equipment.js) completa minerales, adapta el formato antiguo que usaba el modelo como clave, limita plus, normaliza grade y garantiza slot si hay carta. Crea piezas iniciales y reservas por familia desbloqueada. Descarta referencias incompatibles, repetidas o mal colocadas del conjunto. Cuando dos familias reclaman el mismo UID, gana la seleccionada y se anota la transferencia. En perfiles anteriores a v2 completa arma y camisa de conjuntos base vacíos. Elimina escudos incompatibles y recalcula propietarios.
-5. initRoster sella version=2. init guarda el resultado después de cargar las imágenes. Las claves históricas permanecen. La normalización posterior a la lectura ocurre fuera del catch inicial. No cubre cualquier JSON arbitrario ni arregla todas las referencias corruptas.
+4. [ensureEquipment](../equipment.js) completa minerales, adapta el formato antiguo que usaba el modelo como clave, limita plus, normaliza grade y slot. Crea piezas iniciales y reservas por familia desbloqueada. Descarta referencias incompatibles, repetidas o mal colocadas del conjunto. Cuando dos familias reclaman el mismo UID, gana la seleccionada y se anota la transferencia. En perfiles anteriores a v2 completa arma y camisa de conjuntos base vacíos. Elimina escudos incompatibles y recalcula propietarios.
+5. [initCards](../cards.js) migra la [colección](#colección-de-cartas). initRoster sella version=2. init guarda el resultado después de cargar las imágenes. Las claves históricas permanecen. La normalización posterior a la lectura ocurre fuera del catch inicial. No cubre cualquier JSON arbitrario ni arregla todas las referencias corruptas.
 
 **Cuándo se guarda.** El arranque, recogidas, cambios confirmados de equipo o perfil, sorteos, ascensos, recuperación, salida y resultado llaman a saveInventory. gainCharacterXP y collectLoot marcan unsavedLoot. Las monedas, EXP y bajas de misiones se consolidan cada diez bajas y al recibir pagehide si siguen pendientes. Una terminación abrupta puede perder el último lote. Ante un error de escritura se desactiva persistent para la sesión y aparece saveWarning. Las opciones musicales manejan sus propios errores silenciosamente.
 
@@ -229,7 +229,7 @@ damageMob → creditBaseQuests → baseProgress
 | Hierro y Oridecon | 0,6 % y 0,1 % × b × d | El jefe final garantiza Oridecon |
 | Phracon, Emveretarcon y Elunium | 0,3 %, 0,15 % y 0,1 % × b × d | Elunium al 32 % en jefes |
 | Equipo | 0,11 % × b × d | Élite 0,9 % × b × d, cacería 40 %, minijefe 45 % y jefe final 100 % |
-| Carta | 0,01 % × d | Una carta por especie |
+| Carta | 0,15 % × d | Una carta por especie |
 | Material común | 2,6 % × d | Élite 12 % × d, jefe 6 % fijo |
 | Material exclusivo | 2,2 % × d en 18 especies | Élite 9 % × d, jefe 2 % fijo |
 | Medallón y concentración | 0,15 % × d cada uno | Ambas piezas garantizadas en la cacería |
@@ -240,7 +240,7 @@ rollEquipment divide gearSources por equipment[id].rare tras la tirada de equipo
 
 Los materiales exclusivos proceden de rewards.special y quedan fuera de las cajas. Steal tiene una tirada adicional de material común del 0,4 % × rango × d.
 
-[drops.js](../drops.js) agrega materiales al derrotar un Mimic y también con una probabilidad del 0,4 % × d al llevar su carta. Cada caída contiene kind (supply, gear, card), id, n, x, y, icon, name, color, route, boss y at. Se dispersa alrededor del enemigo, con límites de mapa. Tras 0,28 s entra si la distancia es como máximo (63 + gear.pickup) × (1 + soulBonus de reach) + 24 × rango aprendido de tf_pickstone. No hay caducidad por tiempo. updateDrops compacta el arreglo y guarda una vez por lote. run.loot contabiliza la aventura para el resumen.
+[drops.js](../drops.js) agrega materiales al derrotar un Mimic y también con una probabilidad del 0,4 % × d al llevar su carta +0, hasta 0,8 % × d en +100. Cada caída contiene kind (supply, gear, card), id, n, x, y, icon, name, color, route, boss y at. Se dispersa alrededor del enemigo, con límites de mapa. Tras 0,28 s entra si la distancia es como máximo (63 + gear.pickup) × (1 + soulBonus de reach) + 24 × rango aprendido de tf_pickstone. No hay caducidad por tiempo. updateDrops compacta el arreglo y guarda una vez por lote. run.loot contabiliza la aventura para el resumen.
 
 Al cruzar de mapa o vencer, recoverDrops recoge equipo, cartas y materiales soltados por jefes, descarta el resto del suelo y guarda. Derrota y retirada conservan lo recogido. finish actualiza el récord tanto en victoria como derrota. La retirada omite finish. Los cofres de [world.js](../world.js) tienen su propio flujo de entrega.
 
@@ -254,19 +254,27 @@ materialBalance(p,key) devuelve bag, stored y total. Solo los ID de supplies sum
 
 manageSupply valida ID, entero positivo y existencias. En ciudad permite sell, deposit y withdraw. El retiro descuenta del almacén antes de volver a aplicar receive, así admite entrega parcial. En campo, takeDrop aplica la curación al recoger el objeto. La poción roja recupera 20 % del HP máximo más 3 % por rango de Recolector, la miel recupera 25 HP y 16 SP. Berserk bloquea la curación de HP. Los objetos de recuperación quedan fuera de recoverDrops.
 
+## Colección de cartas
+
+[collectCard](../cards.js) recibe las caídas y los sorteos. Guarda una entrada por especie entre 1 y 101. La primera adquisición desbloquea +0 y cada repetida sube un nivel hasta +100. El historial de la aventura cuenta las adquisiciones aunque se haya llegado al máximo. Ver [efectos y excepciones](../DISENO.md) y [posiciones](REFERENCIA.md).
+
+Al cargar, initCards suma al progreso libre cada antigua carta engarzada una sola vez, mantiene la ranura y elimina el campo antiguo. Conserva las selecciones compatibles, con prioridad para la familia seleccionada. Una carta incompatible queda disponible para reasignar. Dos ejemplares de la misma especie producen una carta +1, aunque antes estuvieran en dos personajes. No se altera el inventario de piezas.
+
+selectCard valida familia, posición, desbloqueo y ranura antes de liberar al propietario anterior. Retirar es gratis incluso si la carta está inactiva. activeCard comprueba el conjunto actual de la familia, incluidas las reservas al ascender. Una posición vacía o sin ranura conserva la elección sin otorgar estadísticas, afinidad, pareja ni habilidad.
+
 ## Equipo, cartas y herrero
 
 Una copia obtenida por storeEquipment recibe el ID de modelo si está disponible o un UID con sufijo. Conserva la procedencia de la caída en origin, que puede ser campo, payon, morroc o geffen. Las cajas de campo usan la región de la aventura. Las cajas de ciudad asignan origin kafra y grado 0. Las piezas antiguas de grado 1 sin procedencia muestran Payon. Para la UI usar gearInfo(p,uid), para leer la ficha usar equipment[item.id]. El inventario permite reservar equipo en ciudad. modifyEquipment → equipBlock → equipGear → refreshOwners → saveGear. Al retirar, eliminar la posición del conjunto y recalcular propietarios. Guardar y refrescar atributos y HUD juntos.
 
-En campo, bagOutfit muestra activeGear. modifyEquipment llama a changeFieldGear, que comprueba CL de salida, oficio y familia. Las piezas generales se guardan en la clase base y las exclusivas en el oficio requerido. Al reemplazar una pieza se eliminan las superposiciones activas de esa posición en el linaje actual. Las otras ramas conservan sus reservas propias. saveGear recalcula los atributos, elementos y habilidades de carta. Cambiar de arma cancela el ataque pendiente y syncSkills cancela los lanzamientos que ya no son válidos. El engarce sigue en la forja.
+En campo, bagOutfit muestra activeGear. modifyEquipment llama a changeFieldGear, que comprueba CL de salida, oficio y familia. Las piezas generales se guardan en la clase base y las exclusivas en el oficio requerido. Al reemplazar una pieza se eliminan las superposiciones activas de esa posición en el linaje actual. Las otras ramas conservan sus reservas propias. saveGear recalcula los atributos, elementos y habilidades de carta. Cambiar de arma cancela el ataque pendiente y syncSkills cancela los lanzamientos que ya no son válidos. La forja abre la ranura. La selección se hace desde I → Cartas.
 
 - Las posiciones son weapon, shield, head, body, cloak, feet, ring y ring2. Un accesorio de tipo ring cabe en ambas. Arco, espada a dos manos y lanza excluyen escudo.
 - fitsJob permite una pieza sin restricción o con profesión presente en lineage. El UID solo puede pertenecer a una familia. outfit superpone conjuntos. activeGear hace el filtrado final por propietario, compatibilidad y CL, con posibles reemplazos iniciales. Una reserva y el equipo que da estadísticas pueden diferir.
 - gearLevel usa run.startCL en campo para el perfil activo. El parámetro level heredado de equipGear no sustituye ese cálculo. plan permite reservar por adelantado. Una subida de CL en combate no activa la reserva hasta la próxima salida.
 - pieceStats calcula ATK del arma más 3 por grado y techo(plus × factor) con factores 1, 1,2, 1,6 y 2 por nivel de arma. Armaduras reciben 6 HP por grado, 2 HP por plus y redondeo(2 × plus / 3) DEF. Accesorios quedan fuera de esa mejora.
 - Los bonos adicionales sp, crit y pickup del modelo suman SP, puntos de crítico y radio base de recogida respectivamente. Mochila → Catálogo usa los modelos del equipo en profile.gear, incluidas las copias en almacén. Al vender la última se pierde la marca de posesión. Las fuentes por especie se filtran por profile.bestiary.
-- gearModifiers suma efectos por pieza y guarda las identidades de cartas en un Set para efectos por presencia y parejas. No deducir que todos los bonos repetidos se anulan. syncSkills aplica los rangos prestados. Insertar mueve una unidad libre a item.card. Retirar hace la operación inversa, conserva la ranura y devuelve la carta.
-- gearPrice da cero si la pieza es inicial, tiene carta o aparece en algún conjunto. En otro caso paga 100 + 40 × CL mínimo + 150 × grado + 20 × plus. sellGear elimina la copia. El precio de suministros usa supplies[id].price.
+- gearModifiers aplica cardPowers solo para las cartas activas. El Set de especies permite comprobar parejas y habilidades. syncSkills actualiza los rangos prestados. El bono de pareja escala con la carta que declara pair.
+- gearPrice da cero si la pieza es inicial o aparece en algún conjunto. En otro caso paga 100 + 40 × CL mínimo + 150 × grado + 20 × plus. sellGear elimina la copia. El precio de suministros usa supplies[id].price.
 
 ### Refinado vigente
 
@@ -280,7 +288,7 @@ La ventana smithMenu cotiza una copia. El límite es +10 para piezas refinables,
 | Arma 3 | ore | 5000 | +5 | 60, 50, 20, 20, 20 % |
 | Arma 4 | ore | 20000 | +4 | 60, 40, 40, 20, 20, 10 % |
 
-El fallo consume el coste. En armas hay una segunda tirada del 20 % de rotura. breakWeapon devuelve la carta, retira la copia de sus conjuntos y la elimina. Las armas iniciales se reponen a +0. forge devuelve broken en ese caso. Los demás fallos restan un nivel. Accesorios sin refinado. Una ranura cuesta 6 iron y 2 ore. buyMineral vende Phracon por 100 y Emveretarcon por 600. craftHat usa hatRecipes para los 17 gorros y 5 accesorios de espalda. hasModel valida que no exista ninguna copia, incluso con sufijo o en almacén. Verificar materiales en mochila, ya que canPay lee campos del perfil y no busca en storage.
+El fallo consume el coste. En armas hay una segunda tirada del 20 % de rotura. breakWeapon retira la pieza de sus conjuntos y la elimina. La carta queda asignada al personaje. Las armas iniciales se reponen a +0. forge devuelve broken en ese caso. Los demás fallos restan un nivel. Accesorios sin refinado. Una ranura cuesta 6 iron y 2 ore. buyMineral vende Phracon por 100 y Emveretarcon por 600. craftHat usa hatRecipes para los 17 gorros y 5 accesorios de espalda. hasModel valida que no exista ninguna copia, incluso con sufijo o en almacén. El coste se valida con el total de mochila y Kafra.
 
 ## Desbloqueos permanentes
 

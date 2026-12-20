@@ -9,7 +9,7 @@ Una pestaña aloja toda la aplicación. El HTML contiene el HUD y dos canvas pri
 ```text
 index.html
   frames.js → advanced.js → workshop.js → salon.js → regional.js → assets/terrain.js → assets/falls.js → catalog.js → elements.js
-  → rivers.js → landscape.js → terrain.js → navigation.js → adventure.js → equipment.js
+  → rivers.js → landscape.js → terrain.js → navigation.js → adventure.js → equipment.js → cards.js
   → skills.js → enemies.js → menus.js → inventory.js → progression.js
   → stylist.js → cities.js → streets.js → town.js → world.js → bars.js → playlist.js → music.js → ambience.js → effects.js → drops.js → game.js
                                                                      ↓
@@ -83,7 +83,7 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 | tally | Esc y Ver resumen pasan al balance final. |
 | level, end | level obliga a resolver la elección. Esc se ignora en end. |
 | skills con ofertas | chooseSkill reutiliza el borrador. |
-| bag | I abre la mochila personal. Solo los dos accesos de Misty habilitan `withKafra` para guardar o retirar. Volver desde ellos regresa a Kafra. |
+| bag | I abre la mochila personal. cardDesk muestra las posiciones y changeCard confirma la asignación con selectCard y saveGear. Solo los dos accesos de Misty habilitan `withKafra` para guardar o retirar. Volver desde ellos regresa a Kafra. |
 | guide, gacha, upgrades | Vuelven al menú de Misty. Personajes (P) reúne la selección de clase y su línea de evolución. |
 | catalog | Vuelve a la pestaña y selección de la mochila. En campo se mantiene la pausa del panel. |
 | stylist | El Príncipe Shammi mantiene un borrador en el cierre de stylistMenu. La vista previa elige profesión, orientación y equipo. Esc o Cancelar descartan el borrador. Se mantienen las teclas nativas del selector. |
@@ -125,6 +125,6 @@ O → Apariencia guarda basic, ecos, night o compact. Clásica compacta añade d
 
 Las [listas por escena](../DISENO.md#opciones-y-música-local) se resuelven con los nombres de archivo de playlist.js. Editar `songs` y `returnSong` en cities.js, `regions[id].music` en catalog.js y `scores` en music.js. Para añadir MP3 ver [Mantenimiento](MANTENIMIENTO.md). El cambio de escena baja la pista saliente en 300 ms y sube la nueva en 500 ms. Un cambio posterior cancela el fundido en curso.
 
-[soundscape](../ambience.js) mide la presión tras los primeros 20 s. Acumula segundos con al menos 12 enemigos cercanos y resta el doble al dispersarse. Con 5 s acumulados activa la selección intensa durante 55 s. El jefe tiene prioridad y el Warp limpia la presión. La fuente, el mercado, aves y campanas usan distancia y hasta dos sonidos ambientales simultáneos. El campo usa viento regional. Las alertas de ataque respetan un intervalo de 2,5 s. El Warp conserva teleport.wav y las cajas warp.wav.
+[soundscape](../ambience.js) mide la presión tras los primeros 20 s. Acumula segundos con al menos 12 enemigos cercanos y resta el doble al dispersarse. Con 5 s acumulados activa la selección intensa durante 55 s. El jefe tiene prioridad y el Warp limpia la presión. La fuente, el mercado, aves y campanas usan distancia y hasta dos sonidos ambientales simultáneos. El campo usa viento regional. El aviso de ataque es visual. El Warp conserva teleport.wav y las cajas warp.wav.
 
-`play` en game.js crea un Audio por nombre de WAV y lo guarda en sounds. Reutiliza el canal desde cero y suprime repeticiones dentro de 90 ms de la misma muestra en reproducción. El volumen efectivo multiplica la ganancia de la llamada por radio.fx o radio.alerts. Las promesas fallidas se silencian. Si falta un efecto revisar la ruta y la consola de red antes de cambiar el ataque.
+`play` en game.js crea un Audio por nombre de WAV y lo guarda en sounds. Reutiliza el canal desde cero y suprime repeticiones dentro de 90 ms de la misma muestra en reproducción. El volumen efectivo multiplica la ganancia de la llamada por radio.fx o radio.ambience según el canal. Las promesas fallidas se silencian. Si falta un efecto revisar la ruta y la consola de red antes de cambiar el ataque.

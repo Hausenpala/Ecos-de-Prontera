@@ -152,7 +152,7 @@ const draws = {price:65,
   field:{zeny:60,normal:36.9,rare:3,job:.06,card:.04},
   coins:[1800,2500,4000],fieldCoins:[400,600,1000]};
 const dropRates={soul:.055,iron:.006,ore:.001,phracon:.003,emveretarcon:.0015,elunium:.001,
-  gear:.0011,eliteGear:.009,huntGear:.40,bossGear:.45,bossMisc:.06,bossSpecial:.02,card:.0001,misc:.026,special:.022,boost:.0015,honey:.008,potion:.012};
+  gear:.0011,eliteGear:.009,huntGear:.40,bossGear:.45,bossMisc:.06,bossSpecial:.02,card:.0015,misc:.026,special:.022,boost:.0015,honey:.008,potion:.012};
 const drawPools = {
   material:[['iron',2],['clover',2],['fluff',2],['feather',1],['root',2],['spores',2],['mucus',2]],
   refine:[['phracon',2],['emveretarcon',1],['elunium',1],['ore',1]]
@@ -160,32 +160,32 @@ const drawPools = {
 
 // Las bajas suman entre aventuras. Las victorias se registran solo al finalizar la ruta.
 const baseQuests={
-  archer:{title:'Blancos en vuelo',goal:350,priorGoal:120,objective:'Derrota a Hornet o Creamy en los Campos de Prontera.',
+  archer:{title:'Blancos en vuelo',goal:350,priorGoal:120,objective:'Caza Hornet y Creamy en Prontera. Busca más en la Colina del ángel.',
     matches:({route,mob})=>route==='campo'&&(mob?.kind==='hornet'||mob?.kind==='creamy')},
-  thief:{title:'Tras la pista',goal:7,priorGoal:3,objective:'Derrota a los líderes de las cacerías ★ en cualquier región.',
+  thief:{title:'Tras la pista',goal:7,priorGoal:3,objective:'Sigue la ★ violeta del radar. Derrota al líder de cada cacería, en cualquier región.',
     matches:({mob})=>mob?.huntLeader},
-  mage:{title:'El bosque encantado',goal:900,priorGoal:300,objective:'Derrota enemigos en el Bosque de Payon.',
+  mage:{title:'El bosque encantado',goal:900,priorGoal:300,objective:'Caza en el Bosque de Payon. Cualquier especie de los cuatro tramos cuenta.',
     matches:({route,mob})=>route==='payon'&&!!mob},
-  novice:{title:'Vuelta al origen',goal:2,priorGoal:1,objective:'Completa dos veces los cuatro tramos de los Campos de Prontera.',
+  novice:{title:'Vuelta al origen',goal:2,priorGoal:1,objective:'Vence al jefe final de los Campos de Prontera dos veces.',
     matches:({route,won})=>route==='campo'&&won}
 };
 
 // Pruebas del gremio. El oficio anterior se obtiene de jobs[id].from.
 const guildQuests={
-  assassin:{title:'La prueba del katar',job:17,items:{sting:10,mucus:9,antenna:6,hide:4},weapon:'katar'},
+  assassin:{title:'La prueba del katar',job:17,items:{sting:5,mucus:6,antenna:3,hide:3},weapon:'katar'},
   cross:{title:'La fórmula del gremio',job:20,items:{claw:16,fang:9,tail:7,ore:5}},
-  super:{title:'El encargo de Tozel',job:17,items:{jelly:14,fluff:10,largejelly:8,webfoot:5}},
+  super:{title:'El encargo de Tozel',job:17,items:{jelly:10,fluff:8,largejelly:6,webfoot:4}},
   hyper:{title:'La receta del bosque',job:20,items:{mucus:12,root:12,leaf:8,plume:6,ore:5}},
-  lord:{title:'La espada de la orden',job:20,items:{iron:18,ore:6,claw:14,hide:8,shell:6}},
-  hunter:{title:'El señuelo de Sherin',job:17,items:{fluff:12,clover:12,wingDust:7,leaf:4}},
+  lord:{title:'La espada de la orden',job:20,items:{iron:14,ore:4,claw:8,hide:4,shell:3}},
+  hunter:{title:'El señuelo de Sherin',job:17,items:{fluff:7,clover:8,wingDust:4,leaf:2}},
   sniper:{title:'Plumas para el halcón',job:20,items:{feather:15,claw:12,plume:8,tail:5,ore:5}},
-  bard:{title:'Las cuerdas del trovador',job:17,items:{root:10,antenna:6,wingDust:5,leaf:5},weapon:'violin'},
+  bard:{title:'Las cuerdas del trovador',job:17,items:{root:5,antenna:3,wingDust:3,leaf:2},weapon:'violin'},
   clown:{title:'La última estrofa',job:20,items:{feather:14,plume:8,sand:9,hammer:5,ore:4}},
-  dancer:{title:'La audición de Comodo',job:17,items:{fluff:12,hide:6,webfoot:5,leaf:4},weapon:'whip'},
+  dancer:{title:'La audición de Comodo',job:17,items:{fluff:7,hide:4,webfoot:3,leaf:3},weapon:'whip'},
   gypsy:{title:'El baile de la luna',job:20,items:{mucus:12,tail:8,plume:6,orcMark:6,ore:4}},
-  wizard:{title:'El examen de la torre',job:17,items:{root:10,spores:12,fungus:7,wingDust:4}},
+  wizard:{title:'El examen de la torre',job:17,items:{root:6,spores:9,fungus:4,wingDust:3}},
   high:{title:'Catalizadores arcanos',job:20,items:{ore:5,mucus:14,sand:8,needle:7}},
-  sage:{title:'El herbario de Juno',job:17,items:{root:10,leaf:6,wingDust:6,mucus:8},weapon:'grimoire'},
+  sage:{title:'El herbario de Juno',job:17,items:{root:5,leaf:3,wingDust:3,mucus:6},weapon:'grimoire'},
   professor:{title:'La tesis de los elementos',job:20,items:{sand:10,orcNail:7,hammer:6,ore:5}}
 };
 

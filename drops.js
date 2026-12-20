@@ -26,7 +26,7 @@ function collectLoot(mob,loot=rollLoot(mob)){
     run.drops.push({kind,id,n,x,y,icon,name,color,route:mob.route,boss:mob.king,at:run.time});
   }
   for(const key of items)drop('supply',key);
-  if(mob.kind==='mimic'||hero.stats.cards.has('mimic')&&Math.random()<.004*lootFactor(mob))drop('supply',...randomMaterials());
+  if(mob.kind==='mimic'||hero.stats.treasure&&Math.random()<hero.stats.treasure*lootFactor(mob))drop('supply',...randomMaterials());
   if(loot.gear)drop('gear',loot.gear);
   if(loot.card)drop('card',loot.card);
 }
@@ -63,9 +63,10 @@ function takeDrop(d,quiet=false){
     run.loot.gear.push(id);
     if(!quiet)notify(d.name+' · '+gearJobs(id),3);
   }else if(kind==='card'){
-    profile.cards[id]=(profile.cards[id]||0)+1;
+    const rank=collectCard(profile,id);
+    if(hero.stats.cards.has(id))recalculate();
     run.loot.cards.push(id);
-    if(!quiet){notify('★ '+d.name,4);play('st_job_level_up',.16)}
+    if(!quiet){notify('★ '+d.name+(rank?' · +'+rank:' · Nueva'),4);play('st_job_level_up',.16)}
   }else{
     const stored=n-receive(profile,id,n);
     if(stored&&!run.loot.stored&&!quiet)notify('Mochila llena · Kafra guarda el excedente',4);

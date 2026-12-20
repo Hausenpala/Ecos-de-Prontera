@@ -26,6 +26,9 @@ const cities={
       [0,0,1632,310,'Jardines del norte'],[0,711,1632,1058,'Paseo de los estandartes']],
     landmarks:[[816,189],[215,454],[1420,447],[816,883]],
     scale:.78,reach:64,songs:[8,4,154,101],returnSong:8,
+    // Solo los oficios usan cabeza separada. Los demás NPC traen su propio peinado.
+    looks:{guild:{sex:'f',hair:17},expedition:{sex:'m',hair:8},
+      archer:{sex:'f',hair:23},knight:{sex:'m',hair:12},mage:{sex:'f',hair:29}},
     services:[
       ['kafra','Misty','Kafra','kafra',605,500,'kafraCoin','¿Guardamos tus hallazgos o revisamos tus fichas?'],
       ['smith','Hollgrehenn','Herrero','smith',1027,500,'anvil','Muéstrame la pieza que quieres mejorar.'],

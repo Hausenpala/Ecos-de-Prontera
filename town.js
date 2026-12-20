@@ -67,7 +67,7 @@ function drawResidents(){
     const actor=jobs[n.sprite],scale=n.scale||townMap.scale*1.27;
     const face=n.path?n.face:dist(n,hero)<115?direction(hero.x-x,hero.y-y):7;
     const clip=n.moving?'walk'+face:actor?'idle'+face:'idle';
-    const preview=actor?{look:{...defaultLook,sex:n.id==='guild'?'f':'m'},hideGear:true}:false;
+    const preview=actor?{look:townMap.looks?.[n.id||n.sprite]||defaultLook,hideGear:true}:false;
     sprite(ctx,n.sprite,clip,n.moving?n.tick:elapsed*(n.fps||9),x,y,scale,false,preview);
   }
   const dest=walking.at(-1);
@@ -95,6 +95,27 @@ function recordJobPeak(){
 function materialSources(key){
   return Object.keys(rewards).filter(k=>rewards[k].misc===key||rewards[k].special===key);
 }
+// Orientar por zona. Los nombres de fuentes se revelan al descubrir la especie.
+function sourceHint(key){
+  if(key==='ore')return 'Jefes finales, enemigos y cofres.';
+  if(key==='iron')return 'Enemigos y cofres de cualquier región.';
+  const sources=materialSources(key);
+  if(!sources.length)return 'Busca en cofres de provisiones.';
+  const tips=new Set();
+  for(const id of sources){
+    const known=profile.bestiary[id];
+    for(const route of Object.keys(habitats(id,false))){
+      const r=regions[route],featured=r.sectors.find(s=>s.featured.includes(id));
+      const area=featured?featured.name:r.hunt.leader===id?'★ Cacería':r.sectors.find(s=>s.boss===id)?.name;
+      const tip=r.origin+(area?' · '+area:'');
+      tips.add(known?monsters[id].name+' · '+tip:tip);
+    }
+  }
+  return [...tips].slice(0,3).join(' / ');
+}
+function missingLabel(n){
+  return n===0?'Completo':n===1?'Falta 1':'Faltan '+n;
+}
 const baseMissionIds=Object.keys(baseQuests);
 const missionIds=[...baseMissionIds,...Object.keys(guildQuests)];
 function creditBaseQuests(p,event){
@@ -115,7 +136,10 @@ function questState(p,id) {
   const {job,items}=guildQuests[id],from=jobs[id].from;
   const allowed=p.unlocked.includes(from);
   const peak=Math.max(allowed?1:0,p.jobPeak[from]||0);
-  const needs=Object.entries(items).map(([key,n])=>({key,n,have:materialBalance(p,key).total}));
+  const needs=Object.entries(items).map(([key,n])=>{
+    const {bag,stored,total}=materialBalance(p,key);
+    return {key,n,bag,stored,have:total,missing:Math.max(0,n-total)};
+  });
   return {owned,allowed,from,peak,needs,ready:!owned&&allowed&&peak>=job&&needs.every(t=>t.have>=t.n)};
 }
 function completeQuest(id) {
@@ -142,23 +166,26 @@ function guildMenu(message=''){
         <div><b>${jobs[id].name}</b><small>${q.title}</small>
         ${owned?'<strong>Clase disponible</strong>':`<strong>${count} / ${goal}</strong>`}</div></div>
       ${q.objective}
-      ${owned?'':`<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Desbloquear '+jobs[id].name:'En curso'}</button>`}
+      ${owned?'':`<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Desbloquear '+jobs[id].name:missingLabel(goal-count)}</button>`}
     </article>`;
   }).join('');
-  const ids=Object.keys(guildQuests);
+  const priority=id=>{
+    const q=questState(profile,id);
+    return q.ready?0:q.owned?3:q.allowed?1:2;
+  };
+  const ids=Object.keys(guildQuests).sort((a,b)=>priority(a)-priority(b));
   const lines=ids.map(id=>{
     const q=guildQuests[id],{owned,allowed,from,peak,needs,ready}=questState(profile,id);
-    const items=needs.map(({key,n,have})=>{
-      const sources=materialSources(key);
-      const origin=key==='ore'?'Jefes finales y otros enemigos':key==='iron'?'Monstruos y cofres':
-        sources.map(k=>monsters[k].name+' ('+Object.keys(habitats(k,false)).map(r=>regions[r].origin).join(', ')+')').join(' / ')||'Enemigos y cofres';
-      return `<div class="need ${have>=n?'met':''}">${icon(key)} <span>${supplies[key].name} · ${have}/${n}<small>${stockLabel(key)}</small><small>${origin}</small></span></div>`;
-    }).join('');
+    const items=needs.map(({key,n,have,bag,stored,missing})=>
+      `<div class="need ${missing?'':'met'}">${icon(key)}<span><b>${supplies[key].name} · ${have}/${n}</b>
+        <small>Mochila ${bag} · Kafra ${stored}</small>
+        ${missing?'<b>'+missingLabel(missing)+'</b><small>'+sourceHint(key)+'</small>':'✓ Completo'}
+      </span></div>`).join('');
     return `<article class="quest ${owned?'finished':ready?'ready':''}">
       <div class="questTitle"><canvas data-job="${id}" width="50" height="68"></canvas>
         <div><b>${jobs[id].name}</b><small>${q.title}${q.weapon?' · Incluye '+equipment[q.weapon].name:''}</small>
         ${owned?'<strong>Sello obtenido</strong>':
-        allowed?`<span class="${peak>=q.job?'met':''}">${jobs[from].name} · Mejor Job ${peak}/${q.job}</span>`:
+        allowed?`<span class="${peak>=q.job?'met':''}">${jobs[from].name} · Mejor Job ${peak}/${q.job}${peak<q.job?' · '+missingLabel(q.job-peak):' ✓'}</span>`:
         `<span>Primero consigue ${jobs[from].name}</span>`}</div></div>
       ${owned?`<small>Evoluciona desde ${jobs[from].name} en Job ${gates[id].job}.</small>`:
       `${items}<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Entregar y obtener sello':'Faltan requisitos'}</button>`}
@@ -169,7 +196,7 @@ function guildMenu(message=''){
     ${message?`<p class="townNotice" role="status">${message}</p>`:''}
     <h2>Clases base</h2>
     <p class="record">Las misiones empiezan solas. Tus bajas se suman entre aventuras en Clásico y Rush. Vuelve aquí a reclamar tu clase.</p>
-    <div class="questGrid">${bases}</div>
+    <div class="questGrid baseGoals">${bases}</div>
     <h2>Profesiones avanzadas</h2>
     <p class="record">Busca los materiales y alcanza el Job indicado con la profesión anterior. Se guarda tu récord. La entrega usa primero la mochila y luego Kafra. Con el sello ya puedes ascender desde Job 15 en cada aventura.</p>
     <div class="questGrid">${lines}</div>

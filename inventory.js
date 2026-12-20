@@ -59,13 +59,6 @@ function sortItems(slots,p,job,order,query=''){
 let smithUid = '';
 const zenyLabel = amount => amount.toLocaleString('es-CL')+' z';
 
-function cardEffect(id){
-  const place=weaponCards.has(id)?'arma o armadura':armorCards.has(id)?'armadura':'';
-  return cardTable[id].text+(place?' · En '+place+' cambia el elemento a '+elements[mobElements[id]]:'');
-}
-function cardName(id) {
-  return monsters[id].name+' · '+cardEffect(id);
-}
 function gearSlotsInBag(stored=false) {
   const selected = Object.values(bagOutfit());
   return Object.entries(profile.gear)
@@ -88,9 +81,7 @@ function inventorySlots(tab,query=bagQuery) {
   if (tab==='all' || tab==='gear' || stored) slots.push(...gearSlotsInBag(stored));
   if (tab==='all' || tab==='cards') {
     for (const [id,mob] of Object.entries(monsters)) {
-      const used = Object.values(profile.gear).filter(item=>item?.card===id).length;
-      const count = (profile.cards[id]||0)+used;
-      if (count) slots.push({id,kind:'card',icon:'card',name:'Carta de '+mob.name,count,used});
+      if(profile.cards[id])slots.push({id,kind:'card',icon:'card',name:'Carta de '+mob.name,count:'+'+cardRank(profile,id)});
     }
   }
   const visible=stored&&tab!=='storage'?slots.filter(s=>storageType(s)===tab):slots;
@@ -122,8 +113,8 @@ function bagGrid(slots,selected,smith=false) {
 function gearBonuses(bonus) {
   const values = {attack:'ATQ',hp:'HP',sp:'SP',def:'DEF',mdef:'MDEF',crit:'CRIT',pickup:'radio de recogida'};
   const labels = [];
-  for (const [key,name] of Object.entries(values)) if (bonus[key]) labels.push('+'+bonus[key]+' '+name);
-  for (const [key,n] of Object.entries(bonus.stats)) if (n) labels.push('+'+n+' '+attributes[key].name);
+  for (const [key,name] of Object.entries(values)) if (bonus[key]) labels.push('+'+Number(bonus[key].toFixed(2))+' '+name);
+  for (const [key,n] of Object.entries(bonus.stats)) if (n) labels.push('+'+Number(n.toFixed(2))+' '+attributes[key].name);
   return labels.join(' · ') || 'Sin bonificaciones';
 }
 function pieceType(info) {
@@ -159,7 +150,9 @@ function pieceDetails(uid,selling) {
   const blocked = equipBlock(uid);
   const pending = info.min>gearLevel(profile,hero.job);
   const price = gearPrice(profile,uid);
-  const socket = item.card ? 'Carta de '+cardName(item.card) : item.slot ? 'Ranura libre' : 'Sin ranura';
+  const place=Object.keys(gearSlots).find(k=>activeGear(profile,hero.job)[k]===uid);
+  const card=place&&activeCard(profile,hero.job,place);
+  const socket=card?'Carta de '+monsters[card].name+' · '+cardEffect(card):item.slot?'Ranura abierta':'Sin ranura';
   const controls = [];
   let note = '';
   if (selling && price) {
@@ -185,7 +178,7 @@ function pieceDetails(uid,selling) {
     }
     if (zone==='town'&&owners.length) note += ' En uso por '+owners.join(', ')+'.';
   }
-  return `<p>${info.rare?'<strong class="rareLabel">★ Raro</strong> · ':''}${pieceType(info)}${['weapon','body'].includes(info.place)?' · '+elements[pieceElement(item)]:''} · CL ${info.min} · ${gearJobs(item.id)}</p>
+  return `<p>${info.rare?'<strong class="rareLabel">★ Raro</strong> · ':''}${pieceType(info)}${['weapon','body'].includes(info.place)?' · '+elements[pieceElement(item,card)]:''} · CL ${info.min} · ${gearJobs(item.id)}</p>
     <p class="gearBonus">${gearBonuses(pieceStats(item))}</p><p>${socket}</p>
     ${note?`<p class="gearNote">${note}</p>`:''}<div class="itemActions">${controls.join('')}</div>`;
 }
@@ -195,7 +188,7 @@ function slotDetails(slot,selling=false) {
     if(inStorage(bagTab)&&!bagQuery)return '<p>No hay objetos guardados en esta categoría.</p>';
     if(bagQuery)return '<p>Sin coincidencias en esta pestaña.</p>';
     const messages = {
-      cards:'Cada monstruo puede dejar su carta. El herrero las engarza en tu equipo.',
+      cards:'Cada monstruo puede dejar su carta. Elige una posición en Cartas para asignarla.',
       misc:'Reúne minerales para el herrero o vende materiales en la plaza.'
     };
     return `<p>${messages[bagTab]||'Los objetos que recojas durante la aventura aparecerán aquí.'}</p>`;
@@ -208,14 +201,15 @@ function slotDetails(slot,selling=false) {
   }
   if (slot.kind==='gear') return title+pieceDetails(slot.id,selling);
   if (slot.kind==='card') {
-    const detail = cardName(slot.id)+' · '+(slot.count-slot.used)+' disponibles · '+slot.used+' en uso';
-    return title+`<p>${detail}</p><p>En la forja puedes engarzar y retirar cartas gratis.</p>`;
+    const owner=cardOwner(profile,slot.id);
+    return title+'<p>'+cardPosition(slot.id)+' · '+cardEffect(slot.id)+'</p><p>'+
+      (owner?'Asignada a '+jobs[owner.family].name+' · '+gearSlots[owner.place]:'Sin asignar')+'</p>'+
+      '<button class="secondary" data-tab="cards" data-browse="'+slot.id+'">Ver posiciones</button>';
   }
   const {id,count} = slot;
   const item = supplies[id];
   const stored = inStorage(bagTab);
-  const origin = materialSources(id);
-  const source = origin.length ? origin.map(k=>monsters[k].name).join(', ') : 'Material de forja';
+  const source=sourceHint(id);
   let controls = '';
   if (town && stored) {
     if(count>1)controls+=supplyButton('withdraw','Retirar 1',1);
@@ -291,6 +285,7 @@ function openBag(tab='all',index=0,message='',selling=false) {
   if(stored?!withKafra||!atService('kafra'):!Object.hasOwn(bagTabs,tab))return;
   if(tab!==bagTab||!['bag','catalog'].includes(dialog))bagQuery='';
   bagTab = tab;
+  if(tab==='cards')return cardDesk();
   const slots = inventorySlots(tab);
   selectedSlot = Math.max(0,Math.min(index,slots.length-1));
   const buttons = Object.entries(stored?storageTabs:bagTabs).map(([id,label])=>
@@ -498,8 +493,10 @@ function stockLabel(key){
 function forgePrice(cost) {
   return Object.entries(cost).map(([key,n])=>{
     const {total}=materialBalance(profile,key);
-    const text = key==='zeny'?zenyLabel(n):icon(key)+supplies[key].name+' '+total+'/'+n+
-      '<small>'+stockLabel(key)+'</small>';
+    const missing=Math.max(0,n-total);
+    const text=key==='zeny'?zenyLabel(n)+(missing?'<small>Faltan '+zenyLabel(missing)+'</small>':''):
+      icon(key)+supplies[key].name+' '+total+'/'+n+
+      '<small>'+stockLabel(key)+' · '+missingLabel(missing)+'</small>';
     return `<span class="${total>=n?'':'shortfall'}">${text}</span>`;
   }).join(' + ');
 }
@@ -509,7 +506,6 @@ function forgeDetails(uid) {
   const item=profile.gear[uid], info=equipment[item.id];
   const cost=smithCost(item), slot=smithCost(item,'slot'), chance=refineChance(item);
   const rule=refineRules[info.weapon||0];
-  const cards = Object.keys(monsters).filter(k=>profile.cards[k]>0);
   return `<div class="forgeTarget" data-drop="anvil">${icon(gearIcon(item))}
     <b>${itemLabel(uid)}</b><small>${pieceType(info)} · Para equipar desde CL ${info.min}</small>
     <small>${gearBonuses(pieceStats(item))}</small></div>
@@ -517,13 +513,12 @@ function forgeDetails(uid) {
       <b>Refinar a +${item.plus+1} · Éxito ${chance} %</b>
       <p>${gearBonuses(pieceStats({...item,plus:item.plus+1}))}</p>
       <div class="price">${forgePrice(cost)}</div>
-      <p>${chance===100?'Refinado seguro hasta +'+rule.safe+'.':'Si falla, baja a +'+(item.plus-1)+'.'+(info.weapon?' En el '+weaponBreakRate*100+' % de los fallos el arma se rompe ('+Number(((100-chance)*weaponBreakRate).toFixed(2))+' % por intento). Recuperas la carta.'+(Object.values(starterWeapons).includes(uid)?' Se repone el arma inicial sin mejoras.':''):' Conservas la pieza y su carta.')}</p>
+      <p>${chance===100?'Refinado seguro hasta +'+rule.safe+'.':'Si falla, baja a +'+(item.plus-1)+'.'+(info.weapon?' En el '+weaponBreakRate*100+' % de los fallos el arma se rompe ('+Number(((100-chance)*weaponBreakRate).toFixed(2))+' % por intento). Conservas la carta en tu colección.'+(Object.values(starterWeapons).includes(uid)?' Se repone el arma inicial sin mejoras.':''):' Conservas la pieza y la ranura.')}</p>
       <div class="itemActions">${gearButton('upgrade',chance===100?'Refinar':'Intentar refinado · '+chance+' %',uid,'',!canPay(profile,cost))}</div></div>`
       :'<p>'+(info.place==='ring'?'Los accesorios no admiten refinado.':'Refinado máximo +10.')+'</p>'}
     <div class="quote">
     ${slot?`<b>Abrir una ranura</b><div class="price">${forgePrice(slot)}</div><div class="itemActions">${gearButton('slot','Crear ranura',uid,'',!canPay(profile,slot))}</div>`:
-      item.card?`<b>${cardName(item.card)}</b><div class="itemActions">${gearButton('freeCard','Retirar carta',uid)}</div>`:
-      '<b>Ranura libre</b><div class="itemActions">'+(cards.map(k=>gearButton('insert',icon('card')+cardName(k),uid,'data-card="'+k+'"')).join('')||'Sin cartas disponibles.')+'</div>'}
+      '<b>Ranura abierta</b><p>Elige la carta en Mochila → Cartas.</p>'}
     </div>`;
 }
 // El catálogo muestra rutas de obtención sin revelar el botín de especies desconocidas.
@@ -573,12 +568,12 @@ function hatMenu(tab='head'){
     const count=huntProgress(profile,id),done=!kind||count>=goal;
     const owned=hasModel(profile,id);
     const sources=Object.keys(cost||{}).filter(k=>k!=='zeny'&&materialBalance(profile,k).total<cost[k])
-      .map(k=>supplies[k].name+' · '+materialSources(k).map(m=>monsters[m].name).slice(0,3).join(', '));
+      .map(k=>supplies[k].name+' · '+sourceHint(k));
     return `<article class="${equipment[id].rare?'rarePiece':''}"><b>${icon(id)} ${equipment[id].rare?'★ ':''}${equipment[id].name}</b>
       <canvas width="124" height="116" data-preview="${id}" aria-hidden="true"></canvas>
       <small>CL ${equipment[id].min} · ${gearBonuses(pieceStats(newGear(id)))}</small>
       ${equipment[id].job?'<small>'+gearJobs(id)+'</small>':''}
-      ${kind?`<strong>Derrota a ${monsters[kind].name} · ${count}/${goal}</strong>`:''}
+      ${kind?`<strong>Derrota a ${monsters[kind].name} · ${count}/${goal} · ${missingLabel(Math.max(0,goal-count))}</strong>`:''}
       <div class="price">${cost?forgePrice(cost):'Exclusivo del gacha · Raro'}</div>
       ${!owned&&sources.length?'<small>'+sources.join('<br>')+'</small>':''}
       <div class="itemActions">${owned?'<strong>En tu colección</strong>':cost?
@@ -648,7 +643,7 @@ function onGearClick(data) {
   if (!uid || uid!==smithUid) return;
   const before = profile.gear[uid].plus;
   const name=itemLabel(uid);
-  const result=forge(profile,uid,op==='freeCard'?'remove':op,data.card);
+  const result=forge(profile,uid,op);
   if(!result)return;
   if(result==='broken'){
     saveGear();

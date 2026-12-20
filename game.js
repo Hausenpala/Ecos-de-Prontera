@@ -397,8 +397,8 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   }
   const affinity=elementRate(element,s.armorElement);
   if(!affinity){floatText('Inmune',hero.x,hero.y-76,'#adcfff',15);return}
-  if (magic && s.cards.has('angeling')) damage*=.75;
-  if (s.cards.has('bigfoot') && ['hornet','fabre','rocker','creamy','vocal','scorpion'].includes(mob.kind)) damage*=.7;
+  if(magic && s.magicGuard)damage*=1-s.magicGuard/100;
+  if (s.insectGuard && ['hornet','fabre','rocker','creamy','vocal','scorpion'].includes(mob.kind))damage*=1-s.insectGuard/100;
   if(element!=='neutral')damage*=1-s.ward;
   const hard = magic ? s.mdef : s.def;
   damage = skillGuard(Math.max(1,damage*(1-hard/100)*affinity));
@@ -427,7 +427,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const roll = crit ? 1 : minRatio+Math.random()*(1-minRatio);
   const resistance = crit ? 0 : (magic ? mob.mdef : mob.def);
   if(!skill && hero.buffs.lk_aurablade>run.time)base*=1.12+.03*hero.skills.lk_aurablade;
-  const amount = Math.max(1,Math.round(base*s.strikeBonus*affinity*roll*(1-resistance/100)*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(s.cards.has('king')&&mob.king?1.12:1)));
+  const amount = Math.max(1,Math.round(base*s.strikeBonus*affinity*roll*(1-resistance/100)*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
   mob.hp -= amount;
   mob.hit = .14;
   const impulse = mob.king || mob.endureUntil>run.time ? 0 : force/(dist(hero,mob)||1);

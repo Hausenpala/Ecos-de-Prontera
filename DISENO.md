@@ -37,7 +37,7 @@ Camina por las calles entre los jardines y los mercados. Toca al personaje o su 
 | Paseo sur, entre los estandartes | **Ur** | Preparar una aventura y elegir región y modo |
 | Paseo sur, lado este | **Boya** | Reclamar misiones del gremio, clases y sellos |
 | A la izquierda de la fuente | **Misty** | Kafra, almacén, introducción, gacha y mejoras permanentes |
-| A la derecha de la fuente | **Hollgrehenn** | Refinar, abrir ranuras y gestionar cartas |
+| A la derecha de la fuente | **Hollgrehenn** | Refinar y abrir una ranura por pieza |
 | Mercado oeste | **Príncipe Shammi** | Cambiar peinado y sexo gratis |
 | Mercado este | **Alora** | Encargos de gorros y catálogo de accesorios de espalda |
 
@@ -51,7 +51,13 @@ Visita al Príncipe Shammi en el mercado oeste. Elige Hombre o Mujer y uno de oc
 
 En **I** el orden inteligente pone primero tu conjunto, luego lo que puedes equipar, las reservas, las cartas y los materiales de encargos. Las piezas de otras profesiones quedan al final. Puedes ordenar también por nombre, cantidad o tipo y buscar por nombre, ranura, profesión o destino de un material. Borra el filtro para recuperar las acciones en lote.
 
-Durante la aventura puedes cambiar de equipo con **I**. El cambio se guarda en tu conjunto. Las cartas engarzadas, los elementos y las habilidades que aportan cambian con la pieza. Para engarzar o quitar una carta, visita al herrero.
+Durante la aventura puedes cambiar de equipo con **I**. El cambio se guarda en tu conjunto. En **I → Cartas** elige una posición para ver las cartas compatibles. Puedes equipar, mover o retirar gratis, también durante la aventura. La pieza necesita una ranura para equipar. Hollgrehenn puede abrirla por 6 de hierro y 2 de Oridecon.
+
+La selección pertenece al personaje y se mantiene al evolucionar. Si cambias a una pieza sin ranura, la carta queda inactiva hasta recuperar una ranura en esa posición. **Mover de…** retira la asignación anterior, incluso si estaba inactiva.
+
+La primera carta de cada especie desbloquea su efecto base (+0). Cada repetida añade un nivel y aumenta el bono numérico un 1 % del valor inicial. Wolf pasa del 8 % al 8,08 % en +1 y al 16 % en +100. Al llegar al máximo se detiene la mejora.
+
+Las habilidades y la inmunidad conservan su función. Cada diez niveles, Envenom y Magnum Break suman 0,2 puntos de daño físico porcentual, Hiding aporta 0,1 puntos de esquiva perfecta, Detoxify da 2 HP y Eddga da 1 HP. [Posiciones y efectos por especie](docs/REFERENCIA.md).
 
 Habla con Misty y elige **Guardar desde la mochila** para depositar objetos. Elige **Almacén de Kafra** para retirar una unidad, una pila, una categoría o todo el almacén. El equipo guardado debe retirarse para usarlo. El Gremio, la Sombrerería y la forja muestran las existencias en ambos sitios. Cuando confirmas una operación, se usan primero tus materiales y después los de Kafra.
 
@@ -75,7 +81,7 @@ La música por zona viene activada para perfiles nuevos. Puedes cambiarla en **O
 | Jefes | 07 Wind of Tragedy · 159 Judgement · 85 Dancing Christmas in the 13th Month · 66 Wanna Be Free!! |
 | Derrota | 61 Zingaro |
 
-Al abrir el juego suena **08 · Theme of Prontera** al 16 %. Si el navegador bloquea la reproducción automática, pulsa una tecla o haz clic. Haz clic sobre el título o el engranaje para buscar entre las 174 pistas por título o número, saltar a un punto, activar el orden aleatorio y ajustar los volúmenes por separado. La pista, el volumen musical, la pausa y el silencio se reinician al recargar. Se conservan los volúmenes de efectos, ambiente y alertas, la selección por zona y el modo aleatorio. Los botones de transporte funcionan sin abrir el menú. Al ocultar la pestaña, la reproducción se suspende. Al añadir MP3 en `Survivors/BGM`, regenerar la lista con `node Survivors/indexar-bgm.cjs` desde data.
+Al abrir el juego suena **08 · Theme of Prontera** al 16 %. Si el navegador bloquea la reproducción automática, pulsa una tecla o haz clic. Haz clic sobre el título o el engranaje para buscar entre las 174 pistas por título o número, saltar a un punto, activar el orden aleatorio y ajustar los volúmenes por separado. La pista, el volumen musical, la pausa y el silencio se reinician al recargar. Se conservan los volúmenes de efectos y ambiente, la selección por zona y el modo aleatorio. Los botones de transporte funcionan sin abrir el menú. Al ocultar la pestaña, la reproducción se suspende. Al añadir MP3 en `Survivors/BGM`, regenerar la lista con `node Survivors/indexar-bgm.cjs` desde data.
 
 ### Monedas y guardado
 
@@ -105,15 +111,15 @@ Cada caja contiene un premio. Cuando sale dinero, Kafra entrega 1.800, 2.500 o 4
 
 Las tiradas son independientes. El porcentaje de clase se reparte entre las bases pendientes. Se excluyen las clases disponibles y las que ya puedes reclamar en el gremio. Al agotar las candidatas la probabilidad pasa al equipo raro. La vía segura para las clases es completar objetivos en el Gremio.
 
-La tasa de fichas de Kafra parte en 5,5 %, las cartas en 0,01 % y el equipo en 0,11 % para bajas normales o 0,9 % para élites. Los cuatro tramos aplican factores de 1, 0,90, 0,79 y 0,70 para compensar el aumento de densidad. Con 1.500 bajas repartidas por igual, la esperanza es de unas 70 fichas de Kafra. El equipo y los minerales tienen además un factor regional. Hay 18 materiales ligados a especies concretas. Ver [probabilidades y excepciones](docs/DATOS.md#de-la-baja-a-la-mochila).
+La tasa de fichas de Kafra parte en 5,5 %, las cartas en 0,15 % y el equipo en 0,11 % para bajas normales o 0,9 % para élites. Los cuatro tramos aplican factores de 1, 0,90, 0,79 y 0,70 para compensar el aumento de densidad. Con 1.500 bajas repartidas por igual, la esperanza es de unas 70 fichas de Kafra. El equipo y los minerales tienen además un factor regional. Hay 18 materiales ligados a especies concretas. Ver [probabilidades y excepciones](docs/DATOS.md#de-la-baja-a-la-mochila).
 
-- La mochila no tiene límite de peso ni espacio. Los materiales se apilan por tipo. La forja permite +10 desde CL 1. Las mejoras antiguas se conservan. El 20 % de los fallos en armas rompe la pieza y devuelve la carta. Los demás fallos restan un nivel. El arma inicial se repone sin mejoras. Véanse [refinamiento clásico](https://irowiki.org/classic/Refinement_System) y [peso](https://irowiki.org/wiki/Weight_Limit).
+- La mochila no tiene límite de peso ni espacio. Los materiales se apilan por tipo. La forja permite +10 desde CL 1. Las mejoras antiguas se conservan. El 20 % de los fallos en armas rompe la pieza y conserva la selección de carta. Los demás fallos restan un nivel. El arma inicial se repone sin mejoras. Véanse [refinamiento clásico](https://irowiki.org/classic/Refinement_System) y [peso](https://irowiki.org/wiki/Weight_Limit).
 
 ### Colección y equipo
 
 En **Mochila → Catálogo de equipo** se pueden comparar 81 modelos y filtrar por ranura, rareza, gacha o piezas que faltan. Cuenta los modelos de la mochila y del almacén, incluidos los equipados. Descubrir una especie en el bestiario revela sus fuentes de equipo. Al vender la última copia deja de figurar como poseída.
 
-En la Sombrerería de Alora hay 17 encargos de gorros por cacería y materiales. Las bajas cuentan automáticamente entre partidas. En el gacha raro se consiguen los otros tres gorros (Angeling, Deviling y bruja) y los cuatro pares de alas. Puedes verlos en T antes de obtenerlos. La mochila de Poring sigue siendo fabricable. Los monstruos ya no sueltan gorros ni alas. Los jefes tienen un 6 % de dar su material común y un 2 % de dar su material exclusivo si tienen uno.
+En la Sombrerería de Alora hay 17 encargos de gorros por cacería y materiales. Las bajas cuentan automáticamente entre partidas. En el gacha raro se consiguen los otros tres gorros (Angeling, Deviling y bruja) y los cuatro pares de alas. Puedes verlos con Alora antes de obtenerlos. La mochila de Poring sigue siendo fabricable. Los monstruos ya no sueltan gorros ni alas. Los jefes tienen un 6 % de dar su material común y un 2 % de dar su material exclusivo si tienen uno.
 
 Los líderes de cacería dan equipo el 40 % de las veces, los minijefes el 45 % y los jefes finales siempre. Si la especie ofrece piezas de ambas rarezas, la probabilidad de raro dentro de la tirada de equipo es del 6 % para enemigos comunes, 22 % para élites, 33 % para cacerías y minijefes y 60 % para jefes finales.
 
@@ -134,7 +140,7 @@ Las misiones de clase se registran desde la primera baja y se reclaman con **Boy
 | Mage | Derrotar 900 enemigos en el Bosque de Payon. |
 | Novice | Completar dos veces los Campos de Prontera. |
 
-Las profesiones avanzadas se consiguen mediante búsquedas de materiales. Knight es el sello inicial de Warrior.
+Las profesiones avanzadas se consiguen mediante búsquedas de materiales. Knight es el sello inicial de Warrior. Boya separa lo que llevas, lo guardado y lo que falta. Las pistas identifican zonas y revelan nombres conforme completas el bestiario. [Rutas y estimaciones](docs/ECONOMIA.md).
 
 El gremio registra automáticamente tu récord de Job por oficio a partir de esta versión. Para conseguir un sello entrega materiales de la mochila y de Kafra. La primera profesión avanzada exige un récord de Job 17 y la última exige Job 20 en la profesión anterior. Knight es la excepción inicial. [Tabla de misiones](docs/REFERENCIA.md#misiones-y-comercio). Las búsquedas se adaptaron a los objetos locales tomando como referencia las misiones de [Super Novice](https://ratemyserver.net/quest_db.php?qid=60025&type=60000), [Knight](https://ratemyserver.net/quest_db.php?qid=60010&type=60000), [Hunter](https://ratemyserver.net/quest_db.php?qid=60014&type=60000) y [Wizard](https://ratemyserver.net/quest_db.php?qid=60013&type=60000).
 
@@ -194,7 +200,7 @@ Cada nivel par de Job da un punto. Job 20 es el máximo y entrega dos puntos. El
 
 **Ruta de relámpago.** Lightning Bolt 2 permite aprender Thunderstorm. Wizard recibe Jupitel Thunder al evolucionar. Con Jupitel Thunder 2 y Thunderstorm 1 se habilita Lord of Vermilion. Conservas todas las técnicas y puedes cambiar su automatización desde K. Las cartas también abren alternativas.
 
-| Carta o combinación | Efecto en la aventura |
+| Carta o combinación | Efecto base en la aventura |
 |---|---|
 | Poison Spore | Concede Envenom 1 o mejora en un rango el aprendido, hasta el máximo. |
 | Poporing | Habilita Detoxify contra veneno o lentitud. [Referencia de la carta](https://ragnarokclassic.com/item/4033). |

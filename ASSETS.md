@@ -14,7 +14,7 @@ Desde `data`, ejecutar `node Survivors/recursos/profesiones.cjs --plaza`. [plaza
 |---|---|
 | `texture`, interfaz del cliente, `item/카프라코인.bmp` y `navigation_interface3` | `kafraCoin.png`, `ico_location.png`, `ico_destination.png`, `icon_list_npc.png` |
 | `sprite/Monstruos y Pjs`, pares SPR y ACT de las 45 especies de catalog.js | `falls.png` y `falls.js`. La especie king usa king_poring. Del grupo ACT 4 se muestrean hasta cuatro fotogramas por dirección, con sus desplazamientos. La tabla referencia 673 poses. |
-| `wav`, 12 archivos enumerados en plaza.cjs | Copias WAV de agua, aves, mercado, campana, viento, moneda y alarma. |
+| `wav`, 11 archivos enumerados en plaza.cjs | Copias WAV de agua, aves, mercado, campana, viento y moneda. |
 
 La [selección musical](DISENO.md#opciones-y-música-local) procede de los 174 MP3 existentes. Las pistas 15, 58, 84 y 147 permanecen disponibles para selección manual.
 
@@ -52,6 +52,8 @@ El [manifiesto preliminar](recursos/habilidades.json) cubre las 83 entradas de e
 Los viajes usan [teleport.wav](assets/teleport.wav), copia de `wav/effect/ef_teleportation.wav` (1,24 s, mono, PCM de 16 bits a 22.050 Hz). [warp.wav](assets/warp.wav) conserva los 5,69 s del archivo `wav/jupe_warp.wav` para la apertura de cajas.
 
 ### Cuerpos y peinados
+
+En el sprint 5, `townMap.looks` asigna a Boya, Ur y tres paseantes cinco cortes de los atlas del salón. Los NPC con la cabeza integrada en el sprite conservan su aspecto. Se retiró `party_alarm.wav` de la exportación de la plaza y del juego. La campana ambiental sigue vinculada a la distancia.
 
 Desde data, `node Survivors/recursos/profesiones.cjs --salon` genera [salon.png](assets/salon.png), [salon.js](assets/salon.js), el peine, el grimorio, los 11 iconos de Sage y Professor, 22 técnicas musicales, cuatro armas y los sonidos guitar y attack_whip. El exportador [salon.cjs](recursos/salon.cjs) comparte el lector de SPR/ACT de profesiones.cjs. Requiere el árbol original de recursos del usuario.
 

@@ -408,7 +408,9 @@ function arenaChecks(){
   const wear=(id,place='weapon',remove=false)=>changeFieldGear(profile,hero.job,id,place,remove);
   assert(!wear('guard','shield')&&!wear(add('rod'))&&!wear(add('claymore')));
   assert(!wear(add('excalibur')));
-  Object.assign(profile.gear.saber,{slot:true,card:'hornet'});
+  profile.gear.saber.slot=true;
+  collectCard(profile,'hornet');
+  profile.cardSets.sword.weapon='hornet';
   openBag('gear');
   assert(!$('dialog').innerHTML.includes('data-tab="storage"'));
   onGearClick({gearAction:'equip',uid:'saber'});
@@ -427,7 +429,9 @@ function arenaChecks(){
   assert(wear('blade'));
   recalculate();
   assert(!hero.stats.cards.has('hornet'));
-  assert.equal(profile.gear.saber.card,'hornet');
+  assert.equal(profile.cardSets.sword.weapon,'hornet');
+  profile.gear.blade.slot=true;
+  assert.equal(activeCard(profile,'knight','weapon'),'hornet');
   assert.equal(profile.loadouts.sword.weapon,'blade');
   assert.equal(profile.gear.excalibur.owner,null);
   closeDialog();
@@ -435,6 +439,66 @@ function arenaChecks(){
   console.log('OK · filtrado y retiros de Kafra, equipo de campo, cartas e iconos');
 }
 vm.runInContext('('+arenaChecks.toString()+')()',env);
+function cardChecks(){
+  const p=initRoster(loadProfile({unlocked:['sword','mage'],cards:{poring:2},gear:{blade:{card:'poring'},shirt:{card:'wolf'}}}));
+  assert.equal(p.cards.poring,3);
+  assert.equal(p.cards.wolf,1);
+  assert.equal(p.cardSets.sword.weapon,'poring');
+  assert(!p.cardSets.sword.body);
+  assert.equal(cardRank(p,'poring'),2);
+  assert.equal(dropRates.card,.0015);
+  assert.equal(rollLoot({kind:'poring',sector:0},()=>.00149).card,'poring');
+  assert.equal(rollLoot({kind:'poring',sector:0},()=>.0015).card,null);
+  assert.equal(cardRank(p,'wolf'),0);
+  assert.equal(collectCard(p,'wolf'),1);
+  assert.equal(cardPowers(p,'wolf').damage,8.08);
+  for(const [id,prop,amount] of [['scorpion','damage',.2],['smokie','dodge',.1],['poporing','hp',2],['eddga','hp',1]]){
+    for(let i=0;i<10;i++)collectCard(p,id);
+    assert.equal(cardPowers(p,id)[prop],0);
+    collectCard(p,id);
+    assert.equal(cardPowers(p,id)[prop],amount);
+  }
+  assert.deepEqual(initRoster(loadProfile(JSON.parse(JSON.stringify(p)))),p);
+  for(const id of Object.keys(cardTable)){
+    assert(cardPosition(id),id);
+    assert.equal(typeof cardEffect(id,p),'string');
+    for(let i=0;i<110;i++)collectCard(p,id);
+    assert.equal(cardRank(p,id),100);
+  }
+  assert.equal(cardPowers(p,'wolf').damage,16);
+  assert.equal(cardPowers(p,'eddga').hp,10);
+  assert.equal(cardPowers(p,'angeling').magicGuard,50);
+  assert.equal(cardPowers(p,'mimic').treasure,.008);
+  assert(!selectCard(p,'sword','feet','eddga'));
+  assert(!selectCard(p,'mage','weapon','poring'));
+  assert.equal(cardOwner(p,'poring').family,'sword');
+  p.gear.rod.slot=true;
+  assert(!selectCard(p,'mage','weapon','eddga'));
+  assert(selectCard(p,'mage','weapon','poring'));
+  assert(!p.cardSets.sword.weapon);
+  assert.equal(activeCard(p,'mage','weapon'),'poring');
+  assert.equal(gearModifiers(p,'mage').stats.luck,4);
+  p.gear.rod.slot=false;
+  assert(!activeCard(p,'mage','weapon'));
+  assert.equal(p.cardSets.mage.weapon,'poring');
+  assert(!gearModifiers(p,'mage').cards.has('poring'));
+  p.gear.rod.slot=true;
+  assert.equal(activeCard(p,'mage','weapon'),'poring');
+  assert(selectCard(p,'mage','weapon',null));
+  assert(!cardOwner(p,'poring'));
+  assert.equal(p.cards.poring,101);
+  const feet=storeEquipment(p,'sandals');
+  assert(equipGear(p,'mage',1,feet,'feet'));
+  assert(!selectCard(p,'mage','feet','eddga'));
+  Object.assign(p,{iron:6,ore:2});
+  assert(forge(p,feet,'slot'));
+  assert(!forge(p,feet,'slot'));
+  assert(selectCard(p,'mage','feet','eddga'));
+  assert(gearModifiers(p,'mage').cards.has('eddga'));
+  for(const look of Object.values(townMap.looks))assert.deepEqual(normalizeLook(look),look);
+  console.log('OK · colección, rangos, posiciones, intercambio y migración de cartas');
+}
+vm.runInContext('('+cardChecks.toString()+')()',env);
 function musicalChecks(){
   profile=initRoster(loadProfile({selected:'archer',unlocked:['archer','hunter']}));
   const bow=activeGear(profile,'hunter').weapon;
