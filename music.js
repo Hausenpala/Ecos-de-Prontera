@@ -5,25 +5,29 @@ const radio=(()=>{
   let saved={};
   try { saved=JSON.parse(localStorage.getItem('prontera-player'))||{}; }catch{}
   const scores={
-    town:['Prontera',[8,4,30]],
+    town:[townMap.name,townMap.songs],menu:['Preparación',[1,83]],
+    rush:['Combate intenso',[89,164,86]],loss:['Derrota',[61]],
     ...Object.fromEntries(Object.entries(regions).map(([id,r])=>[id,[r.name,r.music]])),
-    boss:['Jefes',[6,22,102]]
+    boss:['Jefes',[7,159,85,66]]
   };
   const scoreIds=Object.fromEntries(Object.entries(scores).map(([id,[,nums]])=>[id,nums.map(n=>
     playlist.findIndex(t=>t.file===String(n).padStart(2,'0')+'.mp3')).filter(i=>i>=0)]));
   const all=playlist.map((_,i)=>i);
   // La clave anterior «auto» se guardaba incluso sin haber elegido música por zona.
-  let sceneId='town',auto=saved.musicByArea===true,brightness=Number.isFinite(saved.brightness)?Math.min(140,Math.max(60,saved.brightness)):100;
-  let skin=['basic','ecos','night'].includes(saved.skin)?saved.skin:'basic';
+  let sceneId='town',auto=saved.musicByArea!==false,brightness=Number.isFinite(saved.brightness)?Math.min(140,Math.max(60,saved.brightness)):100;
+  let skin=['basic','ecos','night','compact'].includes(saved.skin)?saved.skin:'basic';
   let map=saved.map!==false,numbers=saved.numbers!==false,shake=saved.shake!==false;
-  const prontera=playlist.findIndex(t=>t.file==='08.mp3');
+  const prontera=playlist.findIndex(t=>t.file===String(townMap.returnSong).padStart(2,'0')+'.mp3');
+  const level=(v,base)=>Number.isFinite(v)?Math.max(0,Math.min(1,v)):base;
+  let ambience=level(saved.ambience,.38),alerts=level(saved.alerts,.75);
+  let transition=0,gain=1;
   let index=Math.max(0,prontera);
   let volume=.16;
   let fx=Number.isFinite(saved.fx)?Math.max(0,Math.min(1,saved.fx)):1;
   let shuffle=!!saved.shuffle,paused=false,player,started=true,playing=false,lastSecond=-1;
   const history=[],failed=new Set(),lastTrack={};
   function persist(){
-    try {localStorage.setItem('prontera-player',JSON.stringify({fx,shuffle,musicByArea:auto,map,numbers,shake,brightness,skin}));}catch{}
+    try {localStorage.setItem('prontera-player',JSON.stringify({fx,ambience,alerts,shuffle,musicByArea:auto,map,numbers,shake,brightness,skin}));}catch{}
   }
   function resizeTitle(){
     const song=$('song');
@@ -67,7 +71,7 @@ const radio=(()=>{
   }
   function sync(){
     if(!player)return;
-    player.volume=volume;
+    player.volume=volume*gain;
     if(!started||paused||muted||document.hidden||!playlist.length||failed.size>=playlist.length){
       player.pause();
     }else if(player.paused){
@@ -80,8 +84,28 @@ const radio=(()=>{
   function queue(){
     return (auto?scoreIds[sceneId]:all).filter(i=>!failed.has(i));
   }
-  function choose(next,user=true){
+  function changeScene(next){
+    if(next===undefined)return;
+    const id=++transition;
+    if(player.paused||muted||document.hidden||typeof requestAnimationFrame!=='function')return choose(next,false);
+    const begin=performance.now(),startGain=gain;
+    let changed=false;
+    function fade(now){
+      if(id!==transition)return;
+      const dt=Math.max(0,now-begin);
+      gain=dt<300?startGain*(1-dt/300):Math.min(1,(dt-300)/500);
+      if(!changed && dt>=300){
+        changed=true;
+        choose(next,false,true);
+      }
+      player.volume=volume*gain;
+      if(dt<800)requestAnimationFrame(fade);
+    }
+    requestAnimationFrame(fade);
+  }
+  function choose(next,user=true,fading=false){
     if(!player||next===undefined)return;
+    if(!fading){transition++;gain=1}
     index=next;
     if(auto)lastTrack[sceneId]=index;
     player.src='BGM/'+encodeURIComponent(playlist[index].file);
@@ -91,18 +115,18 @@ const radio=(()=>{
   }
   function environment(id,force=false){
     if(!player||(!force&&sceneId===id))return;
-    const returning=id==='town'&&sceneId!=='town';
+    const returning=id==='town'&&sceneId!=='town'&&(sceneId!=='menu'||auto);
     sceneId=id;
     if(returning&&prontera>=0&&!failed.has(prontera)){
       history.length=0;
-      return choose(prontera,false);
+      return changeScene(prontera);
     }
     if(!auto)return;
     history.length=0;
     const list=queue();
     // Volver al mismo mapa o llegar a otro jefe avanza la selección de esa zona.
     const last=force||id==='town'?-1:list.indexOf(lastTrack[id]);
-    if(list.length)choose(list[(last+1)%list.length],false);
+    if(list.length)changeScene(list[(last+1)%list.length]);
     else player.pause();
   }
   function step(dir,user=true){
@@ -120,7 +144,8 @@ const radio=(()=>{
   }
   function display(){
     const game=$('game');
-    game.dataset.skin=skin==='night'?'basic':skin;
+    game.dataset.skin=['compact','night'].includes(skin)?'basic':skin;
+    game.toggleAttribute('data-compact',skin==='compact');
     game.toggleAttribute('data-night',skin==='night');
     scene.style.filter=brightness===100?'':'brightness('+brightness+'%)';
     $('map').parentElement.hidden=!map;
@@ -172,6 +197,7 @@ const radio=(()=>{
         <label class="skinPicker">Apariencia <select id="skinPicker">
           <option value="basic">Basic Skin</option>
           <option value="ecos">Ecos de Prontera (antigua)</option>
+          <option value="compact">Clásica compacta</option>
           <option value="night">Noche</option>
         </select></label>
         <div class="barPrefs">
@@ -196,6 +222,8 @@ const radio=(()=>{
       <div class="radioButtons"><button id="radioPrev" aria-label="Anterior">◀◀</button><button id="radioPlay"></button><button id="radioNext" aria-label="Siguiente canción">▶▶</button><button id="radioShuffle"></button></div>
       <div class="mix"><label title="Al abrir el juego, la música vuelve al 16 %">Música <input id="musicVolume" type="range" min="0" max="100" value="${Math.round(volume*100)}"></label>
       <label>Efectos <input id="fxVolume" type="range" min="0" max="100" value="${Math.round(fx*100)}"></label>
+      <label>Ambiente <input id="ambientVolume" type="range" min="0" max="100" value="${Math.round(ambience*100)}"></label>
+      <label>Alertas <input id="alertVolume" type="range" min="0" max="100" value="${Math.round(alerts*100)}"></label>
       <button id="radioMute"></button></div>
       <input type="search" id="searchSong" placeholder="Buscar en las ${playlist.length} pistas por título o número" aria-label="Buscar canción">
       <div id="tracks"></div><small id="areaHelp">Elegir otra canción fuera de esta lista desactiva la música por zona.</small>
@@ -214,6 +242,7 @@ const radio=(()=>{
     $('shake').onchange=e=>{shake=e.target.checked;persist()};
     $('byArea').onchange=e=>{
       auto=e.target.checked;history.length=0;
+      if(!auto){transition++;gain=1;sync()}
       $('searchSong').value='';
       environment(sceneId,true);persist();filter();
     };
@@ -237,7 +266,11 @@ const radio=(()=>{
       paint();
     };
     $('searchSong').oninput=filter;
-    $('musicVolume').oninput=e=>{volume=e.target.value/100;player.volume=volume};
+    $('musicVolume').oninput=e=>{volume=e.target.value/100;player.volume=volume*gain};
+    $('ambientVolume').oninput=e=>{ambience=e.target.value/100;persist();soundscape.sync()};
+    $('alertVolume').oninput=e=>{alerts=e.target.value/100;persist()};
+    $('alertVolume').onchange=()=>play('party_alarm',.28,'alerts');
+    $('ambientVolume').onchange=()=>play('se_prtbird_01',.26,'ambience');
     $('fxVolume').oninput=e=>{fx=e.target.value/100;persist()};
     $('fxVolume').onchange=()=>play('poring_attack');
     $('seekSong').oninput=e=>{if(player.duration)player.currentTime=e.target.value*player.duration/1000};
@@ -249,5 +282,5 @@ const radio=(()=>{
     filter();seekDisplay();
     $('tracks').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
   }
-  return {mount,sync,toggle,open,step,environment,get fx(){return fx},get numbers(){return numbers},get shake(){return shake},get map(){return map}};
+  return {mount,sync,toggle,open,step,environment,get alerts(){return alerts},get ambience(){return ambience},get fx(){return fx},get numbers(){return numbers},get shake(){return shake},get map(){return map}};
 })();

@@ -78,7 +78,7 @@ function paintTrails(g,trails,sheet,random){
   g.restore();
 }
 
-function paintRivers(g,area,sources,random,shade){
+function paintRivers(g,area,sources,random,shade,canopy){
   const sheet=sources.riberas,river=area.rivers[0],bridge=area.bridge;
   const grass=fieldPattern(g,sheet,0);
   g.save();g.imageSmoothingEnabled=true;g.fillStyle=grass;
@@ -124,9 +124,9 @@ function paintRivers(g,area,sources,random,shade){
   g.restore();
 
   // Recortes de modelos del campo. Las matas pequeñas son decorativas.
-  function plant(index,x,y,size){
+  function plant(index,x,y,size,target=g){
     const w=256*size;
-    g.drawImage(sheet,index*256,1024,256,320,x-w/2,y-232*size,w,320*size);
+    target.drawImage(sheet,index*256,1024,256,320,x-w/2,y-232*size,w,320*size);
   }
   const oak=area.code==='pay_fild02'?.14:area.code==='gef_fild12'?.88:.64;
   if(regional){
@@ -164,8 +164,10 @@ function paintRivers(g,area,sources,random,shade){
   for(const [x,y] of [...area.trees].sort((a,b)=>a[1]-b[1])){
     const scale=.82+random()*.32;
     shade(x+22,y-10,128*scale,58*scale,.68);
-    plant(random()<oak?0:1,x,y,scale);
-    if(random()<.6)plant(4,x-35,y+7,.31);
+    canopy(x,y,target=>{
+      plant(random()<oak?0:1,x,y,scale,target);
+      if(random()<.6)plant(4,x-35,y+7,.31,target);
+    });
   }
   if(regional){
     g.fillStyle=area.tint;g.fillRect(0,0,3168,2484);

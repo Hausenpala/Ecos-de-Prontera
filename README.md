@@ -1,5 +1,11 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 4 · Prontera, interfaz y sonido en `arenas`
+
+Abre [index.html](index.html). Para salir, busca a **Ur** al sur de la fuente, entre los estandartes. Pulsa sobre él para acercarte y vuelve a pulsar, usa **Hablar** o presiona **Espacio**. El resto de los servicios funciona igual. [Guía de la plaza](DISENO.md#plaza-de-prontera) · [Preparar otra ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad) · [Pruebas del jugador](BACKLOG.md#sprint-4--legibilidad-interfaz-y-sonido).
+
+El indicador de Zeny y fichas de Kafra muestra el saldo en ciudad y las ganancias en campo. Consulta el detalle de lo recogido en pausa o en el resultado. **O** permite ajustar la apariencia y los cuatro volúmenes. Para verificar solo la interfaz y el dibujo, ejecuta `node navegador.cjs --plaza` desde la raíz del repositorio. Los recursos se verifican con `node recursos/profesiones.cjs --plaza --verificar` si tienes las fuentes locales.
+
 ## Sprint 3 · Exploración en `arenas`
 
 Solo tres de los 16 tramos tienen un río y un puente por aventura. **Puerta sur** alterna madera y piedra. **Sendero de sauces** usa piedra sobre el bosque de Payon. En **Bosque del héroe**, el puente de madera queda al este de los riscos de Geffen. Morroc conserva el desierto.
@@ -21,7 +27,7 @@ Juego local para una persona en HTML, JavaScript clásico y Canvas 2D. Este es e
 ## Arranque en cinco minutos
 
 1. Desde la carpeta **data**, abrir [Survivors/index.html](index.html) en un navegador moderno con Canvas 2D, Image.decode, Pointer Events, localStorage y audio MP3/WAV. Mantener las rutas relativas. Si el navegador bloquea el inicio de Theme of Prontera, hacer clic o pulsar una tecla para habilitar el sonido.
-2. Un perfil nuevo tiene Warrior y el sello de Knight. El jugador puede ascender desde Job 15. En Prontera usar **P** para elegir personaje, **L** para cambiar gratis el sexo y el peinado, **O** para elegir la interfaz, **E** para abrir Kafra y su almacén, **J** para reclamar clases y sellos y **Enter** para preparar la aventura. Elegir zona, modo e iniciar. Mover con WASD, flechas o arrastre. El ataque es automático. Con R viajas al derrotar al minijefe. V abre el bestiario, **I** la mochila para cambiar de equipo incluso durante la aventura y T la sombrerería con gorros y alas en ciudad. **Esc** pausa en el campo.
+2. Un perfil nuevo tiene Warrior y el sello de Knight. En Prontera, **P** permite elegir personaje. Muévete con WASD, flechas o arrastre. En ciudad también puedes tocar el suelo. **C** abre atributos, **K** habilidades, **V** bestiario e **I** la mochila. Habla con Ur para elegir ruta y modo. El ataque es automático y puedes ascender desde Job 15. Tras vencer al minijefe, viaja con **R**. **Esc** pausa en campo.
 3. Para trabajar en el código, usar Node 24 (verificado en 24.24.0). Los comandos del manual se ejecutan desde **data**, un directorio por encima de este README. Para jugar basta el navegador. No hay instalación npm, compilación, backend ni servicio de cuentas.
 4. Ejecutar la verificación de abajo. Para probar cambios que toquen el guardado usar un perfil de navegador de prueba y leer [Datos](docs/DATOS.md#respaldo-y-recuperación) primero. El arranque puede reescribir el perfil.
 
@@ -65,15 +71,15 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [progression.js](progression.js) | initRoster, mejoras permanentes, gacha, selección y ascensos de profesión. |
 | [stylist.js](stylist.js) y [assets/salon.js](assets/salon.js) | Estilista, normalización del aspecto y atlas por sexo. El cuerpo, la cabeza y el arma se combinan en sprite de game.js. |
 | [cities.js](cities.js) | Prontera, límites y obstáculos, distritos, habitantes y radar. [Cómo añadir otra ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad). |
-| [town.js](town.js) | Servicios de la plaza, progreso de misiones (J), entregas y registro de Job. |
+| [town.js](town.js), [streets.js](streets.js), [square.css](square.css) | Servicios, vecinos, recorridos, interfaz de la plaza, misiones y registro de Job. |
 | [terrain.js](terrain.js), [assets/terrain.js](assets/terrain.js) | Fondo por sector a partir de [terrenos.cjs](recursos/terrenos.cjs) y terrain.png. |
 | [landscape.js](landscape.js), [rivers.js](rivers.js), [navigation.js](navigation.js) | Trazado por semilla, dibujo, colisiones y rutas de los 16 tramos. [Verificación geométrica](geografia.cjs). |
 | [world.js](world.js) | itinerary, patrullas, control de densidad, crossMap, cofres, radar. |
-| [playlist.js](playlist.js), [music.js](music.js) | Catálogo musical generado, reproductor radio, listas por escena y opciones del juego. |
+| [playlist.js](playlist.js), [music.js](music.js), [ambience.js](ambience.js) | Catálogo musical, reproductor, música por escena, fuentes ambientales y alertas. |
 | [effects.js](effects.js) | Representación de efectos especiales. Seguir también drawEffect y drawSkillEffects. |
 | [drops.js](drops.js) | Separación de recompensa inmediata y botín físico, recogida, curación y potenciadores temporales. |
 | [game.js](game.js) | Composición final. Estado global, guardado, inicio, entradas, reloj, daño, cámara, sprites y HUD. |
-| [style.css](style.css) → [equipment.css](equipment.css) → [skills.css](skills.css) → [journey.css](journey.css) → [sprint.css](sprint.css) → [basic.css](basic.css) | Cascada de estilos. Localizar la regla ganadora en el inspector antes de modificar la base. |
+| [style.css](style.css) → [equipment.css](equipment.css) → [skills.css](skills.css) → [journey.css](journey.css) → [sprint.css](sprint.css) → [basic.css](basic.css) → [square.css](square.css) | Cascada de estilos. Localizar la regla ganadora en el inspector antes de modificar la base. |
 | [tests.cjs](tests.cjs), [evaluar.cjs](evaluar.cjs) | Contexto aislado, pruebas por aserción y simulaciones de balance. |
 | [indexar-bgm.cjs](indexar-bgm.cjs), [recursos/](recursos/) | Herramientas de producción de recursos, separadas del arranque. |
 | [docs/indice.cjs](docs/indice.cjs) | Verifica o reconstruye solo el índice técnico. |

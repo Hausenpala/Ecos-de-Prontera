@@ -157,13 +157,11 @@ aside { top:calc(var(--inset) + 58px) }
 .town #shortcuts{top:calc(var(--inset) + 96px)}
 .field #shortcuts{top:auto;bottom:calc(var(--inset) + 70px)}
 @media(min-width:1080px) and (max-width:1479px){
-  .town #shortcuts{width:420px}
+  .town #shortcuts{max-width:calc(100vw - 545px)}
 }
 @media(max-width:1079px){
   .town #shortcuts button{width:36px;min-height:32px;justify-content:center;gap:0;font-size:0}
   .town #shortcuts img{width:22px;height:22px}
-  #guildButton{position:relative}
-  #questBadge{position:absolute;right:-4px;top:-7px}
 }
 @media(min-width:961px) and (max-width:1079px){
   #location{transform:translateX(-50%) scale(.72);transform-origin:top}
@@ -272,6 +270,5 @@ aside { top:calc(var(--inset) + 58px) }
 @media(max-width:380px){.town #shortcuts{gap:3px}.town #shortcuts button{width:32px}}
 
 /* Despejar el paso al llegar a los extremos de la ciudad. */
-.town.nearNorth #location,.town.nearNorth #shortcuts:not(:hover):not(:focus-within),
-.town.nearSouth #departure:not(:hover):not(:focus-within){opacity:.28}
+.town.nearNorth #location,.town.nearNorth #shortcuts:not(:hover):not(:focus-within){opacity:.28}
 .town #location,.town #shortcuts,.town #departure{transition:opacity .16s}

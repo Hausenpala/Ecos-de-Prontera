@@ -14,16 +14,14 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 
 | Tecla o acción | Uso |
 |---|---|
-| J en Prontera | Misiones del gremio y sellos de ascenso. |
+| Clic o toque en Prontera | Caminar al suelo indicado o acercarse a un NPC. |
+| Espacio, Enter, clic o toque de cerca | Hablar con el NPC. El botón Hablar muestra su nombre y oficio. |
 | P en Prontera | Elegir personaje y consultar sus evoluciones. |
-| L en Prontera | Cambiar sexo y peinado en el Estilista. El servicio es gratuito. |
-| E en Prontera | Kafra ofrece Introducción, Almacén, Gacha y Mejoras permanentes. |
 | C | Redistribuir los 48 puntos iniciales de cada clase en la ciudad. En el campo, asignar los que ganas con Base. |
 | K | Consultar el árbol, requisitos y coste de SP. Retomar un cambio de oficio aplazado. |
 | 1, 2, 3 en la elección | Aprender o mejorar una de las opciones ofrecidas. Las habilidades automáticas se pueden encender y apagar desde la barra o desde K. |
 | I o Alt + E | Abrir la mochila, el equipo y el catálogo de modelos. Seleccionar o arrastrar una pieza. En Prontera se puede reservar para cuando cumplas el nivel. |
-| H en Prontera | Poner una pieza en el herrero y revisar el precio y el riesgo. También permite abrir ranuras y gestionar cartas. |
-| T, V | Sombrerería para gorros y accesorios de espalda en Prontera. Bestiario para ver criaturas y botín. |
+| V | Bestiario y botín por especie. |
 | R | Viajar al siguiente tramo tras vencer al minijefe. |
 | WASD, flechas o arrastre | Moverse en ocho direcciones, sin dash. El ataque básico es automático y gratuito. Sigue las flechas doradas del radar hasta los rombos de los cofres. |
 | F o icono con F | Usar Play Dead o Berserk si lo aprendiste. La acción interrumpe el lanzamiento actual. |
@@ -32,11 +30,22 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 
 ### Plaza de Prontera
 
-Puedes recorrer la plaza, los dos mercados, los jardines y el paseo sur. La cámara sigue al personaje y el minimapa indica los servicios y sus atajos. La fuente, los jardines, bancos, faroles y personajes bloquean el paso.
+Camina por las calles entre los jardines y los mercados. Toca al personaje o su nombre para acercarte. Al llegar, vuelve a tocarlo o usa **Hablar**. También puedes moverte con WASD, flechas o arrastre. La fuente, los bancos, los faroles y los puestos bloquean el paso. Los vecinos que pasean te dejan pasar.
+
+| Dónde | A quién buscar | Servicio |
+|---|---|---|
+| Paseo sur, entre los estandartes | **Ur** | Preparar una aventura y elegir región y modo |
+| Paseo sur, lado este | **Boya** | Reclamar misiones del gremio, clases y sellos |
+| A la izquierda de la fuente | **Misty** | Kafra, almacén, introducción, gacha y mejoras permanentes |
+| A la derecha de la fuente | **Hollgrehenn** | Refinar, abrir ranuras y gestionar cartas |
+| Mercado oeste | **Príncipe Shammi** | Cambiar peinado y sexo gratis |
+| Mercado este | **Alora** | Encargos de gorros y catálogo de accesorios de espalda |
+
+La barra conserva las acciones personales. El minimapa señala los puestos y el destino. La interacción de los servicios exige estar a 64 unidades o menos y tener el paso libre. **Reintentar** en el resultado de una aventura sigue disponible.
 
 ### Estilista
 
-En la plaza, pulsa **L** o visita al Estilista al oeste de la fuente. Elige Hombre o Mujer y uno de ocho peinados. Gira el modelo, activa **Ver equipo** y prueba cómo se verá al evolucionar. Puedes ver profesiones que todavía no tienes. Guardar aspecto afecta solo a la familia seleccionada en P y sus evoluciones. Cancelar o Esc descarta los cambios. El aspecto es cosmético y se puede cambiar tantas veces como quieras.
+Visita al Príncipe Shammi en el mercado oeste. Elige Hombre o Mujer y uno de ocho peinados. Gira el modelo, activa **Ver equipo** y prueba cómo se verá al evolucionar. Puedes ver profesiones que todavía no tienes. Guardar aspecto afecta solo a la familia seleccionada en P y sus evoluciones. Cancelar o Esc descarta los cambios. El aspecto es cosmético y se puede cambiar tantas veces como quieras.
 
 ### Mochila y almacén
 
@@ -44,28 +53,35 @@ En **I** el orden inteligente pone primero tu conjunto, luego lo que puedes equi
 
 Durante la aventura puedes cambiar de equipo con **I**. El cambio se guarda en tu conjunto. Las cartas engarzadas, los elementos y las habilidades que aportan cambian con la pieza. Para engarzar o quitar una carta, visita al herrero.
 
-En Prontera puedes enviar objetos desde la mochila. Abre **E → Almacén de Kafra** para retirar una unidad, una pila, una categoría o todo el almacén. El equipo guardado debe retirarse para usarlo. El Gremio, la Sombrerería y la forja muestran las existencias en ambos sitios. Cuando confirmas una operación, se usan primero tus materiales y después los de Kafra.
+Habla con Misty y elige **Guardar desde la mochila** para depositar objetos. Elige **Almacén de Kafra** para retirar una unidad, una pila, una categoría o todo el almacén. El equipo guardado debe retirarse para usarlo. El Gremio, la Sombrerería y la forja muestran las existencias en ambos sitios. Cuando confirmas una operación, se usan primero tus materiales y después los de Kafra.
 
 ### Opciones y música local
 
-En O → Apariencia elige **Basic Skin** (inicial), **Ecos de Prontera** (antigua) o **Noche**. El cambio se ve en el momento y queda guardado. Noche oscurece los menús y el HUD sin alterar el brillo del mapa.
+En O → Apariencia elige **Basic Skin** (inicial), **Clásica compacta** (iconos y paneles reducidos), **Ecos de Prontera** o **Noche**. El cambio se ve en el momento y queda guardado. Noche oscurece los menús y el HUD sin alterar el brillo del mapa.
 
 En **O** o en Pausa → Opciones puedes elegir brillo de 60 % a 140 %, minimapa, números de daño y vibración de cámara. Se conservan en este navegador. El brillo afecta al escenario y a los personajes, sin alterar los menús.
 
-Al volver a Prontera se reinicia **Theme of Prontera**. El reproductor conserva la pausa, el volumen y el silencio. Por defecto, la biblioteca completa sigue sonando al cambiar de tramo o enfrentarse a un jefe. Para usar las listas de abajo, activa **Cambiar música según la zona** en Opciones. El juego recuerda esa elección. N y el modo aleatorio recorren la lista de la zona activa. Elegir una pista fuera de ella desactiva el cambio automático.
+La música por zona viene activada para perfiles nuevos. Puedes cambiarla en **O**. Una pista ajena a la lista desactiva la selección automática. Al volver del campo se reinicia **Theme of Prontera** y se respetan el volumen, la pausa y el silencio. En modo automático, las listas cambian con fundidos y **N** avanza en la selección actual.
 
 | Entorno | Selección |
 |---|---|
-| Plaza de Prontera | 08 Theme of Prontera · 04 I Miss You · 30 One Step Closer |
-| Campos de Prontera | 12 Streamside · 03 Peaceful Forest · 128 Splendide Dreams |
-| Bosque de Payon | 14 Theme of Payon · 20 Ancient Groover · 99 Uncanny Lake |
-| Desierto de Morroc | 11 Theme of Morroc · 38 Hamatan · 46 An Ant-lion's Pit |
-| Tierras de Geffen | 13 Theme of Geffen · 48 Help Yourself · 44 TeMP It Up |
-| Jefes | 06 Risk Your Life · 22 Backattack!! · 102 Erebos’ Prelude |
+| Plaza | 08 Theme of Prontera · 04 I miss you · 154 Eclage · 101 AbSolitude |
+| Preparación con Ur | 01 Title · 83 Sleepless |
+| Campos de Prontera | 12 Streamside · 03 Peaceful Forest · 128 Splendide Dreams · 07 Wind of Tragedy |
+| Bosque de Payon | 14 Theme of Payon · 105 Rose of Sharon · 47 Welcome Mr. Hwang · 20 Ancient Groover · 99 Uncanny Lake |
+| Desierto de Morroc | 11 Theme of Morroc · 38 Hamatan · 106 Sleeping Volcano · 46 An Ant-lion's Pit |
+| Tierras de Geffen | 13 Theme of Geffen · 125 Forbidden Anguish · 162 Dark Light · 44 TeMP it Up · 48 Help Yourself |
+| Combate intenso | 89 We have Lee but you don't have · 164 From the Grave · 86 Steel Me |
+| Jefes | 07 Wind of Tragedy · 159 Judgement · 85 Dancing Christmas in the 13th Month · 66 Wanna Be Free!! |
+| Derrota | 61 Zingaro |
 
-Al abrir el juego suena **08 · Theme of Prontera** al 16 %. Si el navegador bloquea la reproducción automática, pulsa una tecla o haz clic. Haz clic sobre el título o el engranaje para buscar entre las 174 pistas por título o número, saltar a un punto, activar el orden aleatorio y ajustar los volúmenes por separado. La pista, el volumen musical, la pausa y el silencio se reinician al recargar. Se conservan el volumen de efectos y el modo aleatorio. Los botones de transporte funcionan sin abrir el menú. Al ocultar la pestaña, la reproducción se suspende. Al añadir MP3 en `Survivors/BGM`, regenerar la lista con `node Survivors/indexar-bgm.cjs` desde data.
+Al abrir el juego suena **08 · Theme of Prontera** al 16 %. Si el navegador bloquea la reproducción automática, pulsa una tecla o haz clic. Haz clic sobre el título o el engranaje para buscar entre las 174 pistas por título o número, saltar a un punto, activar el orden aleatorio y ajustar los volúmenes por separado. La pista, el volumen musical, la pausa y el silencio se reinician al recargar. Se conservan los volúmenes de efectos, ambiente y alertas, la selección por zona y el modo aleatorio. Los botones de transporte funcionan sin abrir el menú. Al ocultar la pestaña, la reproducción se suspende. Al añadir MP3 en `Survivors/BGM`, regenerar la lista con `node Survivors/indexar-bgm.cjs` desde data.
 
-Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una vez el perfil anterior `prontera-inventory-v1` y conserva esa copia. Las partidas nuevas usan `prontera-inventory-v2`. Se mantienen las almas, Zeny, materiales, cartas, equipo, clases, sellos y récords. Cada vale anterior se convierte una sola vez en 65 almas. El antiguo sello Hyper da acceso a Expanded Super Novice. La clave interna sigue siendo `hyper`.
+### Monedas y guardado
+
+El indicador **Saldo** muestra Zeny y fichas de Kafra en Prontera. **Ganado** cuenta solo lo obtenido en la aventura. En pausa y al finalizar puedes desplegar los materiales, cartas y piezas recogidos. Las fichas conservan el saldo y los precios de las antiguas almas.
+
+Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una vez el perfil anterior `prontera-inventory-v1` y conserva esa copia. Las partidas nuevas usan `prontera-inventory-v2`. Se mantienen las fichas de Kafra, Zeny, materiales, cartas, equipo, clases, sellos y récords. Cada vale anterior se convierte una sola vez en 65 fichas de Kafra. El antiguo sello Hyper da acceso a Expanded Super Novice. La clave interna sigue siendo `hyper`.
 
 ### Niveles y equipo
 
@@ -76,20 +92,20 @@ Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una
 
 ## Invocaciones y economía
 
-La [tabla de Kachua de RO LATAM](https://ro.gnjoyamericas.com/es/news/probability/34) sirve de referencia para combinar un premio fijo con uno aleatorio. La [edición de iRO](https://renewal.playragnarok.com/news/eventdetail.aspx?id=2039&p=1) incluye premios de refinamiento y álbumes de cartas. Aquí se juega con almas obtenidas en el campo. El precio y los porcentajes se eligieron para este juego.
+La [tabla de Kachua de RO LATAM](https://ro.gnjoyamericas.com/es/news/probability/34) sirve de referencia para combinar un premio fijo con uno aleatorio. La [edición de iRO](https://renewal.playragnarok.com/news/eventdetail.aspx?id=2039&p=1) incluye premios de refinamiento y álbumes de cartas. Aquí se juega con fichas de Kafra obtenidas en el campo. El precio y los porcentajes se eligieron para este juego.
 
 Los personajes nuevos salen como **Warrior** (sword) y tienen Knight desbloqueado desde el inicio. El ascenso ocurre en partida desde Job 15. Novice es una opción de dificultad alta con un inicio restringido y potencial al evolucionar. Los perfiles existentes conservan sus desbloqueos.
 
 | Caja | Zeny | Equipo normal | Equipo raro | Clase base | Carta |
 | --- | --- | --- | --- | --- | --- |
-| Kafra · 65 almas | 50 % | 41,7 % | 8 % | 0,2 % | 0,1 % |
+| Kafra · 65 fichas de Kafra | 50 % | 41,7 % | 8 % | 0,2 % | 0,1 % |
 | Caja de campo | 60 % | 36,9 % | 3 % | 0,06 % | 0,04 % |
 
 Cada caja contiene un premio. Cuando sale dinero, Kafra entrega 1.800, 2.500 o 4.000 Zeny. La caja gratuita del campo entrega 400, 600 o 1.000. Cada cantidad y cada modelo dentro de su categoría son equiprobables. Se pueden repetir piezas. Los cofres de provisiones siguen dando materiales y minerales.
 
 Las tiradas son independientes. El porcentaje de clase se reparte entre las bases pendientes. Se excluyen las clases disponibles y las que ya puedes reclamar en el gremio. Al agotar las candidatas la probabilidad pasa al equipo raro. La vía segura para las clases es completar objetivos en el Gremio.
 
-La tasa de almas parte en 5,5 %, las cartas en 0,01 % y el equipo en 0,11 % para bajas normales o 0,9 % para élites. Los cuatro tramos aplican factores de 1, 0,90, 0,79 y 0,70 para compensar el aumento de densidad. Con 1.500 bajas repartidas por igual, la esperanza es de unas 70 almas. El equipo y los minerales tienen además un factor regional. Hay 18 materiales ligados a especies concretas. Ver [probabilidades y excepciones](docs/DATOS.md#de-la-baja-a-la-mochila).
+La tasa de fichas de Kafra parte en 5,5 %, las cartas en 0,01 % y el equipo en 0,11 % para bajas normales o 0,9 % para élites. Los cuatro tramos aplican factores de 1, 0,90, 0,79 y 0,70 para compensar el aumento de densidad. Con 1.500 bajas repartidas por igual, la esperanza es de unas 70 fichas de Kafra. El equipo y los minerales tienen además un factor regional. Hay 18 materiales ligados a especies concretas. Ver [probabilidades y excepciones](docs/DATOS.md#de-la-baja-a-la-mochila).
 
 - La mochila no tiene límite de peso ni espacio. Los materiales se apilan por tipo. La forja permite +10 desde CL 1. Las mejoras antiguas se conservan. El 20 % de los fallos en armas rompe la pieza y devuelve la carta. Los demás fallos restan un nivel. El arma inicial se repone sin mejoras. Véanse [refinamiento clásico](https://irowiki.org/classic/Refinement_System) y [peso](https://irowiki.org/wiki/Weight_Limit).
 
@@ -97,19 +113,19 @@ La tasa de almas parte en 5,5 %, las cartas en 0,01 % y el equipo en 0,11 % para
 
 En **Mochila → Catálogo de equipo** se pueden comparar 81 modelos y filtrar por ranura, rareza, gacha o piezas que faltan. Cuenta los modelos de la mochila y del almacén, incluidos los equipados. Descubrir una especie en el bestiario revela sus fuentes de equipo. Al vender la última copia deja de figurar como poseída.
 
-En Sombrerería (T) hay 17 encargos de gorros por cacería y materiales. Las bajas cuentan automáticamente entre partidas. En el gacha raro se consiguen los otros tres gorros (Angeling, Deviling y bruja) y los cuatro pares de alas. Puedes verlos en T antes de obtenerlos. La mochila de Poring sigue siendo fabricable. Los monstruos ya no sueltan gorros ni alas. Los jefes tienen un 6 % de dar su material común y un 2 % de dar su material exclusivo si tienen uno.
+En la Sombrerería de Alora hay 17 encargos de gorros por cacería y materiales. Las bajas cuentan automáticamente entre partidas. En el gacha raro se consiguen los otros tres gorros (Angeling, Deviling y bruja) y los cuatro pares de alas. Puedes verlos en T antes de obtenerlos. La mochila de Poring sigue siendo fabricable. Los monstruos ya no sueltan gorros ni alas. Los jefes tienen un 6 % de dar su material común y un 2 % de dar su material exclusivo si tienen uno.
 
 Los líderes de cacería dan equipo el 40 % de las veces, los minijefes el 45 % y los jefes finales siempre. Si la especie ofrece piezas de ambas rarezas, la probabilidad de raro dentro de la tirada de equipo es del 6 % para enemigos comunes, 22 % para élites, 33 % para cacerías y minijefes y 60 % para jefes finales.
 
 ### Objetos en el suelo y curación
 
-La EXP, las almas y el Zeny se acreditan al derrotar al enemigo. Los materiales, los potenciadores, las pociones, las piezas y las cartas caen al suelo. Tras un rebote de 0,28 s se recogen en un radio de 63 unidades. Permanecen en ese mapa. El radar marca equipo normal en dorado, raro en violeta y cartas en rosa. El viaje manual y la victoria recuperan todas las cartas, piezas y premios de jefe que faltan. La derrota o retirada conserva solo lo recogido.
+La EXP, las fichas de Kafra y el Zeny se acreditan al derrotar al enemigo. Los materiales, los potenciadores, las pociones, las piezas y las cartas caen al suelo. Tras un rebote de 0,28 s se recogen en un radio de 63 unidades. Permanecen en ese mapa. El radar marca equipo normal en dorado, raro en violeta y cartas en rosa. El viaje manual y la victoria recuperan todas las cartas, piezas y premios de jefe que faltan. La derrota o retirada conserva solo lo recogido.
 
 La tercera baja y cada jefe de tramo dejan una poción roja. Se usa al recogerla y cura un 20 % de HP más 3 % por rango de Recolector. La miel recupera 25 HP y 16 SP. El [medallón de autoridad](https://ratemyserver.net/index.php?iname=Authoritative+Badge&isearch=Search&page=item_db) aumenta el movimiento un 25 % durante 20 s. La [poción de concentración](https://irowiki.org/wiki/ASPD_Potion) reduce el intervalo de ataque un 10 % durante 30 s. Repetir un potenciador renueva su duración.
 
 ## Evolución durante la partida
 
-Las misiones de clase se registran desde la primera baja y se reclaman en el **Gremio (J)**. Se puede usar cualquier personaje en Clásico o Rush. Las bajas se acumulan entre partidas. Las invocaciones de los jefes quedan excluidas.
+Las misiones de clase se registran desde la primera baja y se reclaman con **Boya en el Gremio**. Se puede usar cualquier personaje en Clásico o Rush. Las bajas se acumulan entre partidas. Las invocaciones de los jefes quedan excluidas.
 
 | Clase | Objetivo |
 | --- | --- |
@@ -120,7 +136,7 @@ Las misiones de clase se registran desde la primera baja y se reclaman en el **G
 
 Las profesiones avanzadas se consiguen mediante búsquedas de materiales. Knight es el sello inicial de Warrior.
 
-En **J** el gremio registra automáticamente tu récord de Job por oficio a partir de esta versión. Para conseguir un sello entrega materiales de la mochila y de Kafra. La primera profesión avanzada exige un récord de Job 17 y la última exige Job 20 en la profesión anterior. Knight es la excepción inicial. [Tabla de misiones](docs/REFERENCIA.md#misiones-y-comercio). Las búsquedas se adaptaron a los objetos locales tomando como referencia las misiones de [Super Novice](https://ratemyserver.net/quest_db.php?qid=60025&type=60000), [Knight](https://ratemyserver.net/quest_db.php?qid=60010&type=60000), [Hunter](https://ratemyserver.net/quest_db.php?qid=60014&type=60000) y [Wizard](https://ratemyserver.net/quest_db.php?qid=60013&type=60000).
+El gremio registra automáticamente tu récord de Job por oficio a partir de esta versión. Para conseguir un sello entrega materiales de la mochila y de Kafra. La primera profesión avanzada exige un récord de Job 17 y la última exige Job 20 en la profesión anterior. Knight es la excepción inicial. [Tabla de misiones](docs/REFERENCIA.md#misiones-y-comercio). Las búsquedas se adaptaron a los objetos locales tomando como referencia las misiones de [Super Novice](https://ratemyserver.net/quest_db.php?qid=60025&type=60000), [Knight](https://ratemyserver.net/quest_db.php?qid=60010&type=60000), [Hunter](https://ratemyserver.net/quest_db.php?qid=60014&type=60000) y [Wizard](https://ratemyserver.net/quest_db.php?qid=60013&type=60000).
 
 Con el sello y Job 15 puedes aceptar el cambio, aplazarlo o quedarte hasta Job 20. No se piden atributos. Recuperas SP y recibes la habilidad de firma de rango 1 sin gastar puntos ni exigir requisitos adicionales.
 
@@ -153,8 +169,8 @@ Cada nivel par de Job da un punto. Job 20 es el máximo y entrega dos puntos. El
 
 - Puedes aprender cualquier cantidad de habilidades compatibles. Las firmas siguen siendo gratuitas.
 - Cada salida empieza con dos usos de **Renovar** para renovar la oferta, una **Exclusión** para sustituir una técnica nueva y quitarla del resto de la partida, y un **Salto** que sacrifica esa elección y recupera 25 % de HP y SP. Si se excluye un requisito se bloquea su rama. Si faltan alternativas, una renovación mantiene las opciones imprescindibles.
-- En Prontera, abre **Kafra (E) → Mejoras permanentes**. Cada herramienta admite dos compras de un uso adicional por 60 y 120 almas. Los usos se comparten entre etapas y se recuperan al iniciar otra salida.
-- Hay ocho [mejoras compartidas](docs/DATOS.md#desbloqueos-permanentes) de cinco rangos. Cuestan 35, 70, 105, 140 y 175 almas.
+- En Prontera, habla con **Misty → Mejoras permanentes**. Cada herramienta admite dos compras de un uso adicional por 60 y 120 fichas de Kafra. Los usos se comparten entre etapas y se recuperan al iniciar otra salida.
+- Hay ocho [mejoras compartidas](docs/DATOS.md#desbloqueos-permanentes) de cinco rangos. Cuestan 35, 70, 105, 140 y 175 fichas de Kafra.
 - Cada nivel ganado de Job aporta 0,4 % de daño y cada tres niveles se gana 1 HIT. Los bonos se conservan al ascender. En C se consultan alcance, esquiva perfecta y crítico perfecto.
 - Los golpes básicos cuerpo a cuerpo anuncian su arco 115 ms antes del impacto. Las armas de dos manos tienen mayor radio. A partir de rango 2, Bash salpica, Double Strafe atraviesa y Fire Bolt salta a enemigos cercanos. Los dos últimos añaden otro objetivo a rango 4.
 - Novice se centra en sobrevivir hasta el cambio con Basic Skill (+2 VIT y +4 % de ATQ y MATK por rango) y First Aid. Las cartas pueden conceder técnicas adicionales.

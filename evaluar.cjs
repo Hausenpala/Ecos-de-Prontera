@@ -73,7 +73,7 @@ function trial(job,mapid,mode,gear=true,move=true,seed=2177) {
     update(.05);
     if(!Number.isFinite(hero.hp+hero.sp+run.time) || enemies.some(m=>!Number.isFinite(m.x+m.hp))) throw new Error('NaN '+hero.job);
     if([2400,6000,12000,18000,24000].includes(frame+1))checkpoints.push({
-      min:(frame+1)/1200,bajas:run.kills,BL:hero.level,JL:hero.jobLevel,expBase:base,expJob:jl,almas:run.loot.soul
+      min:(frame+1)/1200,bajas:run.kills,BL:hero.level,JL:hero.jobLevel,expBase:base,expJob:jl,fichas:run.loot.soul
     });
   }
 
@@ -96,7 +96,7 @@ function report(){
   const price=vm.runInContext('draws.price',env);
   const {soul,card}=vm.runInContext('dropRates',env);
   const mean=vm.runInContext('sectorLoot.reduce((a,b)=>a+b,0)/sectorLoot.length',env);
-  console.table([1000,1500,2000,2500].map(n=>({bajas:n,almas:n*soul*mean,cajas:n*soul*mean/price})));
+  console.table([1000,1500,2000,2500].map(n=>({bajas:n,fichas:n*soul*mean,cajas:n*soul*mean/price})));
   console.log('P de carta en 500 bajas',chance(card*mean,500));
   console.log('Puntos de atributo con BL99',48+Array.from({length:98},(_,i)=>3+Math.floor((i+1)/20)).reduce((a,b)=>a+b));
 }

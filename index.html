@@ -15,6 +15,7 @@
   <script defer src="assets/salon.js"></script>
   <script defer src="assets/regional.js"></script>
   <script defer src="assets/terrain.js"></script>
+  <script defer src="assets/falls.js"></script>
   <script defer src="catalog.js"></script>
   <script defer src="elements.js"></script>
   <script defer src="rivers.js"></script>
@@ -30,6 +31,7 @@
   <script defer src="progression.js"></script>
   <script defer src="stylist.js"></script>
   <script defer src="cities.js"></script>
+  <script defer src="streets.js"></script>
   <script defer src="town.js"></script>
   <script defer src="world.js"></script>
   <link rel="stylesheet" href="sprint.css">
@@ -38,8 +40,10 @@
   <script defer src="bars.js"></script>
   <script defer src="playlist.js"></script>
   <script defer src="music.js"></script>
+  <script defer src="ambience.js"></script>
   <script defer src="effects.js"></script>
   <script defer src="drops.js"></script>
+  <link rel="stylesheet" href="square.css">
   <script defer src="game.js"></script>
 </head>
 <body>
@@ -80,7 +84,6 @@
       <div class="tools">
       <button id="music" class="square" aria-label="Opciones" title="Opciones y apariencia (O)">⚙</button>
         <button id="sound" class="square" aria-label="Silenciar" title="Silenciar (M)"><span class="speaker"></span></button>
-        <button id="guide" class="square townOnly" title="Kafra (E) · Almacén, introducción, gacha y mejoras" aria-label="Kafra (E)"><img src="assets/guide.png" alt=""></button>
         <button id="pause" class="square fieldOnly" title="Pausa (Esc)" aria-label="Pausa"><span class="bars"></span></button>
       </div>
       <div class="panel map"><canvas id="map" width="208" height="208" aria-label="Minimapa"></canvas><span>N</span></div>
@@ -91,32 +94,23 @@
       <button id="skillsButton" title="Habilidades (K)" aria-label="Habilidades (K)"><img src="assets/skills.png" alt="">Habilidades</button>
       <button id="bagButton" title="Inventario (I o Alt + E)" aria-label="Inventario (I o Alt + E)"><img src="assets/pack.png" alt="">Mochila</button>
       <button id="bestiaryButton" title="Bestiario (V)" aria-label="Bestiario (V)"><img src="assets/card.png" alt="">Bestiario</button>
-      <button id="forgeButton" class="townOnly" title="Herrero (H)" aria-label="Herrero (H)"><img src="assets/anvil.png" alt="">Forja</button>
-      <button id="hatButton" class="townOnly" title="Sombrerería (T)" aria-label="Sombrerería (T)"><img src="assets/poringhat.png" alt="">Sombreros</button>
-      <button id="stylistButton" class="townOnly" title="Estilista (L)" aria-label="Estilista (L)"><img src="assets/comb.png" alt="">Estilista</button>
-      <button id="guildButton" class="townOnly" title="Misiones de oficio (J)" aria-label="Misiones de oficio (J)"><img src="assets/skills.png" alt="">Gremio<b id="questBadge" hidden>!</b></button>
+      <button id="rosterButton" class="townOnly" title="Personajes (P)" aria-label="Personajes (P)"><img src="assets/stats.png" alt="">Personajes</button>
     </nav>
     <div id="departure" class="townOnly">
       <span id="saveWarning" role="alert" hidden>Guardado local bloqueado. El progreso durará hasta cerrar la pestaña.</span>
-      <div class="townActions">
-        <button id="rosterButton" class="secondary" title="Personajes (P)"><img src="assets/stats.png" alt="">Personajes</button>
-        <button id="kafraButton" class="secondary" title="Kafra (E) · Introducción, gacha y mejoras"><img src="assets/soul.png" alt="">Kafra <span><b id="townSouls">0</b> almas</span></button>
-      </div>
-      <div class="departureActions">
-        <button id="start" class="primary"><img src="assets/bow.png" alt="">Elegir aventura <kbd>Enter</kbd></button>
-        <button id="departureBag" class="secondary" title="Mochila (I)" aria-label="Abrir mochila"><img src="assets/pack.png" alt=""></button>
-      </div>
-      <div class="hint keys"><kbd>WASD</kbd> o <kbd>↑ ← ↓ →</kbd> para moverte</div>
-      <div class="hint touch">Arrastra para moverte</div>
+      <button id="talk" class="primary" hidden></button>
+      <span id="townHint"></span>
+      <div class="hint keys">Clic o WASD para caminar · Espacio para hablar</div>
+      <div class="hint touch">Toca al NPC para acercarte y otra vez para hablar</div>
     </div>
     <div id="skillDock" class="fieldOnly">
       <span class="barGrip" title="Arrastra para mover las habilidades" aria-hidden="true"></span>
       <section id="skills" aria-label="Habilidades"></section>
     </div>
-    <div id="loot" class="fieldOnly" aria-label="Botín de la aventura">
-      <img src="assets/soul.png" alt="Almas"><b id="soulCount">0</b>
-      <img src="assets/iron.png" alt="Hierro"><b id="ironCount">0</b>
-      <img src="assets/ore.png" alt="Oridecon"><b id="oreCount">0</b>
+    <div id="loot" aria-label="Monedas">
+      <span id="lootScope"></span>
+      <span title="Zeny"><img src="assets/zenybag.png" alt="Zeny"><b id="zenyCount">0</b></span>
+      <span title="Fichas de Kafra"><img src="assets/kafraCoin.png" alt="Fichas de Kafra"><b id="soulCount">0</b></span>
     </div>
     <span id="toast" hidden></span>
     <div id="overlay" hidden>

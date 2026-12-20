@@ -121,16 +121,6 @@ aside {
   box-shadow:inset 0 0 0 2px #daeaff,inset 0 0 0 3px #5182ce,inset 0 -5px #284a9f,var(--shadow);
 }
 .secondary { border:1px solid #7895b7; box-shadow:inset 0 1px 2px white,0 2px #a4b8ce; background:linear-gradient(white,#d5e6f6) }
-.departureActions { display:flex; gap:8px; align-items:stretch }
-#departureBag { padding:6px 11px }
-#departureBag img { width:32px; image-rendering:pixelated }
-@media(max-width:400px) { .departureActions #start { padding-inline:8px; font-size:16px; gap:5px } }
-#start {
-  position:relative; font-size:21px; letter-spacing:.1px; gap:12px; padding:10px 22px 14px;
-  box-shadow:inset 0 0 0 2px #ffeca7,inset 0 0 0 4px #996c3d,inset 0 0 0 5px #c4edff,inset 0 -7px #244b9b,0 3px 0 #443747,var(--shadow);
-  border-color:#5b422f; border-radius:13px; white-space:nowrap;
-}
-#start img { width:38px; height:38px; filter:drop-shadow(0 1px 1px #0b2954) }
 #departure .primary:before, #departure .primary:after { display:none }
 kbd { font:600 12px/1.25 "Segoe UI",sans-serif; padding:2px 5px; border:1px solid #fff9; border-bottom-width:2px; border-radius:5px; background:#233a5a7a; color:white; letter-spacing:.3px; text-shadow:none }
 .hint { padding:9px 15px; margin:0; border-radius:8px; background:#13233cbe; font-size:13px; font-weight:500; white-space:nowrap }
@@ -180,7 +170,6 @@ kbd { font:600 12px/1.25 "Segoe UI",sans-serif; padding:2px 5px; border:1px soli
   aside { transform:scale(.8); transform-origin:top right }
   #location { transform:translateX(-50%) scale(.8); transform-origin:top }
   #departure { bottom:3% }
-  #start { font-size:18px; padding:8px 17px 12px }
 }
 @media(max-width:730px) {
   :root { --inset:10px }
@@ -209,9 +198,8 @@ kbd { font:600 12px/1.25 "Segoe UI",sans-serif; padding:2px 5px; border:1px soli
   aside { transform:scale(.64) }
 }
 @media(pointer:coarse) {
-  .keys, #start kbd, .choice kbd { display:none }
+  .keys, .choice kbd { display:none }
   .touch { display:block !important }
-  #start { padding-inline:23px }
 }
 @media(max-height:560px) {
   :root { --inset:9px }
@@ -385,14 +373,6 @@ kbd { font:600 12px/1.25 "Segoe UI",sans-serif; padding:2px 5px; border:1px soli
   #shortcuts button { font-size:12px; padding-inline:5px }
 }
 
-.townActions { display:flex; align-items:center; gap:8px }
-.townActions button { color:#204978; text-shadow:none; padding:7px 14px; min-height:38px; font-size:15px; box-shadow:var(--shadow) }
-#kafraButton span { padding-left:11px; border-left:1px solid #98b4d6; color:#4c6180; font-size:14px }
-.townActions img { width:24px }
-@media(max-width:430px) {
-  .townActions button { padding:5px 8px; gap:5px; font-size:13px }
-  #kafraButton span { padding-left:5px; font-size:12px }
-}
 #statsButton { position:relative }
 #statPoints { position:absolute; top:-8px; right:-5px; min-width:19px; padding:2px 4px; font-size:11px; background:#ffd968; color:#623e13; border:1px solid #a56d1e; border-radius:10px }
 .summonLine, .summonLine div { display:flex; align-items:center; justify-content:center; gap:12px }

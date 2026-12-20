@@ -5,7 +5,7 @@
 // ciertas especies sin excluir los materiales básicos en los tramos avanzados.
 const regions = {
   campo: {
-    difficulty:'I · Inicial',origin:'Prontera',prefix:'prt',music:[12,3,128],
+    difficulty:'I · Inicial',origin:'Prontera',prefix:'prt',music:[12,3,128,7],
     advice:'Ideal para empezar. Muévete para esquivar y recoge los objetos del suelo.',
     hp:1,sectorHp:.045,attack:1,density:1,loot:1,
     name:'Campos de Prontera',mobs:['poring','fabre','lunatic','hornet','rocker','roda_frog','creamy'],
@@ -22,7 +22,7 @@ const regions = {
     ]
   },
   payon: {
-    difficulty:'II · Difícil',origin:'Payon',prefix:'pay',music:[14,20,99],
+    difficulty:'II · Difícil',origin:'Payon',prefix:'pay',music:[14,105,47,20,99],
     advice:'Los enemigos resisten más. Recomendamos un arma +3 y una armadura +2.',
     hp:1.34,attack:1.14,density:1.1,loot:1.5,
     name:'Bosque de Payon',mobs:['spore','wilow','poporing','wolf','smokie','yoyo','zombie'],
@@ -42,7 +42,7 @@ const regions = {
     ]
   },
   morroc: {
-    name:'Desierto de Morroc',difficulty:'III · Experto',origin:'Morroc',prefix:'moc',music:[11,38,46],
+    name:'Desierto de Morroc',difficulty:'III · Experto',origin:'Morroc',prefix:'moc',music:[11,38,106,46],
     advice:'Usa Agua contra los lobos y Fuego contra los Hode. Deja una salida entre los cactus.',
     hp:1.51,attack:1.22,density:1.14,loot:1.7,
     mobs:['picky','muka','desert_wolf_b','scorpion','pecopeco','hode','sand_man'],
@@ -59,7 +59,7 @@ const regions = {
     ]
   },
   geffen: {
-    name:'Tierras de Geffen',difficulty:'IV · Maestro',origin:'Geffen',prefix:'gef',music:[13,48,44],
+    name:'Tierras de Geffen',difficulty:'IV · Maestro',origin:'Geffen',prefix:'gef',music:[13,125,162,44,48],
     advice:'Los orcos embisten y disparan a distancia. Busca espacios abiertos y guarda SP para las oleadas.',
     hp:1.68,attack:1.32,density:1.19,loot:1.9,
     mobs:['orc_baby','kobold_1','ork_warrior','orc_archer','orc_lady','orc_zombie','high_orc'],

@@ -11,7 +11,7 @@ La única base de datos es localStorage del navegador. Cada guardado de inventar
 | prontera-inventory-v2 | Perfil JSON vigente | [game.js](../game.js), inicio y saveInventory |
 | prontera-inventory-v1 | Inventario antiguo | Alternativa solo si la clave v2 es nula o ausente |
 | prontera-best | Récord numérico inicial | Si el número es verdadero se copia a records.prototype al cargar |
-| prontera-player | JSON con fx, shuffle, musicByArea, map, numbers, shake, brightness, skin | [music.js](../music.js) guarda volumen de efectos 0…1, orden, cambio de música por zona y ajustes de pantalla. |
+| prontera-player | JSON con fx, ambience, alerts, shuffle, musicByArea, map, numbers, shake, brightness, skin | [music.js](../music.js) guarda volúmenes de efectos, ambiente y alertas de 0 a 1, orden, cambio de música por zona y ajustes de pantalla. |
 | prontera-muted y prontera-music-off | Claves antiguas | Se ignoran al arrancar. La sesión empieza con música activa al 16 %. |
 
 La aventura en memoria tiene sus propios contadores. Al volver a ciudad o recargar desaparecen Base, Job, habilidades, temporizadores, enemigos y objetos del suelo. Sí persisten EXP de personaje, profesiones disponibles, atributos de creación confirmados, posesiones, talentos y récords. Las opciones de audio y visualización se escriben por separado.
@@ -166,7 +166,7 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | Campo | Contrato |
 | --- | --- |
 | version | Número 2 tras initRoster. La migración también inspecciona la forma del objeto. |
-| soul, zeny | Saldos automáticos. No ocupan mochila. |
+| soul, zeny | Fichas de Kafra y Zeny. Se conservan las claves, los saldos y los costes anteriores. |
 | Campos con ID de supplies | Cantidades en la raíz, por ejemplo potion, ore o jelly. Ausente equivale a cero para la lectura de existencias. Evitar colisión con nombres estructurales. |
 | storage | Diccionario de cantidades en Kafra, por ID de suministro. |
 | gear | UID → {id, grade, plus, slot, card, owner, origin?}. id referencia equipment. grade es 0 o 1, plus es 0…10, slot es booleano. card es ID de monstruo o null. Las piezas nuevas pueden carecer temporalmente de owner. |
@@ -197,7 +197,7 @@ Opciones → Borrar progreso solicita confirmación. resetProgress borra v1 y pr
 
 1. [emptyProfile y loadProfile](../adventure.js) crean el inventario inicial. game.js lee v2 o v1 con el operador de coalescencia nula. Un JSON v2 roto impide llegar a la alternativa v1. La lectura está protegida por try/catch.
 2. loadProfile hace una mezcla superficial con los valores iniciales y mezcla gear un nivel adicional. Si falta storage, reinicia iron y ore y los vuelve a pasar por receive, sin límite de cantidad. Las pociones, manzanas, zanahorias y mieles antiguas de mochila y Kafra se convierten a Zeny a su precio de venta.
-3. [initRoster](../progression.js) limita talentos y contadores de misión. Si falta questVersion, las misiones base que cumplían priorGoal se llevan a la nueva meta para que el jugador pueda reclamarlas. El progreso parcial conserva su recuento. Normaliza la EXP de cada familia hasta characterXP(100). Canjea cada vale anterior por 65 almas y elimina vouchers y misses. La siguiente carga ya no repite ese abono. Asegura Warrior (sword) y Knight, conserva Novice en perfiles que ya lo tenían y en perfiles antiguos sin lista, filtra IDs desconocidos de unlocked, incorpora ancestros siguiendo from y reduce selected a su familia. Restaura initialStats si falta.
+3. [initRoster](../progression.js) limita talentos y contadores de misión. Si falta questVersion, las misiones base que cumplían priorGoal se llevan a la nueva meta para que el jugador pueda reclamarlas. El progreso parcial conserva su recuento. Normaliza la EXP de cada familia hasta characterXP(100). Canjea cada vale anterior por 65 fichas de Kafra y elimina vouchers y misses. La siguiente carga ya no repite ese abono. Asegura Warrior (sword) y Knight, conserva Novice en perfiles que ya lo tenían y en perfiles antiguos sin lista, filtra IDs desconocidos de unlocked, incorpora ancestros siguiendo from y reduce selected a su familia. Restaura initialStats si falta.
 4. [ensureEquipment](../equipment.js) completa minerales, adapta el formato antiguo que usaba el modelo como clave, limita plus, normaliza grade y garantiza slot si hay carta. Crea piezas iniciales y reservas por familia desbloqueada. Descarta referencias incompatibles, repetidas o mal colocadas del conjunto. Cuando dos familias reclaman el mismo UID, gana la seleccionada y se anota la transferencia. En perfiles anteriores a v2 completa arma y camisa de conjuntos base vacíos. Elimina escudos incompatibles y recalcula propietarios.
 5. initRoster sella version=2. init guarda el resultado después de cargar las imágenes. Las claves históricas permanecen. La normalización posterior a la lectura ocurre fuera del catch inicial. No cubre cualquier JSON arbitrario ni arregla todas las referencias corruptas.
 
@@ -225,7 +225,7 @@ damageMob → creditBaseQuests → baseProgress
 | Premio | Regla ordinaria | Excepciones |
 | --- | --- | --- |
 | Zeny | 1 + techo(Base / 5) | Élite sustituye 1 por 10. Jefe da 120 × etapa. |
-| Alma | 5,5 % × tramo | Sin mejora de botín |
+| Ficha de Kafra | 5,5 % × tramo | Sin mejora de botín |
 | Hierro y Oridecon | 0,6 % y 0,1 % × b × d | El jefe final garantiza Oridecon |
 | Phracon, Emveretarcon y Elunium | 0,3 %, 0,15 % y 0,1 % × b × d | Elunium al 32 % en jefes |
 | Equipo | 0,11 % × b × d | Élite 0,9 % × b × d, cacería 40 %, minijefe 45 % y jefe final 100 % |
@@ -245,6 +245,8 @@ Los materiales exclusivos proceden de rewards.special y quedan fuera de las caja
 Al cruzar de mapa o vencer, recoverDrops recoge equipo, cartas y materiales soltados por jefes, descarta el resto del suelo y guarda. Derrota y retirada conservan lo recogido. finish actualiza el récord tanto en victoria como derrota. La retirada omite finish. Los cofres de [world.js](../world.js) tienen su propio flujo de entrega.
 
 ### Suministros y curación
+
+En la plaza, el HUD lee `profile.zeny` y `profile.soul`. En campo lee `run.loot`. El diccionario transitorio `run.loot.materials` suma cada suministro recogido por ID, incluido el de los cofres. Las cartas y el equipo usan listas independientes. El resumen agrupa las unidades de cada material. La mochila abierta con I es personal. Para transferir objetos se necesita abrirla o entrar al almacén hablando con Misty.
 
 receive suma todo en la raíz del perfil, con una pila por tipo sin límites de peso ni espacios. Kafra conserva lo almacenado. bagTabs y storageTabs separan la mochila del almacén. inventorySlots y moveKafraBatch comparten storageType para los filtros de armas, armadura, accesorios, minerales y varios. Retirar categoría opera únicamente sobre el grupo visible. En ciudad, moveKafraBatch mueve Varios (sin consumibles) o equipo duplicado por modelo y calidad. Conserva al menos una copia y protege conjuntos, equipo inicial, refinado o con ranura. gear[uid].stored oculta la pieza hasta retirarla de Kafra. sortItems construye una vista por prioridad, ranura, rareza, nombre y calidad sin modificar los UID. bagOrder conserva el orden elegido por sesión. bagQuery se aplica a la pestaña visible y bloquea transferencias en lote para evitar mover piezas ocultas.
 
@@ -284,14 +286,14 @@ El fallo consume el coste. En armas hay una segunda tirada del 20 % de rotura. b
 
 Las misiones de [catalog.js](../catalog.js) se registran automáticamente. Para clases base, creditBaseQuests recibe {route,mob} en damageMob antes de collectLoot, o {route,won:true} en finish al ganar. Se excluyen invocaciones, clases obtenidas y objetivos ya completos. Los contadores se comparten entre personajes y modos. Los récords antiguos solo reflejan máximos de bajas. Las nuevas misiones empiezan en cero.
 
-El Gremio (J) usa questState para mostrar el avance y completeQuest para reclamar. Una misión base lista no cobra nada. El desbloqueo añade el ID a unlocked, prepara el equipo inicial y permite elegir la clase en Personajes (P).
+El Gremio de Boya usa questState para mostrar el avance y completeQuest para reclamar. Una misión base lista no cobra nada. El desbloqueo añade el ID a unlocked, prepara el equipo inicial y permite elegir la clase en Personajes (P).
 
 [town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState y entrega el sello una sola vez en completeQuest. Se exige Job 17 para las segundas profesiones que se buscan y 20 para las últimas. El ascenso en partida con sello requiere Job 15. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
 
-[progression.js](../progression.js) limita possibleJobs a clases base pendientes sin misión lista. Las compras se hacen en Kafra (E). awardDraw cobra 65 almas en ciudad y da un premio por caja. draws.weights y draws.field contienen las probabilidades de [ambas tablas](REFERENCIA.md#misiones-y-comercio). Se usan 10.000 intervalos equiprobables. Si se agotan las clases disponibles, drawTable suma su peso al equipo raro. Las profesiones avanzadas quedan fuera del sorteo.
+[progression.js](../progression.js) limita possibleJobs a clases base pendientes sin misión lista. Las compras se hacen con Misty en Kafra. awardDraw cobra 65 fichas de Kafra en ciudad y da un premio por caja. draws.weights y draws.field contienen las probabilidades de [ambas tablas](REFERENCIA.md#misiones-y-comercio). Se usan 10.000 intervalos equiprobables. Si se agotan las clases disponibles, drawTable suma su peso al equipo raro. Las profesiones avanzadas quedan fuera del sorteo.
 
 Sombrerería permite obtener 17 gorros mediante bajas acumuladas de la especie señalada y entrega de ingredientes de mochila y Kafra con Zeny. craftHat valida ambos requisitos. La mochila de Poring conserva su receta simple. La tabla de gacha raro incluye cuatro alas y tres gorros exclusivos (Angeling, Deviling y bruja). Ningún monstruo entrega alas ni gorros directamente. El equipo ya obtenido se conserva.
 
 Los modelos de drawGear.normal y drawGear.rare son independientes de los materiales de drawPools, que se usan para provisiones y Mimics. awardDraw usa storeEquipment y devuelve uid para las piezas. Los premios en dinero usan draws.coins o draws.fieldCoins. revealDraw añade solo el premio recibido al resumen de campo y guarda el perfil una vez.
 
-En Kafra → Mejoras permanentes, las tres mejoras de ofertas cuestan 60 y 120 almas. Los ocho atributos compartidos cuestan 35 × nivel comprado hasta 5. Por rango otorgan daño +2 %, resistencia no neutral +2 %, movimiento +1,5 %, velocidad de ataque +1,5 %, daño crítico +3 %, probabilidad relativa de botín +4 %, EXP Base y Job +3 % o radio de recogida +8 %. El coste total por atributo es 525 almas.
+En Kafra → Mejoras permanentes, las tres mejoras de ofertas cuestan 60 y 120 fichas de Kafra. Los ocho atributos compartidos cuestan 35 × nivel comprado hasta 5. Por rango otorgan daño +2 %, resistencia no neutral +2 %, movimiento +1,5 %, velocidad de ataque +1,5 %, daño crítico +3 %, probabilidad relativa de botín +4 %, EXP Base y Job +3 % o radio de recogida +8 %. El coste total por atributo es 525 fichas de Kafra.

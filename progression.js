@@ -14,7 +14,7 @@ const soulRank=(p,id)=>p.talents?.[id]||0;
 const soulBonus=(p,id)=>soulRank(p,id)*soulStats[id][1]/100;
 const talentLimit=id=>Object.hasOwn(soulStats,id)?5:2;
 function buyTalent(id) {
-  if(zone!=='town'||dialog!=='upgrades'||!(Object.hasOwn(talents,id)||Object.hasOwn(soulStats,id)))return;
+  if(!atService('kafra')||dialog!=='upgrades'||!(Object.hasOwn(talents,id)||Object.hasOwn(soulStats,id)))return;
   const price=talentPrice(profile,id);
   if(profile.talents[id]>=talentLimit(id)||profile.soul<price)return;
   profile.soul-=price;
@@ -28,18 +28,18 @@ function talentPrice(p,id){return (Object.hasOwn(soulStats,id)?35:60)*(soulRank(
 function talentMenu(){
   return Object.entries(talents).map(([id,t])=>{
     const n=profile.talents[id],price=talentPrice(profile,id);
-    return `<button class="secondary" data-talent="${id}" ${n>=2||profile.soul<price?'disabled':''}>${t.name} ×${t.initial+n} · ${n>=2?'Máx.':'+1 por '+price+' almas'}</button>`;
+    return `<button class="secondary" data-talent="${id}" ${n>=2||profile.soul<price?'disabled':''}>${t.name} ×${t.initial+n} · ${n>=2?'Máx.':'+1 por '+price+' fichas de Kafra'}</button>`;
   }).join('')+Object.entries(soulStats).map(([id,[name,step]])=>{
     const n=soulRank(profile,id),price=talentPrice(profile,id),max=n>=talentLimit(id);
     return `<button class="secondary" data-talent="${id}" ${max||profile.soul<price?'disabled':''}>
-      ${name} +${n*step} % · ${n}/5<br><small>${max?'Máximo':'+'+step+' % por '+price+' almas'}</small></button>`;
+      ${name} +${n*step} % · ${n}/5<br><small>${max?'Máximo':'+'+step+' % por '+price+' fichas de Kafra'}</small></button>`;
   }).join('');
 }
 function upgradesMenu(focusId){
-  if(zone!=='town')return;
+  if(!atService('kafra'))return;
   const scroll=focusId?$('dialog').scrollTop:0;
   showDialog('upgrades',`
-    ${heading('Kafra · '+profile.soul+' almas','Mejoras permanentes')}
+    ${heading('Kafra · '+profile.soul+' fichas de Kafra','Mejoras permanentes')}
     <p class="record">Se aplican a todos tus personajes. Las cargas de Renovar, Excluir y Saltar se recuperan al iniciar cada aventura.</p>
     <div class="talents"><div class="actions">${talentMenu()}</div></div>
     <p class="record">Botín aumenta la probabilidad de objetos y cartas. La resistencia elemental reduce el daño de los ataques con elemento distinto de Neutral.</p>
@@ -50,16 +50,16 @@ function upgradesMenu(focusId){
   }
 }
 function gachaMenu(){
-  if(zone!=='town')return;
+  if(!atService('kafra'))return;
   const pool=possibleJobs(profile);
   const paid=drawTable(profile),field=drawTable(profile,true);
   const percent=n=>n.toLocaleString('es-CL',{maximumFractionDigits:2})+' %';
   const labels={zeny:'Zeny',normal:'Equipo normal',rare:'Equipo raro',job:'Clase base',card:'Carta'};
   showDialog('gacha',`
-    ${heading('Kafra · Gacha','Caja de almas')}
+    ${heading('Kafra · Gacha','Caja de Kafra')}
     <p>Cada caja contiene un premio. Las piezas se guardan en la mochila y pueden repetirse.</p>
-    <div class="summonLine"><div>${icon('soul')} <b>${profile.soul} almas</b></div>
-      <button data-action="summon" class="primary" ${profile.soul<draws.price?'disabled':''}>Abrir · ${draws.price} almas</button>
+    <div class="summonLine"><div>${icon('kafraCoin')} <b>${profile.soul} fichas de Kafra</b></div>
+      <button data-action="summon" class="primary" ${profile.soul<draws.price?'disabled':''}>Abrir · ${draws.price} fichas de Kafra</button>
     </div>
     <table class="gachaOdds"><thead><tr><th>Premio</th><th>Kafra</th><th>Campo</th></tr></thead><tbody>
       ${Object.entries(labels).map(([k,label])=>
@@ -156,7 +156,7 @@ function awardDraw(p,free=false,random=Math.random,route='campo') {
       '<br>'+gearBonuses(pieceStats(p.gear[uid]))};
 }
 function revealDraw(free=false) {
-  if (free ? zone!=='field' : zone!=='town'||!['gacha','draw'].includes(dialog)) return;
+  if (free ? zone!=='field' : !atService('kafra')||!['gacha','draw'].includes(dialog)) return;
   const reward=awardDraw(profile,free,Math.random,run.route);
   if (!reward) return;
   saveInventory();
@@ -170,14 +170,14 @@ function revealDraw(free=false) {
   const character=reward.kind==='job';
   const info=character?'Ya puedes elegir esta clase en Prontera.':'';
   showDialog('draw',`
-    ${heading(free?'Tesoro encontrado':'Kafra · Gacha','Caja de almas')}
+    ${heading(free?'Tesoro encontrado':'Kafra · Gacha','Caja de Kafra')}
     <div class="reveal ${reward.kind}">
       <div class="burst"></div>
-      <div class="lid">${icon('soul')}</div>
+      <div class="lid">${icon('kafraCoin')}</div>
       <div class="prize">${character?'<canvas width="112" height="116"></canvas>':icon(reward.icon)}</div>
     </div>
     <div class="prizeText"><b>${reward.label}</b><p>${reward.tag}<br>${info}</p></div>
-    <div class="results">Saldo · ${zenyLabel(profile.zeny)} · ${profile.soul} almas</div>
+    <div class="results">Saldo · ${zenyLabel(profile.zeny)} · ${profile.soul} fichas de Kafra</div>
     <div class="actions">${free ? action('close','Continuar',true) : action('gacha','Volver al gacha')+
       (profile.soul>=draws.price?action('summon','Otra caja · '+draws.price,true):'')}</div>`);
   if (character) sprite($('dialog').querySelector('canvas').getContext('2d'),reward.id,'idle7',0,56,105,1.06);
@@ -251,10 +251,10 @@ function roster() {
     </button><div class="branches">${paths.join('')}</div></div>`;
   }).join('');
   showDialog('roster',`
-    ${heading('Prontera · '+profile.unlocked.length+' / '+Object.keys(jobs).length,'Personajes')}
+    ${heading(townMap.name+' · '+profile.unlocked.length+' / '+Object.keys(jobs).length,'Personajes')}
     <p class="record">${careerText(profile,profile.selected)} · Elige tu clase inicial. El nivel de personaje (CL) se conserva entre aventuras.</p>
     <div class="careers">${list}</div>
-    <p class="record">Cambia tu aspecto en el Estilista (L). Consulta tus misiones en el Gremio (J). Con el sello de una profesión puedes ascender desde Job 15 durante la aventura.</p>
+    <p class="record">Cambia tu aspecto con ${resident('stylist').name}. Consulta tus misiones con ${resident('guild').name} en el Gremio. Con el sello de una profesión puedes ascender desde Job 15 durante la aventura.</p>
     <div class="actions">${action('close','Volver a Prontera',true)}</div>`,true);
   for(const el of $('dialog').querySelectorAll('[data-model]')) {
     sprite(el.getContext('2d'),el.dataset.model,'idle7',0,el.width/2,el.height-8,el.height/105);

@@ -194,7 +194,7 @@
 #game[data-night] #dialog .skinBody :is(.radioDisplay,#radioTitle){color:#a8ffb1}
 #game[data-night] #dialog .skinBody #radioTime{color:#ffda7c}
 #game[data-night] #dialog .skinBody button:is(.primary,[aria-pressed=true],.planned,.accepts):not(#tracks button),
-#game[data-night] #departure #start,#game[data-night] #warp{
+#game[data-night] #departure #talk,#game[data-night] #warp{
   background:linear-gradient(#38649f,#254675);border-color:#9ac6ff;color:white
 }
 #game[data-night] #dialog .skinBody button:enabled:hover,#game[data-night] button:focus-visible{

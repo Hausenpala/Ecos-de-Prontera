@@ -279,6 +279,7 @@ function markGround(mob,key) {
   }
   mob.cast = mark;
   run.marks.push(mark);
+  soundscape.warn(mark);
 }
 
 function releaseSpell(mark) {

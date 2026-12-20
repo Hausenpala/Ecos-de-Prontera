@@ -62,7 +62,6 @@
  #areaName { margin-top:2px }
 }
 /* Servicios de la plaza */
-#questBadge {background:#14855f;color:white;border-radius:50%;padding:1px 6px;font-size:12px}
 #dialog:has(.questGrid) {width:min(1020px,100%)}
 .questGrid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;text-align:left}
 .quest {display:flex;flex-direction:column;gap:6px;border:1px solid #adbed2;border-radius:8px;background:linear-gradient(white,#e8f2fc);padding:9px;color:#345173;font-size:13px}

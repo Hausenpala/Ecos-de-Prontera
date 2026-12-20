@@ -19,7 +19,7 @@ function drawSalonTile(context,[id,dx,dy],x,y,scale){
 }
 
 function stylistMenu(){
-  if(zone!=='town')return;
+  if(!atService('stylist'))return;
   const family=jobs[hero.job].family,look={...appearanceOf(family)};
   const models=[family,...descendants(family)];
   let face=0;
@@ -69,6 +69,7 @@ function stylistMenu(){
   for(const btn of root.querySelectorAll('[data-sex]'))btn.onclick=()=>{look.sex=btn.dataset.sex;refresh()};
   for(const btn of root.querySelectorAll('[data-cut]'))btn.onclick=()=>{look.hair=Number(btn.dataset.cut);refresh()};
   $('saveLook').onclick=()=>{
+    if(!atService('stylist')||dialog!=='stylist')return;
     career(profile,family).look=normalizeLook(look);
     saveInventory();
     updateCharacter();

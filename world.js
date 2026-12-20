@@ -25,7 +25,11 @@ function loadSector(){
   run.trees=sectorObstacles(area).map(arenaPoint);
   run.navigation=createNavigation(area,run.trees);
   const base=terrainAtlas.grounds[area.code]?null:images[run.route];
-  run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area,arenaScale,base,images);
+  run.canopies=[];
+  run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area,arenaScale,base,images,run.canopies);
+  const ground=run.background.getContext('2d');
+  ground.fillStyle=({campo:'#2039340b',payon:'#133d4312',geffen:'#16162b15',morroc:'#80422016'})[run.route];
+  ground.fillRect(0,0,3168,2484);
 }
 function fieldImage() {return run.background || images[run.route]}
 // Tiempo real de la aventura para estados y recargas. Cada tramo tiene su propio reloj.
@@ -231,8 +235,7 @@ function randomMaterials() {
 function giveMaterials() {
   const [id,n]=randomMaterials();
   const stored=n-receive(profile,id,n);
-  run.loot.items+=n;
-  run.loot.stored+=stored;
+  recordMaterial(id,n,stored);
   saveInventory();
   notify('Tesoro · '+supplies[id].name+' ×'+n+(stored?' · Excedente en Kafra':''),3);
 }
@@ -280,6 +283,7 @@ function drawRadar(source,size) {
   map.fillStyle='#243a46';
   map.fillRect(0,0,size,size);
   map.drawImage(source,dx,dy,2*radius,2*radius,0,0,size,size);
+  for(const t of run.canopies)map.drawImage(t.sheet,(t.left-dx)*scale,(t.top-dy)*scale,t.sheet.width*scale,t.sheet.height*scale);
   const glow=map.createRadialGradient(center,center,center*.5,center,center,center);
   glow.addColorStop(0,'#10243800');
   glow.addColorStop(1,'#102438bc');

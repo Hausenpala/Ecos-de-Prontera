@@ -70,6 +70,7 @@ function recalculate() {
 function start(zoneName) {
   if (!ready) return;
   const returning=zone==='field'&&zoneName==='town';
+  const square=zone==='town'&&hero ? [hero.x,hero.y] : townMap.spawn;
   if(zone==='field') mapId=run.route;
   closeDialog();
   zone = zoneName;
@@ -78,11 +79,13 @@ function start(zoneName) {
   const town = zone === 'town';
   radio.environment(town?'town':mapId);
   scene.setAttribute('aria-label', town ? townMap.name : regions[mapId].name);
+  soundscape.reset();
+  townFocus=null;
   if(town)setText('cityName',townMap.name);
   const job = profile.selected;
   const powers = {...(profile.initialStats[job] || startingStats(job))};
   hero = {
-    x:town ? townMap.spawn[0] : arrival[0], y:town ? townMap.spawn[1] : arrival[1], vx:0, vy:0, face:0, step:0,
+    x:town ? square[0] : arrival[0], y:town ? square[1] : arrival[1], vx:0, vy:0, face:0, step:0,
     hp:100,maxHp:100,sp:42,maxSp:42,level:1,xp:0,job,jobLevel:1,jobXp:0,
     poison:0,poisonTick:0,powers,points:remainingPoints(powers,1),cooldown:0,attack:null,cast:null,invincible:0
   };
@@ -91,7 +94,7 @@ function start(zoneName) {
   numbers = [];
   run = {
     route:mapId,sector:0,sectorStart:0,tally:{},portal:null,background:null,opened:0,bosses:itinerary(mapId),time:0,kills:0,spawn:.8,boss:null,regen:5,toast:0,shake:0,order:0,
-    drops:[],stage:0,cleared:0,marks:[],loot:{zeny:0,iron:0,ore:0,soul:0,stored:0,items:0,gear:[],cards:[]},duration:modes[modeId].seconds
+    drops:[],stage:0,cleared:0,marks:[],loot:{zeny:0,materials:{},soul:0,stored:0,items:0,gear:[],cards:[]},duration:modes[modeId].seconds
   };
   run.startCL=run.clLevel=characterLevel(profile,job);
   run.clEarned=0;
@@ -112,6 +115,7 @@ function start(zoneName) {
     notify(regions[mapId].name+' · '+modes[modeId].name+' · '+formatTime(run.duration),3);
     progress();
   }
+  if(town)updateSquare(0);
   if(!town||returning)playTeleport();
 }
 
@@ -175,8 +179,8 @@ function playTeleport(){
   play('teleport',.19);
 }
 
-function play(name, volume = .2) {
-  if (muted) return;
+function play(name, volume = .2,channel='fx') {
+  if(muted || !radio[channel] || typeof Audio==='undefined')return;
   let sound = sounds.get(name);
   if (!sound) {
     sound = new Audio('assets/' + name + '.wav');
@@ -184,11 +188,13 @@ function play(name, volume = .2) {
   }
   if (!sound.paused && sound.currentTime < .09) return;
   sound.currentTime = 0;
-  sound.volume = volume*radio.fx;
+  sound.volume = volume*radio[channel];
   sound.play().catch(() => {});
 }
 
 function updateSound() {
+  soundscape.sync();
+  if(muted)for(const audio of sounds.values())audio.pause();
   $('sound').classList.toggle('muted', muted);
   $('sound').setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar');
   $('sound').title = $('sound').getAttribute('aria-label') + ' (M)';
@@ -209,6 +215,8 @@ function notify(text, duration = 2.5) {
 
 function resetInput() {
   keys.clear();
+  walking=[];
+  townFocus=null;
   joy = null;
 }
 function showDialog(mode, content, wide = false) {
@@ -218,6 +226,8 @@ function showDialog(mode, content, wide = false) {
   $('dialog').classList.toggle('wide', wide);
   const close=['level','end'].includes(mode)?'':'<button class="skinClose" data-action="close" aria-label="Cerrar" title="Cerrar (Esc)"></button>';
   const panel=$('dialog');
+  const person=zone==='town' && townServices.find(n=>n.id===mode);
+  if(person)content='<div class="greeting"><b>'+person.name+'</b> · '+person.greeting+'</div>'+content;
   panel.innerHTML=`<div class="skinBar"><span aria-hidden="true"></span>${close}</div><div class="skinBody">${content}</div>`;
   panel.querySelector('.skinBar span').textContent=panel.querySelector('#heading')?.textContent||'Prontera';
   $('overlay').hidden = false;
@@ -225,6 +235,7 @@ function showDialog(mode, content, wide = false) {
   $('dialog').querySelector('.skinBody button:not(:disabled)')?.focus({preventScroll:true});
 }
 function closeDialog() {
+  if(dialog==='expedition')radio.environment('town');
   dialog = '';
   for (const el of document.querySelectorAll('#game > [inert]')) el.inert = false;
   $('overlay').hidden = true;
@@ -233,20 +244,16 @@ function closeDialog() {
 }
 
 
-$('start').onclick = expedition;
+$('talk').onclick=()=>speak(closestService());
 $('warp').onclick = useWarp;
 $('rosterButton').onclick = () => roster();
-$('guide').onclick = $('kafraButton').onclick = kafraMenu;
+
 $('bestiaryButton').onclick = ()=>album();
 $('sound').onclick = toggleSound;
 $('pause').onclick = pause;
 $('statsButton').onclick = () => showStats();
 $('skillsButton').onclick = () => showSkills();
-$('forgeButton').onclick = smithMenu;
-$('hatButton').onclick = hatMenu;
-$('stylistButton').onclick = stylistMenu;
-$('guildButton').onclick = () => guildMenu();
-$('departureBag').onclick = $('bagButton').onclick = () => openBag();
+$('bagButton').onclick = () => openBag();
 $('dialog').addEventListener('click', onMenuClick);
 
 
@@ -294,11 +301,9 @@ window.addEventListener('keydown', event => {
   if (code === 'KeyC') return showStats();
   if (code === 'KeyK') return showSkills();
   if (code === 'KeyP' && zone === 'town') return roster();
-  const service=zone==='town' && townServices.find(npc=>code==='Key'+npc.key);
-  if(service)return service.open();
-  if (code === 'Enter' && zone === 'town' && document.activeElement.tagName !== 'BUTTON') {
+  if(zone==='town' && (code==='Space'||(code==='Enter'&&document.activeElement.tagName!=='BUTTON'))){
     event.preventDefault();
-    return expedition();
+    return speak(closestService());
   }
   keys.add(code);
 });
@@ -309,18 +314,22 @@ document.addEventListener('visibilitychange', () => { if (ready && document.hidd
 scene.addEventListener('pointerdown', event => {
   if (!ready || dialog || joy || event.button !== 0) return;
   const x = event.clientX, y = event.clientY;
-  const point = {x:x/view.scale + view.x, y:y/view.scale + view.y};
-  if(zone==='town') {
-    const service=townServices.find(npc=>Math.abs(point.x-npc.x)<64 && point.y>npc.y-151 && point.y<npc.y+38);
-    if(service)return service.open();
-  }
+  walking=[];
+  townFocus=null;
   scene.setPointerCapture(event.pointerId);
   joy = {id:event.pointerId,x,y,dx:0,dy:0};
+});
+scene.addEventListener('pointerup',event=>{
+  if(event.pointerId!==joy?.id)return;
+  const tap=!joy.dragging && Math.hypot(event.clientX-joy.x,event.clientY-joy.y)<=9;
+  joy=null;
+  if(tap && !dialog && zone==='town')walkTo({x:event.clientX/view.scale+view.x,y:event.clientY/view.scale+view.y});
 });
 scene.addEventListener('pointermove', event => {
   if (event.pointerId !== joy?.id) return;
   joy.dx = event.clientX - joy.x;
   joy.dy = event.clientY - joy.y;
+  if(Math.hypot(joy.dx,joy.dy)>9)joy.dragging=true;
 });
 scene.addEventListener('lostpointercapture', event => { if (event.pointerId === joy?.id) joy = null; });
 
@@ -332,6 +341,11 @@ function moveHero(dt) {
     const angle = direction(joy.dx,joy.dy) * Math.PI / 4;
     dx = -Math.sin(angle);
     dy = Math.cos(angle);
+  }
+  if(zone==='town' && walking.length){
+    if(!dx&&!dy)return stepOnStreet(dt);
+    walking=[];
+    townFocus=null;
   }
   const length = Math.hypot(dx,dy);
   const castingSpeed=hero.cast ? .78+.22*(hero.skills.sa_freecast||0)/3 : 1;
@@ -345,11 +359,6 @@ function moveHero(dt) {
     hero.x += hero.vx * dt;
     hero.y += hero.vy * dt;
     moveInCity(hero,oldX,oldY);
-    if(hero.x!==oldX||hero.y!==oldY){
-      setText('district',districtAt(townMap,hero.x,hero.y));
-      $('game').classList.toggle('nearNorth',hero.y<270);
-      $('game').classList.toggle('nearSouth',hero.y>820);
-    }
   } else {
     const x=fieldX(oldX+hero.vx*dt),y=fieldY(oldY+hero.vy*dt);
     if(run.navigation)run.navigation.move(hero,x-oldX,y-oldY);
@@ -454,7 +463,9 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
     notify(monsters[mob.kind].name+' derrotado · Recoge tu equipo y los dos potenciadores.',4);
     play('st_job_level_up',.18);
   } else if (mob.kind === 'poring' || mob.kind === 'poporing') play('poring_die',.1);
-  effects.push({type:'pop',x:mob.x,y:mob.y-22,life:.3,max:.3});
+  const poses=falls.deaths[mob.kind]?.[mob.face]||falls.deaths[mob.kind]?.[0];
+  const life=mob.king ? .32 : .21;
+  if(poses?.length)effects.push({type:'defeat',x:mob.x,y:mob.y,scale:mob.scale,poses,life,max:life});
 }
 function nearestMonster() {
   let nearest = hero.stats.range, target = null;
@@ -547,8 +558,15 @@ function update(dt) {
   elapsed += dt;
   moveHero(dt);
   follow(dt);
+  soundscape.update();
   if (run.toast>0 && (run.toast-=dt)<=0) $('toast').hidden = true;
-  if (zone === 'town') return;
+  if(zone==='town'){
+    updateSquare(dt);
+    setText('soulCount',profile.soul);
+    setText('zenyCount',profile.zeny);
+    setText('district',districtAt(townMap,hero.x,hero.y));
+    return;
+  }
   run.time += dt;
   updateDrops();
   if(run.portal&&run.time>=run.portal.deadline&&hero.hp>0){useWarp();return}
@@ -586,7 +604,7 @@ function update(dt) {
   autoAttack(dt);
   enemies = enemies.filter(mob=>mob.hp>0);
   if (run.cleared===run.bosses.length) return finish(true);
-  radio.environment(run.boss?'boss':mapId);
+  soundscape.score(dt);
   progress();
 }
 
@@ -663,11 +681,7 @@ function updateCharacter() {
   $('skills').innerHTML = skillHUD();
   $('statPoints').hidden = hero.points<2;
   setText('statPoints',hero.points);
-  setText('townSouls',profile.soul);
-  if(zone==='town'){
-    guildReady=missionIds.some(id=>questState(profile,id).ready);
-    $('questBadge').hidden=!guildReady;
-  }
+  if(zone==='town')guildReady=missionIds.some(id=>questState(profile,id).ready);
 }
 
 function setText(id,value) {
@@ -690,7 +704,11 @@ function updateHUD() {
   gauge('sp','spText',hero.sp,hero.maxSp);
   gauge('xp','xpText',hero.xp,baseCost(hero.level));
   gauge('jobXp','jobText',hero.jobXp,jobCost(hero.job,hero.jobLevel));
-  if (zone === 'town')return setText('district',districtAt(townMap,hero.x,hero.y));
+  const town=zone==='town',money=town?profile:run.loot;
+  setText('lootScope',town?'Saldo':'Ganado');
+  setText('soulCount',money.soul);
+  setText('zenyCount',money.zeny);
+  if(town)return setText('district',districtAt(townMap,hero.x,hero.y));
   setText('time',formatTime(Math.floor(sectorTime()+1e-7)));
   $('warp').hidden=!run.portal;
   $('goal').classList.toggle('warpReady',!!run.portal);
@@ -707,9 +725,6 @@ function updateHUD() {
   $('bossBar').hidden = !run.boss;
   if (run.boss) $('bossBar').firstElementChild.style.width = 100*run.boss.hp/run.boss.maxHp+'%';
   updateSkillHUD();
-  setText('soulCount',run.loot.soul);
-  setText('ironCount',run.loot.iron);
-  setText('oreCount',run.loot.ore);
 }
 
 
@@ -796,11 +811,7 @@ function drawFountain([cx,cy]){
 }
 function drawTown(){
   if(townMap.fountain)drawFountain(townMap.fountain);
-  for(const [name,x,y,scale,fps] of townMap.locals){
-    shadow(x,y,20);
-    sprite(ctx,name,'idle',elapsed*fps,x,y,scale);
-  }
-  drawServices();
+  drawResidents();
   for (let i=0;i<32;i++) {
     const x = (193*i+elapsed*18)%townMap.width;
     const y = (302*i+elapsed*31+Math.cos(i+elapsed)*11)%townMap.height;
@@ -817,10 +828,10 @@ function drawHero() {
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#ffffe6dc';
     ctx.beginPath();
-    ctx.ellipse(x,y,39,14,0,0,TAU);
+    ctx.ellipse(x,y,29,10,0,0,TAU);
     ctx.stroke();
   }
-  shadow(x,y,zone==='town' ? 27 : 21);
+  shadow(x,y,zone==='town' ? 20 : 21);
   const clips=spriteAtlas(hero.job).clips[hero.job];
   let clip = hero.moving ? 'walk' : 'idle';
   let tick = hero.moving ? hero.step : 0;
@@ -837,21 +848,11 @@ function drawHero() {
   }
   ctx.save();
   if (hero.invincible > 0 && Math.floor(hero.invincible*14)%2) ctx.globalAlpha = .58;
-  sprite(ctx,hero.job,clip + face,tick,x,y,zone==='town' ? 1.21 : 1);
+  sprite(ctx,hero.job,clip + face,tick,x,y,zone==='town' ? 1.21*townMap.scale : 1);
   ctx.restore();
   if (zone === 'town') {
-    label(jobs[hero.job].name,x,y+42,17,'#cbf5ff');
-    ctx.fillStyle = '#ffee85';
-    ctx.strokeStyle = '#79551d';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    const top = y-(profile.loadouts[hero.job].head?149:121) + Math.cos(elapsed*3)*4;
-    ctx.moveTo(x-10,top);
-    ctx.lineTo(x+10,top);
-    ctx.lineTo(x,top+12);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    const top=y-(profile.loadouts[hero.job].head?131:111)+Math.cos(elapsed*3)*3;
+    ctx.drawImage(images.ico_location,x-9,top,18,18);
   } else {
     if (hero.cast) {
       const {skill,left} = hero.cast;
@@ -926,8 +927,10 @@ function drawEffect(e) {
       const r = e.radius*(i%5+1)/5;
       ellipse(e.x+Math.cos(i*2.4)*r,e.y+Math.sin(i*2.4)*r-50*t,7,9,'#df92ff');
     }
-  } else if (e.type === 'pop') {
-    for (let i=0;i<10;i++) ellipse(e.x+Math.cos(i*2.4)*t*44,e.y+Math.sin(i*2.4)*t*42,5*(1-t),5*(1-t),'#ffc5d5');
+  } else if(e.type==='defeat'){
+    const [id,dx,dy]=e.poses[Math.min(e.poses.length-1,Math.floor(e.poses.length*t))];
+    const [x,y,w,h]=falls.boxes[id];
+    ctx.drawImage(images.falls,x,y,w,h,e.x+dx*e.scale,e.y+dy*e.scale,w*e.scale,h*e.scale);
   } else if (e.type === 'level') {
     ctx.drawImage(images.angel,e.x-48,e.y-172-60*t,96,79);
     for (let i=0;i<15;i++) spark(e.x+Math.sin(i*3.5)*60,e.y-140*t-(i*23)%61,10,'#ffef87');
@@ -940,16 +943,27 @@ function drawField() {
   drawThreats();
   drawSkillEffects();
   drawWindup();
-  const order = enemies.concat(hero).sort((a,b)=>a.y-b.y);
+  for(const e of effects)if(e.type==='defeat')drawEffect(e);
+  const order = enemies.concat(hero,run.canopies||[]).sort((a,b)=>a.y-b.y);
   for (const actor of order) {
     if (actor === hero) drawHero();
-    else drawEnemy(actor);
+    else if(actor.sheet){
+      const {left,top,sheet,x,y}=actor;
+      if(left>view.x+view.w||top>view.y+view.h||left+sheet.width<view.x||top+sheet.height<view.y)continue;
+      const cover=hero.y<=y && y-hero.y<283 && Math.abs(x-hero.x)<140;
+      const target=!cover && enemies.some(m=>m.y<=y && y-m.y<240 && Math.abs(m.x-x)<105);
+      ctx.globalAlpha=cover ? .22 : target ? .5 : 1;
+      ctx.drawImage(sheet,left,top);
+      ctx.globalAlpha=1;
+    }else drawEnemy(actor);
   }
   if(run.landscape)drawCrossing(ctx,images.riberas,run.landscape.bridge,true,arenaScale);
-  for (const e of effects) drawEffect(e);
+  for(const e of effects)if(e.type!=='defeat')drawEffect(e);
   drawDrops();
-  for (const n of numbers) {
-    if(!radio.numbers&&typeof n.text==='number')continue;
+  let shown=0;
+  for(let i=numbers.length-1;i>=0;i--){
+    const n=numbers[i];
+    if(typeof n.text==='number' && (!radio.numbers || ++shown>24))continue;
     ctx.globalAlpha = Math.min(1,n.life*4);
     label(n.text,n.x,n.y,n.size,n.color);
   }
@@ -985,9 +999,8 @@ function draw() {
   ctx.imageSmoothingEnabled = false;
   if (zone === 'town') {
     drawTown();
-    drawHero();
   } else drawField();
-  if (joy) {
+  if(joy && (zone!=='town'||joy.dragging)){
     ctx.setTransform(view.ratio,0,0,view.ratio,0,0);
     const ratio = Math.min(1,35/(Math.hypot(joy.dx,joy.dy)||1));
     ellipse(joy.x,joy.y,45,45,'#10243a70');
@@ -1010,7 +1023,7 @@ function animate(now) {
   requestAnimationFrame(animate);
 }
 async function init() {
-  const files = ['terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','salon.png','field.png','icicle.png','ice.png','bolt.png'];
+  const files = ['falls.png','ico_location.png','ico_destination.png','icon_list_npc.png','terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','salon.png','field.png','icicle.png','ice.png','bolt.png'];
   const icons=['card',...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
   files.push(...icons.map(id=>id+'.png'));
   const pending=[...new Set(files)];

@@ -6,6 +6,7 @@ function collectLoot(mob,loot=rollLoot(mob)){
     profile[key]+=loot[key];
     run.loot[key]+=loot[key];
   }
+  if(loot.soul || (mob.king&&loot.zeny))soundscape.coin();
   unsavedLoot=true;
   if(run.kills%10===0)saveInventory();
   const items=[...loot.items];
@@ -28,6 +29,11 @@ function collectLoot(mob,loot=rollLoot(mob)){
   if(mob.kind==='mimic'||hero.stats.cards.has('mimic')&&Math.random()<.004*lootFactor(mob))drop('supply',...randomMaterials());
   if(loot.gear)drop('gear',loot.gear);
   if(loot.card)drop('card',loot.card);
+}
+function recordMaterial(id,n,stored){
+  run.loot.materials[id]=(run.loot.materials[id]||0)+n;
+  run.loot.items+=n;
+  run.loot.stored+=stored;
 }
 function takeDrop(d,quiet=false){
   const {id,n,kind}=d;
@@ -63,9 +69,7 @@ function takeDrop(d,quiet=false){
   }else{
     const stored=n-receive(profile,id,n);
     if(stored&&!run.loot.stored&&!quiet)notify('Mochila llena · Kafra guarda el excedente',4);
-    run.loot.stored+=stored;
-    if(id==='iron'||id==='ore')run.loot[id]+=n;
-    else run.loot.items+=n;
+    recordMaterial(id,n,stored);
   }
   if(!quiet)floatText('+'+n+' '+d.name,d.x,d.y-30,d.color,15);
 }

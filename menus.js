@@ -9,9 +9,14 @@ function action(id,label,primary=false) {
 function heading(tag,title) {
   return `<span class="tag">${tag}</span><h1 id="heading">${title}</h1>`;
 }
-function bag(items) {
-  return `<div class="materials"><span>${icon('soul')}${items.soul} almas</span>
-    <span>${icon('iron')}${items.iron} hierro</span><span>${icon('ore')}${items.ore} oridecon</span></div>`;
+function bag(items){
+  const rows=Object.entries(items.materials||{}).map(([id,n])=>icon(id)+supplies[id].name+' ×'+n);
+  const gear=items.gear.map(id=>icon(gearIcon({id}))+equipment[id].name);
+  const cards=items.cards.map(id=>icon('card')+'Carta de '+monsters[id].name);
+  const all=[...rows,...gear,...cards];
+  return `<div class="materials"><span>${icon('zenybag')}${zenyLabel(items.zeny)}</span>
+    <span>${icon('kafraCoin')}${items.soul} fichas de Kafra</span></div>
+    ${all.length?'<details class="lootList"><summary>Botín recogido · Materiales ×'+items.items+' · Equipo ×'+gear.length+' · Cartas ×'+cards.length+'</summary><div>'+all.map(s=>'<span>'+s+'</span>').join('')+'</div></details>':''}`;
 }
 // Conserva solo miniaturas. Cada tramo jugable usa un único lienzo grande.
 const routePreviews=new Map();
@@ -24,6 +29,8 @@ function routePreview(id,region){
   return routePreviews.get(id);
 }
 function expedition() {
+  if(!atService('expedition'))return;
+  radio.environment('menu');
   const maps = Object.entries(regions).map(([id,region])=>`
     <button data-map="${id}" aria-pressed="${mapId===id}" class="destination">
       <canvas class="landscape" width="400" height="260" aria-hidden="true"></canvas>
@@ -39,7 +46,7 @@ function expedition() {
     <div><b>${'Tramo '+(i+1)}</b>${region.sectors[i].name}<br><strong>${monsters[id].name}</strong></div>`).join('');
   const record = profile.records[mapId+'-'+modeId];
   showDialog('expedition',`
-    ${heading('Prontera · '+jobs[hero.job].name,'Elige tu aventura')}
+    ${heading(townMap.name+' · '+jobs[hero.job].name,'Elige tu aventura')}
     <div class="destinations">${maps}</div>
     <p class="mapAdvice"><b>${region.sectors.map(s=>s.code).join(' → ')}</b><br>${region.advice}</p>
     <div class="actions">${buttons}</div>
@@ -57,34 +64,36 @@ function expedition() {
   });
 }
 function kafraMenu(){
-  if(zone!=='town')return;
+  if(!atService('kafra'))return;
   showDialog('kafra',`
-    ${heading('Prontera · Plaza central','Kafra')}
+    ${heading(townMap.name+' · '+districtAt(townMap,hero.x,hero.y),'Kafra')}
     <div class="kafraServices">
       ${icon('kafra')}
       <div>
-        <div class="summonLine">${icon('soul')} <b>${profile.soul} almas</b></div>
+        <div class="summonLine">${icon('kafraCoin')} <b>${profile.soul} fichas de Kafra</b></div>
+        ${action('deposit',icon('pack')+'Guardar desde la mochila')}
         ${action('storage',icon('pack')+'Almacén de Kafra')}
         ${action('guide',icon('guide')+'Introducción')}
-        ${action('gacha',icon('soul')+'Gacha')}
+        ${action('gacha',icon('kafraCoin')+'Gacha')}
         ${action('upgrades',icon('stats')+'Mejoras permanentes')}
       </div>
     </div>
     <div class="actions">${action('close','Volver a Prontera')}</div>`);
 }
 function guide() {
+  if(!atService('kafra'))return;
   showDialog('guide',`
     ${heading('Prontera · Kafra','Antes de salir')}
     <div class="guideBody">${icon('kafra')}<div>
-      <p><b>Tu primera aventura.</b> Elige Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Viaja con R o Warp listo, o espera 30 s. El tiempo de combate con el jefe no se descuenta del tramo siguiente.</p>
+      <p><b>Tu primera aventura.</b> Habla con ${resident('expedition').name} para elegir Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Viaja con R o Warp listo, o espera 30 s. El tiempo de combate con el jefe no se descuenta del tramo siguiente.</p>
       <p><b>Elige cómo crecer.</b> Cada cinco niveles Base, reparte puntos en Atributos (C). Cada dos niveles de Job eliges entre habilidades al azar. Puedes evolucionar desde Job 15. Job 20 da dos puntos. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con F o su icono si las aprendiste.</p>
       <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
       <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
-      <p><b>De vuelta en Prontera.</b> En el Gremio (J) reclama nuevas clases por tus hazañas y entrega materiales para conseguir los sellos de ascenso. Selecciona tu clase en Personajes (P) y cambia su aspecto gratis en el Estilista (L). En Kafra (E) puedes gastar almas en mejoras permanentes o en el gacha. En Mochila (I) abre el catálogo para ver dónde encontrar equipo. Haz encargos en la Sombrerería (T) y busca las alas en el gacha de Kafra.</p>
+      <p><b>De vuelta en Prontera.</b> En el Gremio con ${resident('guild').name} reclama nuevas clases por tus hazañas y entrega materiales para conseguir los sellos de ascenso. Selecciona tu clase en Personajes (P) y cambia su aspecto gratis con ${resident('stylist').name}. En Kafra con ${resident('kafra').name} puedes gastar fichas de Kafra en mejoras permanentes o en el gacha. En Mochila (I) abre el catálogo para ver dónde encontrar equipo. Haz encargos en la Sombrerería de ${resident('hats').name} y busca las alas en el gacha de Kafra.</p>
       <p><b>Opciones (O).</b> Ajusta brillo, minimapa, vibración y sonido. Pulsa N para cambiar de canción.</p>
     </div></div>
-    <div class="actions">${action('close','Volver a Kafra')}${action('guild','Gremio')}${action('expedition','Elegir aventura',true)}</div>`,true);
+    <div class="actions">${action('close','Volver a Kafra')}</div>`,true);
 }
 let editingStats;
 function showStats(keep=false) {
@@ -208,7 +217,7 @@ function album(filter='all'){
     <div class="bookTabs">${tabs}</div>
     <p class="record">Encuentra a un monstruo para descubrir su botín. Probabilidad base de carta · 0,01 %. Las invocaciones de los jefes no dan botín ni EXP.</p>
     <details class="bookInfo"><summary>Botín común y recompensas garantizadas</summary>
-      <p>Almas, pociones rojas, potenciadores y minerales. Cada jefe deja una poción. El jefe final garantiza equipo y Oridecon. Las cacerías dan ambos potenciadores y pueden dejar una pieza. El equipo empieza en 0,11 % por baja normal y 0,9 % por élite. Las cacerías dan equipo el 40 % de las veces y los minijefes el 45 %. ★ indica una pieza rara. La probabilidad por baja ordinaria disminuye en cada tramo. El equipo y los minerales son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %).</p>
+      <p>Fichas de Kafra, pociones rojas, potenciadores y minerales. Cada jefe deja una poción. El jefe final garantiza equipo y Oridecon. Las cacerías dan ambos potenciadores y pueden dejar una pieza. El equipo empieza en 0,11 % por baja normal y 0,9 % por élite. Las cacerías dan equipo el 40 % de las veces y los minijefes el 45 %. ★ indica una pieza rara. La probabilidad por baja ordinaria disminuye en cada tramo. El equipo y los minerales son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %).</p>
     </details>
     <div class="statGrid album">${entries.join('')}</div>
     <div class="actions">${action('close',label,true)}</div>`,true);
@@ -235,6 +244,7 @@ function finish(won) {
   $('toast').hidden = true;
   play(won?'st_job_level_up':'king_poring_die',.27);
   run.won=won;
+  if(!won)radio.environment('loss');
   const bosses=run.bosses.slice(0,run.cleared);
   const rows=Object.entries(run.tally).sort(([a,n],[b,m])=>Number(bosses.includes(b))-Number(bosses.includes(a))||m-n);
   const tiles=rows.map(([id,n],i)=>`<div class="${bosses.includes(id)?'bossTile':''}" style="--order:${Math.min(i,12)}">
@@ -251,15 +261,13 @@ function showSummary(){
   if(dialog!=='tally')return;
   const won=run.won,record=run.route+'-'+modeId;
   const available=baseMissionIds.filter(id=>questState(profile,id).ready).map(id=>jobs[id].name);
-  const items = run.loot.gear.map(id=>(equipment[id].rare?'★ ':'')+equipment[id].name).concat(run.loot.cards.map(id=>'Carta de '+monsters[id].name));
   showDialog('end',`
     ${heading(regions[mapId].name+' · '+modes[modeId].name,won?'¡Aventura completada!':'Fin de la aventura')}
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel}</p>
     <p class="careerGain">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
-    ${available.length?`<p class="townNotice">Reclama en el Gremio (J) · ${available.join(' · ')}</p>`:''}
+    ${available.length?`<p class="townNotice">Reclama en el Gremio con ${resident('guild').name} · ${available.join(' · ')}</p>`:''}
     <div class="results"><span>${formatTime(run.time)}</span><span>${run.kills} bajas</span><span>${run.cleared} / ${run.bosses.length} jefes</span></div>
-    ${bag(run.loot)}<p>Cofres abiertos · ${run.opened}</p><p>${items.join(' · ')}</p>
-    <p class="record">${zenyLabel(run.loot.zeny)} · Objetos y materiales ×${run.loot.items} · Enviados a Kafra ×${run.loot.stored}</p>
+    ${bag(run.loot)}<p>Cofres abiertos · ${run.opened}</p>
     <p class="record">Récord de este mapa y modo · ${profile.records[record]} bajas</p>
     <div class="actions">${action('start','Reintentar',true)}${action('town','Volver a Prontera')}</div>`);
 }
@@ -286,7 +294,7 @@ function back() {
   if (dialog==='draw'&&zone==='town') return gachaMenu();
   if (['guide','gacha','upgrades'].includes(dialog)) return kafraMenu();
   if (dialog==='promotion') { hero.delayPromotion=true; closeDialog(); return progress(); }
-  if(dialog==='bag'&&inStorage(bagTab))return kafraMenu();
+  if(dialog==='bag'&&withKafra)return kafraMenu();
   if(dialog==='catalog')return openBag(bagTab,selectedSlot);
   if(dialog==='album'){
     if(albumFrom==='guild')return guildMenu();
@@ -317,7 +325,7 @@ function onMenuClick(event) {
   if (data.mode) { modeId=data.mode; return expedition(); }
   switch (data.action) {
     case 'summary':showSummary();break;
-    case 'guild': guildMenu();break;
+    case 'deposit': if(dialog==='kafra')openBag();break;
     case 'settings': radio.open();break;
     case 'askReset': confirmReset();break;
     case 'reset': resetProgress();break;
@@ -334,14 +342,12 @@ function onMenuClick(event) {
     case 'defaultStats': editingStats=startingStats(hero.job); showStats(true); break;
     case 'saveStats': applyStats(); break;
     case 'roster': roster(); break;
-    case 'start': start('field'); break;
+    case 'start': if(dialog==='end'||dialog==='expedition'&&atService('expedition'))start('field');break;
     case 'town': saveInventory(); start('town'); break;
     case 'close': back(); break;
-    case 'forge': smithMenu(); break;
     case 'catalog': catalogMenu();break;
     case 'inventory': openBag(); break;
     case 'album': album(); break;
-    case 'expedition': expedition(); break;
     case 'retreat':
       showDialog('retreat',`<h1 id="heading">¿Volver a Prontera?</h1>
         <p>Conservas lo recogido y tu nivel de personaje. Pierdes el botín del suelo, las habilidades de esta aventura y los niveles Base y Job.</p>

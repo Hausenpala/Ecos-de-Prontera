@@ -15,7 +15,22 @@ function audit(){
     }
   }
   for(const [cx,cy] of city.landmarks)assert(queue.some(([x,y])=>Math.hypot(cx-x,cy-y)<12),[cx,cy].join());
-  for(const npc of townServices)assert(queue.some(([x,y])=>Math.hypot(npc.x-x,npc.y-y)<50),npc.name);
+  const spawn={x:city.spawn[0],y:city.spawn[1]};
+  for(const npc of townServices){
+    assert(queue.some(([x,y])=>Math.hypot(npc.x-x,npc.y-y)<50),npc.name);
+    assert(!canTalk(npc,spawn),npc.name);
+    const path=cityPath(spawn,npc,true);
+    assert(path.length && canTalk(npc,path.at(-1)),npc.name);
+    for(const [i,p] of path.entries())assert(streetLine(i?path[i-1]:spawn,p),npc.name);
+  }
+  for(const n of neighbors)for(const [i,[x,y]] of n.path.entries()){
+    const [a,b]=n.path[(i+1)%n.path.length];
+    assert(streetLine({x,y},{x:a,y:b}),n.sprite+' '+[x,y,a,b]);
+  }
+  for(const id of Object.keys(monsters)){
+    assert.equal(falls.deaths[id].length,8);
+    assert(falls.deaths[id].every(poses=>poses.length && poses.every(([i])=>falls.boxes[i])));
+  }
   assert(enemyCycles.king[0]==='jellyFan'&&enemySpells.jellyFan[1]<1&&enemyElements.jellyFan==='water');
   const p=initRoster(emptyProfile());
   assert.deepEqual(p.unlocked,['sword','knight']);
@@ -360,6 +375,9 @@ function arenaChecks(){
   assert.equal(inventorySlots('storage').length,3);
   $('dialog').getBoundingClientRect=()=>({top:0,bottom:45});
   openBag('storage');
+  assert.notEqual(dialog,'bag');
+  Object.assign(hero,cityPath({x:townMap.spawn[0],y:townMap.spawn[1]},townServices.find(n=>n.id==='kafra'),true).at(-1));
+  kafraMenu();openBag('storage');
   assert($('dialog').innerHTML.includes('data-tab="metals"')&&!$('dialog').innerHTML.includes('class="paperDoll"'));
   closeDialog();
   zone='field';
@@ -423,6 +441,9 @@ function musicalChecks(){
   assert.deepEqual(heirs('archer'),['hunter','bard','dancer']);
   zone='town';
   muted=true;
+  const [x,y]=townMap.spawn;
+  hero={...hero,x,y};
+  Object.assign(hero,cityPath(hero,resident('guild'),true).at(-1));
   for(const id of ['bard','dancer','clown','gypsy']){
     const q=guildQuests[id];
     profile.jobPeak[jobs[id].from]=q.job;

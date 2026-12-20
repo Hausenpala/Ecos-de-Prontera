@@ -16,7 +16,7 @@ El factor de etapa es 1, 1,25 o 1,5 según la longitud de lineage. JL15 inicial 
 
 ### De una baja a la siguiente decisión
 
-`damageMob` solo procesa una muerte si el objetivo seguía vivo. Suma una baja, invoca earnExperience y después collectLoot. La EXP se paga directamente. El progreso p es routeTime() / run.duration. La tasa es 1 en Clásico o 2 en Rush, multiplicada por 3 para élite y por el bono de EXP de almas.
+`damageMob` solo procesa una muerte si el objetivo seguía vivo. Suma una baja, invoca earnExperience y después collectLoot. La EXP se paga directamente. El progreso p es routeTime() / run.duration. La tasa es 1 en Clásico o 2 en Rush, multiplicada por 3 para élite y por la mejora permanente de EXP de Kafra.
 
 - **Base.** Redondear rewards[kind].base × tasa × tramo × baseWaveFactor(mob). El tramo vale 3 antes del 10 %, 8 hasta el 25 %, 13 hasta el 50 %, 9 hasta el 75 % y 6 después. Desde el segundo piso la referencia de Base avanza linealmente según el reloj del piso entre los hitos 28, 52, 72 y 85. Con cero adelanto se recibe el 100 %. Con 7 niveles de adelanto se recibe el 67,5 % y con 14 o más el 35 %. Jefes de piso y líderes de cacería conservan la recompensa completa.
 - **Job.** Redondear rewards[kind].job × tasa × ayuda × etapa. Sumar 300 por el jefe de etapa 1. Ayuda vale 1,25 si JL va por debajo de min(10, 1 + piso(40 × segundos desde ascenso / duración)), o 1 en el resto. La primera profesión usa 2,5 antes del 6 %, luego 1,4 hasta el 25 % y después 1. Las posteriores usan 0,86.
@@ -54,7 +54,7 @@ En las fórmulas siguientes, piso redondea hacia abajo. Los nombres coinciden co
 | Crítico | min(0,75, (1 + gear.crit + piso(LUK × 0,3))/100 + bonus.crit). Con LUK efectiva ≥ 15 se habilita una quinta alternativa. |
 | Velocidad y cast | Velocidad de marcha 123 × bonus.speed. Multiplicador de cast max(0,2, 1 − DEX/150). |
 
-Cada nivel ganado de Job aporta +0,4 % al daño y cada tres niveles +1 HIT. pastJob conserva lo acumulado al ascender. Perfect Dodge suma piso(LUK/10) puntos porcentuales a la esquiva de cartas con tope del 20 %. Perfect Crit se tira en básicos físicos antes de CRIT con piso(LUK/12) puntos hasta el 8 %. Añade 0,35 al multiplicador crítico. Los [atributos de almas](DATOS.md#desbloqueos-permanentes) se aplican sobre estas reglas.
+Cada nivel ganado de Job aporta +0,4 % al daño y cada tres niveles +1 HIT. pastJob conserva lo acumulado al ascender. Perfect Dodge suma piso(LUK/10) puntos porcentuales a la esquiva de cartas con tope del 20 %. Perfect Crit se tira en básicos físicos antes de CRIT con piso(LUK/12) puntos hasta el 8 %. Añade 0,35 al multiplicador crítico. Los [atributos permanentes de Kafra](DATOS.md#desbloqueos-permanentes) se aplican sobre estas reglas.
 
 ### Resolución física y mágica
 

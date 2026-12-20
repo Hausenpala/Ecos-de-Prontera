@@ -22,13 +22,13 @@ function sectorObstacles(area){
 }
 
 // Una superficie por tramo. El lienzo se reutiliza entre mapas y en el radar.
-function paintSector(canvas,atlas,sector,scale=1,base=null,sources={}) {
+function paintSector(canvas,atlas,sector,scale=1,base=null,sources={},layers=null) {
   const {cols,rows,tileSize,stride,first,grounds}=terrainAtlas;
   const grid=grounds[sector.code]?.grid;
   const width=3168,height=2484;
   canvas.width=Math.round(width*scale);
   canvas.height=Math.round(height*scale);
-  const g=canvas.getContext('2d');
+  let g=canvas.getContext('2d');
   g.scale(canvas.width/width,canvas.height/height);
   g.imageSmoothingEnabled=scale<1;
   if(base)g.drawImage(base,0,0,width,height);
@@ -131,12 +131,27 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={}) {
     if(forest)g.drawImage(atlas,768,first,130,256,-58,-118,124,120);
     g.restore();
   }
+  // El atlas y las miniaturas siguen siendo planos. En campo basta una
+  // superficie pequeña por árbol para ordenar las copas por los pies.
+  function canopy(x,y,paint){
+    if(!layers)return paint(g);
+    const sheet=document.createElement('canvas'),left=x-166,top=y-286;
+    sheet.width=Math.ceil(344*scale);sheet.height=Math.ceil(368*scale);
+    const previous=g;
+    g=sheet.getContext('2d');
+    g.imageSmoothingEnabled=!!sector.rivers;
+    g.scale(scale,scale);g.translate(-left,-top);
+    paint(g);
+    g=previous;
+    layers.push({x:x*scale,y:y*scale,left:left*scale,top:top*scale,sheet});
+  }
+  function plantTree(x,y,size){canopy(x,y,()=>tree(x,y,size))}
   if(sector.rivers){
-    paintRivers(g,sector,sources,random,shade);
+    paintRivers(g,sector,sources,random,shade,canopy);
     return canvas;
   }
   if(base){
-    for(const [x,y] of [...(sector.groves||[])].sort((a,b)=>a[1]-b[1]))tree(x,y,.84+random()*.18);
+    for(const [x,y] of [...(sector.groves||[])].sort((a,b)=>a[1]-b[1]))plantTree(x,y,.84+random()*.18);
     return canvas;
   }
   const blocked=reliefTest(sector);
@@ -164,7 +179,7 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={}) {
     tree(52+35*random(),y,1.25);
     tree(3090+36*random(),y,1.22);
   }
-  for(const [x,y] of sectorObstacles(sector).sort((a,b)=>a[1]-b[1]))tree(x,y,.85+random()*.24);
+  for(const [x,y] of sectorObstacles(sector).sort((a,b)=>a[1]-b[1]))plantTree(x,y,.85+random()*.24);
   g.fillStyle=sector.tint;
   g.fillRect(0,0,width,height);
   return canvas;

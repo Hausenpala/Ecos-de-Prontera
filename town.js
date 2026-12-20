@@ -1,25 +1,87 @@
 'use strict';
 
-// La posición representa los pies del NPC, igual que la del protagonista.
-const townServices = [
-  {name:'Kafra',sprite:'kafra',x:605,y:500,key:'E',open:kafraMenu},
-  {name:'Herrero',sprite:'smith',x:1027,y:500,key:'H',open:smithMenu,icon:'anvil'},
-  {name:'Sombrerería',sprite:'vendor',x:1082,y:683,key:'T',open:hatMenu,icon:'poringhat'},
-  {name:'Estilista',sprite:'stylist',x:329,y:516,key:'L',open:stylistMenu,icon:'comb'},
-  {name:'Gremio',sprite:'knight',clip:'idle7',x:550,y:683,key:'J',open:guildMenu,icon:'skills'},
-];
-function drawServices() {
-  for(const npc of townServices) {
-    const {x,y,name,icon}=npc;
-    shadow(x,y,26);
-    sprite(ctx,npc.sprite,npc.clip||'idle',elapsed*9,x,y,1.27,npc.mirror,false);
-    label(name+' · '+npc.key,x,y+32,17,'#fff4ca');
-    const badgeY=y-130+Math.sin(elapsed*3)*3;
-    const ready=npc.key==='J'&&guildReady;
-    ellipse(x,badgeY,18,18,'#433932');
-    ellipse(x,badgeY-1,16,16,ready?'#7bffbc':'#ffe698');
-    if(icon&&!ready)ctx.drawImage(images[icon],x-13,badgeY-14,26,26);
-    else label(ready?'✓':'!',x,badgeY+6,20,'#ffffff');
+// Los nombres y las posiciones pertenecen a la ciudad. Las acciones se comparten.
+const serviceDialogs={kafra:kafraMenu,smith:smithMenu,hats:hatMenu,stylist:stylistMenu,guild:guildMenu,expedition};
+const townServices=townMap.services.map(([id,name,role,sprite,x,y,icon,greeting])=>
+  ({id,name,role,sprite,x,y,icon,greeting,open:serviceDialogs[id]}));
+const resident=id=>townServices.find(n=>n.id===id);
+function serviceLabel(n){
+  // Si el héroe queda detrás del puesto, bajar el nombre para que se vea su cara.
+  const above=n.y-(n.sprite==='stylist'?130:112);
+  return Math.abs(hero.x-n.x)<80 && hero.y<n.y && hero.y>n.y-155 ? n.y+24 : above;
+}
+const neighbors=townMap.walkers.map(([sprite,speed,path])=>({
+  sprite,speed,path,x:path[0][0],y:path[0][1],next:1,tick:0,face:0,wait:0
+}));
+function canTalk(npc,p=hero){
+  return !!p && dist(npc,p)<=townMap.reach && streetLine(p,npc,30);
+}
+function atService(id){
+  return zone==='town' && townServices.some(n=>n.id===id && canTalk(n));
+}
+function closestService(){
+  return townServices.find(n=>canTalk(n));
+}
+function speak(npc){
+  if(!npc||dialog||!atService(npc.id))return;
+  hero.face=direction(npc.x-hero.x,npc.y-hero.y);
+  hero.moving=false;hero.vx=hero.vy=0;
+  npc.open();
+}
+function updateSquare(dt){
+  for(const n of neighbors){
+    n.moving=false;
+    if(dist(n,hero)<68){
+      n.face=direction(hero.x-n.x,hero.y-n.y);
+      continue;
+    }
+    if(n.wait>0){n.wait-=dt;continue}
+    const [x,y]=n.path[n.next],dx=x-n.x,dy=y-n.y,d=Math.hypot(dx,dy);
+    if(d<=n.speed*dt){
+      n.x=x;n.y=y;n.next=(n.next+1)%n.path.length;n.wait=1.4+n.next*.4;
+    }else{
+      n.face=direction(dx,dy);n.moving=true;
+      n.x+=dx*n.speed*dt/d;n.y+=dy*n.speed*dt/d;n.tick+=n.speed*dt/10;
+    }
+  }
+  const near=closestService();
+  if(near===townFocus)townFocus=null;
+  $('game').classList.toggle('nearNorth',hero.y<270);
+  $('talk').hidden=!near;
+  const goal=townFocus||resident('expedition');
+  const visible=goal && Math.abs(goal.x-view.x-view.w/2)<view.w/2-42 && goal.y>view.y+140 && goal.y<view.y+view.h-35;
+  $('townHint').hidden=!!near||!goal||visible;
+  if(near)setText('talk','Hablar con '+near.name+' · '+near.role);
+  else if(goal && !visible){
+    const arrow=['↓','↙','←','↖','↑','↗','→','↘'][direction(goal.x-hero.x,goal.y-hero.y)];
+    setText('townHint',arrow+' '+goal.role+' · '+goal.name+' · '+districtAt(townMap,goal.x,goal.y));
+  }
+}
+function drawResidents(){
+  const locals=townMap.locals.map(([sprite,x,y,scale,fps])=>({sprite,x,y,scale,fps}));
+  const people=[...locals,...neighbors,...townServices,hero].sort((a,b)=>a.y-b.y);
+  for(const n of people){
+    if(n===hero){drawHero();continue}
+    const {x,y}=n;
+    shadow(x,y,n.path?17:20);
+    const actor=jobs[n.sprite],scale=n.scale||townMap.scale*1.27;
+    const face=n.path?n.face:dist(n,hero)<115?direction(hero.x-x,hero.y-y):7;
+    const clip=n.moving?'walk'+face:actor?'idle'+face:'idle';
+    const preview=actor?{look:{...defaultLook,sex:n.id==='guild'?'f':'m'},hideGear:true}:false;
+    sprite(ctx,n.sprite,clip,n.moving?n.tick:elapsed*(n.fps||9),x,y,scale,false,preview);
+  }
+  const dest=walking.at(-1);
+  if(dest)ctx.drawImage(images.ico_location,dest.x-10,dest.y-10,20,20);
+  for(const n of townServices){
+    const near=canTalk(n),ready=n.id==='guild'&&guildReady;
+    if(n.x<view.x || n.x>view.x+view.w)continue;
+    const y=serviceLabel(n);
+    const marker=n===townFocus||ready?'ico_destination':n.id==='expedition'?'bow':'icon_list_npc';
+    const name=n.name+(ready?' ✓':'');
+    label(name,n.x,y,16,near?'#fff3a7':'#fff');
+    const left=n.x-ctx.measureText(name).width/2-23;
+    ctx.drawImage(images[marker],left,y-16+Math.sin(elapsed*3)*2,20,marker==='ico_destination'?27:20);
+    label(n.role,n.x,y+17,14,'#ffe5a1');
   }
 }
 
@@ -57,7 +119,7 @@ function questState(p,id) {
   return {owned,allowed,from,peak,needs,ready:!owned&&allowed&&peak>=job&&needs.every(t=>t.have>=t.n)};
 }
 function completeQuest(id) {
-  if(zone!=='town'||dialog!=='guild'||!missionIds.includes(id))return;
+  if(!atService('guild')||dialog!=='guild'||!missionIds.includes(id))return;
   const state=questState(profile,id);
   if(!state.ready)return;
   if(state.from&&!spendMaterials(profile,guildQuests[id].items))return;
@@ -72,7 +134,7 @@ function completeQuest(id) {
   guildMenu('Sello de '+jobs[id].name+' obtenido. Evoluciona desde '+jobs[state.from].name+' en Job '+gates[id].job+'.'+(weapon?' Recibes un '+equipment[weapon].name+' equipado para el ascenso.':''));
 }
 function guildMenu(message=''){
-  if(zone!=='town')return;
+  if(!atService('guild'))return;
   const bases=baseMissionIds.map(id=>{
     const q=baseQuests[id],{owned,count,goal,ready}=questState(profile,id);
     return `<article class="quest ${owned?'finished':ready?'ready':''}">

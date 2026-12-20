@@ -1014,7 +1014,7 @@ const {
     const section=(title,ids)=>ids.length?`<h2>${title}</h2><div class="treeGrid">${ids.map(row).join('')}</div>`:'';
     const options=promotionOptions(hero.job);
     const progress=options.map(step=>`<div class="promotionHint"><b>${jobs[hero.job].name} → ${jobs[step.to].name}</b>
-      <span>${step.text} · ${step.owned?'Sello obtenido':'Misión del gremio en Prontera (J)'}</span></div>`).join('')+
+      <span>${step.text} · ${step.owned?'Sello obtenido':'Misión del Gremio con '+resident('guild').name}</span></div>`).join('')+
       (zone==='field'&&!hero.offers&&options.some(s=>s.ready)?action('promotion','Evolucionar',true):'');
     showDialog('skills',`
       <div class="skillBook">

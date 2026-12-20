@@ -4,6 +4,20 @@
 
 [Abrir catálogo visual](recursos/index.html) · [Candidatos de la propuesta por habilidad](recursos/habilidades.json) · [Plan de integración](PLAN.md)
 
+## Sprint 4 · Prontera
+
+La plaza reutiliza `prontera.webp`, los personajes e iconos disponibles y los modelos de oficio de la carpeta local. Los nombres y los puestos se definen en [cities.js](cities.js). Son adaptaciones para esta plaza. El cliente local incluye referencias a Misty, Hollgrehenn y Boya en `luafiles514/lua files/navigation/navi_npc_krpri.lub`. Otras referencias de nombres son [Alora y Boya](https://irowiki.org/wiki/Eden_Group), [Ur](https://irowiki.org/wiki/Eden_Group_Equipments_Quests), [Príncipe Shammi](https://irowiki.org/wiki/Hair_Styling) y [Hollgrehenn](https://roggh.com/refinement-system/). Se conservaron los sprites del proyecto y se adaptaron los servicios y ubicaciones.
+
+Desde `data`, ejecutar `node Survivors/recursos/profesiones.cjs --plaza`. [plaza.cjs](recursos/plaza.cjs) comparte el lector SPR/ACT, el exportador BMP y el empaquetado de profesiones. Para reconstruir en memoria y cotejar los archivos sin reemplazarlos, añadir `--verificar`.
+
+| Original local | Archivos de ejecución |
+|---|---|
+| `texture`, interfaz del cliente, `item/카프라코인.bmp` y `navigation_interface3` | `kafraCoin.png`, `ico_location.png`, `ico_destination.png`, `icon_list_npc.png` |
+| `sprite/Monstruos y Pjs`, pares SPR y ACT de las 45 especies de catalog.js | `falls.png` y `falls.js`. La especie king usa king_poring. Del grupo ACT 4 se muestrean hasta cuatro fotogramas por dirección, con sus desplazamientos. La tabla referencia 673 poses. |
+| `wav`, 12 archivos enumerados en plaza.cjs | Copias WAV de agua, aves, mercado, campana, viento, moneda y alarma. |
+
+La [selección musical](DISENO.md#opciones-y-música-local) procede de los 174 MP3 existentes. Las pistas 15, 58, 84 y 147 permanecen disponibles para selección manual.
+
 ## Qué hay en data
 
 El inventario contiene 83.181 archivos ajenos a la carpeta del juego. Incluye los archivos fuente del usuario, sin depender de un servidor ni de un GRF externo. Las cuentas se refieren a archivos y no a personajes únicos.

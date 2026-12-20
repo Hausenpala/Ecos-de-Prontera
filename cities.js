@@ -25,7 +25,30 @@ const cities={
     districts:[[0,0,400,1058,'Mercado oeste'],[1232,0,1632,1058,'Mercado este'],
       [0,0,1632,310,'Jardines del norte'],[0,711,1632,1058,'Paseo de los estandartes']],
     landmarks:[[816,189],[215,454],[1420,447],[816,883]],
-    locals:[['child',1286,439,1.35,9],['cat',455,525,1.28,9],['poring',1190,560,1.24,5]]
+    scale:.78,reach:64,songs:[8,4,154,101],returnSong:8,
+    services:[
+      ['kafra','Misty','Kafra','kafra',605,500,'kafraCoin','¿Guardamos tus hallazgos o revisamos tus fichas?'],
+      ['smith','Hollgrehenn','Herrero','smith',1027,500,'anvil','Muéstrame la pieza que quieres mejorar.'],
+      ['hats','Alora','Sombrerería','vendor',1328,531,'poringhat','¿Buscas algo para completar tu atuendo?'],
+      ['stylist','Príncipe Shammi','Estilista','stylist',329,516,'comb','¿Probamos otro peinado? Es gratis.'],
+      ['guild','Boya','Gremio','knight',921,845,'skills','Veamos cómo van tus encargos y tus sellos.'],
+      ['expedition','Ur','Aventuras','sword',744,783,'bow','Los caminos están abiertos. ¿Adónde partimos hoy?']
+    ],
+    locals:[['child',1455,461,1,9],['cat',455,525,1,9],['vendor',253,412,.96,7]],
+    // Los vecinos en movimiento ceden el paso. Los puestos fijos sí son sólidos.
+    walkers:[
+      ['archer',49,[[225,450],[380,495],[512,502],[532,563],[716,570],[532,563],[512,502],[380,495]]],
+      ['knight',42,[[744,216],[823,205],[904,216],[823,205]]],
+      ['mage',54,[[1098,552],[949,607],[843,744],[949,607]]],
+      ['poring',35,[[665,679],[790,626],[861,677],[770,705]]]
+    ],
+    ambience:[
+      [816,403,430,8,['se_prtthewaterofabrook']],
+      [250,412,300,12,['se_prtmarket01','se_prtmarket_04']],
+      [1328,484,300,12,['se_prtmarket_04','se_prtmarket01']],
+      [816,242,620,15,['se_prtbird_01','se_prtbird_05']],
+      [816,180,820,95,['se_prtchbell_03']]
+    ]
   }
 };
 const townMap=cities.prontera;
@@ -45,8 +68,8 @@ function cityWalkable(city,x,y,services){
   return inStreet(city.streets,x,y)&&!(city.fountain&&within(city.fountain))
     &&!city.ellipses.some(within)&&!city.beds.some(points=>inStreet(points,x,y))
     &&!city.boxes.some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)
-    &&!services.some(npc=>Math.hypot(x-npc.x,y-npc.y)<37)
-    &&!city.locals.some(([,a,b])=>Math.hypot(x-a,y-b)<25);
+    &&!services.some(npc=>Math.hypot(x-npc.x,y-npc.y)<30)
+    &&!city.locals.some(([,a,b])=>Math.hypot(x-a,y-b)<20);
 }
 function moveInCity(unit,oldX,oldY){
   // Deslizar por el eje libre. Dividir el paso para no saltar colisiones delgadas.
@@ -72,10 +95,11 @@ function cityRadar(size){
   map.font='bold 12px sans-serif';
   for(const npc of townServices){
     const x=left+npc.x*scale,y=top+npc.y*scale;
-    map.fillStyle='#163755';
-    map.beginPath();map.arc(x,y,9,0,TAU);map.fill();
-    map.fillStyle='#ffed9e';
-    map.fillText(npc.key,x,y+4);
+    map.drawImage(images[npc.icon],x-9,y-9,18,18);
+    if(npc===townFocus)map.drawImage(images.ico_destination,x-8,y-27,16,22);
+    if(npc.id==='guild' && guildReady){
+      map.fillStyle='#ffe958';map.fillText('!',x+9,y-6);
+    }
   }
   return [left+hero.x*scale,top+hero.y*scale];
 }

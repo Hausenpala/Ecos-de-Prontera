@@ -25,6 +25,14 @@ for (const [,file] of read('index.html').matchAll(/script defer src="(.+?)"/g)) 
 
 function checks() {
   ready=muted=true;
+  function visitNpc(id){
+    closeDialog();
+    const npc=townServices.find(n=>n.id===id);
+    const {x,y}=cityPath(hero,npc,true).at(-1);
+    hero.x=x;hero.y=y;
+    speak(npc);
+    assert.equal(dialog,id);
+  }
   let seed=31;
   Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   images.terrain={};
@@ -557,7 +565,7 @@ function checks() {
   assert.equal(gearLevel(profile,'sword'),1);
   start('town');
   assert.equal(gearLevel(profile,'sword'),2);
-  guildMenu();
+  visitNpc('guild');
   completeQuest('archer');
   assert(!profile.unlocked.includes('archer'));
   for(const id of ['archer','mage','novice']){
@@ -636,7 +644,7 @@ function checks() {
   roster();
   buyTalent('reroll');
   assert.equal(profile.soul,200);
-  kafraMenu();
+  visitNpc('kafra');
   upgradesMenu();
   buyTalent('reroll');buyTalent('reroll');buyTalent('reroll');buyTalent('banish');
   assert.equal(profile.soul,20);
@@ -692,7 +700,7 @@ function checks() {
   start('town');
   profile.jobPeak.thief=guildQuests.assassin.job;
   Object.assign(profile,guildQuests.assassin.items);
-  guildMenu();completeQuest('assassin');
+  visitNpc('guild');completeQuest('assassin');
   const katarUid=profile.loadouts.assassin.weapon;
   assert.equal(profile.gear[katarUid].id,'katar');
   assert.equal(activeGear(profile,'thief').weapon,'knife');

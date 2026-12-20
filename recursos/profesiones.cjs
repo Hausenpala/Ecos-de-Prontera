@@ -20,7 +20,7 @@ function png(name,w,h,rgba){
   head.writeUInt32BE(w);head.writeUInt32BE(h,4);head[8]=8;head[9]=6;
   const raw=Buffer.alloc(h*(stride+1));
   for(let y=0;y<h;y++)rgba.copy(raw,y*(stride+1)+1,y*stride,(y+1)*stride);
-  fs.writeFileSync(path.join(out,name+'.png'),Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',head),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]));
+  require('./exportar.cjs')(out,name+'.png',Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',head),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]));
 }
 const itemsDir=path.join(root,'texture','À¯ÀúÀÎÅÍÆäÀÌ½º','item');
 const bmp=new Map(fs.readdirSync(itemsDir).map(f=>[kr.decode(Buffer.from(f,'latin1')).toLowerCase(),f]));
@@ -96,6 +96,10 @@ function paint(layers){
   }
   boxes.push([u,v,w,h,regionsOnly?3:2]);u+=w+2;rowHeight=Math.max(rowHeight,h);
   return [boxes.length-1,left,top];
+}
+if(process.argv.includes('--plaza')){
+  require('./plaza.cjs')({files,read,paint,boxes,png,icon,exportBitmap,itemsDir,root,out,buf,width});
+  process.exit(0);
 }
 const bodies={"novice":"초보자","super":"슈퍼노비스","sword":"검사","knight":"기사","lord":"로드나이트","archer":"궁수","hunter":"헌터","sniper":"스나이퍼","mage":"마법사","wizard":"위저드","high":"하이위저드","thief":"도둑","assassin":"어세신","cross":"어쌔신크로스","sage":"세이지","professor":"프로페서"};
 const sexes={m:'남',f:'여'};

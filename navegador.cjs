@@ -77,7 +77,80 @@ async function check(){
       await wait(100);
     }
     assert(await js("document.getElementById('loading')?.hidden"),await js("document.body.innerText.slice(-240)"));
-    await js("muted=true;document.getElementById('start').click()");
+    // Revisar la plaza sin iniciar una aventura. Solo usa el perfil temporal.
+    const visit=async id=>{
+      await js(`(()=>{
+        const npc=townServices.find(n=>n.id==='${id}');
+        const end=cityPath(hero,npc,true).at(-1);
+        hero.x=end.x;hero.y=end.y;updateSquare(0);follow(1);
+        document.getElementById('talk').click();
+      })()`);
+      assert.equal(await js('dialog'),id);
+    };
+    await js('muted=true;updateSound()');
+    if(process.argv.includes('--plaza')){
+      for(const [width,height] of [[1366,768],[390,844],[844,390]]){
+        const touch=width<900;
+        await call('Emulation.setTouchEmulationEnabled',{enabled:touch});
+        await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:touch});
+        await js("resize();follow(1)");
+        await capture({x:0,y:0,width,height,scale:1});
+        assert(await js("!closestService() && !document.getElementById('start')"));
+        await js("for(const n of townServices)n.open()");
+        assert.equal(await js('dialog'),'');
+      }
+      await call('Emulation.setTouchEmulationEnabled',{enabled:false});
+      await call('Emulation.clearDeviceMetricsOverride');
+      // Los antiguos accesos no abren servicios ni permiten depositar a distancia.
+      for(const code of ['KeyE','KeyJ','KeyL','KeyH','KeyT','Space','Enter']){
+        await js("window.dispatchEvent(new KeyboardEvent('keydown',{code:'"+code+"'}))");
+        assert.equal(await js('dialog'),'',code);
+      }
+      await js("document.getElementById('bagButton').click()");
+      assert(await js("dialog==='bag'&&!withKafra&&!document.querySelector('[data-supply=deposit],[data-action=storage]')"));
+      await js('closeDialog()');
+      for(const id of ['kafra','smith','hats','stylist','guild','expedition']){
+        await visit(id);
+        if(id==='hats')assert(await js("!document.querySelector('[data-action=gacha]')"));
+        if(id==='kafra'){
+          await capture();
+          await js("document.querySelector('[data-action=deposit]').click()");
+          assert(await js("dialog==='bag'&&withKafra"));
+        }
+        await js('closeDialog()');
+      }
+      await js("radio.open();document.getElementById('skinPicker').value='compact';document.getElementById('skinPicker').dispatchEvent(new Event('change'))");
+      assert(await js("document.getElementById('game').hasAttribute('data-compact') && !!document.getElementById('ambientVolume') && !!document.getElementById('alertVolume')"));
+      await capture();await js("closeDialog()");
+      await capture();
+      // Componer fotogramas estáticos sin crear una partida, enemigos ni recompensas.
+      const draws=await js(`(()=>{
+        let frames=0;
+        const image=ctx.drawImage;
+        ctx.drawImage=function(source,...args){
+          if(source===images.falls)frames++;
+          return image.call(this,source,...args);
+        };
+        run.chests=[];
+        for(const route of Object.keys(regions)){
+          run.route=route;run.landSeed=2177;loadSector();
+          const tree=run.canopies[0];
+          if(tree){hero.x=tree.x;hero.y=tree.y-52}
+          view.x=hero.x-view.w/2;view.y=hero.y-view.h/2;
+          drawField();drawRadar(fieldImage(),208);
+        }
+        for(const seq of Object.values(falls.deaths)){
+          drawEffect({type:'defeat',x:hero.x,y:hero.y,scale:1,life:.1,max:.21,poses:seq[0]});
+        }
+        ctx.drawImage=image;
+        return [frames,Object.keys(monsters).length];
+      })()`);
+      assert.equal(draws[0],draws[1]);
+      if(errors.length)throw Error(errors.join('\n'));
+      console.log('Plaza OK · 6 servicios, 3 resoluciones, cartera, apariencia, mezcla y '+draws[0]+' caídas');
+      return;
+    }
+    await visit('expedition');
     if(errors.length)throw Error(errors.join('\n'));
     assert.equal(await js("document.querySelectorAll('[data-map]').length"),4);
     async function checkStart(){
@@ -106,7 +179,9 @@ async function check(){
     assert(time>=12,'El reloj dejó de avanzar');
     // Avanza el reloj a cada hito. Se mantienen el dibujo, el botín y los portales reales.
     for(const id of ['payon','morroc','geffen','campo']){
-      await js(`start('town');document.getElementById('start').click();
+      await js("start('town')");
+      await visit('expedition');
+      await js(`
         document.querySelector('[data-map="${id}"]').click();
         document.querySelector('[data-action="start"]').click();
         hero.invincible=run.duration+90;`);
@@ -143,7 +218,7 @@ async function check(){
     }
     await js("start('town');album()");
     assert.equal(await js("document.querySelectorAll('[data-monster]').length"),await js('Object.keys(monsters).length'));
-    await js("closeDialog();expedition()");
+    await js("closeDialog()");await visit('expedition');
     await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
     await wait(150);
     await checkStart();

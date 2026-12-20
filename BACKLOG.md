@@ -6,20 +6,22 @@
 
 ## Próximos sprints de arenas
 
-El siguiente es el **sprint 4**. Las pruebas de jugabilidad quedan a cargo del jugador. Las del [sprint 3](#sprint-3--exploración-en-arenas) siguen abiertas. Los mapas infinitos quedan en `develop`, fuera de este ciclo.
+El **sprint 4** está implementado en `arenas`, pendiente de la revisión del jugador. Las pruebas de jugabilidad quedan a cargo del jugador. Las del [sprint 3](#sprint-3--exploración-en-arenas) siguen abiertas. Los mapas infinitos quedan en `develop`, fuera de este ciclo.
 
 ### Sprint 4 · Legibilidad, interfaz y sonido
 
-- [ ] Ajustar el contraste de cada región y la visibilidad de los personajes bajo las copas. Acortar las animaciones de muerte que dificulten seguir el combate.
-- [ ] Revisar la plaza, el HUD y los menús en escritorio y celular. Ampliar las apariencias de la interfaz disponibles en Opciones.
-- [ ] Revisar la selección musical por región y el volumen de los avisos de ataque durante combates largos.
-- [ ] **Jugador** · Comprobar la carga local, recorrer la plaza y los campos en modo Noche y probar las apariencias. Revisar alas y gorros al caminar y atacar, y escuchar los avisos y el sonido de ida y vuelta a Prontera.
+- [x] [Prontera caminable](DISENO.md#plaza-de-prontera) con personajes más pequeños, vecinos en movimiento y seis puestos con nombre. Caminar hasta el NPC para hablar y conservar los atajos personales. [Cómo reutilizar la plaza](docs/MANTENIMIENTO.md#preparar-una-ciudad).
+- [x] Distinguir el saldo de Zeny y fichas de Kafra de lo ganado en campo. Mostrar el detalle de materiales, cartas y equipo en pausa y al terminar. Conservar precios y partidas.
+- [x] Ajustar el contraste regional, hacer transparentes las copas que ocultan actores y acortar la caída de las 45 especies. Revisar la plaza en tres tamaños y añadir Clásica compacta.
+- [x] [Música por escena](DISENO.md#opciones-y-música-local), ambiente por distancia y volúmenes independientes para efectos, ambiente y alertas.
+- [ ] **Jugador** · Probar clic, teclado y toque en Prontera. Visitar los dos mercados, depositar y retirar con Misty, revisar encargos con Boya y preparar una aventura con Ur. Confirmar que las distancias se sienten naturales y que el saldo se mantiene al recargar.
+- [ ] **Jugador** · Comparar Noche y Clásica compacta en plaza y campo. Revisar copas, alas, gorros, caídas y botín en pausa. Escuchar los cambios de música, el regreso a Prontera y las alertas en combates largos.
 
 ### Sprint 5 · Misiones y economía de progresión
 
 - [ ] Mostrar el avance de los objetivos, los materiales reunidos y los que faltan para cada entrega, contando la mochila y Kafra.
 - [ ] Revisar los textos de las misiones para orientar la búsqueda sin revelar secretos.
-- [ ] Evaluar los requisitos y recompensas de las misiones, los precios en almas y la frecuencia de sellos, cartas y materiales.
+- [ ] Evaluar los requisitos y recompensas de las misiones, los precios en fichas de Kafra y la frecuencia de sellos, cartas y materiales.
 - [ ] **Jugador** · Registrar cuántas aventuras lleva conseguir el primer sello y desbloquear cada clase. Comparar el botín con y sin desvíos por cofres y revisar qué materiales se acumulan en Kafra.
 
 ### Sprint 6 · Balance regional y equipamiento
