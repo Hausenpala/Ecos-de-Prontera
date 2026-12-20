@@ -916,7 +916,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [terrain.js](../terrain.js)
 
-[reliefWidth 5](../terrain.js#L5) · [reliefSpans 6](../terrain.js#L6) · [reliefTest 7](../terrain.js#L7) · [sectorObstacles 19](../terrain.js#L19) · [paintSector 25](../terrain.js#L25) · [random 44](../terrain.js#L44) · [texture 50](../terrain.js#L50) · [shade 54](../terrain.js#L54) · [bush 63](../terrain.js#L63) · [stone 68](../terrain.js#L68) · [cactus 78](../terrain.js#L78) · [stem 80](../terrain.js#L80) · [dryLand 90](../terrain.js#L90) · [tree 109](../terrain.js#L109) · [canopy 136](../terrain.js#L136) · [plantTree 148](../terrain.js#L148)
+[reliefWidth 5](../terrain.js#L5) · [reliefSpans 6](../terrain.js#L6) · [reliefTest 7](../terrain.js#L7) · [sectorObstacles 19](../terrain.js#L19) · [paintSector 25](../terrain.js#L25) · [random 64](../terrain.js#L64) · [texture 70](../terrain.js#L70) · [shade 74](../terrain.js#L74) · [bush 83](../terrain.js#L83) · [stone 88](../terrain.js#L88) · [cactus 98](../terrain.js#L98) · [stem 100](../terrain.js#L100) · [dryLand 110](../terrain.js#L110) · [tree 129](../terrain.js#L129) · [canopy 156](../terrain.js#L156) · [plantTree 168](../terrain.js#L168)
 
 ### [navigation.js](../navigation.js)
 
@@ -1008,7 +1008,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [navegador.cjs](../navegador.cjs)
 
-[fs 3](../navegador.cjs#L3) · [assert 6](../navegador.cjs#L6) · [browser 8](../navegador.cjs#L8) · [check 11](../navegador.cjs#L11) · [js 58](../navegador.cjs#L58) · [capture 63](../navegador.cjs#L63) · [checkStart 156](../navegador.cjs#L156) · [checkAtlas 229](../navegador.cjs#L229) · [captureBridge 239](../navegador.cjs#L239) · [captureMap 251](../navegador.cjs#L251)
+[fs 3](../navegador.cjs#L3) · [assert 6](../navegador.cjs#L6) · [browser 8](../navegador.cjs#L8) · [check 11](../navegador.cjs#L11) · [js 58](../navegador.cjs#L58) · [capture 63](../navegador.cjs#L63) · [checkStart 156](../navegador.cjs#L156) · [checkAtlas 229](../navegador.cjs#L229) · [captureBridge 270](../navegador.cjs#L270) · [captureMap 282](../navegador.cjs#L282)
 
 ### [evaluar.cjs](../evaluar.cjs)
 
@@ -1028,7 +1028,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [recursos/terrenos.cjs](../recursos/terrenos.cjs)
 
-[fs 3](../recursos/terrenos.cjs#L3) · [assert 4](../recursos/terrenos.cjs#L4) · [root 5](../recursos/terrenos.cjs#L5) · [read 6](../recursos/terrenos.cjs#L6) · [selections 7](../recursos/terrenos.cjs#L7) · [cols 13](../recursos/terrenos.cjs#L13) · [tiles 14](../recursos/terrenos.cjs#L14) · [bitmap 15](../recursos/terrenos.cjs#L15) · [terrainData 30](../recursos/terrenos.cjs#L30) · [component 40](../recursos/terrenos.cjs#L40) · [korean 74](../recursos/terrenos.cjs#L74) · [ledge 75](../recursos/terrenos.cjs#L75) · [foliage 114](../recursos/terrenos.cjs#L114) · [first 116](../recursos/terrenos.cjs#L116) · [height 117](../recursos/terrenos.cjs#L117) · [paint 119](../recursos/terrenos.cjs#L119) · [chunk 136](../recursos/terrenos.cjs#L136) · [header 142](../recursos/terrenos.cjs#L142) · [output 144](../recursos/terrenos.cjs#L144)
+[fs 3](../recursos/terrenos.cjs#L3) · [assert 4](../recursos/terrenos.cjs#L4) · [root 5](../recursos/terrenos.cjs#L5) · [read 6](../recursos/terrenos.cjs#L6) · [selections 7](../recursos/terrenos.cjs#L7) · [cols 13](../recursos/terrenos.cjs#L13) · [tiles 14](../recursos/terrenos.cjs#L14) · [bitmap 15](../recursos/terrenos.cjs#L15) · [terrainData 30](../recursos/terrenos.cjs#L30) · [component 40](../recursos/terrenos.cjs#L40) · [korean 74](../recursos/terrenos.cjs#L74) · [ledge 75](../recursos/terrenos.cjs#L75) · [foliage 114](../recursos/terrenos.cjs#L114) · [first 116](../recursos/terrenos.cjs#L116) · [height 117](../recursos/terrenos.cjs#L117) · [paint 119](../recursos/terrenos.cjs#L119) · [mw 139](../recursos/terrenos.cjs#L139) · [sand 141](../recursos/terrenos.cjs#L141) · [tones 155](../recursos/terrenos.cjs#L155) · [chunk 187](../recursos/terrenos.cjs#L187) · [header 193](../recursos/terrenos.cjs#L193) · [output 195](../recursos/terrenos.cjs#L195)
 
 ### [recursos/riberas.cjs](../recursos/riberas.cjs)
 

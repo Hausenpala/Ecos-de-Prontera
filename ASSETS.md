@@ -112,6 +112,12 @@ Referencias visuales de [Geffen](https://ratemyserver.net/index.php?map=gef_fild
 
 El porcentaje mide celdas tipo 0 o 3 en GAT. Antes de elegir un tramo comprobar superficie conexa, pasos para enemigos grandes, agua, árboles y si es posible atravesar el mapa con una horda. El minimapa BMP sirve de referencia visual. Los sectores de inicio usan dos fondos WebP y obstáculos simplificados. La existencia de archivos no implica que haya navegación ni escenarios listos.
 
+### Arena de Ruta de las caravanas
+
+En `moc_fild11`, [terrenos.cjs](recursos/terrenos.cjs) extrae arena clara y oscura de `moc_맨땅05.bmp` y `moc_맨땅08.bmp`. Solapa 16 píxeles en cada eje para repetir las texturas sin cortes. El tono medio del suelo GND determina dos máscaras suavizadas de 308 × 252. El centro del pozo se conserva en la celda GAT (32, 14). Las máscaras y muestras se guardan en la franja libre de terrain.png. [terrain.js](terrain.js) las aplica al preparar el fondo, sin cambiar las colisiones.
+
+Desde data, ejecutar `node Survivors/recursos/terrenos.cjs` para regenerar terrain.png y terrain.js juntos, o añadir `--verificar` para cotejarlos. Para revisar el resultado usar `node Survivors/navegador.cjs --atlas --morroc --capturas`.
+
 ## Mantenimiento
 
 Desde la carpeta de datos, `node Survivors/recursos/indexar.cjs` reconstruye el índice y las hojas de miniaturas con Node 24. `node Survivors/recursos/habilidades.cjs` actualiza el inventario preliminar a partir del documento de la propuesta. Guardar cualquier ajuste manual en una tabla separada antes de regenerarlo. Ninguno de estos archivos se carga al iniciar el juego.

@@ -102,7 +102,7 @@ for(const [name,[left,top]] of Object.entries(selections)){
     const key=file+':'+uv.join(',');
     if(!indices.has(key)){
       indices.set(key,tiles.length);
-      tiles.push({sample:bitmap(file),uv});
+      tiles.push({sample:bitmap(file),uv,texture});
     }
     grid.push(indices.get(key));
   }
@@ -133,6 +133,57 @@ foliage.forEach((file,i)=>{
   const sample=bitmap('³ª¹«ÀâÃÊ²É/'+file+'.bmp');
   for(let y=0;y<256;y++)for(let x=0;x<256;x++)paint(i*256+x,first+y,...sample(x/256,y/256),true);
 });
+// Usar el espacio libre al final del atlas para la arena de Ruta de las caravanas.
+// Una máscara identifica el suelo arenoso y otra conserva el trazado de los tonos GND.
+const {grid}=grounds.moc_fild11;
+const mw=cols*7,mh=rows*7,offset=foliage.length*256;
+assert(offset+384+2*mw<=width && mh<=256);
+const sand=[['moc_맨땅08.bmp',offset,240,0],['moc_맨땅05.bmp',offset+256,112,128]];
+for(const [name,left,n,start] of sand){
+  const {sample}=tiles.find(t=>t.texture===name);
+  // Solapar los 16 últimos píxeles con el comienzo para cerrar ambas direcciones.
+  const taps=i=>i<16?[[i,i/16],[i+n,1-i/16]]:[[i,1]];
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const rgb=[0,0,0];
+    for(const [u,a] of taps(x))for(const [v,b] of taps(y)){
+      const c=sample((start+u)/256,v/256);
+      for(let i=0;i<3;i++)rgb[i]+=c[i]*a*b;
+    }
+    paint(left+x,first+y,...rgb.map(Math.round));
+  }
+}
+const tones=new Float32Array(mw*mh);
+for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){
+  const tile=grid[Math.floor(y/7)*cols+Math.floor(x/7)];
+  const {texture}=tiles[tile];
+  if(texture.startsWith('개미지옥')){tones[y*mw+x]=1;continue}
+  if(!/^moc_맨땅0[5-8]\.bmp$/i.test(texture)){tones[y*mw+x]=-1;continue}
+  const u=tile%stride*tileSize+Math.floor((x%7+.5)*tileSize/7);
+  const v=Math.floor(tile/stride)*tileSize+Math.floor((y%7+.5)*tileSize/7);
+  let total=0;
+  for(let j=v-4;j<=v+4;j++)for(let i=u-4;i<=u+4;i++)total+=raw[j*pitch+2+i*4];
+  // Los verdes medios de la arena oscura y clara del cliente son 146 y 178.
+  tones[y*mw+x]=Math.min(1,Math.max(0,(total/81-146)/32));
+}
+for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){
+  if(tones[y*mw+x]<0)continue;
+  let sum=0,weight=0,all=0;
+  for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){
+    const w=Math.max(0,30-i*i-j*j);
+    const t=tones[Math.max(0,Math.min(mh-1,y+j))*mw+Math.max(0,Math.min(mw-1,x+i))];
+    all+=w;
+    if(t>=0){sum+=t*w;weight+=w}
+  }
+  const k=(first+y)*pitch+4+4*(offset+384+x);
+  // El pozo está centrado en la celda GAT (32,14). Fundir solo su perímetro de arena.
+  const radius=Math.hypot((x+.5)/7-16,(y+.5)/7-7);
+  const edge=Math.min(1,Math.max(0,(radius-2.65)/1.3));
+  const coverage=weight/all*edge*edge*(3-2*edge),light=coverage*sum/weight;
+  // La capa clara se aplica en segundo lugar. Compensar su opacidad en la capa oscura.
+  raw[k]=light<1?Math.round(255*(coverage-light)/(1-light)):0;
+  raw[k+mw*4]=Math.round(255*light);
+}
+grounds.moc_fild11.sand=sand.map(([,left,n],i)=>[left,n,offset+384+i*mw,mw,mh]);
 function chunk(name,data){
   const tag=Buffer.from(name),box=Buffer.alloc(12+data.length);
   box.writeUInt32BE(data.length);tag.copy(box,4);data.copy(box,8);

@@ -19,6 +19,8 @@ El **sprint 4** está implementado en `arenas`, pendiente de la revisión del ju
 
 ### Sprint 5 · Misiones y economía de progresión
 
+- [ ] Evaluar el valor de las cartas por rareza y el uso de duplicadas para fusionar o mejorar cartas. Comparar el tiempo de obtención y la utilidad antes de aumentar la tasa de caída.
+- [ ] Variar los peinados de los NPC de Prontera con los cortes disponibles del cliente.
 - [ ] Mostrar el avance de los objetivos, los materiales reunidos y los que faltan para cada entrega, contando la mochila y Kafra.
 - [ ] Revisar los textos de las misiones para orientar la búsqueda sin revelar secretos.
 - [ ] Evaluar los requisitos y recompensas de las misiones, los precios en fichas de Kafra y la frecuencia de sellos, cartas y materiales.
@@ -26,6 +28,10 @@ El **sprint 4** está implementado en `arenas`, pendiente de la revisión del ju
 
 ### Sprint 6 · Balance regional y equipamiento
 
+- [ ] Revisar los objetos de los 16 tramos, empezando por los cactus y las piedras de Morroc. Sustituir siluetas y recortes manuales de Canvas por modelos o sprites originales con su escala, perspectiva y colisión.
+- [ ] Añadir a la mochila un filtro «Solo lo que puedo usar», un botón de orden en la forja y evaluar el refinado de accesorios.
+- [x] Corregir los cortes del suelo en Ruta de las caravanas. Alinear los bordes de las baldosas y mezclar las arenas originales alrededor del pozo y entre tonos.
+- [ ] **Jugador** · Revisar el primer tramo de Morroc al caminar entre arena clara y oscura y alrededor del pozo.
 - [ ] Comparar dificultad, densidad de patrullas, supervivencia y recompensas por tramo en Prontera, Payon, Morroc y Geffen. Usar como referencia la curva de EXP Base aprobada en el sprint 2.5.
 - [ ] Revisar cuándo aparece la primera pieza útil, la frecuencia de duplicados y las fuentes de equipo. Ampliar la colección y evaluar los afijos con los resultados de las pruebas de botín y economía.
 - [ ] **Jugador** · Comparar Clásico y Rush con la misma clase y equipo. Revisar la primera oleada, el primer ascenso y las rutas de escape entre árboles. Evaluar la presión y el rendimiento al final y el tiempo para recoger botín.

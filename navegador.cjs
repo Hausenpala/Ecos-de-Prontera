@@ -236,6 +236,37 @@ async function check(){
       assert.match(await js("document.getElementById('detail').textContent"),/1 río · 1 puente/);
       const layout=()=>js("JSON.stringify(buildLandscape(regions[region.value].sectors[selected],Number(seed.value)).rivers)");
       const initial=await layout();
+      if(process.argv.includes('--morroc')){
+        const result=await js(`(()=>{
+          const area=regions.morroc.sectors[0];
+          const g=surface.getContext('2d'),draw=g.drawImage,edges=[];
+          let masks=0;
+          g.drawImage=function(...args){
+            if(g.globalCompositeOperation==='destination-out')masks++;
+            if(edges.length<44*36){
+              const [x,y,w,h]=args.slice(5),m=g.getTransform();
+              edges.push([x*m.a,y*m.d,(x+w)*m.a,(y+h)*m.d]);
+            }
+            draw.apply(this,args);
+          };
+          paintSector(surface,sources.terrain,area,7/6,null,sources);
+          g.drawImage=draw;
+          if(masks!==2)throw Error('Falta una capa de arena');
+          if(edges.length!==44*36||edges.some(([l,t,r,b],i)=>
+            ![l,t,r,b].every(Number.isInteger)||l!==(i%44?edges[i-1][2]:0)||t!==(i>=44?edges[i-44][3]:0)||
+            i%44===43&&r!==surface.width||i>=44*35&&b!==surface.height))throw Error('Junta abierta');
+          const {width,height}=surface;
+          Object.assign(surface.style,{position:'fixed',top:'0',left:'0',width:'850px',maxHeight:'none',zIndex:9});
+          return {width,height,tiles:edges.length,masks};
+        })()`);
+        await capture({x:0,y:0,width:850,height:666,scale:1});
+        if(process.argv.includes('--capturas')){
+          await js("Object.assign(surface.style,{width:surface.width+'px',left:'-848px',top:'-230px'})");
+          await capture({x:0,y:0,width:965,height:642,scale:1});
+        }
+        console.log(JSON.stringify(result));
+        return;
+      }
       async function captureBridge(){
         await js(`(()=>{
           const area=buildLandscape(regions[region.value].sectors[selected],Number(seed.value));

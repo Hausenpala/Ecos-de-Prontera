@@ -29,14 +29,34 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={},layers=nul
   canvas.width=Math.round(width*scale);
   canvas.height=Math.round(height*scale);
   let g=canvas.getContext('2d');
-  g.scale(canvas.width/width,canvas.height/height);
   g.imageSmoothingEnabled=scale<1;
-  if(base)g.drawImage(base,0,0,width,height);
-  else for(let i=0;i<cols*rows;i++){
-    const tile=grid[i];
-    g.drawImage(atlas,tile%stride*tileSize,Math.floor(tile/stride)*tileSize,tileSize,tileSize,
-      i%cols*72,Math.floor(i/cols)*69,72,69);
+  if(base)g.drawImage(base,0,0,canvas.width,canvas.height);
+  else {
+    // A 7/6 cada fila mide 80,5 px. Compartir el borde entero evita líneas entre baldosas.
+    const xs=Array.from({length:cols+1},(_,i)=>Math.round(i*canvas.width/cols));
+    const ys=Array.from({length:rows+1},(_,i)=>Math.round(i*canvas.height/rows));
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+      const tile=grid[y*cols+x];
+      g.drawImage(atlas,tile%stride*tileSize,Math.floor(tile/stride)*tileSize,tileSize,tileSize,
+        xs[x],ys[y],xs[x+1]-xs[x],ys[y+1]-ys[y]);
+    }
   }
+  // Reponer la arena con texturas continuas del cliente. El pozo y el risco conservan el GND.
+  for(const [left,n,mask,mw,mh] of grounds[sector.code]?.sand||[]){
+    g.save();
+    g.globalCompositeOperation='destination-out';
+    g.imageSmoothingEnabled=true;
+    g.drawImage(atlas,mask,first,mw,mh,0,0,canvas.width,canvas.height);
+    g.globalCompositeOperation='destination-over';
+    g.imageSmoothingEnabled=false;
+    const w=Math.max(1,Math.round(n*canvas.width/(cols*tileSize)));
+    const h=Math.max(1,Math.round(n*canvas.height/(rows*tileSize)));
+    for(let y=0;y<canvas.height;y+=h)for(let x=0;x<canvas.width;x+=w){
+      g.drawImage(atlas,left,first,n,n,x,y,w,h);
+    }
+    g.restore();
+  }
+  g.scale(canvas.width/width,canvas.height/height);
   // La decoración nunca altera la secuencia de tiradas de combate.
   let seed=sector.code.startsWith('pay')?103:59;
   seed+=Number(sector.code.slice(-2));

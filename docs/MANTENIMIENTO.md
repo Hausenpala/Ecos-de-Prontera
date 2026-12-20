@@ -10,6 +10,7 @@ Todos los comandos parten del directorio **data**. Usar Node 24. Los archivos .c
 | --- | --- | --- |
 | Geometría de los 16 tramos | `node Survivors/geografia.cjs` | Comprueba los cruces, el agua, los obstáculos, los sitios y la conectividad sin iniciar una partida. |
 | Plaza y dibujo | `node Survivors/navegador.cjs --plaza` | En un perfil temporal, comprueba tres resoluciones, accesos a los seis servicios, mezcla, interfaz compacta y composición estática de campos y caídas. Con `--capturas` emite seis JPEG en base64. No inicia aventuras. |
+| Juntas de Morroc | `node Survivors/navegador.cjs --atlas --morroc` | Comprueba los bordes de las 1584 baldosas de Ruta de las caravanas a escala 7/6 y ambas máscaras de arena. Añadir `--capturas` para ver el mapa y el pozo en detalle. |
 | Solo atlas | `node Survivors/navegador.cjs --atlas` | Revisa los 16 tramos con colisiones en un perfil temporal, sin abrir el juego. Añadir `--capturas` para obtener las cuatro vistas de los cruces en JPEG base64. |
 | Datos sin partidas | `node Survivors/balance.cjs` | Perfil inicial, migración, precios, materiales, recetas, anclas de espalda y las 20.000 posibilidades de las dos tablas del gacha. No inicia el juego. |
 | Regresión funcional | `node Survivors/tests.cjs` | Aserciones con perfil, DOM, reloj y lienzos simulados. Un error de aserción detiene el proceso. |
