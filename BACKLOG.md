@@ -2,9 +2,45 @@
 
 [Manual de ingeniería](README.md) · [Índice de código y contenido](docs/REFERENCIA.md)
 
-Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
+[Abrir juego](index.html) · [Guía de diseño](DISENO.md) · [Mantenimiento](docs/MANTENIMIENTO.md#trabajo-pendiente)
 
-[Abrir juego](index.html) · [Guía de diseño, tablas y referencias](DISENO.md)
+## Próximos sprints de arenas
+
+El siguiente es el **sprint 4**. Las pruebas de jugabilidad quedan a cargo del jugador. Las del [sprint 3](#sprint-3--exploración-en-arenas) siguen abiertas. Los mapas infinitos quedan en `develop`, fuera de este ciclo.
+
+### Sprint 4 · Legibilidad, interfaz y sonido
+
+- [ ] Ajustar el contraste de cada región y la visibilidad de los personajes bajo las copas. Acortar las animaciones de muerte que dificulten seguir el combate.
+- [ ] Revisar la plaza, el HUD y los menús en escritorio y celular. Ampliar las apariencias de la interfaz disponibles en Opciones.
+- [ ] Revisar la selección musical por región y el volumen de los avisos de ataque durante combates largos.
+- [ ] **Jugador** · Comprobar la carga local, recorrer la plaza y los campos en modo Noche y probar las apariencias. Revisar alas y gorros al caminar y atacar, y escuchar los avisos y el sonido de ida y vuelta a Prontera.
+
+### Sprint 5 · Misiones y economía de progresión
+
+- [ ] Mostrar el avance de los objetivos, los materiales reunidos y los que faltan para cada entrega, contando la mochila y Kafra.
+- [ ] Revisar los textos de las misiones para orientar la búsqueda sin revelar secretos.
+- [ ] Evaluar los requisitos y recompensas de las misiones, los precios en almas y la frecuencia de sellos, cartas y materiales.
+- [ ] **Jugador** · Registrar cuántas aventuras lleva conseguir el primer sello y desbloquear cada clase. Comparar el botín con y sin desvíos por cofres y revisar qué materiales se acumulan en Kafra.
+
+### Sprint 6 · Balance regional y equipamiento
+
+- [ ] Comparar dificultad, densidad de patrullas, supervivencia y recompensas por tramo en Prontera, Payon, Morroc y Geffen. Usar como referencia la curva de EXP Base aprobada en el sprint 2.5.
+- [ ] Revisar cuándo aparece la primera pieza útil, la frecuencia de duplicados y las fuentes de equipo. Ampliar la colección y evaluar los afijos con los resultados de las pruebas de botín y economía.
+- [ ] **Jugador** · Comparar Clásico y Rush con la misma clase y equipo. Revisar la primera oleada, el primer ascenso y las rutas de escape entre árboles. Evaluar la presión y el rendimiento al final y el tiempo para recoger botín.
+- [ ] **Jugador** · En Morroc y Geffen, registrar derrotas por tramo y equipo obtenido por minuto. Probar cambios de equipo con elementos distintos durante la aventura.
+
+### Sprint 7 · Profesiones y ramas de evolución
+
+- [ ] Revisar las tres ramas de Archer, el consumo de SP de las auras de Bard y Dancer y los cambios de arma en combate.
+- [ ] Ampliar las familias y ramas de evolución a partir de las comparaciones del jugador. Revisar la capacidad de `salon.png` antes de incorporar nuevos cuerpos.
+- [ ] **Jugador** · Probar veneno y piedras con Novice usando el mismo equipo y sello. Anotar las opciones descartadas y la duración del último combate. Comparar la supervivencia inicial y el tiempo hasta cada ascenso con Thief.
+- [ ] **Jugador** · Probar Knight contra varios enemigos y revisar los tiempos de las habilidades. Comparar el control de grupos y el gasto de SP de ambas ramas de Mage, y el rendimiento del halcón, las trampas y las auras de Archer.
+
+### Sprint 8 · Jefes
+
+- [ ] Dar dos barras de vida a cada jefe.
+- [ ] Hacer que sus ataques sean más fuertes durante la segunda barra.
+- [ ] **Jugador** · Comprobar que se reconoce el cambio de fase y que los ataques de la segunda barra se distinguen entre las patrullas y los efectos.
 
 ## Sprint 3 · Exploración en arenas
 
@@ -26,14 +62,12 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 - [x] Moderar la EXP Base de las oleadas por encima de la curva sin bajar la densidad. Conservar Job, CL y recompensas de jefes y líderes.
 - [x] Balance aprobado por el jugador. Se conserva la curva durante el piloto.
-- [ ] Sprint 8 · jefes con dos barras de vida y ataques más fuertes durante la segunda.
 
 ## v0.1.0 · Archer y el regreso a Prontera · arenas
 
 - [x] Integrar Archer → Bard → Clown y Archer → Dancer → Gypsy, con misiones, instrumentos, látigos, auras y Arrow Vulcan.
 - [x] Mantener el traje y los accesorios de espalda de cada oficio musical al cambiar de cabeza y peinado.
 - [x] Usar el efecto breve de teletransporte en los viajes. Mantener el audio de las cajas.
-- [ ] Jugador · comparar las tres ramas de Archer, SP de las auras y cambios de arma en combate. Revisar el sonido al salir y volver.
 
 ## Sprint 2 · arenas
 
@@ -41,23 +75,18 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 - [x] Equipo y cartas engarzadas intercambiables desde la mochila durante la aventura. Separar el almacén de Kafra y filtrar por tipo.
 - [x] Iconos de botín contrastados en el suelo. Aumentar en un 10 % el arbolado de los escenarios con árboles.
 - [x] Reiniciar Theme of Prontera al volver de una aventura y reproducir el sonido de viaje.
-- [ ] Jugador · revisar legibilidad y sonido, equipos con elementos distintos y rutas entre árboles.
 
 ## Arenas · rama de trabajo desde main
 
 - [x] Ampliar los dieciséis campos con bordes y conservar la plaza. Probar arboledas en las entradas de Prontera y Payon.
 - [x] Aumentar separación y detección de patrullas. Aplicar la curva 1→3, 2→4, 4→5, 5→6 en Clásico y Rush.
 - [x] Acotar las flechas para cofres lejanos y viajar con R o automáticamente a los 30 s del minijefe.
-- [ ] Jugador · revisar movilidad, aglomeración al inicio, presión al correr, rendimiento al final y tiempo para recoger botín.
-- [ ] Tras el piloto · revisar contrastes por región, legibilidad de copas y muertes breves. Reservar develop para campos ilimitados hasta nuevo aviso.
-- [ ] Más adelante · seguimiento de misiones y materiales y revisión de textos para dar pistas sin revelar los secretos.
 
 ## Interfaz y almacén · develop
 
 - [x] Alejar la cámara de Prontera sin tocar la de combate.
 - [x] Añadir orden por utilidad, buscador y transferencias individuales. Mostrar el saldo repartido y consumir también desde Kafra al entregar, fabricar o refinar.
 - [x] Integrar los recursos locales de Basic Skin y permitir elegir la apariencia en O.
-- [ ] Jugador · revisar tamaño de la plaza y legibilidad en escritorio y celular. Otras apariencias quedan para una ampliación.
 
 ## Combate, colección y ciudad · develop
 
@@ -67,15 +96,12 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 - [x] P0 · Rey Poring necesita proyectiles, menor espera entre ataques y un aumento leve de daño.
 - [x] P1 · Eliminar gorros y alas del botín directo. Reservar gorros para encargos y algunos para gacha. Alas solo en gacha, visibles en Sombrerería. Materiales de jefe escasos. Actualizar catálogo y bestiario.
 - [x] P1 · Convertir Prontera en un mapa recorrible con cámara y obstáculos. Documentar cómo preparar otra ciudad.
-- [ ] Jugador · probar contacto en grupo, Knight, tiempos de habilidades y recorrido por Prontera antes de publicar.
 
 ## Estilista y primera bifurcación de Mage · develop
 
 - [x] Añadir el Estilista (L) a la plaza. Ocho peinados por sexo, giro, vista con equipo y simulación de evoluciones. Guardar cada familia por separado.
 - [x] Dibujar los 17 oficios con ambos cuerpos, 20 gorros y cinco accesorios de espalda. Adaptar el retrato y conservar perfiles antiguos.
 - [x] Permitir elegir entre Wizard y Sage al evolucionar desde Mage en Job 15 con los sellos. Añadir dos misiones, el grimorio de Juno y 11 técnicas de Sage y Professor.
-- [ ] Jugador · revisar el ajuste de alas y gorros en marcha y al atacar, y comparar consumo de SP y control de grupos de las dos ramas de Mage.
-- [ ] Próxima ampliación propuesta · explorar las ramas musicales de Archer, con instrumentos y técnicas propias de Bard y Dancer. Mantener independientes el aspecto y los desbloqueos.
 
 ## Colección, gacha y progresión de oficios
 
@@ -84,7 +110,6 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 - [x] Añadir diez gorros, cuatro pares de alas y una mochila de Poring con recetas y vistas previas. Conservar las ocho ranuras existentes.
 - [x] Distinguir equipo normal y raro. Dar más oportunidades a élites y cacerías. Repartir los premios del gacha entre dinero, equipo, clases y cartas.
 - [x] Aumentar requisitos de misiones base, récords de Job y entregas. Conservar las clases disponibles y las misiones base completadas.
-- [ ] El jugador compara el primer equipo útil, el número de aventuras hasta el primer sello, las piezas repetidas y la legibilidad de las alas durante el combate.
 
 ## Prontera, clases y Kafra
 
@@ -92,7 +117,6 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 - [x] Abrir con Theme of Prontera al 16 %. Dejar las listas por zona como opción.
 - [x] Separar Personajes (P), Kafra (E) y Gremio (J). Añadir objetivos acumulables de clase y pistas de búsqueda para los sellos.
 - [x] Retirar canje directo y garantía de clase. Migrar vales y excluir del gacha las clases listas para reclamar.
-- [ ] El jugador evalúa la legibilidad del HUD y cuántas aventuras necesita para desbloquear cada clase.
 
 ## Balance y mejoras de la aventura
 
@@ -101,7 +125,6 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 - [x] Menor presión inicial, ajuste de velocidad y casteos, ventana de 510 ms y alternativas al daño de área desde rango 2.
 - [x] Mantener los bonos de Job al ascender y añadir ocho mejoras permanentes, ahora en Kafra.
 - [x] Reloj por tramo y Warp manual sin nuevas oleadas durante la espera.
-- [ ] El jugador evalúa la dificultad inicial, el primer ascenso, el ritmo de obtención de armas y misiones, la presión final y las cinco apariencias nuevas.
 
 ## Mejoras del backlog anterior
 
@@ -116,34 +139,34 @@ Ver [Trabajo pendiente](docs/MANTENIMIENTO.md#trabajo-pendiente).
 - [x] Corregir el bloqueo al dibujar lobos en reposo y cubrir las ocho orientaciones de las escoltas.
 - [x] Añadir cuatro tramos en Morroc y cuatro en Geffen, con 20 especies, cartas, escoltas, música y jefes.
 - [x] Comprobar el selector local, las dos variantes del portal, el álbum y el atlas en [navegador](navegador.cjs).
-- [ ] Comparar derrotas por tramo y equipo obtenido por minuto en partidas completas de Morroc y Geffen.
 
 ## Thief y cacerías
 
 - [x] Novice con dos habilidades de base, rama Thief → Assassin → Assassin Cross, misiones, equipo y animaciones.
 - [x] Seis especies comunes, dos líderes con escoltas, cartas, elementos y dos potenciadores de recogida inmediata.
-- [ ] Prueba de balance del jugador. Comparar la supervivencia del Novice al inicio con la evasión de Thief y el tiempo necesario para alcanzar cada ascenso.
 
-## Ajustes posteriores al sprint 6
+## Historial del ciclo anterior
+
+Los sprints 4 a 6 que siguen pertenecen al ciclo anterior. Los pendientes vigentes están agrupados en [Próximos sprints de arenas](#próximos-sprints-de-arenas).
+
+### Ajustes posteriores al sprint 6
 
 - [x] Mochila sin peso ni cupos, pilas sin límite. Job máximo 20, un punto cada dos niveles y dos puntos al llegar a 20. Rarezas de +1 a +3. Sin tope de técnicas. Rotura en el 20 % de fallos de armas, con devolución de carta.
 
-## Sprint 6 · Gremio y rutas regionales
+### Sprint 6 anterior · Gremio y rutas regionales
 
 - [x] Hitos y cupos en K, cuatro alternativas, quinta con LUK 15, elección extra al ascender desde Job 20.
 - [x] Bases por vale, 60 almas o caja. Ocho misiones del gremio con materiales y récord de Job. Tienda y forja sin bloqueo de CL.
 - [x] Cuatro mapas por región, portales automáticos o por contacto, intervalos en Clásico y Rush. [Ver atlas](recursos/tramos.html).
-- [ ] El jugador se encarga de las pruebas de partida y balance. Revisar la carga en su instalación tras limitar la concurrencia y añadir reintentos.
-- [ ] Próxima ampliación de familias y ramas tras evaluar este ciclo.
 
-## Sprint 5 · Profesiones, música y opciones
+### Sprint 5 anterior · Profesiones, música y opciones
 
 - [x] Completar Swordsman → Knight → Lord Knight, Archer → Hunter → Sniper y Mage → Wizard → High Wizard. Se conservan las elecciones aleatorias y la línea de Novice. Las cuatro familias usan tres etapas y doce profesiones en total.
 - [x] Incorporar 14 habilidades, animaciones en ocho direcciones y controles manuales con F o toque. Comprobar los dos reinicios de Job, la prioridad manual, el bloqueo de curación, los impactos de cada rango y la carga de Amplify Magic Power.
 - [x] Revisar los textos de aventura, progresión, inventario y opciones. Probar brillo, minimapa, daño, vibración y cambio de música por zona en navegador. Conservar la búsqueda en las 174 pistas.
 - [x] Simular las cuatro familias en Clásico y Rush desde Prontera con CL 20 y equipo mejorado. En la semilla 2177, los tres oficios nuevos derrotaron a los cuatro jefes en ambos modos. Cambiaron por segunda vez entre 9:11 y 10:05 en Clásico y entre 4:38 y 4:53 en Rush. Novice ganó en Rush y llegó a tres jefes al cortar Clásico en 22:20. La simulación elige técnicas automáticamente y no mide la habilidad manual del jugador.
 
-## P0 · Resuelto antes de continuar con profesiones
+### P0 · Resuelto antes de continuar con profesiones
 
 - [x] Base entrega puntos cada cinco niveles con un solo aviso. Verificados los 490 puntos de progresión y los 48 de creación.
 - [x] Job ofrece tres opciones como máximo en seis hitos por oficio. Cupos, mejoras de rango, exclusión, renovación y salto. Novice tiene 23 técnicas entre sus tres etapas. Las herramientas se mejoran con almas en P.
@@ -164,12 +187,7 @@ Simulación con movimiento circular desde Prontera, equipo mejorado, CL 20 y sem
 
 Con equipo inicial, 5 de 6 Novice en movimiento alcanzaron tres minutos y ninguno quieto. En cuatro pruebas largas de Clásico con semillas 2177, 370, 651 y 4 ganó 2 de 4 veces con equipo mejorado y sellos, y 0 de 4 con equipo inicial y sin evolución. Las pruebas combinan equipo y acceso a profesiones. Son referencias para comparar iteraciones, no tasas de victoria esperadas.
 
-### Prioridad para la siguiente prueba humana
-
-- [ ] Probar dos builds de Novice con el mismo equipo y sello. Comparar la ruta de veneno con la de piedras, las elecciones descartadas y el tiempo del último jefe.
-- [ ] Revisar si compensa desviarse por el botín y cuánto pesa el límite de la mochila. Evaluar el precio en almas tras varias expediciones. Dejar los afijos para después de esta prueba.
-
-## Sprint 4 · Entregado
+### Sprint 4 anterior · Entregado
 
 [Plan original](PLAN.md) · [Catálogo visual](recursos/index.html) · [Inventario de recursos](ASSETS.md)
 
@@ -177,13 +195,13 @@ Con equipo inicial, 5 de 6 Novice en movimiento alcanzaron tres minutos y ningun
 - Base 99 y Job 20 por etapa. Evolución voluntaria desde Job 10, firmas y árbol de técnicas en K. Vales del primer minijefe además del sorteo de almas.
 - Reproductor de 174 MP3 con selección por nombre y número, botones superiores, mezcla de volumen, búsqueda y preferencias locales.
 
-## Plan previo al sprint 6 · Regiones y equipo
+### Plan previo al sprint 6 · Regiones y equipo
 
 1. Separar las regiones y comprobar la navegación de los campos de continuación, incluidos los obstáculos y portales.
 2. Comparar la ruta de halcón con la de trampas, y el manejo de SP en las tres profesiones finales. Ajustar con varias semillas y partidas humanas.
-3. Revisar el bestiario, el equipo, los afijos y las tasas de almas con las nuevas bajas. Sage y Professor se incorporaron con el estilista. Bard y Dancer siguen pendientes.
+3. Revisar el bestiario, el equipo, los afijos y las tasas de almas con las nuevas bajas. Sage y Professor se incorporaron con el estilista. Bard y Dancer se integraron después, en v0.1.0.
 
-## Ronda de balance propuesta antes del sprint 6
+### Ronda de balance propuesta antes del sprint 6
 
 | Prioridad | Partida o prueba | Qué observar antes de ajustar |
 |---|---|---|
