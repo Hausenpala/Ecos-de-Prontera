@@ -6,7 +6,20 @@
 
 ## Próximos sprints de arenas
 
-El **sprint 6** prioriza los tirones al derrotar enemigos y el rendimiento en oleadas grandes. Los sprints 5 y 6 quedan en revisión del jugador en `arenas`. El balance regional pasa al 7, las profesiones al 8 y los jefes al 9. Las pruebas de jugabilidad quedan a cargo del jugador. Las del [sprint 3](#sprint-3--exploración-en-arenas) siguen abiertas. Los mapas infinitos quedan en `develop`, fuera de este ciclo.
+El jugador dio el visto bueno a las mejoras de rendimiento del sprint 6. El siguiente será el **sprint 7** en `arenas`. Las comprobaciones de juego pendientes siguen a cargo del jugador. Los mapas infinitos quedan en `develop`.
+
+### Adelanto del próximo parche · Sprint 7
+
+Cambios previstos para [balance regional, equipamiento y música](#sprint-7--balance-regional-equipamiento-y-música). Los valores de prueba pueden cambiar según los resultados.
+
+- **Nuevo en Kafra.** Podrás mejorar la puntería (HIT) de forma permanente. Probaremos mejoras más baratas por rango, con un beneficio menor por compra y un límite más alto.
+- **Mochila y forja.** «Solo lo que puedo usar» ocultará el equipo incompatible con tu personaje. La forja tendrá un botón para ordenar las piezas.
+- **Cartas.** Probaremos una tasa base del 0,10 % para monstruos comunes y del 0,50 % para MVP. Ajustaremos las especies menos frecuentes por separado. Mediremos el efecto de Fortuna y de cada tramo antes de fijar las tasas.
+- **Campos.** Empezaremos por los cactus y las piedras de Morroc. Los árboles deberán seguir marcando dónde hay colisión cuando pases detrás. Compararemos la presión de las oleadas, las recompensas y cuánto tarda en caer una pieza útil en las cuatro regiones.
+- **Música.** Revisaremos qué provoca los cambios de pista y cuándo debe mantenerse tu selección manual. Comprobaremos si hay tirones o solapamientos durante las transiciones.
+- **En evaluación.** El refinado de accesorios y los afijos del equipo dependerán de las pruebas de balance.
+
+**Más adelante.** El [sprint 8](#sprint-8--profesiones-y-ramas-de-evolución) revisará los puntos de Job, el daño mínimo y máximo, la congelación y las evoluciones. En el [sprint 9](#sprint-9--jefes), los jefes entrarán en una segunda fase con ataques más fuertes al agotar su primera barra de vida.
 
 ### Sprint 4 · Legibilidad, interfaz y sonido
 
@@ -41,7 +54,7 @@ El **sprint 6** prioriza los tirones al derrotar enemigos y el rendimiento en ol
 
 - [ ] Revisar la música integrada en la página, los recursos de audio simultáneos y el coste de los cambios de pista. Comprobar si el navegador introduce tirones al cargar o mezclar temas y descartar reproducción duplicada.
 - [ ] Explicar cuándo cambia sola la música. Contrastar selección manual, fin de pista, aleatorio, zona, presión de la horda, jefe, Warp y regreso a Prontera. Verificar que se respete la elección del jugador.
-- [ ] Mantener visibles los árboles con colisión, incluso al pasar por detrás. Fijar un mínimo de 20 % de opacidad y tomar como referencia el aspecto actual a media distancia. Verificar que el tronco se reconozca para evitar paredes invisibles.
+- [ ] Mantener visibles los árboles con colisión al pasar por detrás. La copa ya conserva el 22 % de opacidad en esa situación. Comprobar primero si se distingue el tronco y usar la visibilidad a media distancia como referencia. Mantener al menos el 20 % de opacidad.
 - [ ] Ajustar la caída de cartas por especie. Probar 0,10 % para monstruos comunes, una reducción proporcional para los menos frecuentes y 0,50 % para MVP por sus pocas apariciones. Definir bandas y separar MVP de otros jefes. Recalcular el efecto de tramo y Fortuna. El jugador obtuvo tres cartas sin bonos de caída.
 - [ ] Incorporar una mejora permanente de puntería (HIT) en Kafra. Revisar los costes y el beneficio por rango de las mejoras permanentes, rebajar ambos ligeramente y elevar el límite de rangos. Medir coste total y utilidad al máximo.
 - [ ] Revisar los objetos de los 16 tramos, empezando por los cactus y las piedras de Morroc. Sustituir siluetas y recortes manuales de Canvas por modelos o sprites originales con su escala, perspectiva y colisión.
