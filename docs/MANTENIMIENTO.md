@@ -8,6 +8,8 @@ Todos los comandos parten del directorio **data**. Usar Node 24. Los archivos .c
 
 | Objetivo | Comando | Alcance |
 | --- | --- | --- |
+| [Caídas de Payon](RENDIMIENTO.md#payon-con-pocos-enemigos) | `node Survivors/navegador.cjs --rendimiento --payon` | Perfil temporal. Compara Envenom con y sin caída y un golpe directo. Comprueba Assassin con Bigfoot presente y consulta las capacidades gráficas del proceso de prueba. |
+| [Rendimiento con hordas](RENDIMIENTO.md) | `node Survivors/navegador.cjs --rendimiento` | Perfil temporal. Cuatro escenas sintéticas a 1080p. Añadir `--4k --carga` para medir solo 320 enemigos con efectos a 3840 × 2160. |
 | Geometría de los 16 tramos | `node Survivors/geografia.cjs` | Comprueba los cruces, el agua, los obstáculos, los sitios y la conectividad sin iniciar una partida. |
 | Plaza y dibujo | `node Survivors/navegador.cjs --plaza` | En un perfil temporal, comprueba tres resoluciones, accesos a los seis servicios, mezcla, interfaz compacta y composición estática de campos y caídas. Con `--capturas` emite seis JPEG en base64. No inicia aventuras. |
 | Juntas de Morroc | `node Survivors/navegador.cjs --atlas --morroc` | Comprueba los bordes de las 1584 baldosas de Ruta de las caravanas a escala 7/6 y ambas máscaras de arena. Añadir `--capturas` para ver el mapa y el pozo en detalle. |
@@ -81,7 +83,7 @@ En el navegador abrir las herramientas de desarrollo sobre index.html. Las expre
 | El jefe o mapa no coincide | `[run.route,mapId,run.stage,run.cleared,run.bosses,enemies.filter(m=>m.king)]` | itinerary, spawn, crossMap, finish |
 | Hay una amenaza invisible | `run.marks.map(m=>[m.key,m.age,m.zones,m.released])` | markGround, releaseSpell, insideThreat, drawThreats y drawSpell |
 | Falta música | `[muted,playlist.length,document.hidden]` | Permiso de audio o gesto inicial, BGM/08.mp3 y evento error de Audio. La lista por zona es opcional. |
-| Bajos cuadros por segundo | `[enemies.length,run.drops.length,run.marks.length,effects.length,numbers.length,view.ratio]` | Medir con Performance. Comparar moveEnemies, ordenación por Y, ctx.filter de variantes, drawField y HUD antes de ajustar población. |
+| Bajos cuadros por segundo | `[enemies.length,run.drops.length,run.marks.length,effects.length,numbers.length,view.ratio]` | Comparar Pausa → Rendimiento y la [prueba sintética](RENDIMIENTO.md). Revisar moveEnemies, drawField, run.tintBytes y HUD con Performance. |
 
 ## Recetas de extensión
 

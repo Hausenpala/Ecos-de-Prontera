@@ -1,5 +1,9 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 6 · Rendimiento en campo
+
+Abre **Esc → Rendimiento de la aventura** para consultar los tiempos de cuadro según la cantidad de enemigos. También aparece en el resumen final. Las muestras duran una aventura y permanecen en memoria. [Cómo interpretar los datos y repetir la prueba técnica](docs/RENDIMIENTO.md) · [Pruebas del jugador](BACKLOG.md#sprint-6--rendimiento-en-campo).
+
 ## Sprint 5 · Cartas y encargos en `arenas`
 
 Abre **I → Cartas**, elige una posición y selecciona una especie. Cada repetida mejora la misma carta. Hollgrehenn abre la ranura y Boya muestra cuánto falta para cada sello. [Reglas y migración](docs/DATOS.md#colección-de-cartas) · [Medición de entregas](docs/ECONOMIA.md) · [Pruebas del jugador](BACKLOG.md#sprint-5--misiones-y-economía-de-progresión).

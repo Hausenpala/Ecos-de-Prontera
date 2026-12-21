@@ -11,7 +11,9 @@ if(!browser)throw Error('Define BROWSER_EXE con la ruta a Edge o Chrome.');
 async function check(){
   const started=Date.now();
   const folder=fs.mkdtempSync(path.join(os.tmpdir(),'ecos-prueba-'));
-  const child=spawn(browser,['--headless=new','--disable-gpu','--no-first-run','--disable-sync','--disable-features=msEdgeFirstRunExperience,msEdgeStartupBoost,msEdgeSidebarV2','--disable-extensions','--disable-background-mode',
+  const bench=process.argv.includes('--rendimiento');
+  const gpu=bench&&!process.argv.includes('--software');
+  const child=spawn(browser,['--headless=new',...(gpu?[]:['--disable-gpu']),'--no-first-run','--disable-sync','--disable-features=msEdgeFirstRunExperience,msEdgeStartupBoost,msEdgeSidebarV2','--disable-extensions','--disable-background-mode',
     '--no-default-browser-check','--disable-background-networking','--window-size=1366,768',
     '--user-data-dir='+folder,'--remote-debugging-port=0','about:blank'],{windowsHide:true,stdio:['ignore','ignore','pipe']});
   let log='',socket,call,error;
@@ -23,6 +25,10 @@ async function check(){
     if(error)throw error;
     if(!fs.existsSync(portFile))throw Error('No inició el navegador (código '+child.exitCode+'). '+log);
     const port=Number(fs.readFileSync(portFile,'utf8').split('\n')[0]);
+    if(bench){
+      const endpoint=fs.readFileSync(portFile,'utf8').trim().split(/\r?\n/)[1];
+      if(endpoint)await require('./rendimiento.cjs').gpu('ws://127.0.0.1:'+port+endpoint);
+    }
     const pages=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
     const page=pages.find(p=>p.type==='page'&&p.url==='about:blank')||pages.find(p=>p.type==='page');
     socket=new WebSocket(page.webSocketDebuggerUrl);
@@ -88,6 +94,12 @@ async function check(){
       assert.equal(await js('dialog'),id);
     };
     await js('muted=true;updateSound()');
+    if(bench){
+      await call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:process.argv.includes('--4k')?2:1,mobile:false});
+      await require('./rendimiento.cjs')(js,capture);
+      if(errors.length)throw Error(errors.join('\n'));
+      return;
+    }
     if(process.argv.includes('--plaza')){
       for(const [width,height] of [[1366,768],[390,844],[844,390]]){
         const touch=width<900;
@@ -153,7 +165,7 @@ async function check(){
         let frames=0;
         const image=ctx.drawImage;
         ctx.drawImage=function(source,...args){
-          if(source===images.falls)frames++;
+          if(source===images.falls||source===run.fallAtlas?.sheet)frames++;
           return image.call(this,source,...args);
         };
         run.chests=[];

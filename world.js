@@ -15,6 +15,7 @@ const clearOfTrees=(x,y,r)=>run.trees.every(([a,b])=>(a-x)**2+(b-y)**2>=r*r);
 const clearSite=(x,y,r)=>clearOfTrees(x,y,r) && (!run.navigation || run.navigation.dry(x,y,r));
 let fallbackLandSeed=2177;
 function loadSector(){
+  if(run.fallAtlas?.route!==run.route)run.fallAtlas=prepareFalls(run.route);
   const template=regions[run.route].sectors[run.sector];
   if(template.river){
     // La VM sin crypto usa una serie reproducible sin consumir tiradas de combate.

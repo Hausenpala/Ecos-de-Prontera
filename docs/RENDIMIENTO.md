@@ -1,0 +1,60 @@
+# Rendimiento en campo
+
+## Qué mirar al jugar
+
+En campo, pulsar **Esc → Rendimiento de la aventura**. El mismo desplegable aparece en el resumen final. La resolución indicada es la del lienzo de juego en ese momento, que puede diferir del tamaño de la ventana por la escala de pantalla. Se cuentan todos los enemigos del mapa, incluidos los que están fuera de cámara.
+
+Cada grupo acumula el tiempo jugado, los FPS medios, el intervalo p95 redondeado a milisegundos, el máximo y los cuadros de más de 50 ms. Un p95 de 20 ms indica que el 95 % de los intervalos duró aproximadamente 20 ms o menos. Un máximo alto aislado puede sentirse como un tirón aunque la media sea buena. El pico de cada grupo conserva la hora de la aventura, el tramo, los enemigos del mapa y en cámara, las caídas, las zonas de habilidad del personaje y el botín del suelo. La posición de los pies determina si el enemigo cuenta como visible.
+
+El navegador mide el tiempo entre llamadas a requestAnimationFrame antes de limitar el reloj de simulación. Se excluyen menús y el salto entre tramos. Son tres histogramas de tamaño fijo por aventura. No se escriben en el perfil ni se envían a ningún servicio.
+
+Para reportar un problema, basta una captura del desplegable junto con el mapa y lo que estaba ocurriendo al pegarse. Son útiles las diferencias entre movimiento, ataque de área, bajas simultáneas, recogida y cambio de tema. Conviene hacer la prueba sin otra ejecución del banco de rendimiento en paralelo.
+
+## Payon con pocos enemigos
+
+Ejecutar `node navegador.cjs --rendimiento --payon` en la raíz del repositorio. [El banco](../rendimiento.cjs) prepara Assassin, seis enemigos de fondo y tres blancos de 1 HP. Cada escena repite tres grupos de bajas y comprueba que se resuelvan nueve. Ejecuta el campo de Envenom, el daño, el botín, la recogida y el dibujo a pasos controlados. En el tercer tramo uno de los seis es Bigfoot. El jefe se dibuja sin ejecutar su ciclo de ataques. El sonido queda silenciado y la partida del jugador está aislada.
+
+En cada serie se indican los intervalos máximos por fase en ms. Cada entrada de `picos` muestra el cuadro, la fase, el intervalo entre callbacks, el coste de la lógica y el coste de enviar el dibujo e interfaz. Comparación del coste de dibujo del primer grupo de bajas a 1080p en Edge temporal, antes y después de preparar las poses por ruta.
+
+| Escena | Antes | Después |
+|---|---:|---:|
+| Payon 1 · Envenom con caídas | 25,0 ms | 1,6 ms |
+| Payon 1 · Envenom ocultando solo la caída en el banco de prueba | 0,8 ms | 0,5 ms |
+| Payon 1 · Golpe directo con caídas | 33,6 ms | 0,7 ms |
+| Payon 3 · Envenom con Bigfoot presente | 33,2 ms | 0,9 ms |
+
+La primera caída concentraba el coste incluso con golpe directo. La imagen de 4096 × 2641 ocupa 41,3 MiB en RGBA. El juego ahora prepara una hoja de 1024 × 1209 en Payon, unos 4,7 MiB adicionales que reutiliza durante los cuatro tramos. La preparación ocurre al entrar en la región. Se conservan las 673 poses y el original como respaldo.
+
+En la última repetición, los intervalos de las bajas con Envenom en Payon 1 y 3 fueron de hasta 10,1 ms. En una repetición anterior ya con la corrección hubo un intervalo de 40,1 ms durante la animación. Estos valores dependen del equipo y la carga concurrente. No explican todos los picos de una partida normal.
+
+Edge identificó la RTX 4080 y declaró activos Canvas 2D, rasterización y composición acelerados en el proceso temporal. Se consulta solo ese proceso. La configuración del navegador habitual se conserva.
+
+## Cómo repetir la prueba de oleadas
+
+Desde la raíz del repositorio con Node 24 y Edge o Chrome, cerrar otros bancos de rendimiento y ejecutar por separado los comandos.
+
+```powershell
+node navegador.cjs --rendimiento
+node navegador.cjs --rendimiento --4k --carga
+```
+
+[El banco](../rendimiento.cjs) usa un perfil temporal y sustituye el bucle de la plaza por una escena sintética de Camino real con semilla 2177. Mantiene el minimapa, mueve al objetivo y ejecuta movimiento, separación, dibujo e interfaz. Cada cuadro avanza un paso fijo de 1/60 s para comparar la misma trayectoria. Se calientan 45 cuadros y se miden 180. La prueba desactiva el sonido y los ataques reales. Los tiempos excluyen la preparación del terreno y el calentamiento inicial de las hojas de color. No evalúa recompensas, escrituras por bajas ni la dificultad real.
+
+- Sin opciones se miden 55, 175 y 320 enemigos y una cuarta escena con 320 y efectos. La carga máxima tiene 98 enemigos con tinte, 80 objetos, diez indicadores de lanzamiento, 24 cifras, doce caídas y cuatro efectos de fuego.
+- `--carga` mide solo esa cuarta escena. `--4k` conserva la ventana de 1920 × 1080 y usa escala de dispositivo 2. `--software` pide al navegador desactivar la GPU. Por omisión, el banco de rendimiento deja la aceleración en manos del navegador. Mantener los mismos parámetros entre revisiones.
+- `--capturas` emite la escena y el panel de pausa como JPEG en base64. La suma de posiciones redondeadas permite detectar divergencias importantes de desplazamiento. Los tiempos de dibujo miden el envío de órdenes. El intervalo entre cuadros incluye las esperas del navegador.
+
+## Mediciones del sprint 6
+
+Comparación con `2f67b78` en Edge sin ventana visible. Dos pares alternados con la misma escena 4K de máxima carga y el mismo banco, usando el juego anterior como referencia y omitiendo allí la lectura del panel nuevo. Los tiempos corresponden a intervalos entre cuadros en milisegundos.
+
+| Ejecución | Mediana | p95 | Máximo | Más de 25 ms |
+|---|---:|---:|---:|---:|
+| Anterior 1 | 50 | 60,1 | 70,4 | 180/180 |
+| Sprint 6, primera | 29,3 | 31,9 | 59,9 | 100/180 |
+| Anterior 2 | 50 | 60 | 62,6 | 180/180 |
+| Sprint 6, segunda | 29,7 | 39,6 | 70 | 101/180 |
+
+La suma de posiciones fue 104231226 en las cuatro ejecuciones. Las hojas de color ocuparon unos 33 MiB de píxeles en este escenario. El intervalo mediano bajó alrededor de un 41 %. Los máximos siguen siendo variables. Una ejecución independiente del sprint 6 alcanzó 270 ms. No se aisló la causa de ese pico. A 1080p la serie completa del sprint 6 tuvo un p95 de 10,1 ms en las cuatro escenas. En otra prueba a 1080p con carga máxima desde el primer cuadro, el calentamiento alcanzó 280 ms. El panel en Pausa incluye esos primeros cuadros. El resultado depende del equipo, navegador y carga simultánea. Falta contrastarlo con la partida real del jugador.
+
+El [motor](MOTOR.md#rendimiento-en-campo) conserva las mismas poses y filtros, la resolución, las sombras, los indicadores, la población y el orden de las colisiones. La caché pertenece a la aventura. Su límite de 48 MiB corresponde a píxeles RGBA de las hojas tintadas, sin contar las superficies temporales y la memoria interna del navegador.

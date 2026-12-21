@@ -4,6 +4,10 @@
 
 [Abrir catálogo visual](recursos/index.html) · [Candidatos de la propuesta por habilidad](recursos/habilidades.json) · [Plan de integración](PLAN.md)
 
+## Sprint 6 · Hojas de animación durante el combate
+
+El cliente prepara en memoria los recortes de `falls.png` que corresponden a la región al cargarla. [prepareFalls](enemies.js) conserva cada ancla y orientación de `falls.js`. Al añadir una invocación exclusiva de otra región, incorporarla al conjunto de especies de la ruta y a las comprobaciones de `balance.cjs`. Las hojas de élites y variantes se obtienen de los atlas existentes con el mismo filtro. El proceso de exportación sigue igual. [Mediciones en Payon](docs/RENDIMIENTO.md#payon-con-pocos-enemigos).
+
 ## Sprint 4 · Prontera
 
 La plaza reutiliza `prontera.webp`, los personajes e iconos disponibles y los modelos de oficio de la carpeta local. Los nombres y los puestos se definen en [cities.js](cities.js). Son adaptaciones para esta plaza. El cliente local incluye referencias a Misty, Hollgrehenn y Boya en `luafiles514/lua files/navigation/navi_npc_krpri.lub`. Otras referencias de nombres son [Alora y Boya](https://irowiki.org/wiki/Eden_Group), [Ur](https://irowiki.org/wiki/Eden_Group_Equipments_Quests), [Príncipe Shammi](https://irowiki.org/wiki/Hair_Styling) y [Hollgrehenn](https://roggh.com/refinement-system/). Se conservaron los sprites del proyecto y se adaptaron los servicios y ubicaciones.

@@ -220,6 +220,7 @@ function resetInput() {
   joy = null;
 }
 function showDialog(mode, content, wide = false) {
+  if(run?.timing)run.timing.last=null;
   resetInput();
   dialog = mode;
   for (const el of document.querySelectorAll('#game > :not(#overlay)')) el.inert = true;
@@ -608,6 +609,9 @@ function update(dt) {
   progress();
 }
 
+function spriteSource(extra){
+  return extra===3?images.regional:extra===2?images.advanced:extra?images.field:images.sprites;
+}
 function spriteAtlas(name,look){
   if(jobs[name])return avatarAtlases[(look||appearanceOf(name)).sex];
   if(name==='stylist')return avatarAtlases.m;
@@ -645,7 +649,7 @@ function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false, prev
       drawSalonTile(context,head[frame]||head[0],anchorX,anchorY,scale);
     }
     if(weapon&&!backFacing)drawSalonTile(context,weapon,0,0,scale);
-  }else context.drawImage(extra===3?images.regional:extra===2?images.advanced:extra?images.field:images.sprites,sx,sy,w,h,Math.round(dx*scale),Math.round(dy*scale),
+  }else context.drawImage(spriteSource(extra),sx,sy,w,h,Math.round(dx*scale),Math.round(dy*scale),
     Math.round(w*scale),Math.round(h*scale));
   if(pose&&backFacing)drawCloak(context,pose,anchorX,anchorY,scale,cloak);
   if (gear) {
@@ -697,6 +701,10 @@ function gauge(id,text,value,max) {
   $(id).style.width = clamp(100*value/max,0,100)+'%';
   setText(text,Math.floor(value)+' / '+max);
 }
+function setHidden(id,hidden){
+  const node=$(id);
+  if(node.hidden!==hidden)node.hidden=hidden;
+}
 function updateHUD() {
   setText('baseLabel','Base '+hero.level);
   setText('jobLabel','Job '+hero.jobLevel);
@@ -710,7 +718,7 @@ function updateHUD() {
   setText('zenyCount',money.zeny);
   if(town)return setText('district',districtAt(townMap,hero.x,hero.y));
   setText('time',formatTime(Math.floor(sectorTime()+1e-7)));
-  $('warp').hidden=!run.portal;
+  setHidden('warp',!run.portal);
   $('goal').classList.toggle('warpReady',!!run.portal);
   setText('kills',run.kills);
   const next = sectorLength();
@@ -722,7 +730,7 @@ function updateHUD() {
   setText('sectorName',currentSector().name);
   setText('sectorStep',(run.sector+1)+'/'+run.bosses.length);
   setText('chestCount','◆ '+run.chests.length);
-  $('bossBar').hidden = !run.boss;
+  setHidden('bossBar',!run.boss);
   if (run.boss) $('bossBar').firstElementChild.style.width = 100*run.boss.hp/run.boss.maxHp+'%';
   updateSkillHUD();
 }
@@ -930,7 +938,9 @@ function drawEffect(e) {
   } else if(e.type==='defeat'){
     const [id,dx,dy]=e.poses[Math.min(e.poses.length-1,Math.floor(e.poses.length*t))];
     const [x,y,w,h]=falls.boxes[id];
-    ctx.drawImage(images.falls,x,y,w,h,e.x+dx*e.scale,e.y+dy*e.scale,w*e.scale,h*e.scale);
+    const pos=run.fallAtlas?.boxes.get(id);
+    ctx.drawImage(pos?run.fallAtlas.sheet:images.falls,pos?pos[0]:x,pos?pos[1]:y,w,h,
+      e.x+dx*e.scale,e.y+dy*e.scale,w*e.scale,h*e.scale);
   } else if (e.type === 'level') {
     ctx.drawImage(images.angel,e.x-48,e.y-172-60*t,96,79);
     for (let i=0;i<15;i++) spark(e.x+Math.sin(i*3.5)*60,e.y-140*t-(i*23)%61,10,'#ffef87');
@@ -944,12 +954,24 @@ function drawField() {
   drawSkillEffects();
   drawWindup();
   for(const e of effects)if(e.type==='defeat')drawEffect(e);
-  const order = enemies.concat(hero,run.canopies||[]).sort((a,b)=>a.y-b.y);
+  // Mantener los márgenes anteriores y el desempate estable por orden de aparición.
+  const order=run.drawOrder??=[],right=view.x+view.w,bottom=view.y+view.h;
+  order.length=0;
+  run.visible=0;
+  for(const m of enemies){
+    if(m.x>=view.x && m.x<=right && m.y>=view.y && m.y<=bottom)run.visible++;
+    if(m.x>=view.x-130 && m.x<=right+130 && m.y>=view.y-80 && m.y<=bottom+200)order.push(m);
+  }
+  order.push(hero);
+  for(const t of run.canopies||[]){
+    if(t.left<=right && t.top<=bottom && t.left+t.sheet.width>=view.x && t.top+t.sheet.height>=view.y)order.push(t);
+  }
+  order.sort((a,b)=>a.y-b.y);
+  run.tintBuilt=false;
   for (const actor of order) {
     if (actor === hero) drawHero();
     else if(actor.sheet){
       const {left,top,sheet,x,y}=actor;
-      if(left>view.x+view.w||top>view.y+view.h||left+sheet.width<view.x||top+sheet.height<view.y)continue;
       const cover=hero.y<=y && y-hero.y<283 && Math.abs(x-hero.x)<140;
       const target=!cover && enemies.some(m=>m.y<=y && y-m.y<240 && Math.abs(m.x-x)<105);
       ctx.globalAlpha=cover ? .22 : target ? .5 : 1;
@@ -1009,8 +1031,35 @@ function draw() {
   if(radio.map)miniMap();
 }
 
+// Intervalos reales entre callbacks. No guardar muestras individuales en el perfil.
+function recordFrame(state,now,count){
+  const timing=state.timing??={last:null,bands:[]};
+  const delta=now-timing.last;
+  const valid=timing.last!==null && timing.sector===state.sector && delta>0;
+  timing.last=now;
+  timing.sector=state.sector;
+  if(!valid)return;
+  const index=count<=80?0:count<=175?1:2;
+  const band=timing.bands[index]??={frames:0,ms:0,slow:0,peak:0,hist:new Uint32Array(502)};
+  band.frames++;
+  band.ms+=delta;
+  if(delta>50)band.slow++;
+  if(delta>band.peak){
+    band.peak=delta;
+    band.at=state.time;
+    band.sector=state.sector;
+    band.enemies=count;
+    band.loot=state.drops.length;
+    band.visible=state.visible;
+    band.falls=effects.reduce((n,e)=>n+(e.type==='defeat'?1:0),0);
+    band.fields=hero.fields?.length||0;
+  }
+  band.hist[Math.min(501,Math.round(delta))]++;
+}
+
 let lastFrame = 0;
 function animate(now) {
+  if(zone==='field'&&!dialog)recordFrame(run,now,enemies.length);
   let time = Math.min(.1,(now-lastFrame)/1000);
   lastFrame = now;
   while (!dialog && time > 0) {

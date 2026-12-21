@@ -6,7 +6,7 @@
 
 ## Próximos sprints de arenas
 
-El **sprint 5** está implementado en `arenas`, pendiente de la revisión del jugador. Las pruebas de jugabilidad quedan a cargo del jugador. Las del [sprint 3](#sprint-3--exploración-en-arenas) siguen abiertas. Los mapas infinitos quedan en `develop`, fuera de este ciclo.
+El **sprint 6** prioriza los tirones al derrotar enemigos y el rendimiento en oleadas grandes. Los sprints 5 y 6 quedan en revisión del jugador en `arenas`. El balance regional pasa al 7, las profesiones al 8 y los jefes al 9. Las pruebas de jugabilidad quedan a cargo del jugador. Las del [sprint 3](#sprint-3--exploración-en-arenas) siguen abiertas. Los mapas infinitos quedan en `develop`, fuera de este ciclo.
 
 ### Sprint 4 · Legibilidad, interfaz y sonido
 
@@ -26,8 +26,24 @@ El **sprint 5** está implementado en `arenas`, pendiente de la revisión del ju
 - [ ] **Jugador** · Confirmar que desapareció el timbre. Revisar cartas antiguas, probar una repetida, cambiar a equipo sin ranura y volver. Mover una carta a otro personaje, recargar y verificar que solo él la conserva.
 - [ ] **Jugador** · Registrar cuántas aventuras lleva conseguir el primer sello después de Knight y desbloquear cada clase. Comparar el botín con y sin desvíos por cofres y revisar qué materiales se acumulan en Kafra.
 
-### Sprint 6 · Balance regional y equipamiento
+### Sprint 6 · Rendimiento en campo
 
+- [x] [Aislar las caídas en Payon](docs/RENDIMIENTO.md#payon-con-pocos-enemigos) con Assassin, Envenom y golpe directo. Preparar poses por ruta antes del combate y comprobar el uso de aceleración en el navegador de prueba.
+
+- [x] [Medir escenas reproducibles](docs/RENDIMIENTO.md) con 55, 175 y 320 enemigos. Separar el coste del movimiento, dibujo e interfaz y medir el intervalo real entre cuadros a 1080p y 4K.
+- [x] Reutilizar las poses de color de élites y variantes, las celdas de colisión y la lista de dibujo. Conservar la resolución, los efectos, las animaciones, la IA, los tiempos y la cantidad de enemigos.
+- [x] Mostrar **Rendimiento de la aventura** en Pausa y en el resumen. Separar por cantidad de enemigos en el mapa y excluir menús y cambios de tramo.
+- [ ] **Jugador** · Probar Payon 1 con Assassin y entre ocho y nueve enemigos visibles. Comparar la primera baja de Envenom, las bajas posteriores y los golpes directos. En Payon 3 repetir junto a Bigfoot y comparar con Payon 4.
+- [ ] **Jugador** · Jugar con la resolución y opciones habituales. Revisar con Esc el tramo de menor densidad y el de más de 175 enemigos. Si vuelve a pegarse, anotar el mapa, la acción y el máximo en ms. Comparar el color de los enemigos, las sombras, el botín y la fluidez con efectos de área.
+- [ ] Si persisten picos largos, reproducir la situación observada con los datos de Pausa. Revisar apariciones, impactos simultáneos, recogidas y guardado según cuándo ocurran.
+
+### Sprint 7 · Balance regional, equipamiento y música
+
+- [ ] Revisar la música integrada en la página, los recursos de audio simultáneos y el coste de los cambios de pista. Comprobar si el navegador introduce tirones al cargar o mezclar temas y descartar reproducción duplicada.
+- [ ] Explicar cuándo cambia sola la música. Contrastar selección manual, fin de pista, aleatorio, zona, presión de la horda, jefe, Warp y regreso a Prontera. Verificar que se respete la elección del jugador.
+- [ ] Mantener visibles los árboles con colisión, incluso al pasar por detrás. Fijar un mínimo de 20 % de opacidad y tomar como referencia el aspecto actual a media distancia. Verificar que el tronco se reconozca para evitar paredes invisibles.
+- [ ] Ajustar la caída de cartas por especie. Probar 0,10 % para monstruos comunes, una reducción proporcional para los menos frecuentes y 0,50 % para MVP por sus pocas apariciones. Definir bandas y separar MVP de otros jefes. Recalcular el efecto de tramo y Fortuna. El jugador obtuvo tres cartas sin bonos de caída.
+- [ ] Incorporar una mejora permanente de puntería (HIT) en Kafra. Revisar los costes y el beneficio por rango de las mejoras permanentes, rebajar ambos ligeramente y elevar el límite de rangos. Medir coste total y utilidad al máximo.
 - [ ] Revisar los objetos de los 16 tramos, empezando por los cactus y las piedras de Morroc. Sustituir siluetas y recortes manuales de Canvas por modelos o sprites originales con su escala, perspectiva y colisión.
 - [ ] Añadir a la mochila un filtro «Solo lo que puedo usar», un botón de orden en la forja y evaluar el refinado de accesorios.
 - [x] Corregir los cortes del suelo en Ruta de las caravanas. Alinear los bordes de las baldosas y mezclar las arenas originales alrededor del pozo y entre tonos.
@@ -37,14 +53,17 @@ El **sprint 5** está implementado en `arenas`, pendiente de la revisión del ju
 - [ ] **Jugador** · Comparar Clásico y Rush con la misma clase y equipo. Revisar la primera oleada, el primer ascenso y las rutas de escape entre árboles. Evaluar la presión y el rendimiento al final y el tiempo para recoger botín.
 - [ ] **Jugador** · En Morroc y Geffen, registrar derrotas por tramo y equipo obtenido por minuto. Probar cambios de equipo con elementos distintos durante la aventura.
 
-### Sprint 7 · Profesiones y ramas de evolución
+### Sprint 8 · Profesiones y ramas de evolución
 
+- [ ] Dar un punto de habilidad por cada nivel de Job ganado, con oferta de ascenso en 15 y máximo normal en 20. Seguir hasta 20 debe dar cinco puntos más que ascender en 15, sin premio extra al terminar. Ampliar el Job renacido a 30 y revisar costes de EXP, ofertas y topes.
+- [ ] Revisar el daño mínimo y máximo de básicos y habilidades. Para daño físico, DEX eleva el mínimo y STR el máximo. Para hechizos, INT eleva el máximo y el nivel de Job eleva levemente el mínimo. Aplicar el escalado propio de cada técnica y revisar armas a distancia, críticos y redondeo. Mostrar el rango al jugador.
+- [ ] Revisar Congelación como estado diferenciado de ralentización y aturdimiento. Buscar poses y efectos de hielo en el cliente, comprobar legibilidad, condiciones de ruptura y resistencias.
 - [ ] Revisar las tres ramas de Archer, el consumo de SP de las auras de Bard y Dancer y los cambios de arma en combate.
 - [ ] Ampliar las familias y ramas de evolución a partir de las comparaciones del jugador. Revisar la capacidad de `salon.png` antes de incorporar nuevos cuerpos.
 - [ ] **Jugador** · Probar veneno y piedras con Novice usando el mismo equipo y sello. Anotar las opciones descartadas y la duración del último combate. Comparar la supervivencia inicial y el tiempo hasta cada ascenso con Thief.
 - [ ] **Jugador** · Probar Knight contra varios enemigos y revisar los tiempos de las habilidades. Comparar el control de grupos y el gasto de SP de ambas ramas de Mage, y el rendimiento del halcón, las trampas y las auras de Archer.
 
-### Sprint 8 · Jefes
+### Sprint 9 · Jefes
 
 - [ ] Dar dos barras de vida a cada jefe.
 - [ ] Hacer que sus ataques sean más fuertes durante la segunda barra.

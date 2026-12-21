@@ -222,6 +222,23 @@ function album(filter='all'){
     <div class="actions">${action('close',label,true)}</div>`,true);
   for(const c of $('dialog').querySelectorAll('[data-monster]'))drawPortrait(c.getContext('2d'),c.dataset.monster,c.width,c.height);
 }
+function timingReport(){
+  if(!run.timing?.bands.length)return '';
+  const rows=run.timing.bands.map(({frames,ms,slow,peak,hist,at,sector,enemies,loot,visible,falls,fields},i)=>{
+    const group=['0–80','81–175','176 o más'][i];
+    let remaining=Math.ceil(frames*.95);
+    const p95=hist.findIndex(n=>(remaining-=n)<=0);
+    return '<p><b>'+group+' enemigos · '+(ms/1000).toFixed(1)+' s</b><br>'+
+      Math.round(frames*1000/ms)+' FPS de media · p95 '+(p95===501?'&gt;500':p95)+' ms · máximo '+Math.round(peak)+' ms<br>'+
+      'Cuadros de más de 50 ms · '+slow+' de '+frames+'<br>'+
+      'Pico en '+formatTime(Math.floor(at))+' · tramo '+(sector+1)+' · '+enemies+' enemigos · '+loot+' objetos en el suelo<br>'+
+      visible+' en cámara · '+falls+' caídas · '+fields+' zonas de habilidad activas</p>';
+  }).join('');
+  return '<details class="lootList"><summary>Rendimiento de la aventura</summary>'+
+    '<p>'+scene.width+' × '+scene.height+' px · '+enemies.length+' enemigos en el mapa</p>'+
+    rows+'<p>El 95 % de los intervalos entre cuadros dura hasta el valor p95. Las pausas y los cambios de mapa se excluyen.</p></details>';
+}
+
 function pause() {
   if (dialog || zone!=='field') return;
   showDialog('pause',`
@@ -230,6 +247,7 @@ function pause() {
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel} · ${formatTime(run.time)}</p>
     <p class="record">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
     ${bag(run.loot)}
+    ${timingReport()}
     <div class="actions">${action('close','Continuar',true)}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat','Volver a Prontera')}</div>`);
 }
 function finish(won) {
@@ -267,6 +285,7 @@ function showSummary(){
     ${available.length?`<p class="townNotice">Reclama en el Gremio con ${resident('guild').name} · ${available.join(' · ')}</p>`:''}
     <div class="results"><span>${formatTime(run.time)}</span><span>${run.kills} bajas</span><span>${run.cleared} / ${run.bosses.length} jefes</span></div>
     ${bag(run.loot)}<p>Cofres abiertos · ${run.opened}</p>
+    ${timingReport()}
     <p class="record">Récord de este mapa y modo · ${profile.records[record]} bajas</p>
     <div class="actions">${action('start','Reintentar',true)}${action('town','Volver a Prontera')}</div>`);
 }

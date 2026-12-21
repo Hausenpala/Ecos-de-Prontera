@@ -423,11 +423,13 @@ function shiftEnemy(mob,dx,dy){
   else {mob.x+=dx;mob.y+=dy}
 }
 
+const neighborOffsets=[-33,-32,-31,-1,0,1,31,32,33];
 function moveEnemies(dt) {
   hero.slow = Math.max(0,hero.slow-dt);
   run.navigation?.routeTo(hero);
   const drag = Math.exp(-dt*10);
-  const cells = new Map(),sight=patrolSight();
+  // Cada celda mantiene el orden de inserción. Vaciar solo las usadas en este paso.
+  const cells=run.collisionCells??=[],used=run.usedCells??=[],sight=patrolSight();
   for (let i=0;i<enemies.length;i++) {
     const mob = enemies[i];
     if (mob.hp<=0) continue;
@@ -444,7 +446,8 @@ function moveEnemies(dt) {
       mob.hunt.awake=true;
       notify('Cacería · '+monsters[run.quarry.kind].name+' y su escolta',2.5);
     }
-    const target=run.navigation?.aim(mob,hero) || hero;
+    const reach=mob.radius+(mob.kind==='king'?43:22);
+    const target=run.navigation&&(mob.patrol||distance>reach-5)?run.navigation.aim(mob,hero):hero;
     const length=target===hero?distance:dist(mob,target)||1;
     const ux=(target.x-mob.x)/length,uy=(target.y-mob.y)/length;
     if(mob.patrol) {
@@ -455,7 +458,6 @@ function moveEnemies(dt) {
       }
       mob.patrol=false;
     }
-    const reach = mob.radius+(mob.kind==='king' ? 43 : 22);
     if (mob.endureUntil>run.time) mob.stunUntil = mob.slowUntil = 0;
     const stunned = mob.stunUntil>run.time;
     mob.hit = Math.max(0,mob.hit-dt);
@@ -498,8 +500,8 @@ function moveEnemies(dt) {
 
     // El diámetro máximo de colisión cabe en una celda de 128 px.
     const cell=Math.floor(mob.x/128)+32*Math.floor(mob.y/128);
-    for(const offset of [-33,-32,-31,-1,0,1,31,32,33]) {
-      const neighbors=cells.get(cell+offset);
+    for(const offset of neighborOffsets) {
+      const neighbors=cells[cell+offset];
       if(!neighbors) continue;
       for(const other of neighbors) {
         const ax = mob.x-other.x, ay = mob.y-other.y;
@@ -516,11 +518,14 @@ function moveEnemies(dt) {
         }
       }
     }
-    if(!cells.has(cell))cells.set(cell,[]);
-    cells.get(cell).push(mob);
+    const bucket=cells[cell]??=[];
+    if(!bucket.length)used.push(bucket);
+    bucket.push(mob);
     mob.x = fieldX(mob.x,150);
     mob.y = fieldY(mob.y,148,196);
   }
+  for(const bucket of used)bucket.length=0;
+  used.length=0;
 }
 
 function drawThreats() {
@@ -593,9 +598,107 @@ function drawThreats() {
   }
 }
 
+// Reubicar recortes a resolución nativa. Se conservan sus anclas y su orden ACT.
+function packFrames(ids,source,limit){
+  const boxes=new Map();
+  let x=0,y=0,row=0,width=0;
+  for(const id of [...ids].sort((a,b)=>source[b][3]-source[a][3])){
+    const [,,w,h]=source[id];
+    if(x+w>limit){y+=row;row=x=0}
+    boxes.set(id,[x,y]);
+    x+=w;row=Math.max(row,h);width=Math.max(width,x);
+  }
+  return {boxes,width,height:y+row};
+}
+
+// El primer uso del PNG de 41 MiB durante una baja puede detener el dibujo.
+// Preparar solo las especies de la ruta y retener los píxeles entre tramos.
+function prepareFalls(route){
+  const region=regions[route];
+  const kinds=new Set([...region.mobs,region.hunt.leader,region.hunt.guard,'mimic']);
+  for(const sector of region.sectors){
+    kinds.add(sector.boss);
+    for(const kind of sector.featured)kinds.add(kind);
+    if(enemyCycles[sector.boss]?.includes('angels'))kinds.add('poporing');
+  }
+  const ids=new Set();
+  for(const kind of kinds)for(const seq of falls.deaths[kind])for(const [id] of seq)ids.add(id);
+  const {width,height,boxes}=packFrames(ids,falls.boxes,1024);
+  if(height>4096)return null;
+  const sheet=document.createElement('canvas');
+  sheet.width=width;sheet.height=height;
+  const g=sheet.getContext('2d');
+  if(!g)return null;
+  g.imageSmoothingEnabled=false;
+  for(const [id,[x,y]] of boxes){
+    const [sx,sy,w,h]=falls.boxes[id];
+    g.drawImage(images.falls,sx,sy,w,h,x,y,w,h);
+  }
+  return {route,sheet,boxes};
+}
+
+// El atlas original comparte poses entre orientaciones. Reunir cada recorte
+// una vez permite aplicar el filtro de color a la hoja entera, a escala nativa.
+function tintedFrames(kind,atlas,hue){
+  const cache=run.tints??=new Map();
+  let entry=cache.get(kind);
+  // Escalonar las apariciones simultáneas. Hasta tener hoja se usa el filtro original.
+  if(run.tintBuilt&&!entry?.sheets[hue])return null;
+  if(!entry){
+    const ids=new Set();
+    for(const clip of Object.values(atlas.clips[kind]))for(const frame of clip)ids.add(frame[0]);
+    entry={...packFrames(ids,atlas.boxes,768),sheets:{}};
+    cache.set(kind,entry);
+  }
+  if(!entry.sheets[hue]){
+    const {width,height,boxes}=entry;
+    // Limitar el coste de futuras especies grandes. Fuera del presupuesto se
+    // conserva la ruta de dibujo original con filtro por fotograma.
+    const bytes=width*height*4;
+    if(height>4096 || (run.tintBytes||0)+bytes>48*1024*1024)return null;
+    const raw=document.createElement('canvas'),sheet=document.createElement('canvas');
+    raw.width=sheet.width=width;raw.height=sheet.height=height;
+    const from=raw.getContext('2d'),to=sheet.getContext('2d');
+    if(!from||!to)return null;
+    from.imageSmoothingEnabled=false;
+    for(const [id,[dx,dy]] of boxes){
+      const [sx,sy,w,h,extra]=atlas.boxes[id];
+      from.drawImage(spriteSource(extra),sx,sy,w,h,dx,dy,w,h);
+    }
+    to.filter='hue-rotate('+hue+'deg) saturate(1.7)';
+    to.drawImage(raw,0,0);
+    raw.width=0;
+    entry.sheets[hue]=sheet;
+    run.tintBuilt=true;
+    run.tintBytes=(run.tintBytes||0)+bytes;
+  }
+  return entry;
+}
+
+function drawMobFrame(mob,atlas,frames,tick){
+  const [id,dx,dy]=frames[Math.floor(tick)%frames.length];
+  const [sx,sy,w,h,extra]=atlas.boxes[id];
+  const {elite,variant,scale}=mob;
+  let source=spriteSource(extra),left=sx,top=sy,filtered=false;
+  if(elite||variant){
+    const hue=elite?52:variant==='swift'?129:263;
+    const entry=tintedFrames(mob.kind,atlas,hue);
+    if(entry){
+      source=entry.sheets[hue];
+      [left,top]=entry.boxes.get(id);
+    }else{
+      ctx.save();
+      ctx.filter='hue-rotate('+hue+'deg) saturate(1.7)';
+      filtered=true;
+    }
+  }
+  ctx.drawImage(source,left,top,w,h,Math.round(mob.x)+Math.round(dx*scale),
+    Math.round(mob.y)+Math.round(dy*scale),Math.round(w*scale),Math.round(h*scale));
+  if(filtered)ctx.restore();
+}
+
 function drawEnemy(mob) {
   const {x,y,king,cast,attack,elite,variant} = mob;
-  if (x<view.x-130 || x>view.x+view.w+130 || y<view.y-80 || y>view.y+view.h+200) return;
   shadow(x,y,mob.radius+4);
   if (cast && cast.max) {
     const size = mob.radius+36;
@@ -610,24 +713,18 @@ function drawEnemy(mob) {
   if (mob.wallUntil>run.time) ellipse(x,y,mob.radius+21,23,'#c937b5ad');
   if (elite) ellipse(x,y,mob.radius+4,13,'#ffd44f80');
   if (variant) ellipse(x,y,mob.radius+4,8,variant==='swift' ? '#89ff8785' : '#c578ff94');
-  if (elite || variant) {
-    ctx.save();
-    const hue = elite ? 52 : variant==='swift' ? 129 : 263;
-    ctx.filter = 'hue-rotate('+hue+'deg) saturate(1.7)';
-  }
   const clip = 'attack'+mob.face;
-  const clips = spriteAtlas(mob.kind).clips[mob.kind];
+  const atlas=spriteAtlas(mob.kind),clips=atlas.clips[mob.kind];
   const frames = clips[clip];
   if (attack && frames?.length) {
     const tick = Math.min(frames.length-1,frames.length*attack.age/attack.duration);
-    sprite(ctx,mob.kind,clip,tick,x,y,mob.scale);
+    drawMobFrame(mob,atlas,frames,tick);
   } else {
     // Wolf solo tiene la pose compartida idle. Rocker y los líderes tienen ocho.
     const idle=clips['idle'+mob.face]?'idle'+mob.face:'idle';
     const pose=mob.hit?'hit'+mob.face:mob.hunt&&!mob.hunt.awake?idle:'walk'+mob.face;
-    sprite(ctx,mob.kind,pose,mob.step,x,y,mob.scale);
+    drawMobFrame(mob,atlas,clips[pose],mob.step);
   }
-  if (elite || variant) ctx.restore();
   const top = y-(mob.kind==='king' ? 198 : king ? 141 : mob.huntLeader ? 142 : elite ? 96 : 73);
   if(mob.huntLeader)label('★ '+monsters[mob.kind].name+' · '+elements[mobElements[mob.kind]],x,top-36,16,'#e9bcff');
   if (elite) spark(x,top,10,'#ffdb48');

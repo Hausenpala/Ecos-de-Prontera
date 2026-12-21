@@ -439,6 +439,61 @@ function arenaChecks(){
   console.log('OK · filtrado y retiros de Kafra, equipo de campo, cartas e iconos');
 }
 vm.runInContext('('+arenaChecks.toString()+')()',env);
+function performanceChecks(){
+  const old=run;
+  run={sector:0,drops:[],time:80,visible:9};
+  for(const [ms,n] of [[10,80],[26,80],[76,81],[127,175],[200,176]])recordFrame(run,ms,n);
+  assert.deepEqual(run.timing.bands.map(b=>[b.frames,b.slow,b.peak]),[[1,0,16],[2,1,51],[1,1,73]]);
+  assert(timingReport().includes('p95 51 ms'));
+  assert(timingReport().includes('Pico en 01:20 · tramo 1 · 175 enemigos'));
+  assert(timingReport().includes('9 en cámara'));
+  run.sector++;
+  recordFrame(run,600,320);
+  assert.equal(run.timing.bands[2].frames,1);
+  run.timing.last=null;
+  recordFrame(run,2500,320);
+  recordFrame(run,3200,320);
+  assert.equal(run.timing.bands[2].peak,700);
+  assert(timingReport().includes('&gt;500'));
+  const covered=new Set();
+  for(const [route,region] of Object.entries(regions)){
+    run={};
+    const atlas=prepareFalls(route);
+    assert(atlas);
+    const ids=[...region.mobs,...itinerary(route),region.hunt.leader,region.hunt.guard,'mimic'];
+    if(route==='campo')ids.push('poporing');
+    for(const kind of ids){
+      for(const seq of falls.deaths[kind])for(const [id] of seq){
+        const [x,y]=atlas.boxes.get(id),[,,w,h]=falls.boxes[id];
+        assert(x>=0&&y>=0&&x+w<=atlas.sheet.width&&y+h<=atlas.sheet.height,kind);
+        covered.add(id);
+      }
+    }
+    for(const kind of new Set([...region.mobs,region.hunt.guard,'mimic'])){
+      const atlas=spriteAtlas(kind);
+      for(const hue of [52,129,263]){
+        run.tintBuilt=false;
+        const e=tintedFrames(kind,atlas,hue),bytes=run.tintBytes;
+        assert(e,kind);
+        assert.equal(tintedFrames(kind,atlas,hue).sheets[hue],e.sheets[hue]);
+        assert.equal(run.tintBytes,bytes);
+        for(const clip of Object.values(atlas.clips[kind]))for(const [id] of clip){
+          const [,,w,h]=atlas.boxes[id], [x,y]=e.boxes.get(id);
+          assert(x>=0&&y>=0&&x+w<=e.width&&y+h<=e.height,kind);
+        }
+      }
+    }
+  }
+  assert.equal(covered.size,falls.boxes.length);
+  run={};
+  assert(tintedFrames('poring',spriteAtlas('poring'),52));
+  assert.equal(tintedFrames('poring',spriteAtlas('poring'),129),null);
+  run={tintBytes:48*1024*1024};
+  assert.equal(tintedFrames('poring',spriteAtlas('poring'),52),null);
+  run=old;
+  console.log('OK · medición por densidad y límites de recortes y memoria de variantes');
+}
+vm.runInContext('('+performanceChecks.toString()+')()',env);
 function cardChecks(){
   const p=initRoster(loadProfile({unlocked:['sword','mage'],cards:{poring:2},gear:{blade:{card:'poring'},shirt:{card:'wolf'}}}));
   assert.equal(p.cards.poring,3);
