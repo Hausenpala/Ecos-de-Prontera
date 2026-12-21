@@ -136,7 +136,9 @@ aside { top:calc(var(--inset) + 58px) }
 #warp{pointer-events:auto;margin:6px auto 0;font-size:15px;padding:7px 13px;border:1px solid #c0f7ff}
 #warp[hidden]{display:none}
 #dialog .talents .actions,.workshop,.huntTally{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,164px),1fr));gap:9px;margin-top:14px}
-#dialog .talents .actions button{white-space:normal;padding:9px;font-size:13px}
+#dialog .talents .actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:normal;padding:9px 4px;font-size:13px}
+#dialog .talents .actions button small{font-size:12px;font-weight:normal}
+@media(max-width:490px){#dialog .talents .actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}}
 .workshop{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .workshop article,.huntTally>div{display:flex;align-items:center;flex-direction:column;gap:6px;padding:12px;background:linear-gradient(white,#dfedfd);border:1px solid #a7bfdc;border-radius:9px;color:#254a74}
 .workshop img{width:26px;vertical-align:middle;image-rendering:pixelated}

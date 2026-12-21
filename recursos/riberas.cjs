@@ -5,7 +5,7 @@
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
 const assert=require('node:assert/strict');
 const data=path.resolve(__dirname,'../..'),out=path.join(__dirname,'../assets');
-const width=1280,height=1344,stride=width*4+1,raw=Buffer.alloc(height*stride);
+const width=1280,height=1984,stride=width*4+1,raw=Buffer.alloc(height*stride);
 function bitmap(name){
   const b=fs.readFileSync(path.join(data,'texture',name));
   const w=b.readUInt32LE(18),h=b.readUInt32LE(22),pixels=b.readUInt32LE(10);
@@ -104,12 +104,12 @@ function bridge(wood,front){
   });
 }
 
-function scenery(col,file,size){
+function scenery(col,file,size,row=0){
   const faces=model(file),all=faces.flatMap(f=>f.points);
   const min=k=>Math.min(...all.map(p=>p[k])),max=k=>Math.max(...all.map(p=>p[k]));
   const x0=(min(0)+max(0))/2,y0=(min(1)+max(1))/2,z0=min(2);
   const scale=size/Math.max(max(0)-min(0),max(2)-z0);
-  render(col*256,1024,256,320,triangle=>{
+  render(col*256,1024+row*320,256,320,triangle=>{
     for(const {points,sample} of faces){
       triangle(points.map(([x,y,z,u,v])=>{
         const d=(y0-y)*scale,h=(z-z0)*scale;
@@ -140,6 +140,14 @@ scenery(1,'³ª¹«ÀâÃÊ²É/³ª¹«02',247);
 scenery(2,'³ª¹«ÀâÃÊ²É/´ýºÒ01',210);
 scenery(3,'³ª¹«ÀâÃÊ²É/¹ö¼¸01',180);
 scenery(4,'³ª¹«ÀâÃÊ²É/´ýºÒ02',206);
+// Campo seco. Las columnas comparten la misma ancla de suelo que las riberas.
+const flora='³ª¹«ÀâÃÊ²É/';
+for(const [i,name] of ['¼±ÀÎÀå01','¼±ÀÎÀå02','¼±ÀÎÀå03','¾ßÀÚ¼ö01','¾ßÀÚ¼ö02'].entries())
+  scenery(i,flora+name,230,1);
+scenery(0,'¸ð·ÎÄÚ/°Å´ë¾Ï¼®01',196,2);
+scenery(1,flora+'³ª¹«03',240,2);
+scenery(2,flora+'ÆäÀÌ¿æ-³ª¹«01',240,2);
+scenery(3,flora+'³ª¹«07',240,2);
 function chunk(type,data){
   const block=Buffer.alloc(data.length+12);
   block.writeUInt32BE(data.length);block.write(type,4);data.copy(block,8);

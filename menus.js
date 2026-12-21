@@ -23,7 +23,7 @@ const routePreviews=new Map();
 function routePreview(id,region){
   if(!terrainAtlas.grounds[region.sectors[0].code])return images[id];
   if(!routePreviews.has(id)){
-    const canvas=paintSector(document.createElement('canvas'),images.terrain,region.sectors[0],.25);
+    const canvas=paintSector(document.createElement('canvas'),images.terrain,region.sectors[0],.25,null,images);
     routePreviews.set(id,canvas);
   }
   return routePreviews.get(id);
@@ -71,11 +71,11 @@ function kafraMenu(){
       ${icon('kafra')}
       <div>
         <div class="summonLine">${icon('kafraCoin')} <b>${profile.soul} fichas de Kafra</b></div>
+        ${action('upgrades',icon('stats')+'Mejoras permanentes',true)}
         ${action('deposit',icon('pack')+'Guardar desde la mochila')}
         ${action('storage',icon('pack')+'Almacén de Kafra')}
         ${action('guide',icon('guide')+'Introducción')}
         ${action('gacha',icon('kafraCoin')+'Gacha')}
-        ${action('upgrades',icon('stats')+'Mejoras permanentes')}
       </div>
     </div>
     <div class="actions">${action('close','Volver a Prontera')}</div>`);
@@ -210,11 +210,12 @@ function album(filter='all'){
       ${known||owned?`<small><strong>Carta ${owned?'+'+cardRank(profile,id):'sin obtener'}</strong>${owner?' · '+jobs[owner.family].name:''} · ${cardPosition(id)} · ${cardEffect(id)}</small>`:''}</span>
     </div>`;
   });
+  const percent=rate=>(rate*100).toLocaleString('es-CL',{minimumFractionDigits:2})+' %';
   const label=albumFrom==='guild'?'Volver al gremio':albumFrom==='hats'?'Volver al taller':albumFrom==='smith'?'Volver a la forja':albumFrom==='pause'?'Volver a pausa':zone==='field'?'Continuar':'Cerrar';
   showDialog('album',`
     <div class="bookHead"><h1 id="heading">Bestiario</h1><strong>${seen} / ${list.length} vistos</strong>${action('close',label,true)}</div>
     <div class="bookTabs">${tabs}</div>
-    <p class="record">Encuentra a un monstruo para descubrir su botín. Probabilidad base de carta · ${(dropRates.card*100).toLocaleString('es-CL')} %. Las invocaciones de los jefes no dan botín ni EXP.</p>
+    <p class="record">Encuentra a un monstruo para descubrir su botín. Cartas · comunes y élites ${percent(dropRates.card)}, Mimic, líderes de cacería y minijefes ${percent(dropRates.rareCard)}, MVP final ${percent(dropRates.mvpCard)}. El tramo reduce las tasas salvo la del MVP. Botín mejora todas. Las invocaciones de los jefes no dan botín ni EXP.</p>
     <details class="bookInfo"><summary>Botín común y recompensas garantizadas</summary>
       <p>Fichas de Kafra, pociones rojas, potenciadores y minerales. Cada jefe deja una poción. El jefe final garantiza equipo y Oridecon. Las cacerías dan ambos potenciadores y pueden dejar una pieza. El equipo empieza en 0,11 % por baja normal y 0,9 % por élite. Las cacerías dan equipo el 40 % de las veces y los minijefes el 45 %. ★ indica una pieza rara. La probabilidad por baja ordinaria disminuye en cada tramo. El equipo y los minerales son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %).</p>
     </details>

@@ -160,6 +160,36 @@ async function check(){
       assert(await js("document.querySelector('.need').textContent.includes('Kafra')"));
       if(process.argv.includes('--cartas'))await capture();
       await js("closeDialog()");
+      if(process.argv.includes('--equipo')){
+        await js("profile.soul=500;storeEquipment(profile,'claymore');storeEquipment(profile,'guard')");
+        await visit('kafra');
+        assert.equal(await js("document.querySelector('.kafraServices button').dataset.action"),'upgrades');
+        await js("document.querySelector('[data-action=upgrades]').click();document.querySelector('[data-talent=hit]').click()");
+        assert(await js("dialog==='upgrades'&&profile.soul===470&&document.getElementById('soulCount').textContent==='470'&&soulRank(profile,'hit','knight')===1&&!soulRank(profile,'hit','mage')"));
+        await capture();
+        await js("document.querySelector('#dialog [data-action=close]').click();document.querySelector('[data-action=deposit]').click();document.getElementById('bagUsable').click()");
+        assert(await js("document.querySelectorAll('.batchActions button:disabled').length===2"));
+        assert(await js("inventorySlots('all').length>0&&inventorySlots('all').every(s=>s.kind==='gear'&&usableNow(s.id))&&!document.querySelector('.slots [data-uid=rod]')"));
+        await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+        assert(await js("document.querySelector('.bagTools').scrollWidth<=document.querySelector('.bagTools').clientWidth+1"));
+        await capture({x:0,y:0,width:390,height:844,scale:1});
+        await js("document.getElementById('bagUsable').click();closeDialog()");
+        await call('Emulation.clearDeviceMetricsOverride');
+        await visit('smith');
+        await js("document.querySelector('.slots [data-uid=blade]').click();document.querySelector('[data-gear-action=sort]').click()");
+        assert(await js("smithUid==='blade'&&smithOrder==='type'&&document.querySelector('.slots [aria-pressed=true]').dataset.uid==='blade'"));
+        await capture();
+        for(const order of ['refine','name','smart']){
+          await js("document.querySelector('[data-gear-action=sort]').click()");
+          assert.equal(await js("smithUid==='blade'&&smithOrder"),order);
+        }
+        await js("closeDialog();selectCharacter('mage');closeDialog()");
+        await visit('kafra');
+        await js("document.querySelector('[data-action=upgrades]').click();document.querySelector('[data-talent=reroll]').click()");
+        assert(await js("hero.job==='mage'&&!soulRank(profile,'hit')&&soulRank(profile,'reroll')===1&&profile.soul===420"));
+        await js("closeDialog();profile=initRoster(loadProfile(JSON.parse(localStorage.getItem(saveKey))));selectCharacter('sword');closeDialog()");
+        assert(await js("soulRank(profile,'hit')===1&&!soulRank(profile,'reroll')&&soulRank(profile,'reroll','mage')===1&&profile.soul===420"));
+      }
       // Componer fotogramas estáticos sin crear una partida, enemigos ni recompensas.
       const draws=await js(`(()=>{
         let frames=0;

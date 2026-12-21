@@ -6,43 +6,49 @@ const talents={
   skip:{name:'Saltar',initial:1}
 };
 const soulStats={
-  force:['Daño',2],ward:['Resistencia elemental',2],stride:['Movimiento',1.5],
-  haste:['Velocidad de ataque',1.5],critical:['Daño crítico',3],fortune:['Botín',4],
-  wisdom:['EXP Base y Job',3],reach:['Recogida',8]
+  hit:['Puntería',1,'HIT'],force:['Daño',1.6],ward:['Resistencia elemental',1.6],stride:['Movimiento',1.2],
+  haste:['Velocidad de ataque',1.2],critical:['Daño crítico',2.4],fortune:['Botín',3.2],
+  wisdom:['EXP Base y Job',2.4],reach:['Recogida',6.4]
 };
-const soulRank=(p,id)=>p.talents?.[id]||0;
-const soulBonus=(p,id)=>soulRank(p,id)*soulStats[id][1]/100;
-const talentLimit=id=>Object.hasOwn(soulStats,id)?5:2;
+const soulRank=(p,id,job=p.selected)=>p.characters?.[jobs[job]?.family]?.talents?.[id]||0;
+const soulBonus=(p,id,job)=>soulRank(p,id,job)*soulStats[id][1]/(id==='hit'?1:100);
+const talentLimit=id=>Object.hasOwn(soulStats,id)?8:3;
+const talentIds=[...Object.keys(soulStats),...Object.keys(talents)];
+function normalizeTalents(ranks){
+  return Object.fromEntries(talentIds.map(id=>[id,clamp(Math.trunc(ranks?.[id])||0,0,talentLimit(id))]));
+}
 function buyTalent(id) {
-  if(!atService('kafra')||dialog!=='upgrades'||!(Object.hasOwn(talents,id)||Object.hasOwn(soulStats,id)))return;
+  if(!atService('kafra')||dialog!=='upgrades'||!talentIds.includes(id))return;
   const price=talentPrice(profile,id);
-  if(profile.talents[id]>=talentLimit(id)||profile.soul<price)return;
+  if(soulRank(profile,id)>=talentLimit(id)||profile.soul<price)return;
   profile.soul-=price;
-  profile.talents[id]++;
+  career(profile,profile.selected).talents[id]++;
   recalculate();
   saveInventory();
   updateCharacter();
+  updateHUD();
   upgradesMenu(id);
 }
-function talentPrice(p,id){return (Object.hasOwn(soulStats,id)?35:60)*(soulRank(p,id)+1)}
+function talentPrice(p,id){return (Object.hasOwn(soulStats,id)?30:50)*(soulRank(p,id)+1)}
 function talentMenu(){
-  return Object.entries(talents).map(([id,t])=>{
-    const n=profile.talents[id],price=talentPrice(profile,id);
-    return `<button class="secondary" data-talent="${id}" ${n>=2||profile.soul<price?'disabled':''}>${t.name} ×${t.initial+n} · ${n>=2?'Máx.':'+1 por '+price+' fichas de Kafra'}</button>`;
-  }).join('')+Object.entries(soulStats).map(([id,[name,step]])=>{
-    const n=soulRank(profile,id),price=talentPrice(profile,id),max=n>=talentLimit(id);
+  const amount=n=>n.toLocaleString('es-CL',{maximumFractionDigits:2});
+  return talentIds.map(id=>{
+    const n=soulRank(profile,id),price=talentPrice(profile,id),limit=talentLimit(id),max=n>=limit;
+    const [name,step,unit='%']=soulStats[id]||[talents[id].name,1,''];
+    const total=talents[id]?'×'+(talents[id].initial+n):'+'+amount(n*step)+' '+unit;
+    const next=max?'Máximo':'+'+amount(step)+(unit?' '+unit:'')+' por '+price+' fichas';
     return `<button class="secondary" data-talent="${id}" ${max||profile.soul<price?'disabled':''}>
-      ${name} +${n*step} % · ${n}/5<br><small>${max?'Máximo':'+'+step+' % por '+price+' fichas de Kafra'}</small></button>`;
+      <b>${name}</b><span>${total} · ${n}/${limit}</span><small>${next}</small></button>`;
   }).join('');
 }
 function upgradesMenu(focusId){
   if(!atService('kafra'))return;
   const scroll=focusId?$('dialog').scrollTop:0;
   showDialog('upgrades',`
-    ${heading('Kafra · '+profile.soul+' fichas de Kafra','Mejoras permanentes')}
-    <p class="record">Se aplican a todos tus personajes. Las cargas de Renovar, Excluir y Saltar se recuperan al iniciar cada aventura.</p>
+    ${heading('Kafra · '+profile.soul+' fichas','Mejoras de '+jobs[profile.selected].name)}
+    <p class="record">Cada compra mejora solo a este personaje y sus evoluciones. Las fichas son compartidas.</p>
     <div class="talents"><div class="actions">${talentMenu()}</div></div>
-    <p class="record">Botín aumenta la probabilidad de objetos y cartas. La resistencia elemental reduce el daño de los ataques con elemento distinto de Neutral.</p>
+    <p class="record">HIT aumenta la precisión física. Botín mejora la caída de objetos y cartas. Las cargas de Renovar, Excluir y Saltar se recuperan en cada aventura.</p>
     <div class="actions">${action('close','Volver a Kafra')}</div>`,true);
   if(focusId){
     $('dialog').scrollTop=scroll;
@@ -74,12 +80,15 @@ function gachaMenu(){
     <div class="actions">${action('close','Volver a Kafra')}</div>`);
 }
 function initRoster(p) {
-  p.talents=Object.fromEntries(Object.keys({...talents,...soulStats}).map(id=>[id,clamp(Math.trunc(p.talents?.[id])||0,0,talentLimit(id))]));
+  // El guardado compartido otorgaba los mismos rangos a cada familia, incluso las pendientes.
+  const legacyTalents=p.talents;
+  delete p.talents;
   p.characters ||= {};
   for(const family of baseJobs){
     const xp=p.characters[family]?.xp;
     p.characters[family]={xp:Number.isSafeInteger(xp)?clamp(xp,0,characterXP(100)):0,
-      look:normalizeLook(p.characters[family]?.look)};
+      look:normalizeLook(p.characters[family]?.look),
+      talents:normalizeTalents(p.characters[family]?.talents??legacyTalents)};
   }
   const peaks=p.jobPeak;
   p.jobPeak={};

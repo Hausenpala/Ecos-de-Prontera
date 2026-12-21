@@ -54,7 +54,7 @@ En las fórmulas siguientes, piso redondea hacia abajo. Los nombres coinciden co
 | Crítico | min(0,75, (1 + gear.crit + piso(LUK × 0,3))/100 + bonus.crit). Con LUK efectiva ≥ 15 se habilita una quinta alternativa. |
 | Velocidad y cast | Velocidad de marcha 123 × bonus.speed. Multiplicador de cast max(0,2, 1 − DEX/150). |
 
-Cada nivel ganado de Job aporta +0,4 % al daño y cada tres niveles +1 HIT. pastJob conserva lo acumulado al ascender. Perfect Dodge suma piso(LUK/10) puntos porcentuales a la esquiva de cartas con tope del 20 %. Perfect Crit se tira en básicos físicos antes de CRIT con piso(LUK/12) puntos hasta el 8 %. Añade 0,35 al multiplicador crítico. Los [atributos permanentes de Kafra](DATOS.md#desbloqueos-permanentes) se aplican sobre estas reglas.
+Cada nivel ganado de Job aporta +0,4 % al daño y cada tres niveles +1 HIT. pastJob conserva lo acumulado al ascender. Perfect Dodge suma piso(LUK/10) puntos porcentuales a la esquiva de cartas con tope del 20 %. Perfect Crit se tira en básicos físicos antes de CRIT con piso(LUK/12) puntos hasta el 8 %. Añade 0,35 al multiplicador crítico. Los [atributos permanentes de Kafra](DATOS.md#desbloqueos-permanentes) se aplican sobre estas reglas. Puntería suma de 0 a 8 HIT a la precisión física según los rangos de la familia del atacante.
 
 ### Resolución física y mágica
 

@@ -13,7 +13,10 @@ function storageType(slot,p=profile){
 const bagOutfit=()=>zone==='field'?activeGear(profile,hero.job):outfit(profile,hero.job);
 let bagTab = 'all';
 let selectedSlot = 0;
-let bagOrder='smart',bagQuery='';
+let bagOrder='smart',bagQuery='',usableOnly=false;
+const filterEquipment=tab=>tab==='all'||tab==='gear';
+const usableView=tab=>usableOnly&&filterEquipment(tab);
+const blockedBatch=tab=>!!bagQuery||usableView(tab);
 const bagOrders={smart:'Inteligente',name:'Nombre',count:'Cantidad',type:'Tipo'};
 const bagNames=new Intl.Collator('es',{numeric:true,sensitivity:'base'});
 const bagText=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -47,6 +50,7 @@ function sortItems(slots,p,job,order,query=''){
       tags:info?gearSlots[info.place]+' '+(jobs[info.job]?.name||''):(uses[slot.id]||[]).join(' ')};
   }).filter(row=>!needle||bagText(row.name+' '+row.tags).includes(needle));
   return rows.sort((a,b)=>{
+    if(order==='refine'&&a.plus!==b.plus)return b.plus-a.plus;
     if(order==='count'&&a.qty!==b.qty)return b.qty-a.qty;
     if(order==='smart'&&a.priority!==b.priority)return a.priority-b.priority;
     if(order==='type'||order==='smart'){
@@ -56,7 +60,8 @@ function sortItems(slots,p,job,order,query=''){
     return bagNames.compare(a.name,b.name)||b.grade-a.grade||b.plus-a.plus||b.socket-a.socket;
   }).map(row=>row.slot);
 }
-let smithUid = '';
+let smithUid = '',smithOrder='smart';
+const smithOrders={smart:'Inteligente',type:'Tipo',refine:'Refinado',name:'Nombre'};
 const zenyLabel = amount => amount.toLocaleString('es-CL')+' z';
 
 function gearSlotsInBag(stored=false) {
@@ -84,7 +89,8 @@ function inventorySlots(tab,query=bagQuery) {
       if(profile.cards[id])slots.push({id,kind:'card',icon:'card',name:'Carta de '+mob.name,count:'+'+cardRank(profile,id)});
     }
   }
-  const visible=stored&&tab!=='storage'?slots.filter(s=>storageType(s)===tab):slots;
+  const visible=usableView(tab)?slots.filter(s=>s.kind==='gear'&&usableNow(s.id)):
+    stored&&tab!=='storage'?slots.filter(s=>storageType(s)===tab):slots;
   return sortItems(visible,profile,hero.job,bagOrder,query);
 }
 function gearButton(op,label,uid='',extra='',disabled=false) {
@@ -141,6 +147,10 @@ function equipBlock(uid) {
   if (info.place==='shield' && twoHanded(gearInfo(profile,set.weapon))) return 'Primero retira el arma de dos manos.';
   return '';
 }
+function usableNow(uid){
+  const info=gearInfo(profile,uid);
+  return !!info&&fitsJob(info,hero.job)&&info.min<=gearLevel(profile,hero.job)&&!equipBlock(uid);
+}
 function pieceDetails(uid,selling) {
   const item = profile.gear[uid], info = equipment[item.id];
   const set = bagOutfit();
@@ -187,6 +197,7 @@ function slotDetails(slot,selling=false) {
   if (!slot) {
     if(inStorage(bagTab)&&!bagQuery)return '<p>No hay objetos guardados en esta categoría.</p>';
     if(bagQuery)return '<p>Sin coincidencias en esta pestaña.</p>';
+    if(usableView(bagTab))return '<p>No hay equipo usable ahora. Desmarca Usable para ver todas las piezas.</p>';
     const messages = {
       cards:'Cada monstruo puede dejar su carta. Elige una posición en Cartas para asignarla.',
       misc:'Reúne minerales para el herrero o vende materiales en la plaza.'
@@ -293,10 +304,10 @@ function openBag(tab='all',index=0,message='',selling=false) {
   let quick='';
   if(withKafra){
     if(stored)quick=supplyButton('retrieveAll',tab==='storage'?'Retirar todo':'Retirar categoría',1,!slots.length||!!bagQuery);
-    if(tab==='all'||tab==='misc')quick+=supplyButton('misc','Varios a Kafra',1,!!bagQuery);
-    if(tab==='all'||tab==='gear')quick+=supplyButton('duplicates','Duplicados a Kafra',1,!!bagQuery);
+    if(tab==='all'||tab==='misc')quick+=supplyButton('misc','Varios a Kafra',1,blockedBatch(tab));
+    if(tab==='all'||tab==='gear')quick+=supplyButton('duplicates','Duplicados a Kafra',1,blockedBatch(tab));
   }
-  const help=zone!=='town'?'Los cambios de equipo se guardan en tu conjunto.':stored?'El Gremio, la Sombrerería y la forja usan primero la mochila y después Kafra. Retira el equipo para usarlo.':
+  const help=usableView(tab)?'Solo el equipo que puedes usar ahora.'+(withKafra?' Desmarca Usable para mover en lote.':''):zone!=='town'?'Los cambios de equipo se guardan en tu conjunto.':stored?'El Gremio, la Sombrerería y la forja usan primero la mochila y después Kafra. Retira el equipo para usarlo.':
     !withKafra?'Habla con '+resident('kafra').name+' en Kafra para guardar objetos.':
     'Duplicados conserva una copia por calidad y protege conjuntos, refinados, cartas y ranuras.';
   renderInventory('bag',`
@@ -305,6 +316,7 @@ function openBag(tab='all',index=0,message='',selling=false) {
       <section class="gearBag">
         <div class="bagTools">
           <input id="bagSearch" type="search" aria-label="Buscar en esta pestaña" placeholder="Buscar objeto…">
+          ${filterEquipment(tab)?`<label class="usableFilter" title="Mostrar solo el equipo que puedes usar ahora"><input id="bagUsable" type="checkbox" ${usableOnly?'checked':''}>Usable</label>`:''}
           <label>Orden <select id="bagOrder">${Object.entries(bagOrders).map(([id,label])=>`<option value="${id}" ${id===bagOrder?'selected':''}>${label}</option>`).join('')}</select></label>
         </div>
         <div class="bagContents"><div class="bagTabs">${buttons}</div>${bagGrid(slots,selectedSlot)}</div>
@@ -330,8 +342,15 @@ function openBag(tab='all',index=0,message='',selling=false) {
     const first=matches[0],piece=first?.kind==='gear'&&gearInfo(profile,first.id);
     for(const cell of root.querySelectorAll('.paperDoll [data-place]'))
       cell.classList.toggle('accepts',!!piece&&matchesPlace(piece,cell.dataset.place)&&!equipBlock(first.id));
-    for(const button of root.querySelectorAll('.batchActions button'))button.disabled=!!bagQuery||!matches.length;
-    root.querySelector('[role="status"]').textContent=bagQuery?'Resultados · '+matches.length+' · Borra la búsqueda para mover en lote.':help;
+    for(const button of root.querySelectorAll('.batchActions button'))button.disabled=blockedBatch(tab)||!matches.length;
+    root.querySelector('[role="status"]').textContent=bagQuery?'Resultados · '+matches.length+(withKafra?' · Quita los filtros para mover en lote.':''):help;
+  };
+  if(filterEquipment(tab))$('bagUsable').onchange=event=>{
+    const current=inventorySlots(tab)[selectedSlot];
+    usableOnly=event.target.checked;
+    const index=inventorySlots(tab).findIndex(s=>s.id===current?.id&&s.kind===current.kind);
+    openBag(tab,index);
+    $('bagUsable').focus({preventScroll:true});
   };
   order.onchange=()=>{
     const current=inventorySlots(tab)[selectedSlot];
@@ -387,7 +406,7 @@ function inventoryAction(data) {
     saveGear();
     return openBag(bagTab,selectedSlot,slot.name+' en Kafra.');
   }
-  if(bagQuery&&['misc','duplicates','retrieveAll'].includes(op))return;
+  if(blockedBatch(bagTab)&&['misc','duplicates','retrieveAll'].includes(op))return;
   if (zone==='town' && ['misc','duplicates','retrieveAll','retrieve'].includes(op)) {
     let moved;
     if (op==='retrieve') {
@@ -432,6 +451,7 @@ function saveGear() {
 function inspectPiece(uid,message='',selling=false) {
   const tab = ['all','gear'].includes(bagTab)?bagTab:'gear';
   bagQuery='';
+  if(usableOnly&&!usableNow(uid))usableOnly=false;
   const i = inventorySlots(tab).findIndex(slot=>slot.kind==='gear' && slot.id===uid);
   openBag(tab,Math.max(0,i),message,selling);
 }
@@ -594,13 +614,13 @@ function hatMenu(tab='head'){
 function smithMenu(uid='',message='') {
   if(!atService('smith'))return;
   smithUid = typeof uid==='string' && gearInfo(profile,uid) ? uid : '';
-  const slots=gearSlotsInBag(), selected=slots.findIndex(s=>s.id===smithUid);
+  const slots=sortItems(gearSlotsInBag(),profile,hero.job,smithOrder), selected=slots.findIndex(s=>s.id===smithUid);
   const shop = Object.entries(mineralPrices).map(([key,n])=>gearButton('buy',
     icon(key)+supplies[key].name+' · '+zenyLabel(n),'','data-ore="'+key+'"',profile.zeny<n)).join('');
   renderInventory('smith',`
     ${bagTitle('anvil','Herrero de Prontera')}
     <div class="inventoryPanes">
-      <section class="gearBag"><h2>Equipo en la mochila</h2>${bagGrid(slots,selected,true)}
+      <section class="gearBag"><h2 class="smithHeader">Equipo ${gearButton('sort','Ordenar · '+smithOrders[smithOrder])}</h2>${bagGrid(slots,selected,true)}
       <h2>Comprar minerales</h2><div class="itemActions">${shop}</div>
       </section>
       <section class="forgeWindow">${forgeDetails(smithUid)}</section>
@@ -635,6 +655,14 @@ function onGearClick(data) {
     return inspectPiece(uid,equipment[uid].name+' en la mochila. Se equipa desde CL '+equipment[uid].min+'.');
   }
   if(dialog!=='smith'||!atService('smith'))return;
+  if(op==='smith'&&gearInfo(profile,uid)&&!profile.gear[uid].stored)return smithMenu(uid);
+  if(op==='sort'){
+    const orders=Object.keys(smithOrders);
+    smithOrder=orders[(orders.indexOf(smithOrder)+1)%orders.length];
+    smithMenu(smithUid);
+    $('dialog').querySelector('[data-gear-action="sort"]').focus({preventScroll:true});
+    return;
+  }
   if (op==='buy') {
     const bought = buyMineral(profile,data.ore);
     if (bought) saveInventory();

@@ -88,7 +88,7 @@ table(['Sombrerería','Cacería','Materiales de mochila y Kafra'],entries(hatRec
   return [equipment[id].name,kind&&monsters[kind].name+' × '+n,compact(cost)];
 }));
 const {soulStats,dropRates,sectorLoot}=get('({soulStats,dropRates,sectorLoot})');
-table(['Mejora permanente','Bonificación por rango'],Object.values(soulStats).map(([name,n])=>[name,n+' %']));
+table(['Mejora permanente','Bonificación por rango'],Object.values(soulStats).map(([name,n,unit='%'])=>[name,n+' '+unit]));
 title('Enemigos');
 write('Probabilidades base en [catalog.js](../catalog.js). Las excepciones se detallan en [Datos](DATOS.md#de-la-baja-a-la-mochila). Factores de tramo · '+sectorLoot.join(' / ')+'.','');
 table(['Premio','Probabilidad base'],entries(dropRates).map(([id,p])=>[id,Number((p*100).toFixed(4))+' %']));
@@ -156,7 +156,7 @@ table(['ID','Etiqueta','Coincidencias JS'],[...html.matchAll(/<(\w+)\b[^>]*\bid=
 }));
 title('Funciones');
 write('En orden de carga y declaración. Funciones con nombre, constantes y variables de primer nivel, incluidas las constantes de las clausuras de skills y music. Buscar los manejadores anónimos por evento o ID de DOM.','');
-for(const f of [...keys(src),'tests.cjs','geografia.cjs','balance.cjs','navegador.cjs','evaluar.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/riberas.cjs','recursos/habilidades.cjs']){
+for(const f of [...keys(src),'tests.cjs','geografia.cjs','balance.cjs','navegador.cjs','evaluar.cjs','economia.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/riberas.cjs','recursos/habilidades.cjs']){
   write('### ['+f+'](../'+f+')','');
   const list=[];
   read(f).split('\n').forEach((s,i)=>{

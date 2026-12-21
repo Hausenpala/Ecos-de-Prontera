@@ -6,20 +6,18 @@
 
 ## Próximos sprints de arenas
 
-El jugador dio el visto bueno a las mejoras de rendimiento del sprint 6. El siguiente será el **sprint 7** en `arenas`. Las comprobaciones de juego pendientes siguen a cargo del jugador. Los mapas infinitos quedan en `develop`.
+El **sprint 7** está implementado en `arenas` y queda para [pruebas del jugador](#sprint-7--balance-regional-y-equipamiento). Los mapas infinitos quedan en `develop`. La revisión de la banda sonora pasa al sprint 9.
 
-### Adelanto del próximo parche · Sprint 7
+### Adelanto del próximo parche · Sprint 8
 
-Cambios previstos para [balance regional, equipamiento y música](#sprint-7--balance-regional-equipamiento-y-música). Los valores de prueba pueden cambiar según los resultados.
+El [siguiente sprint](#sprint-8--profesiones-y-ramas-de-evolución) se centrará en cómo crece y pelea cada personaje.
 
-- **Nuevo en Kafra.** Podrás mejorar la puntería (HIT) de forma permanente. Probaremos mejoras más baratas por rango, con un beneficio menor por compra y un límite más alto.
-- **Mochila y forja.** «Solo lo que puedo usar» ocultará el equipo incompatible con tu personaje. La forja tendrá un botón para ordenar las piezas.
-- **Cartas.** Probaremos una tasa base del 0,10 % para monstruos comunes y del 0,50 % para MVP. Ajustaremos las especies menos frecuentes por separado. Mediremos el efecto de Fortuna y de cada tramo antes de fijar las tasas.
-- **Campos.** Empezaremos por los cactus y las piedras de Morroc. Los árboles deberán seguir marcando dónde hay colisión cuando pases detrás. Compararemos la presión de las oleadas, las recompensas y cuánto tarda en caer una pieza útil en las cuatro regiones.
-- **Música.** Revisaremos qué provoca los cambios de pista y cuándo debe mantenerse tu selección manual. Comprobaremos si hay tirones o solapamientos durante las transiciones.
-- **En evaluación.** El refinado de accesorios y los afijos del equipo dependerán de las pruebas de balance.
+- **Job.** Podrás ascender en 15 o quedarte hasta 20 para ganar cinco puntos de habilidad adicionales. El Job renacido llegará a 30.
+- **Daño.** Verás el intervalo de daño de ataques y habilidades. DEX y STR afectarán los extremos del daño físico. El nivel de Job y la INT harán lo propio en los hechizos.
+- **Hielo.** Revisaremos cómo distinguir la congelación de la ralentización y el aturdimiento, qué la rompe y cómo resistirla.
+- **Oficios.** Compararemos las ramas de Archer, el gasto de SP de las auras y los cambios de arma.
 
-**Más adelante.** El [sprint 8](#sprint-8--profesiones-y-ramas-de-evolución) revisará los puntos de Job, el daño mínimo y máximo, la congelación y las evoluciones. En el [sprint 9](#sprint-9--jefes), los jefes entrarán en una segunda fase con ataques más fuertes al agotar su primera barra de vida.
+En el [sprint 9](#sprint-9--jefes-y-música) llegarán las segundas fases de los jefes y revisaremos el cambio de pistas y el coste de la reproducción.
 
 ### Sprint 4 · Legibilidad, interfaz y sonido
 
@@ -31,7 +29,7 @@ Cambios previstos para [balance regional, equipamiento y música](#sprint-7--bal
 
 ### Sprint 5 · Misiones y economía de progresión
 
-- [x] Una carta por especie, caída base de 0,15 % y niveles +0 a +100 por repetidas. [Reglas y migración](docs/DATOS.md#colección-de-cartas).
+- [x] Una carta por especie, caída inicial de 0,15 % (revisada en el sprint 7) y niveles +0 a +100 por repetidas. [Reglas y migración](docs/DATOS.md#colección-de-cartas).
 - [x] **I → Cartas** en ciudad y campo. Selección por posición, traslado entre personajes y pausa automática del efecto sin ranura. Hollgrehenn abre una ranura por pieza.
 - [x] Variar peinados de Boya, Ur y tres vecinos con los cortes del salón.
 - [x] Mostrar objetivos, existencias en mochila y Kafra, faltantes y pistas de procedencia según el bestiario.
@@ -50,19 +48,17 @@ Cambios previstos para [balance regional, equipamiento y música](#sprint-7--bal
 - [ ] **Jugador** · Jugar con la resolución y opciones habituales. Revisar con Esc el tramo de menor densidad y el de más de 175 enemigos. Si vuelve a pegarse, anotar el mapa, la acción y el máximo en ms. Comparar el color de los enemigos, las sombras, el botín y la fluidez con efectos de área.
 - [ ] Si persisten picos largos, reproducir la situación observada con los datos de Pausa. Revisar apariciones, impactos simultáneos, recogidas y guardado según cuándo ocurran.
 
-### Sprint 7 · Balance regional, equipamiento y música
+### Sprint 7 · Balance regional y equipamiento
 
-- [ ] Revisar la música integrada en la página, los recursos de audio simultáneos y el coste de los cambios de pista. Comprobar si el navegador introduce tirones al cargar o mezclar temas y descartar reproducción duplicada.
-- [ ] Explicar cuándo cambia sola la música. Contrastar selección manual, fin de pista, aleatorio, zona, presión de la horda, jefe, Warp y regreso a Prontera. Verificar que se respete la elección del jugador.
-- [ ] Mantener visibles los árboles con colisión al pasar por detrás. La copa ya conserva el 22 % de opacidad en esa situación. Comprobar primero si se distingue el tronco y usar la visibilidad a media distancia como referencia. Mantener al menos el 20 % de opacidad.
-- [ ] Ajustar la caída de cartas por especie. Probar 0,10 % para monstruos comunes, una reducción proporcional para los menos frecuentes y 0,50 % para MVP por sus pocas apariciones. Definir bandas y separar MVP de otros jefes. Recalcular el efecto de tramo y Fortuna. El jugador obtuvo tres cartas sin bonos de caída.
-- [ ] Incorporar una mejora permanente de puntería (HIT) en Kafra. Revisar los costes y el beneficio por rango de las mejoras permanentes, rebajar ambos ligeramente y elevar el límite de rangos. Medir coste total y utilidad al máximo.
-- [ ] Revisar los objetos de los 16 tramos, empezando por los cactus y las piedras de Morroc. Sustituir siluetas y recortes manuales de Canvas por modelos o sprites originales con su escala, perspectiva y colisión.
-- [ ] Añadir a la mochila un filtro «Solo lo que puedo usar», un botón de orden en la forja y evaluar el refinado de accesorios.
+- [x] Situar **Mejoras permanentes** en primer lugar en Kafra. Separar las compras por personaje, conservar los rangos antiguos en cada familia y compartir el saldo. Añadir Puntería, rebajar el coste y el bono por rango de los atributos anteriores y subir el tope a ocho. [Precios y migración](docs/DATOS.md#desbloqueos-permanentes).
+- [x] Añadir **Usable** en Todo y Equipo. Conservar la búsqueda y evitar el depósito en lote con objetos ocultos. Añadir **Ordenar** en la forja y conservar la selección.
+- [x] Probar tasas base de cartas del 0,10 % para comunes y élites, 0,08 % para Mimic, líderes de cacería y minijefes y 0,50 % para MVP. Mostrar las reglas en el bestiario y [calcular el efecto de tramo y Botín](docs/ECONOMIA.md#fichas-y-cartas).
+- [x] Sustituir los objetos dibujados a mano en los campos secos por [modelos del cliente](ASSETS.md#puerta-sur--sprint-3). Mantener los obstáculos al 50 % de opacidad al cubrir al personaje o a un enemigo. Conservar los límites de colisión y los tres ríos.
 - [x] Corregir los cortes del suelo en Ruta de las caravanas. Alinear los bordes de las baldosas y mezclar las arenas originales alrededor del pozo y entre tonos.
-- [ ] **Jugador** · Revisar el primer tramo de Morroc al caminar entre arena clara y oscura y alrededor del pozo.
-- [ ] Comparar dificultad, densidad de patrullas, supervivencia y recompensas por tramo en Prontera, Payon, Morroc y Geffen. Usar como referencia la curva de EXP Base aprobada en el sprint 2.5.
-- [ ] Revisar cuándo aparece la primera pieza útil, la frecuencia de duplicados y las fuentes de equipo. Ampliar la colección y evaluar los afijos con los resultados de las pruebas de botín y economía.
+- [x] [Comparar los 16 tramos](docs/ECONOMIA.md#sprint-7--equipo-y-presión-regional) con la curva de EXP Base aprobada. Medir la primera pieza compatible y los duplicados. Mantener por ahora el catálogo y las reglas de accesorios.
+- [ ] **Tras las pruebas** · Decidir si conviene ampliar la colección, añadir afijos o permitir refinar accesorios. Registrar primero el oficio, CL y las mejoras reales sobre el equipo que se llevaba.
+- [ ] **Jugador** · Comparar dos personajes tras comprar Puntería, recargar y verificar el saldo y el bono al ascender. Probar Usable, una reserva para otro oficio y los cuatro órdenes de la forja.
+- [ ] **Jugador** · Revisar el pozo y las arenas de Morroc, la posición de los cactus y la visibilidad de los troncos al pasar por detrás. Anotar cartas y repetidas por región con y sin Botín.
 - [ ] **Jugador** · Comparar Clásico y Rush con la misma clase y equipo. Revisar la primera oleada, el primer ascenso y las rutas de escape entre árboles. Evaluar la presión y el rendimiento al final y el tiempo para recoger botín.
 - [ ] **Jugador** · En Morroc y Geffen, registrar derrotas por tramo y equipo obtenido por minuto. Probar cambios de equipo con elementos distintos durante la aventura.
 
@@ -76,7 +72,10 @@ Cambios previstos para [balance regional, equipamiento y música](#sprint-7--bal
 - [ ] **Jugador** · Probar veneno y piedras con Novice usando el mismo equipo y sello. Anotar las opciones descartadas y la duración del último combate. Comparar la supervivencia inicial y el tiempo hasta cada ascenso con Thief.
 - [ ] **Jugador** · Probar Knight contra varios enemigos y revisar los tiempos de las habilidades. Comparar el control de grupos y el gasto de SP de ambas ramas de Mage, y el rendimiento del halcón, las trampas y las auras de Archer.
 
-### Sprint 9 · Jefes
+### Sprint 9 · Jefes y música
+
+- [ ] Revisar la música integrada en la página, los recursos de audio simultáneos y el coste de los cambios de pista. Comprobar si el navegador introduce tirones al cargar o mezclar temas y descartar reproducción duplicada.
+- [ ] Explicar cuándo cambia sola la música. Contrastar selección manual, fin de pista, aleatorio, zona, presión de la horda, jefe, Warp y regreso a Prontera. Verificar que se respete la elección del jugador.
 
 - [ ] Dar dos barras de vida a cada jefe.
 - [ ] Hacer que sus ataques sean más fuertes durante la segunda barra.

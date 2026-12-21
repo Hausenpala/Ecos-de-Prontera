@@ -67,10 +67,6 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={},layers=nul
   }
   const forest=sector.code.startsWith('pay');
   const desert=sector.code.startsWith('moc'),geffen=sector.code.startsWith('gef');
-  function texture(name,sx,sy,sw,sh,x,y,w,h){
-    const slot=terrainAtlas.foliage.indexOf(name);
-    g.drawImage(atlas,slot*256+sx,first+sy,sw,sh,x,y,w,h);
-  }
   function shade(x,y,w,h,strength){
     g.save();
     g.translate(x,y);g.scale(w,h);
@@ -80,76 +76,30 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={},layers=nul
     g.fillStyle=grad;g.fillRect(-1,-1,2,2);
     g.restore();
   }
-  function bush(x,y,w,variant){
-    g.drawImage(atlas,variant?268:14,first+(variant?0:16),variant?230:228,variant?139:211,
-      x-w/2,y-w*.41,w,w*(variant?.61:.87));
+  // Hojas RSM con el pie en (128,232). Solo se corrige el eje de troncos asimétricos.
+  function plant(index,x,y,size,anchor=128){
+    const sx=index%5*256,sy=1024+320*Math.floor(index/5);
+    g.drawImage(sources.riberas,sx,sy,256,320,x-anchor*size,y-232*size,256*size,320*size);
   }
-  // El centro de cada tronco o roca es también el centro de colisión.
-  function stone(x,y,w){
-    g.save();g.translate(x,y);g.scale(w,w*.77);
-    g.beginPath();g.moveTo(-.56,-.16);g.lineTo(-.36,-.71);g.lineTo(.08,-.93);
-    g.lineTo(.44,-.6);g.lineTo(.58,-.12);g.lineTo(.22,.14);g.lineTo(-.39,.07);
-    g.closePath();g.clip();
-    texture('rachel_rock01',6,1,118,108,-.6,-1,1.2,1.2);
-    g.fillStyle='#57291866';g.beginPath();g.moveTo(-.58,-.37);g.lineTo(.1,-.16);
-    g.lineTo(.34,-.66);g.lineTo(.65,-.48);g.lineTo(.6,.2);g.lineTo(-.57,.2);g.fill();
-    g.restore();
-  }
-  function cactus(x,y,size){
-    g.save();g.translate(x,y);g.scale(size,size);
-    function stem(x,y,w,h){
-      g.save();g.translate(x,y);g.beginPath();g.roundRect(-w/2,-h,w,h,w/2);g.clip();
-      texture('des_cactus',4,2,106,124,-w/2,-h,w,h);
-      g.fillStyle='#35582188';g.fillRect(0,-h,w/2,h);g.restore();
-    }
-    stem(-20,-39,34,14);stem(-32,-39,15,42);
-    stem(19,-25,32,13);stem(30,-25,13,38);stem(0,6,24,118);
-    texture('des_cactus',0,137,36,36,-14,-120,21,21);
-    g.restore();
-  }
-  function dryLand(x,y,size){
-    g.save();g.translate(x,y);g.scale(size,size);
-    const variant=random();
-    shade(13,0,85,34,.5);
-    if(variant<.33){
-      stone(5,0,91);stone(-37,9,45);stone(42,12,26);
-    }else if(variant<.74){
-      cactus(0,0,1.06);cactus(-35,10,.55);stone(30,6,29);
-    }else{
-      texture('desert_tree02',25,8,120,232,-11,-136,22,140);
-      for(let i=0;i<10;i++){
-        g.save();g.translate(0,-123);g.scale(1,.72);g.rotate(i*Math.PI/5);
-        texture('moro_tree1_01',3,1,250,254,-29,-106,58,117);
-        g.restore();
+  function tree(x,y,size){
+    const pick=random();
+    if(desert){
+      if(pick<.17){
+        shade(x+7,y,85*size,34*size,.55);
+        plant(10,x,y,.59*size);
+      }else if(pick<.65){
+        const id=pick<.33?5:pick<.46?6:7;
+        shade(x+6,y,59*size,24*size,.48);
+        plant(id,x,y,.72*size,id===6?85:121);
+      }else{
+        shade(x+12,y,91*size,32*size,.46);
+        plant(pick<.83?8:9,x,y,size);
       }
-      stone(-9,3,35);
+      return;
     }
-    g.restore();
-  }
-  function tree(x,y,scale){
-    if(desert)return dryLand(x,y,scale);
-    g.save();g.translate(x,y);g.scale(scale,scale);
-    shade(22,-16,138,63,.68);
-
-    g.drawImage(atlas,518,first+48,208,194,-14,-128,28,130);
-    if(geffen){
-      const flowers=random()>.45;
-      for(let k=0;k<5;k++){
-        const a=2.4*k;
-        const dx=Math.cos(a)*37-63,dy=-194+Math.sin(a)*34;
-        texture('gl_di_tree.01',17,16,220,217,dx,dy,125,130);
-        if(flowers)texture('newtree_02',2,1,117,130,dx+11,dy,93,101);
-      }
-      texture('mo-leaves3',30,7,195,115,-53,-220,108,68);
-      g.restore();return;
-    }
-    for(let k=0;k<5;k++){
-      const a=k*2.4;
-      bush(Math.cos(a)*37,-109+Math.sin(a)*32,102+random()*30,forest||k%2);
-    }
-    bush(0,-156,146,forest);
-    if(forest)g.drawImage(atlas,768,first,130,256,-58,-118,124,120);
-    g.restore();
+    const id=geffen?(pick<.55?13:sector.code==='gef_fild10'?1:11):forest?(pick<.55?12:1):(pick<.55?0:11);
+    shade(x+20,y-11,127*size,56*size,.62);
+    plant(id,x,y,size);
   }
   // El atlas y las miniaturas siguen siendo planos. En campo basta una
   // superficie pequeña por árbol para ordenar las copas por los pies.
@@ -159,7 +109,7 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={},layers=nul
     sheet.width=Math.ceil(344*scale);sheet.height=Math.ceil(368*scale);
     const previous=g;
     g=sheet.getContext('2d');
-    g.imageSmoothingEnabled=!!sector.rivers;
+    g.imageSmoothingEnabled=true;
     g.scale(scale,scale);g.translate(-left,-top);
     paint(g);
     g=previous;
@@ -175,20 +125,13 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={},layers=nul
     return canvas;
   }
   const blocked=reliefTest(sector);
-  for(let i=0;i<155;i++){
+  g.imageSmoothingEnabled=true;
+  for(let i=0;!desert&&i<155;i++){
     const x=random()*width,y=random()*height;
-    if(blocked(x,y,32)){
-      if(!desert || i%4!==0)random(); // Mantener las variantes de los demás obstáculos.
-      continue;
-    }
-    if(desert){
-      shade(x,y,23,11,.19);
-      if(i%4===0)texture('desert_branches',2,19,130,227,x-12,y-29,25,32);
-      else stone(x,y,10+random()*17);
-      continue;
-    }
-    shade(x,y,28,13,.24);
-    bush(x,y,15+19*random(),true);
+    if(blocked(x,y,32))continue;
+    const size=.09+.12*random();
+    shade(x,y,110*size,45*size,.35);
+    plant(i%2?2:4,x,y,size);
   }
   // Enmarcar el área caminable. El dibujo de los troncos coincide con la colisión.
   for(let x=45;x<width+160;x+=85){

@@ -68,7 +68,7 @@ function statsFor(hero, profile) {
   // El aprendizaje se completa en Base 15 o al cambiar de oficio.
   const learning = hero.job==='novice' ? Math.max(0,(15-hero.level)/14) : 0;
   const delay = (job.delay+.23*learning) * ({spear:1.13,twoHandSword:1.09,dagger:.87,katar:.95}[weaponType] || 1);
-  const interval = Math.max(.2,delay*(1-.004*agi)*(bonus.interval ?? 1)/(1+soulBonus(profile,'haste')));
+  const interval = Math.max(.2,delay*(1-.004*agi)*(bonus.interval ?? 1)/(1+soulBonus(profile,'haste',hero.job)));
   // El componente de nivel de combate se comprime para BL 99.
   const growth = Math.min(24,(hero.level-1)*.30);
   const hp = Math.floor(((job.hp-12*learning+growth*(job.family==='sword'?4.25:3.8))*(1+vit/100)+gear.hp)*(bonus.hp ?? 1)*(gear.cards.has('eddga')?.8:1));
@@ -88,16 +88,16 @@ function statsFor(hero, profile) {
     bossDamage:gear.bossDamage,treasure:gear.treasure,weaponType,hp,sp,power,powerLow,magic,magicLow,interval,mastery,
     dodge:Math.min(.2,(gear.dodge+tens(luck))/100),
     perfectCrit:Math.min(.08,Math.floor(luck/12)/100),
-    strikeBonus:1+soulBonus(profile,'force')+.004*mastery,
-    criticalFactor:1.4*(1+soulBonus(profile,'critical')),ward:soulBonus(profile,'ward'),
-    pickup:(63+gear.pickup)*(1+soulBonus(profile,'reach')),
-    aspd:Math.floor(200-50*interval),hit:1+Math.floor(growth)+Math.floor(mastery/3)+dex+(bonus.hit||0),flee:1+Math.floor(growth)+agi+gear.flee+(bonus.flee||0),
+    strikeBonus:1+soulBonus(profile,'force',hero.job)+.004*mastery,
+    criticalFactor:1.4*(1+soulBonus(profile,'critical',hero.job)),ward:soulBonus(profile,'ward',hero.job),
+    pickup:(63+gear.pickup)*(1+soulBonus(profile,'reach',hero.job)),
+    aspd:Math.floor(200-50*interval),hit:1+Math.floor(growth)+Math.floor(mastery/3)+dex+(bonus.hit||0)+soulBonus(profile,'hit',hero.job),flee:1+Math.floor(growth)+agi+gear.flee+(bonus.flee||0),
     range:reachBonus+(ranged||rod ? job.range+(bonus.range||0)-(ranged?24*learning:0) :
       weaponType==='whip'?84+Math.floor((bonus.range||0)/5):
       weaponType==='fist'?40:twoHanded({type:weaponType})?(weaponType==='spear'?82:70)+(bonus.range||0):weaponType==='dagger'?47:55),
     crit:Math.min(.75,((1+gear.crit+Math.floor(luck*.3))/100+(bonus.crit||0))*(weaponType==='katar'?2:1)),
     ...defenseFor(job.family,gear,bonus,vit,int),
-    speed:123*(bonus.speed ?? 1)*(1+soulBonus(profile,'stride')), cast:Math.max(.2,(1-dex/150)*(1-bonus.bragi)),
+    speed:123*(bonus.speed ?? 1)*(1+soulBonus(profile,'stride',hero.job)), cast:Math.max(.2,(1-dex/150)*(1-bonus.bragi)),
     regen:(rod?3.4:job.family==='archer'?2.65:2.15)+Math.floor(int/6)*.42+sp/100+(bonus.regen||0),
     recovery:Math.max(1,1+Math.floor(hp/100)+Math.floor(vit/7)-Math.round(2*learning))+Math.ceil(hp*bonus.idun)
   };
@@ -220,6 +220,12 @@ const sectorLoot=[1,.9,.79,.7];
 function lootFactor(mob){
   return sectorLoot[mob.sector??0]*(1+soulBonus(profile,'fortune'));
 }
+function cardChance(mob,scale=lootFactor(mob)){
+  // Un único MVP por ruta. El factor de densidad solo afecta a las demás bajas.
+  if(mob.king&&mob.stage===4)return dropRates.mvpCard*(1+soulBonus(profile,'fortune'));
+  const rare=mob.king||mob.huntLeader||mob.kind==='mimic';
+  return (rare?dropRates.rareCard:dropRates.card)*scale;
+}
 function rollLoot(mob,random=Math.random) {
   const pool=rewards[mob.kind],r=dropRates,scale=lootFactor(mob);
   const earned={soul:0,iron:0,ore:0,gear:null,card:null,items:[]};
@@ -228,7 +234,7 @@ function rollLoot(mob,random=Math.random) {
   if(random()<r.iron*bonus)earned.iron++;
   if(random()<r.ore*bonus||mob.stage===4)earned.ore++;
   rollEquipment(mob,earned,random,bonus);
-  if(random()<r.card*scale)earned.card=mob.kind;
+  if(random()<cardChance(mob,scale))earned.card=mob.kind;
   if(random()<(mob.king?r.bossMisc:scale*(mob.elite?.12:r.misc)))earned.items.push(pool.misc);
   if(pool.special && random()<(mob.king?r.bossSpecial:scale*(mob.elite?.09:r.special)))earned.items.push(pool.special);
   if(mob.huntLeader||random()<r.boost*scale)earned.items.push('badge');

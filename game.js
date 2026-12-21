@@ -974,7 +974,7 @@ function drawField() {
       const {left,top,sheet,x,y}=actor;
       const cover=hero.y<=y && y-hero.y<283 && Math.abs(x-hero.x)<140;
       const target=!cover && enemies.some(m=>m.y<=y && y-m.y<240 && Math.abs(m.x-x)<105);
-      ctx.globalAlpha=cover ? .22 : target ? .5 : 1;
+      ctx.globalAlpha=cover||target ? .5 : 1;
       ctx.drawImage(sheet,left,top);
       ctx.globalAlpha=1;
     }else drawEnemy(actor);

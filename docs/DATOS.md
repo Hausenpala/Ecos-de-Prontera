@@ -59,57 +59,48 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
     }
   },
   "cards": {},
-  "cardSets": {},
   "records": {},
   "bestiary": {},
-  "talents": {
-    "reroll": 0,
-    "banish": 0,
-    "skip": 0,
-    "force": 0,
-    "ward": 0,
-    "stride": 0,
-    "haste": 0,
-    "critical": 0,
-    "fortune": 0,
-    "wisdom": 0,
-    "reach": 0
-  },
   "characters": {
     "novice": {
       "xp": 0,
       "look": {
         "sex": "m",
         "hair": 1
-      }
+      },
+      "talents": {"hit":0,"force":0,"ward":0,"stride":0,"haste":0,"critical":0,"fortune":0,"wisdom":0,"reach":0,"reroll":0,"banish":0,"skip":0}
     },
     "thief": {
       "xp": 0,
       "look": {
         "sex": "m",
         "hair": 1
-      }
+      },
+      "talents": {"hit":0,"force":0,"ward":0,"stride":0,"haste":0,"critical":0,"fortune":0,"wisdom":0,"reach":0,"reroll":0,"banish":0,"skip":0}
     },
     "sword": {
       "xp": 0,
       "look": {
         "sex": "m",
         "hair": 1
-      }
+      },
+      "talents": {"hit":0,"force":0,"ward":0,"stride":0,"haste":0,"critical":0,"fortune":0,"wisdom":0,"reach":0,"reroll":0,"banish":0,"skip":0}
     },
     "archer": {
       "xp": 0,
       "look": {
         "sex": "m",
         "hair": 1
-      }
+      },
+      "talents": {"hit":0,"force":0,"ward":0,"stride":0,"haste":0,"critical":0,"fortune":0,"wisdom":0,"reach":0,"reroll":0,"banish":0,"skip":0}
     },
     "mage": {
       "xp": 0,
       "look": {
         "sex": "m",
         "hair": 1
-      }
+      },
+      "talents": {"hit":0,"force":0,"ward":0,"stride":0,"haste":0,"critical":0,"fortune":0,"wisdom":0,"reach":0,"reroll":0,"banish":0,"skip":0}
     }
   },
   "jobPeak": {},
@@ -158,6 +149,13 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
     "sword": "shirt_sword"
   },
   "transfers": [],
+  "cardSets": {
+    "sword": {},
+    "novice": {},
+    "thief": {},
+    "archer": {},
+    "mage": {}
+  },
   "version": 2
 }
 ```
@@ -176,10 +174,10 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | loadouts | ID de profesión → diccionario de posición → UID. Las etapas superiores superponen reservas a su línea base. |
 | starters, transfers | UID de camisa inicial por familia y anotaciones de migración de piezas duplicadas {uid,from,to}. |
 | hatKills | Bajas válidas por especie de hatHunts, con el tope del mayor encargo. Inicia en cero en perfiles anteriores. Los invocados no cuentan. |
-| characters | Familia base → {xp, look}. look contiene sex y hair. El nivel se deriva mediante characterLevel. |
+| characters | Familia base → {xp, look, talents}. look contiene sex y hair. El nivel se deriva mediante characterLevel. |
 | unlocked, selected | Lista de IDs habilitados con ancestros y familia base elegida. Desbloquear una evolución permite ascender durante la aventura. |
 | initialStats | Familia → {str,agi,vit,int,dex,luck}. Al faltar, startingStats decide los valores. |
-| talents | Renovar, Excluir y Saltar de 0 a 2. Ocho atributos de soulStats de 0 a 5. |
+| characters[family].talents | Renovar, Excluir y Saltar de 0 a 3. Nueve atributos de soulStats de 0 a 8. [Migración desde la cuenta](#desbloqueos-permanentes). |
 | jobPeak | Mejor Job observado por ID de profesión desde el sprint 6. Se inicializa vacío en perfiles anteriores. |
 | questVersion | Revisión 2 de objetivos de clase. Es independiente de version del inventario. |
 | baseProgress | ID de clase base con misión → contador entero entre 0 y baseQuests[id].goal. La propiedad unlocked determina si ya se reclamó. |
@@ -197,7 +195,7 @@ Opciones → Borrar progreso solicita confirmación. resetProgress borra v1 y pr
 
 1. [emptyProfile y loadProfile](../adventure.js) crean el inventario inicial. game.js lee v2 o v1 con el operador de coalescencia nula. Un JSON v2 roto impide llegar a la alternativa v1. La lectura está protegida por try/catch.
 2. loadProfile hace una mezcla superficial con los valores iniciales y mezcla gear un nivel adicional. Si falta storage, reinicia iron y ore y los vuelve a pasar por receive, sin límite de cantidad. Las pociones, manzanas, zanahorias y mieles antiguas de mochila y Kafra se convierten a Zeny a su precio de venta.
-3. [initRoster](../progression.js) limita talentos y contadores de misión. Si falta questVersion, las misiones base que cumplían priorGoal se llevan a la nueva meta para que el jugador pueda reclamarlas. El progreso parcial conserva su recuento. Normaliza la EXP de cada familia hasta characterXP(100). Canjea cada vale anterior por 65 fichas de Kafra y elimina vouchers y misses. La siguiente carga ya no repite ese abono. Asegura Warrior (sword) y Knight, conserva Novice en perfiles que ya lo tenían y en perfiles antiguos sin lista, filtra IDs desconocidos de unlocked, incorpora ancestros siguiendo from y reduce selected a su familia. Restaura initialStats si falta.
+3. [initRoster](../progression.js) separa las [mejoras por familia](#desbloqueos-permanentes) y limita sus rangos y los contadores de misión. Si falta questVersion, las misiones base que cumplían priorGoal se llevan a la nueva meta para que el jugador pueda reclamarlas. El progreso parcial conserva su recuento. Normaliza la EXP de cada familia hasta characterXP(100). Canjea cada vale anterior por 65 fichas de Kafra y elimina vouchers y misses. La siguiente carga ya no repite ese abono. Asegura Warrior (sword) y Knight, conserva Novice en perfiles que ya lo tenían y en perfiles antiguos sin lista, filtra IDs desconocidos de unlocked, incorpora ancestros siguiendo from y reduce selected a su familia. Restaura initialStats si falta.
 4. [ensureEquipment](../equipment.js) completa minerales, adapta el formato antiguo que usaba el modelo como clave, limita plus, normaliza grade y slot. Crea piezas iniciales y reservas por familia desbloqueada. Descarta referencias incompatibles, repetidas o mal colocadas del conjunto. Cuando dos familias reclaman el mismo UID, gana la seleccionada y se anota la transferencia. En perfiles anteriores a v2 completa arma y camisa de conjuntos base vacíos. Elimina escudos incompatibles y recalcula propietarios.
 5. [initCards](../cards.js) migra la [colección](#colección-de-cartas). initRoster sella version=2. init guarda el resultado después de cargar las imágenes. Las claves históricas permanecen. La normalización posterior a la lectura ocurre fuera del catch inicial. No cubre cualquier JSON arbitrario ni arregla todas las referencias corruptas.
 
@@ -207,7 +205,7 @@ Opciones → Borrar progreso solicita confirmación. resetProgress borra v1 y pr
 
 ## De la baja a la mochila
 
-En todos los tramos, `collectLoot` comprueba cada posición dispersada con `run.navigation.safePoint`. Si cae en agua, sobre un talud o dentro de un obstáculo, elige una posición transitable cercana. Se puede recoger botín sobre los puentes. El trazado, la navegación y los objetos del suelo solo existen durante la aventura. El perfil v2 se conserva sin migraciones.
+En todos los tramos, `collectLoot` comprueba cada posición dispersada con `run.navigation.safePoint`. Si cae en agua, sobre un talud o dentro de un obstáculo, elige una posición transitable cercana. Se puede recoger botín sobre los puentes. El trazado, la navegación y los objetos del suelo solo existen durante la aventura. La generación de mapas no cambia los datos del perfil.
 
 ```text
 damageMob → creditBaseQuests → baseProgress
@@ -220,7 +218,7 @@ damageMob → creditBaseQuests → baseProgress
                                                └─ cards[especie]
 ```
 
-[rollLoot](../adventure.js) usa dropRates de catalog.js. Las tiradas son independientes. Las invocaciones enemigas no dan premios. El factor d combina el tramo (1, 0,90, 0,79 o 0,70) y la mejora de botín (×1 a ×1,20). Para equipo común y minerales se aplica además el factor regional b de 1, 1,5, 1,7 o 1,9.
+[rollLoot](../adventure.js) usa dropRates de catalog.js. Las tiradas son independientes. Las invocaciones enemigas no dan premios. El factor d combina el tramo (1, 0,90, 0,79 o 0,70) y la mejora de botín (×1 a ×1,256). Para equipo común y minerales se aplica además el factor regional b de 1, 1,5, 1,7 o 1,9.
 
 | Premio | Regla ordinaria | Excepciones |
 | --- | --- | --- |
@@ -229,7 +227,7 @@ damageMob → creditBaseQuests → baseProgress
 | Hierro y Oridecon | 0,6 % y 0,1 % × b × d | El jefe final garantiza Oridecon |
 | Phracon, Emveretarcon y Elunium | 0,3 %, 0,15 % y 0,1 % × b × d | Elunium al 32 % en jefes |
 | Equipo | 0,11 % × b × d | Élite 0,9 % × b × d, cacería 40 %, minijefe 45 % y jefe final 100 % |
-| Carta | 0,15 % × d | Una carta por especie |
+| Carta | Comunes y élites 0,10 % × d | Mimic, líder de cacería y minijefe 0,08 % × d. MVP final 0,50 % × Botín, sin reducción por tramo. |
 | Material común | 2,6 % × d | Élite 12 % × d, jefe 6 % fijo |
 | Material exclusivo | 2,2 % × d en 18 especies | Élite 9 % × d, jefe 2 % fijo |
 | Medallón y concentración | 0,15 % × d cada uno | Ambas piezas garantizadas en la cacería |
@@ -304,4 +302,15 @@ Sombrerería permite obtener 17 gorros mediante bajas acumuladas de la especie s
 
 Los modelos de drawGear.normal y drawGear.rare son independientes de los materiales de drawPools, que se usan para provisiones y Mimics. awardDraw usa storeEquipment y devuelve uid para las piezas. Los premios en dinero usan draws.coins o draws.fieldCoins. revealDraw añade solo el premio recibido al resumen de campo y guarda el perfil una vez.
 
-En Kafra → Mejoras permanentes, las tres mejoras de ofertas cuestan 60 y 120 fichas de Kafra. Los ocho atributos compartidos cuestan 35 × nivel comprado hasta 5. Por rango otorgan daño +2 %, resistencia no neutral +2 %, movimiento +1,5 %, velocidad de ataque +1,5 %, daño crítico +3 %, probabilidad relativa de botín +4 %, EXP Base y Job +3 % o radio de recogida +8 %. El coste total por atributo es 525 fichas de Kafra.
+**Kafra → Mejoras permanentes** es la primera opción de Misty. `buyTalent` cobra del saldo común y modifica solo `characters[family].talents`. `soulRank` busca la familia de la profesión, así que un ascenso conserva los rangos. Se mantiene la clave de guardado v2. Al cargar el formato compartido, `initRoster` copia los rangos a cada familia, incluso las que aún faltan por desbloquear, y elimina `profile.talents`. Si una familia ya tiene rangos propios, estos tienen prioridad. Se conservan los rangos comprados y se aplica el nuevo valor de cada rango. Puntería comienza en cero. La migración no altera el saldo.
+
+| Mejora | Por rango | Tope |
+|---|---:|---:|
+| Puntería | +1 HIT | +8 HIT |
+| Daño y resistencia elemental, por separado | +1,6 % | +12,8 % |
+| Movimiento y velocidad de ataque, por separado | +1,2 % | +9,6 % |
+| Daño crítico y EXP Base y Job, por separado | +2,4 % | +19,2 % |
+| Botín | +3,2 % relativo | +25,6 % |
+| Recogida | +6,4 % | +51,2 % |
+
+El rango n de cada atributo cuesta 30 × n fichas, hasta 8. Renovar, Excluir y Saltar empiezan con 2, 1 y 1 usos por aventura respectivamente. Cada herramienta admite tres compras de un uso adicional por 50, 100 y 150 fichas. [Coste acumulado y muestra regional](ECONOMIA.md).

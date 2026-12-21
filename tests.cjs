@@ -654,15 +654,15 @@ function checks() {
   visitNpc('kafra');
   upgradesMenu();
   buyTalent('reroll');buyTalent('reroll');buyTalent('reroll');buyTalent('banish');
-  assert.equal(profile.soul,20);
+  assert.equal(profile.soul,0);
   profile=initRoster(loadProfile(JSON.parse(JSON.stringify(profile))));
   start('field');
-  assert.deepEqual(hero.charges,{reroll:4,banish:1,skip:1});
+  assert.deepEqual(hero.charges,{reroll:4,banish:2,skip:1});
   const enemy={kind:'poring',x:hero.x+360,y:hero.y,route:'payon'};
   const loot={card:'poring',gear:'bow',items:['potion'],zeny:30,soul:1,iron:1,ore:1};
   collectLoot(enemy,loot);
   assert.equal(profile.zeny,30);
-  assert.equal(profile.soul,21);
+  assert.equal(profile.soul,1);
   assert.equal(run.drops.length,5);
   assert.equal(profile.potion,undefined);
   assert.equal(profile.cards.poring,undefined);

@@ -51,7 +51,7 @@ function audit(){
   assert.deepEqual(career(alt,'archer').look,defaultLook);
   assert.deepEqual(career(old,'novice').look,defaultLook);
   assert.deepEqual(career(initRoster(loadProfile(JSON.parse(JSON.stringify(alt)))),'sage'),
-    {xp:159,look:{sex:'f',hair:salonFrames.cuts.at(-1)}});
+    {xp:159,look:{sex:'f',hair:salonFrames.cuts.at(-1)},talents:normalizeTalents()});
   assert.equal(guildQuests.sage.weapon,'grimoire');
   const grimoire=storeEquipment(alt,'grimoire');
   assert(equipGear(alt,'sage',1,grimoire,'weapon',true));
@@ -303,7 +303,20 @@ function audit(){
   }
   assert.equal(earned.strikeBonus,inherited.strikeBonus);
   assert(earned.strikeBonus>base.strikeBonus && earned.hit>base.hit);
-  const boosted=statsFor(unit,{...p,talents:Object.fromEntries(Object.keys(soulStats).map(id=>[id,5]))});
+  const improved=structuredCopy(p);
+  function structuredCopy(o){return JSON.parse(JSON.stringify(o))}
+  improved.characters.sword.talents=normalizeTalents(Object.fromEntries(Object.keys(soulStats).map(id=>[id,5])));
+  const boosted=statsFor(unit,improved);
+  assert.equal(boosted.hit,base.hit+5);
+  assert.equal(soulRank(improved,'hit','knight'),5);
+  assert.equal(soulRank(improved,'hit','mage'),0);
+  const legacyUpgrades=initRoster(loadProfile({unlocked:['mage','sword'],talents:{force:3,skip:2}}));
+  assert(!Object.hasOwn(legacyUpgrades,'talents'));
+  assert.equal(soulRank(legacyUpgrades,'force','mage'),3);
+  legacyUpgrades.characters.sword.talents.force++;
+  assert.equal(soulRank(legacyUpgrades,'force','mage'),3);
+  assert.equal(soulRank(legacyUpgrades,'skip','knight'),2);
+  assert.deepEqual(initRoster(loadProfile(structuredCopy(legacyUpgrades))),legacyUpgrades);
   assert(boosted.speed>base.speed&&boosted.interval<base.interval&&boosted.pickup>base.pickup);
   assert(boosted.ward>base.ward&&boosted.criticalFactor>base.criticalFactor);
   run=savedRun;
@@ -324,9 +337,9 @@ function audit(){
   }
   for(const id of Object.keys(soulStats)){
     assert.equal(soulBonus(p,id),0);
-    assert.equal(talentPrice(p,id),35);
-    const capped=initRoster({...p,talents:{[id]:100}});
-    assert.equal(soulRank(capped,id),5);
+    assert.equal(talentPrice(p,id),30);
+    const capped=initRoster(loadProfile({selected:'sword',talents:{[id]:100}}));
+    assert.equal(soulRank(capped,id),8);
   }
   // Dar a la tirada de equipo y a la de rareza sus valores límite por separado.
   const drawAt=(mob,gear,rarity)=>{
@@ -408,6 +421,15 @@ function arenaChecks(){
   const wear=(id,place='weapon',remove=false)=>changeFieldGear(profile,hero.job,id,place,remove);
   assert(!wear('guard','shield')&&!wear(add('rod'))&&!wear(add('claymore')));
   assert(!wear(add('excalibur')));
+  usableOnly=true;
+  assert(blockedBatch('all')&&blockedBatch('gear')&&!blockedBatch('misc'));
+  assert(inventorySlots('all').every(s=>s.kind==='gear'&&usableNow(s.id)));
+  assert(usableNow('saber')&&!usableNow('rod')&&!usableNow('excalibur')&&!usableNow('claymore'));
+  const owner=profile.gear.saber.owner;
+  profile.gear.saber.owner='mage';
+  assert(!usableNow('saber'));
+  profile.gear.saber.owner=owner;
+  usableOnly=false;
   profile.gear.saber.slot=true;
   collectCard(profile,'hornet');
   profile.cardSets.sword.weapon='hornet';
@@ -424,8 +446,10 @@ function arenaChecks(){
   assert(wear('claymore'));
   assert.equal(bagOutfit().weapon,'claymore');
   assert(!wear(add('buckler'),'shield'));
+  assert(!usableNow('buckler'));
   onGearClick({gearAction:'remove',uid:'claymore'});
   assert.equal(bagOutfit().weapon,undefined);
+  assert(usableNow('buckler'));
   assert(wear('blade'));
   recalculate();
   assert(!hero.stats.cards.has('hornet'));
@@ -501,9 +525,19 @@ function cardChecks(){
   assert.equal(p.cardSets.sword.weapon,'poring');
   assert(!p.cardSets.sword.body);
   assert.equal(cardRank(p,'poring'),2);
-  assert.equal(dropRates.card,.0015);
-  assert.equal(rollLoot({kind:'poring',sector:0},()=>.00149).card,'poring');
-  assert.equal(rollLoot({kind:'poring',sector:0},()=>.0015).card,null);
+  assert.equal(dropRates.card,.001);
+  assert.equal(cardChance({kind:'poring',sector:3}),.0007);
+  assert.equal(cardChance({kind:'mimic'}),.0008);
+  assert.equal(cardChance({king:true,stage:1}),.0008);
+  assert.equal(cardChance({huntLeader:true}),.0008);
+  assert.equal(cardChance({king:true,stage:4,sector:3}),.005);
+  const selected=career(profile,profile.selected);
+  selected.talents.fortune=8;
+  assert(Math.abs(cardChance({king:true,stage:4,sector:3})-.00628)<1e-12);
+  assert(Math.abs(cardChance({kind:'mimic',sector:3})-.00070336)<1e-12);
+  selected.talents.fortune=0;
+  assert.equal(rollLoot({kind:'poring',sector:0},()=>.00099).card,'poring');
+  assert.equal(rollLoot({kind:'poring',sector:0},()=>.001).card,null);
   assert.equal(cardRank(p,'wolf'),0);
   assert.equal(collectCard(p,'wolf'),1);
   assert.equal(cardPowers(p,'wolf').damage,8.08);

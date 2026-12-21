@@ -1,5 +1,11 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 7 · Balance regional y equipamiento en `arenas`
+
+Habla con **Misty → Mejoras permanentes**. Las compras nuevas se aplican al personaje elegido y sus evoluciones. Los rangos antiguos pasan a cada familia. En **I → Todo** o **Equipo**, marca **Usable** para ver qué puedes equipar ahora. **Hollgrehenn → Ordenar** conserva la pieza seleccionada.
+
+[Guía y pruebas del jugador](BACKLOG.md#sprint-7--balance-regional-y-equipamiento) · [Precios, cartas y botín regional](docs/ECONOMIA.md) · [Migración](docs/DATOS.md#desbloqueos-permanentes).
+
 ## Sprint 6 · Rendimiento en campo
 
 Abre **Esc → Rendimiento de la aventura** para consultar los tiempos de cuadro según la cantidad de enemigos. También aparece en el resumen final. Las muestras duran una aventura y permanecen en memoria. [Cómo interpretar los datos y repetir la prueba técnica](docs/RENDIMIENTO.md) · [Pruebas del jugador](BACKLOG.md#sprint-6--rendimiento-en-campo).

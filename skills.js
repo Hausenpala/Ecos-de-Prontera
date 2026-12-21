@@ -592,7 +592,7 @@ const {
     };
     Object.assign(hero,{
       cardSkills:new Set(),signatures:new Set(),offers:0,draftOptions:[],draftRanks:{},banned:new Set(),basicCount:0,
-      charges:Object.fromEntries(Object.entries(talents).map(([id,t])=>[id,t.initial+profile.talents[id]])), skills:{}, disabledSkills:{}, autoSkills:[],
+      charges:Object.fromEntries(Object.entries(talents).map(([id,t])=>[id,t.initial+soulRank(profile,id,hero.job)])), skills:{}, disabledSkills:{}, autoSkills:[],
       skillReady:{}, skillCooldown:{}, skillCursor:0, buffs:{}, fields:[], strikes:[], falcon:null,
       wall:null, hpTick:5, cast:null, auraSkills:[], performing:{}, auras:{}
     });

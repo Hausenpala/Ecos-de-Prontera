@@ -152,7 +152,7 @@ const draws = {price:65,
   field:{zeny:60,normal:36.9,rare:3,job:.06,card:.04},
   coins:[1800,2500,4000],fieldCoins:[400,600,1000]};
 const dropRates={soul:.055,iron:.006,ore:.001,phracon:.003,emveretarcon:.0015,elunium:.001,
-  gear:.0011,eliteGear:.009,huntGear:.40,bossGear:.45,bossMisc:.06,bossSpecial:.02,card:.0015,misc:.026,special:.022,boost:.0015,honey:.008,potion:.012};
+  gear:.0011,eliteGear:.009,huntGear:.40,bossGear:.45,bossMisc:.06,bossSpecial:.02,card:.001,rareCard:.0008,mvpCard:.005,misc:.026,special:.022,boost:.0015,honey:.008,potion:.012};
 const drawPools = {
   material:[['iron',2],['clover',2],['fluff',2],['feather',1],['root',2],['spores',2],['mucus',2]],
   refine:[['phracon',2],['emveretarcon',1],['elunium',1],['ore',1]]
