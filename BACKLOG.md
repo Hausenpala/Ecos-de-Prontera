@@ -39,11 +39,11 @@ El **sprint 8** está implementado en `arenas` para [pruebas del jugador](#sprin
 
 - [x] [Medir escenas reproducibles](docs/RENDIMIENTO.md) con 55, 175 y 320 enemigos. Separar el coste del movimiento, dibujo e interfaz y medir el intervalo real entre cuadros a 1080p y 4K.
 - [x] Reutilizar las poses de color de élites y variantes, las celdas de colisión y la lista de dibujo. Conservar la resolución, los efectos, las animaciones, la IA, los tiempos y la cantidad de enemigos.
-- [x] Mostrar **Rendimiento de la aventura** en Pausa y en el resumen. Separar por cantidad de enemigos en el mapa y excluir menús y cambios de tramo.
+- [x] Retirar del juego la medición de fotogramas y los informes de pausa y cierre. Conservar las pruebas técnicas externas.
 - [ ] **Jugador** · Probar Payon 1 con Assassin y entre ocho y nueve enemigos visibles. Comparar la primera baja de Envenom, las bajas posteriores y los golpes directos. En Payon 3 repetir junto a Bigfoot y comparar con Payon 4.
-- [ ] **Jugador** · Jugar con la resolución y opciones habituales. Revisar con Esc el tramo de menor densidad y el de más de 175 enemigos. Si vuelve a pegarse, anotar el mapa, la acción y el máximo en ms. Comparar el color de los enemigos, las sombras, el botín y la fluidez con efectos de área.
-- [ ] **Diagnóstico pendiente** · En Payon 1, Thief → Assassin, reproducir el anuncio real de Job 15 y elegir «Más adelante». Comparar RAM del proceso de renderizado, heap de JS, pausas de recolección y tiempos de fotograma antes del aviso, durante, al cerrarlo y tras el Warp. Contrastar con aceptar el cambio y con otra región. Se reportó presión de RAM en un equipo con i9 de 13.ª generación y RTX 4080. La causa sigue abierta.
-- [ ] Si persisten picos largos, reproducir la situación observada con los datos de Pausa. Revisar apariciones, impactos simultáneos, recogidas y guardado según cuándo ocurran.
+- [ ] **Jugador** · Jugar con la resolución y opciones habituales. Comparar tramos con distinta densidad. Si vuelve a pegarse, anotar el mapa, la acción y la duración aproximada. Comparar el color de los enemigos, las sombras, el botín y la fluidez con efectos de área.
+- [ ] **Tirones tras aplazar el ascenso** · [Dos pruebas en Payon 1](docs/RENDIMIENTO.md#aviso-de-ascenso-en-payon-1) sin tirones sostenidos tras elegir «Más adelante». Si reaparecen, comparar una sesión larga con aceptar el ascenso y con otra región. Queda por confirmar si influye la presión de RAM.
+- [ ] Si persisten picos largos, reproducir la situación observada con el mapa y la acción registrados. Revisar apariciones, impactos simultáneos, recogidas y guardado según cuándo ocurran.
 
 ### Sprint 7 · Balance regional y equipamiento
 

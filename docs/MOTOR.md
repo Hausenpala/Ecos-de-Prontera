@@ -119,7 +119,7 @@ El teclado usa event.code salvo números de elección. Las repeticiones mantiene
 - drawField conserva los márgenes originales, descarta enemigos y copas fuera de vista antes de ordenar por Y y mantiene el orden estable de los empates. El radar, el bestiario y la comprobación de cobertura siguen consultando la población completa.
 - Para los monstruos, drawMobFrame usa directamente el recorte, la escala y los desplazamientos redondeados del sprite. tintedFrames empaqueta las poses de una especie a resolución original. Se prepara como máximo una hoja de color nueva por cuadro. Cada hoja se reutiliza durante la aventura y las pendientes mantienen el filtro directo. run.tintBytes limita los píxeles RGBA de las hojas a 48 MiB. Si exceden el límite, son demasiado altas o falta contexto 2D se conserva el filtro por cuadro.
 - prepareFalls reúne a escala nativa los recortes ACT de la ruta, cacería, invocaciones y Mimic en una hoja al cargar el primer tramo. drawEffect conserva tiempos, anclas, tamaños y transparencia. Si falta un recorte o el navegador no admite la hoja, usa falls.png directamente. El atlas preparado se descarta con run.
-- recordFrame mide los intervalos de requestAnimationFrame antes del recorte del reloj. timingReport consulta los histogramas en pausa y al terminar. [Método, resultados y límites](RENDIMIENTO.md).
+- El bucle de juego no registra intervalos de fotograma. El [banco de rendimiento](RENDIMIENTO.md) toma las muestras en un perfil temporal.
 
 ## Apariencias de la interfaz
 

@@ -220,7 +220,6 @@ function resetInput() {
   joy = null;
 }
 function showDialog(mode, content, wide = false) {
-  if(run?.timing)run.timing.last=null;
   resetInput();
   dialog = mode;
   for (const el of document.querySelectorAll('#game > :not(#overlay)')) el.inert = true;
@@ -966,9 +965,7 @@ function drawField() {
   // Mantener los márgenes anteriores y el desempate estable por orden de aparición.
   const order=run.drawOrder??=[],right=view.x+view.w,bottom=view.y+view.h;
   order.length=0;
-  run.visible=0;
   for(const m of enemies){
-    if(m.x>=view.x && m.x<=right && m.y>=view.y && m.y<=bottom)run.visible++;
     if(m.x>=view.x-130 && m.x<=right+130 && m.y>=view.y-80 && m.y<=bottom+200)order.push(m);
   }
   order.push(hero);
@@ -1040,35 +1037,8 @@ function draw() {
   if(radio.map)miniMap();
 }
 
-// Intervalos reales entre callbacks. No guardar muestras individuales en el perfil.
-function recordFrame(state,now,count){
-  const timing=state.timing??={last:null,bands:[]};
-  const delta=now-timing.last;
-  const valid=timing.last!==null && timing.sector===state.sector && delta>0;
-  timing.last=now;
-  timing.sector=state.sector;
-  if(!valid)return;
-  const index=count<=80?0:count<=175?1:2;
-  const band=timing.bands[index]??={frames:0,ms:0,slow:0,peak:0,hist:new Uint32Array(502)};
-  band.frames++;
-  band.ms+=delta;
-  if(delta>50)band.slow++;
-  if(delta>band.peak){
-    band.peak=delta;
-    band.at=state.time;
-    band.sector=state.sector;
-    band.enemies=count;
-    band.loot=state.drops.length;
-    band.visible=state.visible;
-    band.falls=effects.reduce((n,e)=>n+(e.type==='defeat'?1:0),0);
-    band.fields=hero.fields?.length||0;
-  }
-  band.hist[Math.min(501,Math.round(delta))]++;
-}
-
 let lastFrame = 0;
 function animate(now) {
-  if(zone==='field'&&!dialog)recordFrame(run,now,enemies.length);
   let time = Math.min(.1,(now-lastFrame)/1000);
   lastFrame = now;
   while (!dialog && time > 0) {

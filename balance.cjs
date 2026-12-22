@@ -465,20 +465,6 @@ function arenaChecks(){
 vm.runInContext('('+arenaChecks.toString()+')()',env);
 function performanceChecks(){
   const old=run;
-  run={sector:0,drops:[],time:80,visible:9};
-  for(const [ms,n] of [[10,80],[26,80],[76,81],[127,175],[200,176]])recordFrame(run,ms,n);
-  assert.deepEqual(run.timing.bands.map(b=>[b.frames,b.slow,b.peak]),[[1,0,16],[2,1,51],[1,1,73]]);
-  assert(timingReport().includes('p95 51 ms'));
-  assert(timingReport().includes('Pico en 01:20 · tramo 1 · 175 enemigos'));
-  assert(timingReport().includes('9 en cámara'));
-  run.sector++;
-  recordFrame(run,600,320);
-  assert.equal(run.timing.bands[2].frames,1);
-  run.timing.last=null;
-  recordFrame(run,2500,320);
-  recordFrame(run,3200,320);
-  assert.equal(run.timing.bands[2].peak,700);
-  assert(timingReport().includes('&gt;500'));
   const covered=new Set();
   for(const [route,region] of Object.entries(regions)){
     run={};
@@ -515,7 +501,7 @@ function performanceChecks(){
   run={tintBytes:48*1024*1024};
   assert.equal(tintedFrames('poring',spriteAtlas('poring'),52),null);
   run=old;
-  console.log('OK · medición por densidad y límites de recortes y memoria de variantes');
+  console.log('OK · límites de recortes y memoria de variantes');
 }
 vm.runInContext('('+performanceChecks.toString()+')()',env);
 function cardChecks(){

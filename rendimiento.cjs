@@ -17,7 +17,7 @@ async function measure(count,burst){
   const step=1/60,warmup=45,total=180;
   let seed=2177;
   Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  enemies=[];run.order=0;run.timing=null;
+  enemies=[];run.order=0;
   const start=run.navigation.safePoint(...arrival);
   Object.assign(hero,start);
   const origin=sectorLength()*.99;
@@ -46,7 +46,6 @@ async function measure(count,burst){
   let last=await frame();
   for(let i=0;i<warmup+total;i++){
     const t0=performance.now();
-    recordFrame(run,last,enemies.length);
     elapsed=i*step;run.time=origin+elapsed;
     hero.x=start.x+Math.sin(i*.022)*120;hero.y=start.y+Math.sin(i*.032)*56;follow(i?step:1);
     moveEnemies(step);
@@ -156,10 +155,8 @@ module.exports=async (js,capture)=>{
   const cases=process.argv.includes('--carga')?[[320,true]]:[[55,false],[175,false],[320,false],[320,true]];
   for(const args of cases)console.log(await js('('+measure.toString()+')('+args.join(',')+')'));
   await capture({x:0,y:0,width:1920,height:1080,scale:1});
-  const report=await js("pause();document.querySelector('#dialog details:last-of-type')?.textContent");
-  if(!report?.includes('176 o más')||!report.includes('FPS')||!report.includes('320 enemigos · 80 objetos'))throw Error('Falta la medición de la oleada en pausa');
-  await js("document.querySelector('#dialog details:last-of-type summary').click()");
-  await capture({x:650,y:140,width:620,height:800,scale:1});
+  if(await js("pause();$('dialog').textContent.includes('Rendimiento de la aventura')"))
+    throw Error('La medición debe quedar fuera de la partida');
 };
 
 // Consultar únicamente el navegador temporal recién iniciado.

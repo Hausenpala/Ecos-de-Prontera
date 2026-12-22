@@ -1,14 +1,17 @@
 # Rendimiento en campo
 
-## Qué mirar al jugar
+## Aviso de ascenso en Payon 1
 
-En campo, pulsar **Esc → Rendimiento de la aventura**. El mismo desplegable aparece en el resumen final. La resolución indicada es la del lienzo de juego en ese momento, que puede diferir del tamaño de la ventana por la escala de pantalla. Se cuentan todos los enemigos del mapa, incluidos los que están fuera de cámara.
+Dos pruebas cortas con Edge sin ventana a 1920 × 1080, aceleración activa en RTX 4080 y perfil temporal. Se usó un encuentro controlado con Thief, Envenom y 60 enemigos. Al pasar de Job 14 a 15 se eligió la habilidad, se esperó unos cinco segundos en la oferta real de Assassin y se pulsó «Más adelante». Se midieron cinco segundos tras el clic y tres tras el Warp. Son muestras técnicas con sonido desactivado.
 
-Cada grupo acumula el tiempo jugado, los FPS medios, el intervalo p95 redondeado a milisegundos, el máximo y los cuadros de más de 50 ms. Un p95 de 20 ms indica que el 95 % de los intervalos duró aproximadamente 20 ms o menos. Un máximo alto aislado puede sentirse como un tirón aunque la media sea buena. El pico de cada grupo conserva la hora de la aventura, el tramo, los enemigos del mapa y en cámara, las caídas, las zonas de habilidad del personaje y el botín del suelo. La posición de los pies determina si el enemigo cuenta como visible.
+| Prueba | Máximo previo | p95 tras aplazar | Máximo tras aplazar | Máximo tras Warp |
+| --- | --- | --- | --- | --- |
+| 1 | 150 ms | 10,1 ms | 20,1 ms | 10,1 ms |
+| 2 | 149,6 ms | 10,1 ms | 10,2 ms | 10,3 ms |
 
-El navegador mide el tiempo entre llamadas a requestAnimationFrame antes de limitar el reloj de simulación. Se excluyen menús y el salto entre tramos. Son tres histogramas de tamaño fijo por aventura. No se escriben en el perfil ni se envían a ningún servicio.
+La memoria residente del proceso de renderizado pasó de 817 a 844 MiB y de 822 a 849 MiB. Tras cambiar de tramo llegó a 923 y 930 MiB. La memoria de JavaScript tras aplazar fue de 11,5 y 11,2 MiB. El tiempo entre cuadros siguió estable. En otro control, al retrasar las primeras bajas, el pico de 160 ms apareció en el primer intervalo, antes de combatir. Sigue sin determinarse la causa de los tirones reportados en partidas reales.
 
-Para reportar un problema, basta una captura del desplegable junto con el mapa y lo que estaba ocurriendo al pegarse. Son útiles las diferencias entre movimiento, ataque de área, bajas simultáneas, recogida y cambio de tema. Conviene hacer la prueba sin otra ejecución del banco de rendimiento en paralelo.
+El medidor de la aventura se retiró del bucle, la pausa y el resumen. El banco externo se ejecuta por separado. Para investigar una recurrencia, anotar mapa, acción, duración y si se soluciona al cambiar de tramo.
 
 ## Payon con pocos enemigos
 
@@ -42,7 +45,7 @@ node navegador.cjs --rendimiento --4k --carga
 
 - Sin opciones se miden 55, 175 y 320 enemigos y una cuarta escena con 320 y efectos. La carga máxima tiene 98 enemigos con tinte, 80 objetos, diez indicadores de lanzamiento, 24 cifras, doce caídas y cuatro efectos de fuego.
 - `--carga` mide solo esa cuarta escena. `--4k` conserva la ventana de 1920 × 1080 y usa escala de dispositivo 2. `--software` pide al navegador desactivar la GPU. Por omisión, el banco de rendimiento deja la aceleración en manos del navegador. Mantener los mismos parámetros entre revisiones.
-- `--capturas` emite la escena y el panel de pausa como JPEG en base64. La suma de posiciones redondeadas permite detectar divergencias importantes de desplazamiento. Los tiempos de dibujo miden el envío de órdenes. El intervalo entre cuadros incluye las esperas del navegador.
+- `--capturas` emite la escena como JPEG en base64. La suma de posiciones redondeadas permite detectar divergencias importantes de desplazamiento. Los tiempos de dibujo miden el envío de órdenes. El intervalo entre cuadros incluye las esperas del navegador.
 
 ## Mediciones del sprint 6
 

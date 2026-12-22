@@ -14,7 +14,7 @@ Habla con **Misty → Mejoras permanentes**. Las compras nuevas se aplican al pe
 
 ## Sprint 6 · Rendimiento en campo
 
-Abre **Esc → Rendimiento de la aventura** para consultar los tiempos de cuadro según la cantidad de enemigos. También aparece en el resumen final. Las muestras duran una aventura y permanecen en memoria. [Cómo interpretar los datos y repetir la prueba técnica](docs/RENDIMIENTO.md) · [Pruebas del jugador](BACKLOG.md#sprint-6--rendimiento-en-campo).
+El juego se ejecuta sin el medidor de fotogramas. Las [pruebas técnicas de rendimiento](docs/RENDIMIENTO.md) se hacen aparte con un perfil temporal.
 
 ## Sprint 5 · Cartas y encargos en `arenas`
 
