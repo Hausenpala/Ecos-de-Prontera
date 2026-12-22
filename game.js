@@ -403,7 +403,7 @@ function ring(x,y,radius,color,life = .36) {
 function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   if (hero.invincible>0 || hero.hp<=0) return;
   const s = hero.stats;
-  if (!magic && !guaranteed && (Math.random()<s.dodge || Math.random()*100>=clamp(80+mob.hitRate-s.flee,15,98))) {
+  if (!magic && !guaranteed && (Math.random()<s.dodge || Math.random()*100>=enemyHitChance(mob,s.flee))) {
     floatText('MISS',hero.x,hero.y-76,'#bceaff',16);
     return;
   }

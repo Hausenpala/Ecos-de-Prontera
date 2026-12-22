@@ -141,6 +141,15 @@ seedHunt elige un lugar alejado entre los sitios de tesoro libres en cada tramo.
 
 ### Escalado y densidad
 
+La dificultad **Fácil** se ajusta en [difficultyPresets.easy](../catalog.js). Cada fila se aplica al tramo donde nació el enemigo. Los factores de vida y daño se multiplican antes del redondeo. En jefes de dos fases se ajusta una sola vez la vida total antes de dividirla.
+
+| Tramo | Vida común, élite y cacería | Vida de minijefe o MVP | Daño enemigo | Acierto físico |
+| --- | --- | --- | --- | --- |
+| 1 | ×1,10 | ×1,20 | ×1,03 | Sin cambio |
+| 2 | ×1,15 | ×1,25 | ×1,04 | Sin cambio |
+| 3 | ×1,22 | ×1,30 | ×1,06 | +3 puntos |
+| 4 | ×1,28 | ×1,35 | ×1,08 | +5 puntos |
+
 Sea t = max(0, 2p−1). HP ordinario antes de factores = HP de especie + 46 × p^1,34 + 35 × t². Un jefe usa 410, 805, 1630 o 3600 según etapa. Multiplicar por el factor territorial y por variante, luego redondear. Estos valores se fijan al nacer.
 
 Prontera usa 1 + 0,045 × run.sector. Payon usa 1,34, Morroc 1,51 y Geffen 1,68. Ver [multiplicadores regionales](REFERENCIA.md#regiones). El grupo de aparición combina mobs de la región con featured de cada tramo, lo que añade peso a las especies destacadas.
@@ -170,7 +179,7 @@ pickEnemySkill usa fieldSpells, distancia, probabilidad y recarga para comunes. 
 
 `markGround` convierte enemySpells[key] en una marca con zonas, multiplicador y age negativo. Los comunes multiplican el cast base por fieldSpells[kind].cast. La marca queda vinculada a mob.cast. updateMarks la descarta si el lanzador muere o el cast se interrumpe antes de liberar. Al cruzar cero llama una vez a releaseSpell. Después actualiza proyectiles o anillos y comprueba arming, linger y nextCheck. insideThreat evalúa geometría. Las marcas breves comprueban una vez, oil, mist y venom pueden repetir al segundo. Mantener drawThreats y la colisión coordinados.
 
-`enemyDamage` sortea ATK entre min y max. Para comunes usa 4,2 + 0,73 × raíz(ATK) + 2,85p. Para jefe usa (10 + 3 × etapa) × 2 ATK / (min + max). Aplica multiplicador de técnica, región (regions[mob.route].attack), élite (1,5), segunda fase del piloto (1,12) o furia de Phreeoni y Orc Lord (1,32). hurt ignora daño durante invencibilidad. Un físico evitable pasa esquiva perfecta y precisión limitada al 15…98 %. Tras cartas, aplica DEF o MDEF porcentual sin resta fija. Cada 10 VIT dan 1 punto de DEF, cada 10 INT dan 1 de MDEF o 2 en Mage. Los topes con equipo son 55 y 50 %. La recuperación pasiva usa piso(VIT/7). skillGuard resuelve pared, contraataque, Endure, evasión y modificadores. Un bloqueo puede dar 0,16 s de invencibilidad. Un daño efectivo da 0,24 s. enemyHit aplica estados y drenaje solo si el HP bajó.
+`enemyDamage` sortea ATK entre min y max. Para comunes usa 4,2 + 0,73 × raíz(ATK) + 2,85p. Para jefe usa (10 + 3 × etapa) × 2 ATK / (min + max). Aplica multiplicador de técnica, región (regions[mob.route].attack), élite (1,5), segunda fase del piloto (1,12) o furia de Phreeoni y Orc Lord (1,32). hurt ignora daño durante invencibilidad. Un físico evitable pasa esquiva perfecta y una tirada de acierto de 80 + HIT − FLEE con piso de 15 %, más el bono del tramo y techo de 98 %. Tras cartas, aplica DEF o MDEF porcentual sin resta fija. Cada 10 VIT dan 1 punto de DEF, cada 10 INT dan 1 de MDEF o 2 en Mage. Los topes con equipo son 55 y 50 %. La recuperación pasiva usa piso(VIT/7). skillGuard resuelve pared, contraataque, Endure, evasión y modificadores. Un bloqueo puede dar 0,16 s de invencibilidad. Un daño efectivo da 0,24 s. enemyHit aplica estados y drenaje solo si el HP bajó.
 
 ### Piloto de Prontera y Payon
 

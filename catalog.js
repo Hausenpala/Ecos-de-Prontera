@@ -1,5 +1,17 @@
 'use strict';
 
+// Dificultad interna independiente de la región y del reloj Clásico/Rush.
+// Cada fila corresponde a un tramo. La precisión se suma en puntos porcentuales.
+const difficultyPresets={
+  easy:[
+    {hp:1.10,bossHp:1.20,damage:1.03,accuracy:0},
+    {hp:1.15,bossHp:1.25,damage:1.04,accuracy:0},
+    {hp:1.22,bossHp:1.30,damage:1.06,accuracy:3},
+    {hp:1.28,bossHp:1.35,damage:1.08,accuracy:5}
+  ]
+};
+const enemyDifficulty=difficultyPresets.easy;
+
 // Rutas, personajes y condiciones para cambiar de oficio.
 // Cada región mantiene sus cuatro jefes en orden. featured aumenta el peso de
 // ciertas especies sin excluir los materiales básicos en los tramos avanzados.

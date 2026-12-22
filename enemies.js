@@ -37,7 +37,8 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
   const late=Math.max(0,2*progress-1);
   const baseHp = king ? [0,410,805,1630,3600][stage] : info.hp + 46*progress**1.34 + 35*late**2;
   const regionalHp=region.hp+run.sector*(region.sectorHp||0);
-  const hp = Math.round(baseHp*regionalHp*(elite ? 2.4+.6*late : variant==='sturdy' ? 1.55+.45*late : 1));
+  const difficulty=enemyDifficulty[run.sector];
+  const hp = Math.round(baseHp*regionalHp*(king?difficulty.bossHp:difficulty.hp)*(elite ? 2.4+.6*late : variant==='sturdy' ? 1.55+.45*late : 1));
   const mob = {
     ...stats,kind,x,y,king,stage,elite,route:run.route,sector:run.sector,variant,hp,maxHp:hp,
     face:0,hit:0,step:Math.random()*10,kx:0,ky:0,slowUntil:0,stunUntil:0,frozenUntil:0,
@@ -77,11 +78,14 @@ function enemyFormation() {
   }
 }
 
+function enemyHitChance(mob,flee){
+  return Math.min(98,Math.max(15,80+mob.hitRate-flee)+enemyDifficulty[mob.sector??0].accuracy);
+}
 function enemyDamage(mob,multiplier=1) {
   const attack = mob.min+Math.random()*(mob.max-mob.min);
   const base = mob.king ? (10+3*mob.stage)*attack*2/(mob.min+mob.max) :
     4.2+.73*Math.sqrt(attack)+2.85*mapProgress();
-  return Math.round(base*multiplier*(mob.kind==='king'?1.10:1)*regions[mob.route].attack*(mob.elite?1.5:1)*(mob.phase===2?1.12:mob.enraged?1.32:1));
+  return Math.round(base*multiplier*(mob.kind==='king'?1.10:1)*regions[mob.route].attack*enemyDifficulty[mob.sector??0].damage*(mob.elite?1.5:1)*(mob.phase===2?1.12:mob.enraged?1.32:1));
 }
 
 // Los estados se aplican sólo si conectó el golpe. Dormir/aturdir ralentiza

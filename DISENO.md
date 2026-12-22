@@ -262,6 +262,8 @@ Cada tramo tiene 5 minutos en Clásico y 2 min 30 s en Rush. El reloj se detiene
 
 Las cuatro regiones usan arenas cerradas un 16,7 % más largas y anchas. Las patrullas se distribuyen con separación mínima. Solo tres exploradores comunes empiezan dentro del radio de alerta. La densidad crece en cada tramo siguiendo la secuencia 1→3, 2→4, 4→5 y 5→6. El ritmo recorre la misma curva en Clásico y Rush. Ver [tabla de presión](docs/COMBATE.md#escalado-y-densidad).
 
+La dificultad interna **Fácil** usa la misma [tabla por tramo](docs/COMBATE.md#escalado-y-densidad) en todas las regiones y en los dos modos de duración. Se ajusta en `difficultyPresets.easy` de catalog.js. La velocidad, la densidad, las recompensas y los atributos del jugador se conservan.
+
 La resistencia conserva la progresión de la ruta. Con p igual a la fracción de tiempo transcurrida, la vida común antes de multiplicadores es `HP de especie + 46 × p^1,34 + 35 × t²`, donde `t = máx(0, 2p − 1)`. En Prontera el factor parte en 1 y sube 0,045 por tramo. En Payon es 1,34, en Morroc 1,51 y en Geffen 1,68. Las variantes resistentes multiplican por `1,55 + 0,45 × t` y los élites por `2,4 + 0,6 × t`. Los jefes parten de 410, 805, 1630 y 3600 HP antes de los factores del mapa.
 
 Cada tramo arranca con cuatro cofres repartidos entre una invocación gratis, suministros, un Mimic y uno aleatorio. Se intenta reponer uno cada doceava parte de la duración hasta cinco simultáneos. Los aleatorios tienen 73 % de suministros, 9 % de invocación y 18 % de Mimic. Los suministros recuperan 18 % de HP y 12 SP. El Mimic entrega su tesoro al morir.

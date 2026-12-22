@@ -1005,6 +1005,26 @@ function professionChecks(){
   assert.equal(m.frozenUntil,0);
   console.log('OK · Job, aplazamiento, maestría, extremos de daño y hielo');
 }
+function easyChecks(){
+  start('town');mapId='campo';start('field');
+  const random=Math.random;
+  try{
+    Math.random=()=>.5;
+    for(let i=0;i<4;i++){
+      run.sector=i;
+      const mob=spawn(0,0,100,'poring');
+      const boss=spawn(i+1,0,120,regions.campo.sectors[i].boss);
+      const p=mapProgress(),t=Math.max(0,2*p-1);
+      const hp=monsters.poring.hp+46*p**1.34+35*t*t;
+      assert.equal(mob.hp,Math.round(hp*(1+i*.045)*[1.10,1.15,1.22,1.28][i]));
+      assert.equal(boss.totalHp,Math.round([410,805,1630,3600][i]*(1+i*.045)*[1.20,1.25,1.30,1.35][i]));
+      assert.equal(enemyHitChance(mob,300),[15,15,18,20][i]);
+      assert.equal(enemyHitChance(boss,0),Math.min(98,80+boss.hitRate+[0,0,3,5][i]));
+      assert.equal(enemyDamage(boss,10),Math.round((13+3*i)*10*(i===3?1.1:1)*[1.03,1.04,1.06,1.08][i]));
+    }
+  }finally{Math.random=random}
+  console.log('OK · Fácil, vida, daño y acierto por tramo');
+}
 function pilotChecks(){
   const seen=new Set();
   for(const route of ['campo','payon']){
@@ -1087,5 +1107,5 @@ function pilotChecks(){
   console.log('OK · 16 itinerarios, 14 jefes, '+seen.size+' ataques nuevos y estados');
 }
 module.exports=env;
-if(require.main===module)for(const check of [checks,professionChecks,pilotChecks])
+if(require.main===module)for(const check of [checks,professionChecks,easyChecks,pilotChecks])
   vm.runInContext('('+check.toString()+')()',env,{filename:check.name});
