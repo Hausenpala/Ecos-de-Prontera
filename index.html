@@ -27,6 +27,7 @@
   <script defer src="equipment.js"></script>
   <script defer src="cards.js"></script>
   <script defer src="skills.js"></script>
+  <script defer src="bosses.js"></script>
   <script defer src="enemies.js"></script>
   <script defer src="menus.js"></script>
   <script defer src="inventory.js"></script>
@@ -69,7 +70,8 @@
     <div id="clock" class="fieldOnly">
       <div class="timer"><time id="time">00:00</time><span class="divider"></span><canvas id="mobIcon" width="36" height="36"></canvas><b id="kills">0</b></div>
       <div id="goal"></div>
-      <div id="bossBar" hidden><i></i></div>
+      <div id="bossBar" hidden><i></i><i id="bossReserve" hidden></i></div>
+      <div id="ailments" hidden></div>
       <div id="boostTimers" hidden></div>
     </div>
     <section id="deck" aria-label="Reproductor de música">

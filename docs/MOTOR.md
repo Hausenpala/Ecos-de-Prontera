@@ -10,7 +10,7 @@ Una pestaña aloja toda la aplicación. El HTML contiene el HUD y dos canvas pri
 index.html
   frames.js → advanced.js → workshop.js → salon.js → regional.js → assets/terrain.js → assets/falls.js → catalog.js → elements.js
   → rivers.js → landscape.js → terrain.js → navigation.js → adventure.js → equipment.js → cards.js
-  → skills.js → enemies.js → menus.js → inventory.js → progression.js
+  → skills.js → bosses.js → enemies.js → menus.js → inventory.js → progression.js
   → stylist.js → cities.js → streets.js → town.js → world.js → bars.js → playlist.js → music.js → ambience.js → effects.js → drops.js → game.js
                                                                      ↓
                   entradas del DOM ← inicio y perfil → init → start('town')

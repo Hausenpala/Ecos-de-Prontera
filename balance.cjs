@@ -470,7 +470,7 @@ function performanceChecks(){
     run={};
     const atlas=prepareFalls(route);
     assert(atlas);
-    const ids=[...region.mobs,...itinerary(route),region.hunt.leader,region.hunt.guard,'mimic'];
+    const ids=[...region.mobs,...itinerary(route),...region.sectors.map(s=>s.alternate).filter(Boolean),region.hunt.leader,region.hunt.guard,'mimic'];
     if(route==='campo')ids.push('poporing');
     for(const kind of ids){
       for(const seq of falls.deaths[kind])for(const [id] of seq){

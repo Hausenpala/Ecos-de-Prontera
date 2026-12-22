@@ -219,14 +219,15 @@ Cada nivel ganado de Job da un punto. Empiezas en 1 y puedes ganar 9, 19 o 29 pu
 ### Atributos, experiencia y daño
 
 - EXP Base acumulada de nivel n igual a `redondear(10 × (n−1)^2,2)`. EXP Job acumulada igual a `redondear(40 × etapa × (n−1)^1,6)`, con factores 1, 1,25 y 1,5. Las bajas conceden EXP de forma automática. El valor por especie se ajusta según el tramo. El primer miniboss otorga 300 EXP Job extra. Rush comprime la curva con EXP doble.
-- Los 98 tramos mantienen la fórmula `3 + piso(n/20)` para n de 1 a 98. Se entregan cinco juntos en Base 5, 10 y así hasta 95. Base 99 paga los tres últimos. Son 490 puntos más los 48 iniciales. Solo suena un aviso al entregar puntos, aunque se crucen varios hitos de una vez. Subir un atributo desde v cuesta `2 + piso((v−1)/10)`. [Referencia de atributos](https://irowiki.org/classic/Stats).
+- Al subir de Base n a n+1 ganas `3 + piso(n/5)` puntos. El coste por atributo es `2 + piso((valor−1)/10)`. De 1 a 99 ganas 1225, más 48 de creación. Cada atributo llega a 99 antes de equipo y habilidades. Dos atributos al máximo cuestan 1256 y dejan 17 puntos si los otros cuatro están en 1. Para esa distribución conviene preparar los 48 iniciales en Prontera. En C se pueden aplicar hasta diez subidas por clic. [Tabla clásica de iRO](https://irowiki.org/classic/Stats#Leveling_Up).
+- La curación y el sonido mantienen los hitos cada cinco niveles y en Base 99. La evolución de oficio conserva el presupuesto de Base durante la misma aventura. El cambio a la tercera etapa no implica renacer desde Base 1.
 - Para calcular ATQ y MATK se usa el valor completo del atributo principal hasta 40. Sobre ese umbral se usa `40 + 0,68 × (valor − 40)`. HIT, ASPD, SP y casteo conservan el valor completo.
 - **Daño físico.** DEX eleva el mínimo y STR aumenta el máximo. Con arco, instrumento y látigo, DEX sigue siendo el atributo principal y STR añade un cuarto de punto al máximo por unidad. El refinado es fijo. El crítico toma el máximo, ignora DEF y tiene multiplicador base de 1,4. [Fórmulas](docs/COMBATE.md#ataques-del-personaje).
 - **Magia.** INT eleva el máximo y cada nivel de Job ganado añade al mínimo el 0,25 % del máximo, sin sobrepasarlo. Se conservan los niveles ganados en oficios anteriores. Vara y grimorio amplifican ambos extremos. MDEF reduce la magia y el casteo se multiplica por `máx(0,2, 1 − DEX/150)`.
 - **Lectura.** C muestra el básico y el crítico. K y las ofertas muestran el daño por impacto principal antes de defensa, elemento o crítico. Cada golpe de una ráfaga tira por separado.
 - **Congelación.** Frost Joke, Jack Frost Nova, Freezing Trap y Storm Gust inmovilizan e interrumpen al enemigo. El siguiente golpe que cause daño rompe el bloque. El hielo dura menos en élites y minijefes. MVP, muertos vivientes y enemigos con Endure son inmunes. Cold Bolt ralentiza.
 - **Ritmo.** AGI acelera los básicos y reduce hasta 20 % la recarga de ataques físicos. DEX reduce el casteo y hasta 32 % la recarga mágica. En C puedes ver ambos valores y los bonos por decena. Cada 10 STR amplían el arco de golpe 5°, cada 10 AGI dan 2 de alcance y cada 10 LUK dan 1 % de Perfect Dodge.
-- **Resistencia.** VIT aporta DEF e INT aporta MDEF en porcentajes. La protección tras recibir un golpe dura 0,24 s. Puedes seguir moviéndote al recibir daño. King Poring lanza una salva en abanico que pasa de cinco a siete proyectiles al bajar del 40 % de vida.
+- **Resistencia.** VIT aporta DEF e INT aporta MDEF en porcentajes. La protección tras recibir un golpe dura 0,24 s. Puedes seguir moviéndote al recibir daño. King Poring lanza una salva en abanico que pasa de cinco a siete proyectiles al empezar la segunda barra.
 
 ## Propiedades y cacerías
 
@@ -244,10 +245,14 @@ El trazado permanece estable durante la aventura. En **Esc** puedes consultar la
 
 | Región | Jefes en orden |
 | --- | --- |
-| Prontera | Mastering, Eclipse, Angeling, King Poring |
-| Payon | Poison Spore, Elder Willow, Bigfoot, Eddga |
+| Prontera | Mastering o Toad → Eclipse o Dragon Fly → Angeling o Deviling → King Poring |
+| Payon | Poison Spore o Choco → Elder Willow o Savage → Bigfoot o Cat o' Nine Tails → Eddga |
 | Morroc | Peco Peco, Sandman, Golem, [Phreeoni](https://ratemyserver.net/index.php?mob_id=1159&page=re_mob_db) |
 | Geffen | Orc Lady, High Orc, Orc Hero, [Orc Lord](https://ratemyserver.net/mapinfo.php?map=gef_fild10&re_mob=0) |
+
+En Prontera y Payon se elige uno de los dos candidatos por tramo al comenzar la aventura. El reloj anuncia el resultado de cada tramo. El MVP siempre es el de la región. La ★ violeta sigue marcando la cacería independiente.
+
+La barra dorada contiene el 55 % de la vida y la roja el resto. Al romper la primera, el jefe interrumpe su ataque y prepara otro patrón. En la segunda golpea un 12 % más fuerte. Las ondas dejan un hueco, los saltos anuncian su aterrizaje y los barridos se pueden esquivar por el flanco. El reloj muestra los segundos restantes de los estados negativos. [Detalles del piloto](docs/COMBATE.md#piloto-de-prontera-y-payon).
 
 Los itinerarios y la fuerza de las criaturas se adaptan a una partida corta. En Morroc los cactus, las rocas y las palmeras recortan las rutas de escape. En Geffen hay más árboles y más presión de las oleadas. La ★ violeta no sustituye a los jefes de tramo.
 

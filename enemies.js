@@ -2,6 +2,7 @@
 
 function initEnemies() {
   hero.slow = 0;
+  hero.ailments={};
   run.marks = [];
   run.nextFormation = 33;
   run.nextCaster = 4;
@@ -47,6 +48,7 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
   run.order++;
   enemies.push(mob);
   if (king) {
+    prepareBoss(mob);
     run.boss = mob;
     notify((stage===4?'Jefe de mapa · ':'Minijefe · ')+info.name,3);
   }
@@ -79,20 +81,21 @@ function enemyDamage(mob,multiplier=1) {
   const attack = mob.min+Math.random()*(mob.max-mob.min);
   const base = mob.king ? (10+3*mob.stage)*attack*2/(mob.min+mob.max) :
     4.2+.73*Math.sqrt(attack)+2.85*mapProgress();
-  return Math.round(base*multiplier*(mob.kind==='king'?1.10:1)*regions[mob.route].attack*(mob.elite?1.5:1)*(mob.enraged?1.32:1));
+  return Math.round(base*multiplier*(mob.kind==='king'?1.10:1)*regions[mob.route].attack*(mob.elite?1.5:1)*(mob.phase===2?1.12:mob.enraged?1.32:1));
 }
 
 // Los estados se aplican sólo si conectó el golpe. Dormir/aturdir ralentiza
 // en lugar de retirar el control del personaje en medio de la horda.
-function enemyHit(mob,power,magic=false,slow=0,drain=0,element='neutral') {
+function enemyHit(mob,power,magic=false,slow=0,drain=0,element='neutral',status) {
   const hp = hero.hp;
   hurt(enemyDamage(mob,power),mob,magic,false,element);
   if (hero.hp>=hp) return;
+  if(status)inflictAilment(status);
   if (slow && !hero.stats.cards.has('eddga')) {
     hero.slow = Math.max(hero.slow,slow);
     floatText('Lento',hero.x,hero.y-116,'#b2ddff',16);
   }
-  if (mob.kind==='scorpion'&&element==='poison'||mob.kind==='poison_spore'||mob.kind==='poporing'||mob.kind==='king'&&slow) hero.poison=4;
+  if (!status && (mob.kind==='scorpion'&&element==='poison'||mob.kind==='poison_spore'||mob.kind==='poporing'||mob.kind==='king'&&slow)) hero.poison=4;
   if (drain) {
     const lost = Math.min(Math.floor(hero.sp),drain);
     hero.sp -= lost;
@@ -122,7 +125,7 @@ function meleeImpact(mob) {
   }
   mob.procReady = run.time+(mob.kind==='eddga'?3:5);
   floatText(proc,mob.x,mob.y-(mob.king?125:65),'#ffe1a6',16);
-  enemyHit(mob,proc==='Piercing Attack'?1.65:1.3,false,proc==='Sleep Attack'?1.4:0,proc==='Lick'?5:0,enemyElements[proc]);
+  enemyHit(mob,proc==='Piercing Attack'?1.65:1.3,false,proc==='Sleep Attack'?1.4:0,proc==='Lick'?5:0,enemyElements[proc],proc==='Bleeding'?'bleed':undefined);
 }
 
 const enemyCycles = {
@@ -132,16 +135,10 @@ const enemyCycles = {
   orc_lady:['bash','arrows','charge'],high_orc:['flame','charge','magnum'],
   ork_hero:['charge','stun','crossfire','bash'],orc_lord:['quake','charge','bolt','orcs','magnum'],
   vocal:['earth','spray','roots'],vagabond_wolf:['charge','pierce','bash'],
-  mastering:['water','porings','spray'],
-  eclipse:['leap','rabbits','lick','crossfire'],
-  angeling:['holy','wall','spray','angels'],
-  king:['jellyFan','arrows','fire','bash','jellyFan','decrease','spray','coins','venom'],
-  poison_spore:['poison','mist','spray'],
-  elder_wilow:['bolt','flame','roots'],
-  bigfoot:['stun','charge','roots'],
-  eddga:['fire','oil','magnum','spray','crossfire']
+  ...Object.fromEntries(Object.entries(bossStyles).map(([id,s])=>[id,[...new Set([...s.first,...s.second].flat())]]))
 };
 const enemySpells = {
+  ...Object.fromEntries(Object.entries(bossArts).map(([id,s])=>[id,[s.name,s.cast,s.power||0]])),
   quake:   ['Earthquake',1.65,1.17],
   heavensDrive:["Heaven's Drive",1.35,1.35],
   hodes:   ['Nido de Hodes',1.5,0],
@@ -181,8 +178,9 @@ const enemySpells = {
 // Un mismo contorno se usa para el aviso y la colisión, siempre fijado al
 // inicio del casteo. Ninguna zona sigue al jugador al esquivarla.
 function markGround(mob,key) {
+  if(bossArts[key])return markBossArt(mob,key,bossArts[key]);
   const [name,cast,power] = enemySpells[key];
-  const duration = mob.kind==='eddga' && key==='fire' ? 0 : cast*(mob.kind==='king'?.8:mob.king?1:fieldSpells[mob.kind]?.cast??1);
+  const duration = cast*(mob.kind==='king'?.8:mob.king?1:fieldSpells[mob.kind]?.cast??1);
   const x = hero.x, y = hero.y, angle = Math.atan2(y-mob.y,x-mob.x);
   const zones = [];
   const mark = {mob,key,name,power,angle,zones,age:-duration,max:duration,linger:.24,arming:0,nextCheck:0};
@@ -202,7 +200,7 @@ function markGround(mob,key) {
       }
       break;
     case 'jellyFan': {
-      const count=mob.hp<mob.maxHp*.4?7:5;
+      const count=mob.phase===2?7:5;
       for(let i=0;i<count;i++){
         const a=angle+(i-(count-1)/2)*.29;
         circle(mob.x+Math.cos(a)*32,mob.y+Math.sin(a)*32,14);
@@ -288,6 +286,10 @@ function releaseSpell(mark) {
   mob.attack = {age:0,duration:.42,melee:false};
   mob.nextHit = Math.max(mob.nextHit,run.time+.55);
   if (!mark.max) floatText(mark.name,mob.x,mob.y-119,'#ffdabe',17);
+  if(mob.style){
+    mob.restUntil=run.time+(mob.chain.length?.22:mark.power>=1.4?1.04:.68);
+    if(mark.art){releaseBossArt(mark);return}
+  }
   if (mark.destination) {
     ring(mob.x,mob.y,mob.radius+10,'#ffe384');
     const x=fieldX(mark.destination.x,158),y=fieldY(mark.destination.y,155,204);
@@ -331,7 +333,8 @@ function insideThreat(zone) {
   const dx = hero.x-zone.x, dy = hero.y-zone.y;
   if (zone.r) {
     const d = Math.hypot(dx,dy);
-    return d<=zone.r && d>=zone.inner;
+    if(d>zone.r||d<zone.inner)return false;
+    return !zone.half||d===0||Math.cos(Math.atan2(dy,dx)-zone.a)>=Math.cos(zone.half);
   }
   const c = Math.cos(zone.a), s = Math.sin(zone.a);
   return Math.abs(dx*c+dy*s)<=zone.w/2 && Math.abs(dy*c-dx*s)<=zone.h/2;
@@ -340,9 +343,10 @@ function insideThreat(zone) {
 function updateMarks(dt) {
   if (!run.portal && !run.boss && run.time>=run.nextFormation) enemyFormation();
   if (!run.marks.length) return;
-  run.marks = run.marks.filter(mark=>{
-    const {mob,key,zones} = mark;
-    if (mob.hp<=0 || (!mark.released && mob.cast!==mark)) return false;
+  const pending=run.marks;
+  const active=pending.filter(mark=>{
+    const {mob,key,zones,art} = mark;
+    if (mob.hp<=0 || mob.guardUntil>run.time || (!mark.released && mob.cast!==mark)) return false;
     mark.age += dt;
     if (mark.age<0) return true;
     if (!mark.released) {
@@ -351,23 +355,29 @@ function updateMarks(dt) {
       if (!zones.length) return false;
     }
     if (mark.age>=mark.linger) return false;
-    if (key==='fire'||key==='spray'||key==='jellyFan') {
+    if(art?.shape==='fan'||key==='fire'||key==='spray'||key==='jellyFan') {
       for (const z of zones) { z.x += z.vx*dt; z.y += z.vy*dt; }
+    } else if(art?.shape==='wave'){
+      zones[0].r=30+mark.age*192;
+      zones[0].inner=Math.max(0,zones[0].r-art.width);
     } else if (key==='magnum') {
       zones[0].r = 32+mark.age*238;
       zones[0].inner = Math.max(0,zones[0].r-36);
     }
     if (mark.age<mark.arming || mark.age<mark.nextCheck) return true;
-    const magic = ['jellyFan','quake','heavensDrive','fire','flame','bolt','ghost','holy','oil','decrease','mist'].includes(key);
+    if(art?.shape==='summon')return false;
+    const magic = art?.magic||['jellyFan','quake','heavensDrive','fire','flame','bolt','ghost','holy','oil','decrease','mist'].includes(key);
     const slow = key==='decrease'?3:key==='stun'||key==='roots'?1.6:0;
     if (zones.some(insideThreat)) {
-      enemyHit(mob,mark.power,magic,slow,0,enemyElements[key]);
-      mark.nextCheck = ['oil','mist','venom'].includes(key) ? mark.age+1 : Infinity;
+      enemyHit(mob,mark.power,magic,slow,art?.drain,art?.element||enemyElements[key],art?.status);
+      mark.nextCheck = art?.life||['oil','mist','venom'].includes(key) ? mark.age+1 : Infinity;
     }
     // Las zonas de impacto breve no hacen daño si entras después del golpe.
     if (mark.linger<.5) mark.nextCheck = Infinity;
     return true;
   });
+  // Un contraataque puede cambiar la fase y cancelar marcas dentro de enemyHit.
+  run.marks=run.marks===pending?active:active.filter(mark=>run.marks.includes(mark));
 }
 
 // El Willow prepara magia a distancia. Los perseguidores rara vez dejan de correr.
@@ -386,23 +396,13 @@ const fieldSpells = {
   poporing:{id:'poison',cast:1.18,chance:.2,range:145,cooldown:5}
 };
 function pickEnemySkill(mob,distance) {
-  const royal=mob.kind==='king';
-  if (run.time<mob.nextSkill || distance>(royal?540:mob.king||mob.huntLeader?mob.radius+166:260)) return;
-  if (mob.king||mob.huntLeader) {
-    const list = enemyCycles[mob.kind];
-    let skill;
-    if (mob.kind==='angeling' && !mob.healed && mob.hp<mob.maxHp*.3) {
-      mob.healed = true;
-      skill = 'heal';
-    } else {
-      skill = list[mob.cycle++%list.length];
-      if(royal&&distance>mob.radius+166&&!['fire','arrows','spray','jellyFan'].includes(skill))skill='jellyFan';
-      if (skill==='lick' && distance>mob.radius+59) skill = 'leap';
-      if (skill==='magnum' && distance>217) skill = 'fire';
-    }
-    markGround(mob,skill);
-    const wait=royal?(mob.hp<mob.maxHp*.4?1.85:2.42):mob.enraged?2.25:5-mob.stage*.46;
-    mob.nextSkill=run.time+wait+Math.random()*(royal?.36:.75);
+  if(run.time<mob.nextSkill)return;
+  if(mob.style)return chooseBossSkill(mob,distance);
+  if(distance>(mob.king||mob.huntLeader?mob.radius+166:260))return;
+  if(mob.king||mob.huntLeader){
+    const list=enemyCycles[mob.kind];
+    markGround(mob,list[mob.cycle++%list.length]);
+    mob.nextSkill=run.time+(mob.enraged?2.25:5-mob.stage*.46)+Math.random()*.75;
     return;
   }
   // Un solo lanzador común a la vez. La mayoría se limita al ataque cuerpo a cuerpo.
@@ -420,7 +420,7 @@ function pickEnemySkill(mob,distance) {
 
 // El hielo inmoviliza hasta el siguiente golpe que cause daño o hasta que se derrita.
 function freezeMob(mob,seconds){
-  if(mob.hp<=0||mob.stage===4||mobElements[mob.kind]==='undead'||mob.endureUntil>run.time)return;
+  if(mob.hp<=0||mob.guardUntil>run.time||mob.stage===4||mobElements[mob.kind]==='undead'||mob.endureUntil>run.time)return;
   const duration=seconds*(mob.king?.18:mob.elite?.67:1);
   mob.frozenUntil=Math.max(mob.frozenUntil||0,run.time+duration);
   mob.attack=mob.cast=null;
@@ -478,6 +478,7 @@ function moveEnemies(dt) {
     }
     if (mob.endureUntil>run.time) mob.stunUntil = mob.slowUntil = 0;
     const stunned = mob.stunUntil>run.time||mob.frozenUntil>run.time;
+    const resting=mob.restUntil>run.time;
     mob.hit = Math.max(0,mob.hit-dt);
     if (mob.wallUntil && mob.wallUntil<=run.time) {
       mob.def = enemyBook[mob.kind].def;
@@ -486,6 +487,7 @@ function moveEnemies(dt) {
     if (stunned) {
       mob.attack=null;
       if(mob.cast?.key!=='jellyFan')mob.cast=null;
+      if(mob.style)mob.chain=[];
     } else if (mob.attack) {
       const attack = mob.attack;
       attack.age += dt;
@@ -494,24 +496,26 @@ function moveEnemies(dt) {
         if (distance<=reach+13) meleeImpact(mob);
       }
       if (attack.age>=attack.duration) mob.attack = null;
-    } else if (!mob.cast) {
+    } else if (!mob.cast&&!resting) {
       mob.face = direction(dx,dy);
-      if (['eddga','phreeoni','orc_lord'].includes(mob.kind) && !mob.enraged && mob.hp<mob.maxHp*.3) {
+      if (['phreeoni','orc_lord'].includes(mob.kind) && !mob.enraged && mob.hp<mob.maxHp*.3) {
         mob.enraged = true;
         mob.speed *= 1.18;
         floatText('Power Up',mob.x,mob.y-130,'#ffd08d',21);
       }
       pickEnemySkill(mob,distance);
-      if (!mob.cast && distance<=reach && run.time>=mob.nextHit) {
+      if (!mob.cast && !mob.chain?.length && distance<=reach && run.time>=mob.nextHit) {
         mob.attack = {age:0,duration:mob.windup+mob.recovery,melee:true};
         mob.nextHit = run.time+mob.delay;
       }
     }
-    const walking = !stunned && !mob.cast && !mob.attack && distance>reach-5;
+    const walking = !stunned && !resting && !mob.cast && !mob.attack && distance>reach-5;
     // El jefe recupera distancia al quedar rezagado. En contacto conserva su velocidad propia.
     const pursuit = mob.king ? clamp((distance-mob.radius-45)/100,0,1)*100 : 0;
-    const speed = walking ? (mob.speed+pursuit)*(mob.slowUntil>run.time ? .45 : 1) : 0;
-    shiftEnemy(mob,(ux*speed+mob.kx)*dt,(uy*speed+mob.ky)*dt);
+    let speed = walking ? (mob.speed+pursuit)*(mob.slowUntil>run.time ? .45 : 1) : 0;
+    if(walking&&mob.style&&target===hero){
+      speed=steerBoss(mob,distance,ux,uy,speed,dt);
+    }else shiftEnemy(mob,(ux*speed+mob.kx)*dt,(uy*speed+mob.ky)*dt);
     mob.kx *= drag;
     mob.ky *= drag;
     mob.step += dt*(walking ? 3+speed*.115 : 0);
@@ -552,7 +556,7 @@ function drawThreats() {
     const {age,key,zones} = mark;
     const armed = age>=mark.arming;
     const progress = age<0 ? 1+age/mark.max : armed ? 1 : age/mark.arming;
-    const poison = ['poison','mist','venom'].includes(key);
+    const poison = mark.art?.status==='poison'||['poison','mist','venom'].includes(key);
     const edge = poison ? '#f5d2ff' : key==='water' ? '#c1fdff' : '#ffedab';
     const color = key==='jellyFan'?'#f448a6':poison ? '#b22ddd' : key==='water' ? '#118edd' : '#f53328';
     ctx.save();
@@ -561,7 +565,7 @@ function drawThreats() {
       if (key==='fire' && !armed) continue;
       ctx.save();
       ctx.translate(z.x,z.y);
-      if(key==='jellyFan'&&!armed){
+      if((key==='jellyFan'||mark.art?.shape==='fan')&&!armed){
         ctx.beginPath();
         ctx.moveTo(0,0);
         ctx.lineTo(z.vx*.84,z.vy*.84);
@@ -575,10 +579,18 @@ function drawThreats() {
       if (!z.r) ctx.rotate(z.a);
       ctx.beginPath();
       if (z.r) {
-        ctx.arc(0,0,z.r,0,TAU);
-        if (z.inner) {
-          ctx.moveTo(z.inner,0);
-          ctx.arc(0,0,z.inner,0,TAU,true);
+        if(z.half){
+          const left=z.a-z.half,right=z.a+z.half;
+          ctx.arc(0,0,z.r,left,right);
+          if(z.inner)ctx.arc(0,0,z.inner,right,left,true);
+          else ctx.lineTo(0,0);
+          ctx.closePath();
+        }else{
+          ctx.arc(0,0,z.r,0,TAU);
+          if(z.inner){
+            ctx.moveTo(z.inner,0);
+            ctx.arc(0,0,z.inner,0,TAU,true);
+          }
         }
       } else {
         ctx.rect(-z.w/2,-z.h/2,z.w,z.h);
@@ -636,6 +648,7 @@ function prepareFalls(route){
   const kinds=new Set([...region.mobs,region.hunt.leader,region.hunt.guard,'mimic']);
   for(const sector of region.sectors){
     kinds.add(sector.boss);
+    if(sector.alternate)kinds.add(sector.alternate);
     for(const kind of sector.featured)kinds.add(kind);
     if(enemyCycles[sector.boss]?.includes('angels'))kinds.add('poporing');
   }
@@ -731,6 +744,17 @@ function drawEnemy(mob) {
   if (mob.wallUntil>run.time) ellipse(x,y,mob.radius+21,23,'#c937b5ad');
   if (elite) ellipse(x,y,mob.radius+4,13,'#ffd44f80');
   if (variant) ellipse(x,y,mob.radius+4,8,variant==='swift' ? '#89ff8785' : '#c578ff94');
+  const motion=cast?.art?.shape;
+  const lifting=motion==='jump'&&cast.age>-.4;
+  const fading=motion==='blink'&&cast.age>-.42;
+  if(lifting||fading||mob.guardUntil>run.time){
+    ctx.save();
+    if(lifting){
+      const t=1+cast.age/.4;
+      ctx.translate((cast.destination.x-x)*t,(cast.destination.y-y)*t-210*t*(1-t));
+    }
+    else ctx.globalAlpha*=fading?.24:.6;
+  }
   const clip = 'attack'+mob.face;
   const atlas=spriteAtlas(mob.kind),clips=atlas.clips[mob.kind];
   const frames = clips[clip];
@@ -743,8 +767,9 @@ function drawEnemy(mob) {
     const pose=mob.frozenUntil>run.time?idle:mob.hit?'hit'+mob.face:mob.hunt&&!mob.hunt.awake?idle:'walk'+mob.face;
     drawMobFrame(mob,atlas,clips[pose],mob.step);
   }
+  if(lifting||fading||mob.guardUntil>run.time)ctx.restore();
   if(mob.frozenUntil>run.time)drawIce(mob,freezeFrames.block,.72);
-  const top = y-(mob.kind==='king' ? 198 : king ? 141 : mob.huntLeader ? 142 : elite ? 96 : 73);
+  const top = y-(mob.kind==='king' ? 151 : king ? 130 : mob.huntLeader ? 142 : elite ? 96 : 73);
   if(mob.huntLeader)label('★ '+monsters[mob.kind].name+' · '+elements[mobElements[mob.kind]],x,top-36,16,'#e9bcff');
   if (elite) spark(x,top,10,'#ffdb48');
   if (mob.stunUntil>run.time) {

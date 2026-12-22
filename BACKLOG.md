@@ -8,12 +8,11 @@
 
 El **sprint 8** está implementado en `arenas` para [pruebas del jugador](#sprint-8--profesiones-y-ramas-de-evolución). La ampliación de profesiones espera las comparaciones de las ramas actuales. Los mapas infinitos quedan en `develop`.
 
-### Adelanto del próximo parche · Sprint 9
+### Sprint 9 · Disponible para probar en arenas
 
-- **Jefes.** Tendrán dos barras de vida. Agotar la primera dará paso a una segunda fase con ataques más fuertes.
-- **Música.** Revisaremos cuándo cambia la pista, cómo se respeta la selección manual y cuánta memoria y tiempo consume cada transición.
-
-[Plan del sprint 9](#sprint-9--jefes-y-música)
+- Prontera y Payon tienen dos candidatos por tramo antes de su MVP, dos barras y nuevas formas de esquivar.
+- Base entrega los puntos de RO clásico en cada subida. Se mantienen las elecciones de Job del sprint 8.
+- [Pruebas y pendientes](#sprint-9--jefes-y-música). La revisión de música sigue pendiente.
 
 ### Sprint 4 · Legibilidad, interfaz y sonido
 
@@ -78,9 +77,13 @@ El **sprint 8** está implementado en `arenas` para [pruebas del jugador](#sprin
 - [ ] Revisar la música integrada en la página, los recursos de audio simultáneos y el coste de los cambios de pista. Comprobar si el navegador introduce tirones al cargar o mezclar temas y descartar reproducción duplicada.
 - [ ] Explicar cuándo cambia sola la música. Contrastar selección manual, fin de pista, aleatorio, zona, presión de la horda, jefe, Warp y regreso a Prontera. Verificar que se respete la elección del jugador.
 
-- [ ] Dar dos barras de vida a cada jefe.
-- [ ] Hacer que sus ataques sean más fuertes durante la segunda barra.
-- [ ] **Jugador** · Comprobar que se reconoce el cambio de fase y que los ataques de la segunda barra se distinguen entre las patrullas y los efectos.
+- [x] **Piloto en Prontera y Payon** · Doce minijefes y dos MVP. Dos barras que suman la vida previa, movimientos por especie, secuencias de ataque y estados. [Fases y técnicas](docs/REFERENCIA.md#jefes-del-piloto).
+- [x] Incorporar Toad, Dragon Fly, Deviling, Choco, Savage y Cat o' Nine Tails desde los archivos locales, con sus caídas, cartas y botín. Conservar las cacerías.
+- [x] **Atributos** · Entrega por Base de RO clásico. Total de 1273 a nivel 99, coste por decena y reparto opcional de hasta 10 niveles por clic.
+- [ ] **Jugador** · Comparar dos aventuras de Prontera. Atraer a Mastering o Toad al puente, comprobar que se entiende el aterrizaje y buscar la abertura de la onda de King Poring. Revisar que haya un solo premio por jefe.
+- [ ] **Jugador** · En Payon comparar un melee y un lanzador. Probar la salida del barrido de Bigfoot o el teleport de Cat o' Nine Tails. Revisar si el fuego de Eddga permite escapar antes de la carga y si se leen los estados en pantalla.
+- [ ] **Jugador** · Probar C al pasar de Base 4 a 5 y de 5 a 6 (+3 y +4). Anotar Base, atributos, equipo y tiempo que dura cada fase en Clásico y Rush. Evaluar si el nuevo presupuesto deja a algún jefe sin tiempo de atacar.
+- [ ] Ajustar dificultad tras las pruebas. Extender la segunda barra a Morroc y Geffen después de validar el piloto.
 
 ## Sprint 3 · Exploración en arenas
 
@@ -208,7 +211,7 @@ Los sprints 4 a 6 que siguen pertenecen al ciclo anterior. Los pendientes vigent
 
 ### P0 · Resuelto antes de continuar con profesiones
 
-- [x] Base entrega puntos cada cinco niveles con un solo aviso. Verificados los 490 puntos de progresión y los 48 de creación.
+- [x] Histórico del prototipo · 490 puntos por bloques y 48 de creación. El sprint 9 reemplazó la curva de Base.
 - [x] Job ofrece tres opciones como máximo en seis hitos por oficio. Cupos, mejoras de rango, exclusión, renovación y salto. Novice tiene 23 técnicas entre sus tres etapas. Las herramientas se mejoran con almas en P.
 - [x] Se reduce el crecimiento ofensivo sobre 40 y aumenta la resistencia de las oleadas al final. Repetir con jugadores para decidir la intensidad del ajuste.
 - [x] Botín de enemigos en el terreno, recogida por proximidad, pociones desde I o Q y recuperación de objetos raros y premios de jefe al cruzar o ganar.

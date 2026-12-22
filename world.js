@@ -1,7 +1,11 @@
 'use strict';
-function itinerary(id) {return regions[id].sectors.map(s=>s.boss)}
+function itinerary(id,seed) {
+  const pick=seed==null?null:landscapeRandom(seed^0x51f713);
+  return regions[id].sectors.map(s=>s.alternate&&pick&&pick()<.5?s.alternate:s.boss);
+}
 function currentSector(){
   const template=regions[run.route].sectors[run.sector];
+  if(run.encounter?.code===template.code)return run.encounter;
   return run.landscape?.code===template.code?run.landscape:template;
 }
 // Un solo cambio de escala para arte, posiciones, límites y radar. Ciudad independiente.
@@ -17,11 +21,17 @@ let fallbackLandSeed=2177;
 function loadSector(){
   if(run.fallAtlas?.route!==run.route)run.fallAtlas=prepareFalls(run.route);
   const template=regions[run.route].sectors[run.sector];
+  if(run.sector===0&&template.alternate){
+    run.landSeed??=globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??fallbackLandSeed++>>>0;
+    run.bosses=itinerary(run.route,run.landSeed);
+  }
   if(template.river){
     // La VM sin crypto usa una serie reproducible sin consumir tiradas de combate.
     run.landSeed??=globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??fallbackLandSeed++>>>0;
     if(run.landscape?.code!==template.code)run.landscape=buildLandscape(template,run.landSeed);
   }else run.landscape=null;
+  run.encounter=template.alternate && run.bosses?.[run.sector]===template.alternate?
+    {...(run.landscape||template),boss:template.alternate}:null;
   const area=currentSector();
   run.trees=sectorObstacles(area).map(arenaPoint);
   run.navigation=createNavigation(area,run.trees);
@@ -220,6 +230,7 @@ function crossMap() {
   hero.fields=[];
   hero.strikes=[];
   hero.wall=null;
+  hero.ailments={};
   hero.invincible=Math.max(2,hero.invincible);
   run.marks=[];
   effects=[];numbers=[];

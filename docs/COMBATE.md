@@ -28,7 +28,9 @@ progress usa bucles mientras alcance la EXP, por lo que una sola baja puede cruz
 
 Se parte de 48 puntos. startingStats asigna 9 a tres atributos y 1 a los otros tres. Novice usa DEX, AGI y VIT, Swordsman STR, VIT y DEX, Thief STR, AGI y DEX, Archer DEX, AGI e INT, Mage INT, DEX y AGI. Subir v a v+1 cuesta 2 + piso((v−1)/10). remainingPoints valida enteros de 1 a 99 y devuelve −1 ante valores inválidos.
 
-Cada índice i del presupuesto aporta 3 + piso(i/20). earnedPoints paga hasta 5 × piso(BL/5), con excepción del BL99 que paga hasta i=98. BL5 entrega 15 puntos. El presupuesto total a BL99 es 538, incluidos los 48 iniciales. La entrega cura 5 % del máximo redondeado hacia arriba salvo Berserk. [editStats y applyStats](../menus.js) editan un borrador. En ciudad se puede redistribuir y persistir. En campo solo se puede deshacer lo que aún no se ha confirmado.
+Al subir de Base n a n+1 se conceden `3 + piso(n/5)` puntos. [La tabla de RO clásico](https://irowiki.org/classic/Stats#Leveling_Up) suma 1225 entre Base 1 y 99. Con los 48 de creación son 1273. Cada incremento desde v cuesta `2 + piso((v−1)/10)`. Subir un atributo de 1 a 99 cuesta 628. Dos al máximo dejan 17 si los otros cuatro siguen en 1. La evolución de oficio conserva el nivel Base y sus puntos.
+
+[earnedPoints](../adventure.js) usa el acumulado hasta el nivel actual. Si se ganan varios niveles a la vez, progress entrega la diferencia completa. La curación del 5 % del máximo redondeada hacia arriba y el sonido se activan una sola vez por lote al pasar un múltiplo de cinco o llegar al 99. Berserk impide la curación. En C, [editStats y applyStats](../menus.js) permiten cambiar uno o hasta diez niveles por clic. En ciudad se redistribuyen y guardan los 48 iniciales. En campo solo se puede deshacer lo que aún no se ha confirmado.
 
 `statsFor` combina hero.powers, gearModifiers y skillBonuses. `recalculate` conserva la proporción de HP redondeada hacia abajo y deja al menos 1 HP si se estaba vivo. El SP cambia por la diferencia de máximos y se limita al rango válido. Actualiza hero.stats, máximos y syncSkills. Al modificar una fuente de atributos llamar a recalculate y refrescar la UI, evitando sumar dos veces sobre hero.stats.
 
@@ -164,13 +166,30 @@ enemyFormation intenta anillo abierto, cuña y flancos alternos desde el segundo
 
 moveEnemies opera con posiciones y radios continuos. Separa vecinos mediante celdas de 128 con paso de fila 32 y las ocho adyacentes. El rango espacial depende de esas constantes. Los límites son X 150…3020, Y 148…2288. El aturdimiento cancela attack y cast salvo la salva real. El alcance inicial es radio + 22, o radio + 43 para King Poring. La ralentización aplica factor 0,45. Un golpe cuerpo a cuerpo comprueba alcance al iniciar y de nuevo en windup con margen 13. Solo impacta una vez. recovery completa la animación y delay programa el siguiente ataque desde su inicio. meleeImpact resuelve los ataques de contacto.
 
-pickEnemySkill usa fieldSpells, distancia, probabilidad y recarga para comunes. run.nextCaster separa inicios comunes por al menos 3,4 s. Para jefes recorre enemyCycles, con excepciones de rango, curación de Angeling y furia de Eddga al bajar del 30 %. [Tablas por especie](REFERENCIA.md#enemigos).
+pickEnemySkill usa fieldSpells, distancia, probabilidad y recarga para comunes. run.nextCaster separa inicios comunes por al menos 3,4 s. En el piloto usa chooseBossSkill. Los demás jefes y líderes de cacería siguen enemyCycles. [Tablas por especie](REFERENCIA.md#enemigos).
 
-`markGround` convierte enemySpells[key] en una marca con zonas, multiplicador y age negativo. Los comunes multiplican el cast base por fieldSpells[kind].cast. El fuego de Eddga es instantáneo. La marca queda vinculada a mob.cast. updateMarks la descarta si el lanzador muere o el cast se interrumpe antes de liberar. Al cruzar cero llama una vez a releaseSpell. Después actualiza proyectiles o anillos y comprueba arming, linger y nextCheck. insideThreat evalúa geometría. Las marcas breves comprueban una vez, oil, mist y venom pueden repetir al segundo. Mantener drawThreats y la colisión coordinados.
+`markGround` convierte enemySpells[key] en una marca con zonas, multiplicador y age negativo. Los comunes multiplican el cast base por fieldSpells[kind].cast. La marca queda vinculada a mob.cast. updateMarks la descarta si el lanzador muere o el cast se interrumpe antes de liberar. Al cruzar cero llama una vez a releaseSpell. Después actualiza proyectiles o anillos y comprueba arming, linger y nextCheck. insideThreat evalúa geometría. Las marcas breves comprueban una vez, oil, mist y venom pueden repetir al segundo. Mantener drawThreats y la colisión coordinados.
 
-`enemyDamage` sortea ATK entre min y max. Para comunes usa 4,2 + 0,73 × raíz(ATK) + 2,85p. Para jefe usa (10 + 3 × etapa) × 2 ATK / (min + max). Aplica multiplicador de técnica, región (regions[mob.route].attack), élite (1,5) y furia (1,32). hurt ignora daño durante invencibilidad. Un físico evitable pasa esquiva perfecta y precisión limitada al 15…98 %. Tras cartas, aplica DEF o MDEF porcentual sin resta fija. Cada 10 VIT dan 1 punto de DEF, cada 10 INT dan 1 de MDEF o 2 en Mage. Los topes con equipo son 55 y 50 %. La recuperación pasiva usa piso(VIT/7). skillGuard resuelve pared, contraataque, Endure, evasión y modificadores. Un bloqueo puede dar 0,16 s de invencibilidad. Un daño efectivo da 0,24 s. enemyHit aplica estados y drenaje solo si el HP bajó.
+`enemyDamage` sortea ATK entre min y max. Para comunes usa 4,2 + 0,73 × raíz(ATK) + 2,85p. Para jefe usa (10 + 3 × etapa) × 2 ATK / (min + max). Aplica multiplicador de técnica, región (regions[mob.route].attack), élite (1,5), segunda fase del piloto (1,12) o furia de Phreeoni y Orc Lord (1,32). hurt ignora daño durante invencibilidad. Un físico evitable pasa esquiva perfecta y precisión limitada al 15…98 %. Tras cartas, aplica DEF o MDEF porcentual sin resta fija. Cada 10 VIT dan 1 punto de DEF, cada 10 INT dan 1 de MDEF o 2 en Mage. Los topes con equipo son 55 y 50 %. La recuperación pasiva usa piso(VIT/7). skillGuard resuelve pared, contraataque, Endure, evasión y modificadores. Un bloqueo puede dar 0,16 s de invencibilidad. Un daño efectivo da 0,24 s. enemyHit aplica estados y drenaje solo si el HP bajó.
 
-King Poring abre con jellyFan de agua, cinco proyectiles o siete por debajo del 40 % de HP. El abanico queda fijado al iniciar el aviso, se mueve a 310 unidades/s y solo conecta una vez por salva. Alcance de activación 540, daño ×1,10 y casteos ×0,8. La recarga entre inicios es 2,42–2,78 s o 1,85–2,21 s al entrar en la última fase.
+### Piloto de Prontera y Payon
+
+[El itinerario](../world.js) usa una secuencia independiente derivada de la semilla de la aventura. Cada uno de los tres primeros tramos elige entre dos minijefes y el cuarto conserva su MVP. Son ocho combinaciones por región. El HUD, las apariciones y el registro de la aventura deben consultar la selección de esa partida. Ver [perfiles y técnicas](REFERENCIA.md#jefes-del-piloto).
+
+[prepareBoss](../bosses.js) separa el radio de contacto de la escala del sprite. La primera barra recibe el 55 % redondeado de la vida del encuentro y la segunda recibe el resto. El golpe que rompe la primera se limita a la vida restante. secondBar cancela el ataque y sus marcas, limpia el control, cambia el patrón y protege al jefe durante 0,85 s. Solo al agotar la segunda barra se resuelven la baja, el botín y el avance.
+
+Cada perfil define movimiento y dos ciclos. Un grupo de acciones encadena golpes con 0,28 s entre avisos tras cada lanzamiento. Al salir de alcance se cancela la parte pendiente. Tras el último lanzamiento pasan 1,85 o 1,25 s hasta la siguiente técnica según la fase. El desplazamiento lateral cede ante la navegación. Saltos y teletransportes fijan un destino transitable al comenzar el aviso. Las cargas comprueban el recorrido cada seis unidades. Las ondas avanzan a 192 unidades/s y dejan una abertura de 90°. El abanico de King Poring pasa de cinco a siete proyectiles. Eddga gana un 18 % de velocidad en la segunda fase.
+
+| Estado | Duración base | Resistencia | Efecto |
+|---|---|---|---|
+| Aturdimiento | 0,4 s | VIT | Interrumpe ataque y lanzamiento. Permite moverse. |
+| Sangrado | 4 s | VIT | Suspende la recuperación pasiva. Resta 1,5 % de HP máximo por pulso sin bajar de 1 HP. |
+| Silencio | 1,5 s | INT | Interrumpe el lanzamiento y bloquea habilidades. |
+| Confusión | 3 s | INT | −10 de precisión y velocidad de lanzamiento ×0,75. |
+| Ceguera | 4 s | LUK | −18 de precisión. Prevalece sobre Confusión en la tirada de acierto. |
+| Maldición | 4 s | LUK | −20 % de daño infligido. |
+
+Cada punto del atributo indicado acorta el estado en 0,6 % hasta un 55 %. Reaplicarlo mientras está activo no prolonga la duración. Los seis estados se limpian al cruzar el Warp. Veneno y lentitud mantienen sus reglas propias.
 
 ## Rutas y jefes
 

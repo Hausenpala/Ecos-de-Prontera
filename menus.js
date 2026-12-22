@@ -43,7 +43,7 @@ function expedition() {
     <button class="secondary" data-mode="${id}" aria-pressed="${modeId===id}">${mode.name} · ${mode.seconds/60} min</button>`).join('');
   const region = regions[mapId];
   const milestones = itinerary(mapId).map((id,i)=>`
-    <div><b>${'Tramo '+(i+1)}</b>${region.sectors[i].name}<br><strong>${monsters[id].name}</strong></div>`).join('');
+    <div><b>${'Tramo '+(i+1)}</b>${region.sectors[i].name}<br><strong>${[id,region.sectors[i].alternate].filter(Boolean).map(k=>monsters[k].name).join(' o ')}</strong></div>`).join('');
   const record = profile.records[mapId+'-'+modeId];
   showDialog('expedition',`
     ${heading(townMap.name+' · '+jobs[hero.job].name,'Elige tu aventura')}
@@ -86,7 +86,7 @@ function guide() {
     ${heading('Prontera · Kafra','Antes de salir')}
     <div class="guideBody">${icon('kafra')}<div>
       <p><b>Tu primera aventura.</b> Habla con ${resident('expedition').name} para elegir Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Viaja con R o Warp listo, o espera 30 s. El tiempo de combate con el jefe no se descuenta del tramo siguiente.</p>
-      <p><b>Elige cómo crecer.</b> Cada cinco niveles Base, reparte puntos en Atributos (C). Cada nivel ganado de Job da un punto. Novice asciende en 10. Los demás pueden ascender en 15 o seguir hasta 20 para ganar cinco puntos más. La última etapa llega a 30. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con F o su icono si las aprendiste.</p>
+      <p><b>Elige cómo crecer.</b> Cada nivel Base ganado da puntos para Atributos (C). Cada nivel ganado de Job da un punto. Novice asciende en 10. Los demás pueden ascender en 15 o seguir hasta 20 para ganar cinco puntos más. La última etapa llega a 30. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con F o su icono si las aprendiste.</p>
       <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
       <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
@@ -99,6 +99,7 @@ let editingStats;
 function showStats(keep=false) {
   const town = zone==='town';
   if (!keep) editingStats={...hero.powers};
+  const batch=keep&&$('dialog').querySelector('[data-stat-batch]')?.checked;
   const points = remainingPoints(editingStats,hero.level);
   const stats = statsFor({...hero,powers:editingStats},profile);
   const rows = Object.entries(attributes).map(([k,a])=>{
@@ -123,9 +124,10 @@ function showStats(keep=false) {
   showDialog('stats',`
     ${heading(jobs[hero.job].name+' · Base '+hero.level+' · Job '+hero.jobLevel,'Atributos')}
     <p class="record">Nivel de personaje · ${careerText(profile,hero.job)} · Permanente</p>
-    <div class="results"><b>${points} puntos disponibles</b><span>${town?'48 de creación':nextGrant(hero.level)}</span></div>
+    <div class="results"><b>${points} puntos disponibles</b><span>${town?creationPoints+' de creación':nextGrant(hero.level)}</span></div>
     ${promotionOptions(hero.job,{...hero,stats}).map(s=>'<p class="record">'+jobs[s.to].name+' · '+s.text+(s.owned?' · Sello obtenido':' · Falta sello')+'</p>').join('')}
     <p class="record">Ataque · ${elements[stats.weaponElement]} &nbsp; | &nbsp; Armadura · ${elementSummary(stats.armorElement)}</p>
+    <label class="statBatch"><input type="checkbox" data-stat-batch ${batch?'checked':''}> Hasta 10 niveles por clic · El coste indicado es del siguiente nivel</label>
     <div class="statsPanes"><section>${rows}</section>
       <div class="statsPreview">${Object.entries(metrics).map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div></div>
     <p class="record">Básico ${damageRange(stats.powerLow,stats.power,stats.strikeBonus*basicFactor())} · Crítico ${Math.round(stats.power*stats.strikeBonus*basicFactor()*stats.criticalFactor)} · Antes de elemento y defensa</p>
@@ -139,15 +141,24 @@ function showStats(keep=false) {
       Daño +${((stats.strikeBonus-1)*100).toFixed(1)} % · Crítico ×${stats.criticalFactor.toFixed(2)} · Resistencia elemental ${Math.round(stats.ward*100)} %</p>
       <p>Cada nivel ganado de Job añade 0,4 % de daño y cada tres niveles, 1 HIT. Conservas estos bonos al ascender. Perfect Dodge evita golpes físicos y Perfect Crit potencia los críticos del ataque básico.</p>
     </details>
-    <p class="record">${town?'Redistribuye los puntos de creación de este personaje. Se guardan para las próximas aventuras.':'Los puntos de Base solo se usan en esta aventura. Una vez aplicados no se pueden retirar.'}</p>
+    <p class="record">${town?'Redistribuye los puntos de creación de este personaje. Se guardan para las próximas aventuras.':`Presupuesto de esta aventura · ${creationPoints} de creación + ${earnedPoints(hero.level)} de Base. Máximo 99 por atributo antes de bonos. Una vez aplicados no se pueden retirar.`}</p>
     <div class="actions">${action('close','Cancelar')}${town?action('defaultStats','Recomendados'):''}${action('saveStats','Aplicar',true)}</div>`,true);
   $('dialog').scrollTop=scroll;
 }
 function editStats(key,delta) {
   if (dialog!=='stats'||!Object.hasOwn(attributes,key)||Math.abs(delta)!==1) return;
-  const next = {...editingStats,[key]:editingStats[key]+delta};
-  if (zone!=='town' && next[key]<hero.powers[key] || remainingPoints(next,hero.level)<0) return;
-  editingStats=next;
+  const count=$('dialog').querySelector('[data-stat-batch]')?.checked?10:1;
+  const min=zone==='town'?1:hero.powers[key];
+  let value=editingStats[key],points=remainingPoints(editingStats,hero.level);
+  for(let i=0;i<count;i++){
+    if(delta>0){
+      if(value>=99||statCost(value)>points)break;
+      points-=statCost(value);
+    }else if(value<=min)break;
+    value+=delta;
+  }
+  if(value===editingStats[key])return;
+  editingStats[key]=value;
   showStats(true);
   $('dialog').querySelector(`[data-stat="${key}"][data-add="${delta}"]`)?.focus({preventScroll:true});
 }
@@ -181,7 +192,7 @@ function habitats(id,includeSummons=true){
     if(id===r.hunt.guard)clues.push('★ Escolta de '+monsters[r.hunt.leader].name);
     r.sectors.forEach((s,i)=>{
       const area=(i+1)+' · '+s.name;
-      if(s.boss===id)clues.push('Jefe '+area);
+      if(s.boss===id||s.alternate===id)clues.push('Jefe '+area);
       if(s.featured.includes(id))clues.push('Frecuente en '+area);
       if(includeSummons&&id==='poporing'&&enemyCycles[s.boss]?.includes('angels'))clues.push('Invocado por '+monsters[s.boss].name);
     });
@@ -229,7 +240,7 @@ function pause() {
   if (dialog || zone!=='field') return;
   showDialog('pause',`
     ${heading(regions[mapId].name+' · '+modes[modeId].name,'Pausa')}
-    ${run.landscape?'<p>'+currentSector().name+' · Semilla '+run.landSeed+'</p>':''}
+    ${run.landSeed!=null?'<p>'+currentSector().name+' · Semilla '+run.landSeed+'</p>':''}
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel} · ${formatTime(run.time)}</p>
     <p class="record">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
     ${bag(run.loot)}

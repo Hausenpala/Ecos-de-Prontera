@@ -23,7 +23,7 @@ Desde `data`, ejecutar `node Survivors/recursos/profesiones.cjs --plaza`. [plaza
 | Original local | Archivos de ejecución |
 |---|---|
 | `texture`, interfaz del cliente, `item/카프라코인.bmp` y `navigation_interface3` | `kafraCoin.png`, `ico_location.png`, `ico_destination.png`, `icon_list_npc.png` |
-| `sprite/Monstruos y Pjs`, pares SPR y ACT de las 45 especies de catalog.js | `falls.png` y `falls.js`. La especie king usa king_poring. Del grupo ACT 4 se muestrean hasta cuatro fotogramas por dirección, con sus desplazamientos. La tabla referencia 673 poses. |
+| `sprite/Monstruos y Pjs`, pares SPR y ACT de las 51 especies de catalog.js | `falls.png` y `falls.js`. La especie king usa king_poring. Del grupo ACT 4 se muestrean hasta cuatro fotogramas por dirección, con sus desplazamientos. La tabla referencia 766 poses. |
 | `wav`, 11 archivos enumerados en plaza.cjs | Copias WAV de agua, aves, mercado, campana, viento y moneda. |
 
 La [selección musical](DISENO.md#opciones-y-música-local) procede de los 174 MP3 existentes. Las pistas 15, 58, 84 y 147 permanecen disponibles para selección manual.
@@ -95,7 +95,9 @@ Desde data, `node Survivors/recursos/profesiones.cjs --piel` convierte nueve BMP
 
 ### Criaturas regionales
 
-`node Survivors/recursos/profesiones.cjs --regiones` genera [regional.png](assets/regional.png) y [regional.js](assets/regional.js) sin tocar el atlas avanzado. Son 1216 cajas compartidas entre las animaciones de 20 especies, con `extra=3`. Las secuencias de reposo, marcha, ataque e impacto se extraen del par SPR/ACT del mismo nombre en `sprite/Monstruos y Pjs`. Las especies antiguas pueden tener una sola secuencia de reposo, como Wolf. [Índice de clips](docs/REFERENCIA.md#animaciones).
+El piloto añade `toad`, `dragon_fly`, `deviling`, `choco`, `savage` y `cat_o_nine_tail`. Regenerar primero con `--regiones` y después con `--plaza` para las caídas. Los parámetros scale y radius de [bosses.js](bosses.js) se ajustan por separado. El ataque de King Poring ocupa hasta 437 px en el archivo fuente. Su escala en el piloto es 0,54.
+
+`node Survivors/recursos/profesiones.cjs --regiones` genera [regional.png](assets/regional.png) y [regional.js](assets/regional.js) sin tocar el atlas avanzado. Son 1617 cajas compartidas entre las animaciones de 26 especies, con `extra=3`. Las secuencias de reposo, marcha, ataque e impacto se extraen del par SPR/ACT del mismo nombre en `sprite/Monstruos y Pjs`. Las especies antiguas pueden tener una sola secuencia de reposo, como Wolf. [Índice de clips](docs/REFERENCIA.md#animaciones).
 
 ### Tramos de las cuatro regiones
 

@@ -2,21 +2,19 @@
 
 // Coste clásico y puntos de la expedición. Los 48 puntos de creación se pueden redistribuir en Prontera.
 function statCost(value) { return 2+Math.floor((value-1)/10); }
-function levelPoints(level) { return 3+Math.floor(level/20); }
-// Se pagan cinco tramos juntos. En Base 99 solo quedan los últimos tres.
-function earnedPoints(level) {
-  const paid=level>=limits.base ? limits.base-1 : 5*Math.floor(level/5);
-  let sum=0;
-  for(let i=1;i<=paid;i++)sum+=levelPoints(i);
-  return sum;
-}
+// RO clásico. El nivel de origen determina los puntos de cada subida.
+const creationPoints=48;
+function levelPoints(level) { return 3+Math.floor(level/5); }
+const basePoints=[0,0];
+for(let level=1;level<limits.base;level++)
+  basePoints.push(basePoints[level]+levelPoints(level));
+function earnedPoints(level) { return basePoints[level]; }
 function nextGrant(level) {
   if(level>=limits.base)return 'Base máxima';
-  const next=Math.min(limits.base,5*(1+Math.floor(level/5)));
-  return 'Base '+next+' · +'+(earnedPoints(next)-earnedPoints(level))+' pts';
+  return 'Base '+(level+1)+' · +'+levelPoints(level)+' pts';
 }
 function remainingPoints(powers,level) {
-  let n = 48+earnedPoints(level);
+  let n = creationPoints+earnedPoints(level);
   for (const k of Object.keys(attributes)) {
     if (!Number.isInteger(powers[k]) || powers[k]<1 || powers[k]>99) return -1;
     for (let v=1;v<powers[k];v++) n-=statCost(v);

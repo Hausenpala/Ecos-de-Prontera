@@ -31,6 +31,7 @@ const mobElements={
   rocker:'earth',creamy:'wind',roda_frog:'water',vocal:'earth',
   spore:'water',wilow:'earth',poporing:'poison',wolf:'earth',
   yoyo:'earth',smokie:'earth',zombie:'undead',vagabond_wolf:'earth',
+  toad:'water',dragon_fly:'wind',deviling:'shadow',choco:'fire',savage:'earth',cat_o_nine_tail:'fire',
   mastering:'water',eclipse:'neutral',angeling:'holy',king:'water',
   poison_spore:'poison',elder_wilow:'fire',bigfoot:'earth',eddga:'fire'
 };

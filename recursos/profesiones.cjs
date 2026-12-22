@@ -250,7 +250,8 @@ for(const [id,body,weapon,attack] of [['lord','로드나이트','기사_남_검'
 }
 // Con --regiones se escribe un atlas independiente para las dos rutas nuevas.
 const regionalMobs=['picky','desert_wolf_b','muka','scorpion','pecopeco','hode','sand_man','golem','phreeoni','desert_wolf',
-  'orc_baby','kobold_1','ork_warrior','orc_lady','orc_archer','orc_zombie','high_orc','ork_hero','orc_lord','kobold_leader'];
+  'orc_baby','kobold_1','ork_warrior','orc_lady','orc_archer','orc_zombie','high_orc','ork_hero','orc_lord','kobold_leader',
+  'toad','dragon_fly','deviling','choco','savage','cat_o_nine_tail'];
 const originalMobs=['rocker','roda_frog','creamy','vocal','smokie','yoyo','zombie','vagabond_wolf'];
 // Compartir poses idénticas y empaquetar las más altas primero evita huecos grandes.
 const poses=new Map();

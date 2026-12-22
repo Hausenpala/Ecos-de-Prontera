@@ -165,8 +165,11 @@ function progress() {
         notify('Para '+jobs[check.to].name+' · '+check.text+' (C)',5);
     }
     if(gain){
-      if(!berserk())hero.hp=Math.min(hero.maxHp,hero.hp+Math.ceil(hero.maxHp*.05));
-      play('levelup',.09);
+      // Los puntos se entregan al subir. Curación y sonido conservan su frecuencia.
+      if(Math.floor(hero.level/5)>Math.floor(baseBefore/5)||hero.level===limits.base){
+        if(!berserk())hero.hp=Math.min(hero.maxHp,hero.hp+Math.ceil(hero.maxHp*.05));
+        play('levelup',.09);
+      }
       floatText('Base '+hero.level+' · +'+gain+' pts (C)',hero.x,hero.y-85,'#ffe880',17);
     }
   }
@@ -398,7 +401,7 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   const affinity=elementRate(element,s.armorElement);
   if(!affinity){floatText('Inmune',hero.x,hero.y-76,'#adcfff',15);return}
   if(magic && s.magicGuard)damage*=1-s.magicGuard/100;
-  if (s.insectGuard && ['hornet','fabre','rocker','creamy','vocal','scorpion'].includes(mob.kind))damage*=1-s.insectGuard/100;
+  if (s.insectGuard && ['dragon_fly','hornet','fabre','rocker','creamy','vocal','scorpion'].includes(mob.kind))damage*=1-s.insectGuard/100;
   if(element!=='neutral')damage*=1-s.ward;
   const hard = magic ? s.mdef : s.def;
   damage = skillGuard(Math.max(1,damage*(1-hard/100)*affinity));
@@ -419,11 +422,11 @@ function damageRange(low,high,bonus){
 }
 // El coeficiente de la habilidad se mantiene al tirar entre ATQ mínimo y máximo.
 function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,element=magic?'neutral':hero.stats.weaponElement) {
-  if (mob.hp<=0) return;
+  if (mob.hp<=0||mob.guardUntil>run.time) return;
   const s = hero.stats;
   const perfect=!skill&&!magic&&Math.random()<s.perfectCrit;
   const crit=perfect||((!skill||allowCrit)&&!magic&&Math.random()<s.crit);
-  const accuracy = clamp(80+s.hit-mob.flee+(skill?10:0),mob.king?58:52,100);
+  const accuracy = clamp(80+s.hit-mob.flee+(skill?10:0)-(afflicted('blind')?18:afflicted('confuse')?10:0),mob.king?58:52,100);
   if (!crit && !magic && Math.random()*100>=accuracy) {
     floatText('MISS',mob.x,mob.y-56,'#e6e5d8',15);
     return;
@@ -435,9 +438,10 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const low=mixed?base.low:high*(magic?s.magicLow/s.magic:s.powerLow/s.power);
   const rolled=crit?high:low+Math.random()*(high-low);
   const resistance = crit ? 0 : (magic ? mob.mdef : mob.def);
-  const amount = Math.max(1,Math.round(rolled*(skill?1:basicFactor())*s.strikeBonus*affinity*(1-resistance/100)*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
+  const amount = Math.max(1,Math.round(rolled*(skill?1:basicFactor())*s.strikeBonus*(afflicted('curse')?.8:1)*affinity*(1-resistance/100)*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
   if(mob.frozenUntil>run.time)breakIce(mob);
-  mob.hp -= amount;
+  const dealt=mob.phase===1?Math.min(mob.hp,amount):amount;
+  mob.hp -= dealt;
   mob.hit = .14;
   const impulse = mob.king || mob.endureUntil>run.time ? 0 : force/(dist(hero,mob)||1);
   mob.kx = (mob.x-hero.x)*impulse;
@@ -446,10 +450,11 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const lane=run.time<(mob.lastNumber??-1)+.56 ? (mob.noteLane+1)%3 : 0;
   mob.noteLane=lane;
   mob.lastNumber=run.time;
-  const note=floatText(amount,mob.x+[0,-31,31][lane],mob.y-(mob.king?150:57),perfect?'#ff9449':crit?'#ffe259':affinity>1?'#82ffbc':affinity<1?'#abb8cd':'#fff',crit?28:21);
+  const note=floatText(dealt,mob.x+[0,-31,31][lane],mob.y-(mob.king?150:57),perfect?'#ff9449':crit?'#ffe259':affinity>1?'#82ffbc':affinity<1?'#abb8cd':'#fff',crit?28:21);
   note.vy=92;
   note.life=.53;
   if (mob.hp > 0) return;
+  if(mob.phase===1)return secondBar(mob);
   profile.bestiary[mob.kind]=true;
   run.kills++;
   run.tally[mob.kind]=(run.tally[mob.kind]||0)+1;
@@ -581,6 +586,7 @@ function update(dt) {
   if(run.portal&&run.time>=run.portal.deadline&&hero.hp>0){useWarp();return}
   run.shake = Math.max(0,run.shake-dt);
   hero.invincible = Math.max(0,hero.invincible-dt);
+  updateAilments();
   hero.sp = Math.min(hero.maxSp,hero.sp+hero.stats.regen*dt);
   if(hero.poison>0) {
     hero.poison-=dt;
@@ -594,7 +600,7 @@ function update(dt) {
   run.regen -= dt;
   if (run.regen<=0) {
     run.regen += 5;
-    if(!berserk())hero.hp = Math.min(hero.maxHp,hero.hp+hero.stats.recovery);
+    if(!berserk()&&!afflicted('bleed'))hero.hp = Math.min(hero.maxHp,hero.hp+hero.stats.recovery);
   }
   for (const e of effects) e.life -= dt;
   for (const n of numbers) { n.life -= dt; n.y -= (n.vy||61)*dt; }
@@ -733,13 +739,20 @@ function updateHUD() {
   const upcoming = run.bosses[run.stage];
   const title = run.portal ? 'Viaje automático en '+Math.ceil(Math.max(0,run.portal.deadline-run.time))+' s' : run.boss ? monsters[run.boss.kind].name+' · '+elements[mobElements[run.boss.kind]] :
     monsters[upcoming]?.name+' en '+formatTime(Math.max(0,Math.ceil(next-sectorTime())));
-  setText('goal',title);
+  setText('goal',title+(run.boss?.phase===1?' · I / II':run.boss?.phase===2?' · II / II':''));
+  showAilments();
   setText('regionName',regions[run.route].origin);
   setText('sectorName',currentSector().name);
   setText('sectorStep',(run.sector+1)+'/'+run.bosses.length);
   setText('chestCount','◆ '+run.chests.length);
   setHidden('bossBar',!run.boss);
-  if (run.boss) $('bossBar').firstElementChild.style.width = 100*run.boss.hp/run.boss.maxHp+'%';
+  if (run.boss) {
+    const bar=$('bossBar'),boss=run.boss;
+    const phase=String(boss.phase||'');
+    if(bar.dataset.phase!==phase)bar.dataset.phase=phase;
+    bar.firstElementChild.style.width=100*boss.hp/boss.maxHp+'%';
+    setHidden('bossReserve',!boss.phase);
+  }
   updateSkillHUD();
 }
 

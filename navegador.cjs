@@ -271,6 +271,10 @@ async function check(){
         if(n===3&&(id==='geffen'||id==='morroc'))await capture();
         await js(`(()=>{
           damageMob(run.boss,1e6,0,true);
+          if(run.boss?.phase===2){
+            run.time+=.9;
+            damageMob(run.boss,1e6,0,true);
+          }
           if(run.portal)useWarp();
           update(.02);
           for(let i=0;i<20&&dialog==='level';i++)document.querySelector('[data-learn]').click();

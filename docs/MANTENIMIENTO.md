@@ -118,6 +118,9 @@ Los pasos indican dependencias y verificaciones para desarrollo futuro. Consulta
 
 ### Añadir una especie o un ataque enemigo
 
+- Para un minijefe alternativo, indicar alternate en el tramo de catalog.js. Añadir sus poses a regionalMobs y regenerar con `--regiones` y `--plaza`. El radio debe mantener el diámetro dentro de la celda de separación de 128. Verificar atlas de caídas, afinidades, cartas y bestiario.
+- En [bosses.js](../bosses.js) definir movimiento, escala y acciones de cada fase en bossStyles. Un grupo de acciones consecutivas forma un combo. bossArts define la forma, la anticipación, el daño y los estados. Verificar las dos barras, cancelaciones y recompensas con tests.cjs, y el paso por las cuatro rutas con navegador.cjs.
+
 - Compartir el mismo ID en monsters, enemyBook, rewards, cardTable y regions. Revisar equipo base y extraDrops. Mantener únicos los IDs internos aunque la etiqueta tenga una ortografía distinta, como wilow. La gacha de cartas usa todas las claves de monsters.
 - Preparar walk y hit por orientación. drawEnemy consulta attack si existe. Las previsualizaciones pueden solicitar idle. spriteAtlas resuelve el atlas en drawEnemy, sprite y el álbum. Añadir la propiedad en mobElements de elements.js y decidir si la carta cambia el arma o la armadura. Las pruebas comprueban las afinidades y que ninguna carta deje al jugador sin daño básico contra un jefe de ruta.
 - Para comunes, revisar meleeProcs, meleeImpact, fieldSpells y pickEnemySkill. Para jefes definir enemyCycles. Una acción nueva necesita nombre, cast y potencia en enemySpells, zonas en markGround, ejecución en releaseSpell o updateMarks, clasificación de daño y visual en drawThreats o monsterVisual. Verificar qué pasa al morir o quedar aturdido el emisor.
@@ -163,7 +166,7 @@ Los originales viven en data, como carpetas hermanas de Survivors. Ver [inventar
 | `node Survivors/recursos/profesiones.cjs --plaza` | [Iconos, sonidos y caídas](../ASSETS.md#sprint-4--prontera). Añadir `--verificar` para comparar byte a byte sin escribir. |
 | `node Survivors/recursos/profesiones.cjs --salon` | Exporta salon.png, salon.js, Estilista, peinados, cuerpos, armas e iconos. Ver [recursos](../ASSETS.md#cuerpos-y-peinados). |
 | `node Survivors/recursos/profesiones.cjs --taller` | Exporta workshop.png y workshop.js con 15 gorros masculinos, 20 femeninos y 5 modelos de espalda en ambos sexos. Incluye iconos, materiales y Zeny. |
-| `node Survivors/recursos/profesiones.cjs --regiones` | Compone los 20 enemigos de Morroc y Geffen en assets/regional.png y regional.js a partir de sus SPR y ACT. |
+| `node Survivors/recursos/profesiones.cjs --regiones` | Compone las 26 especies regionales, incluidas las seis nuevas del piloto en assets/regional.png y regional.js a partir de sus SPR y ACT. |
 | `node Survivors/recursos/terrenos.cjs` | Regenera assets/terrain.js y terrain.png con GND, GAT y texturas de las cuatro rutas. |
 | `node Survivors/recursos/riberas.cjs` | Proyecta los RSM del campo con sus texturas, compone assets/riberas.png y copia water000.jpg. Requiere model y texture. |
 | `node Survivors/indexar-bgm.cjs` | Lee MP3 de Survivors/BGM, ordena numéricamente e intenta obtener TIT2 en los primeros 65536 bytes. Si falta usa BGM y el nombre base. Reemplaza playlist.js. Revisar títulos y los archivos esperados por scores. |

@@ -58,7 +58,10 @@ function trial(job,mapid,mode,gear=true,move=true,seed=2177) {
     if(dialog)continue;
     if(hero.points>=2){
       const a=hero.job==='super' && hero.powers.int<8?'int':hero.powers[main]>21&&hero.powers.vit<14?'vit':main;
-      while(hero.points>=statCost(hero.powers[a]))hero.points-=statCost(hero.powers[a]++);
+      for(const k of new Set([a,main,'vit','dex','agi','luck'])){
+        while(hero.powers[k]<99&&hero.points>=statCost(hero.powers[k]))hero.points-=statCost(hero.powers[k]++);
+        if(hero.powers[k]<99)break;
+      }
       recalculate()
     }
     if(dialog==='draw')back();
@@ -101,7 +104,7 @@ function report(){
   const mean=vm.runInContext('sectorLoot.reduce((a,b)=>a+b,0)/sectorLoot.length',env);
   console.table([1000,1500,2000,2500].map(n=>({bajas:n,fichas:n*soul*mean,cajas:n*soul*mean/price})));
   console.log('P de carta en 500 bajas',chance(card*mean,500));
-  console.log('Puntos de atributo con BL99',48+Array.from({length:98},(_,i)=>3+Math.floor((i+1)/20)).reduce((a,b)=>a+b));
+  console.log('Puntos de atributo con BL99',vm.runInContext('creationPoints+earnedPoints(limits.base)',env));
 }
 if(require.main===module){
   report();

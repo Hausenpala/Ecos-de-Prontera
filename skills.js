@@ -573,7 +573,7 @@ const {
     (_,r,damage)=>pulse(hero,120,damage,false,'#dbdfff',450),{range:92,ready:crowd});
   aura('cg_hermode',"Hermode's Rod",3,r=>'Reduce el daño recibido un '+(6+4*r)+' %.',4);
   function manualSkill(id=hero.autoSkills.find(k=>book[k].manual)){
-    if(zone!=='field'||dialog||!id||!book[id]?.manual||!rank(id)||berserk())return;
+    if(zone!=='field'||dialog||!id||!book[id]?.manual||!rank(id)||berserk()||afflicted('silence')||afflicted('stagger'))return;
     if(hero.skillReady[id]>run.time)return notify('Disponible en '+Math.ceil(hero.skillReady[id]-run.time)+' s');
     if(hero.sp<costFor(book[id],rank(id)))return notify('Te faltan SP para usar '+book[id].name);
     hero.cast=null;
@@ -872,13 +872,14 @@ const {
     if(hero.hpTick<=0) {
       hero.hpTick+=5;
       const recovery=rank('sm_recovery');
-      if(recovery && hero.hp<hero.maxHp && !hero.moving) {
+      if(recovery && hero.hp<hero.maxHp && !hero.moving && !afflicted('bleed')) {
         heal(hero.maxHp*.01*recovery);
       }
     }
+    if(afflicted('silence')||afflicted('stagger'))return false;
     if(hero.cast) {
       const cast=hero.cast;
-      cast.left-=dt;
+      cast.left-=dt*(afflicted('confuse')?.75:1);
       if(cast.left<=0) {
         hero.cast=null;
         release(cast.skill,cast.target.hp>0?cast.target:targetFor(cast.skill));

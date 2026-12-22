@@ -1,0 +1,300 @@
+'use strict';
+
+// Un turno puede contener una secuencia corta. Se vuelve a apuntar solo al comenzar
+// el aviso de cada golpe. La recuperación empieza después del último impacto.
+const bossStyles={
+  mastering:{move:'hop',scale:1.5,radius:36,
+    first:['bounce','porings','water'],second:[['bounce','rebound'],'porings','ripples']},
+  toad:{move:'hop',scale:1.36,radius:35,
+    first:['splash','tongue','water'],second:[['splash','tongue'],'ripples','splash']},
+  eclipse:{move:'zigzag',scale:1.98,radius:32,
+    first:['blink','rabbits','nip'],second:[['blink','nip'],'crossfire',['blink','blink']]},
+  dragon_fly:{move:'orbit',scale:2.2,radius:26,
+    first:['gust','dive','buzz'],second:[['gust','dive'],'buzz','gale']},
+  angeling:{move:'orbit',scale:1.66,radius:40,
+    first:['holy','angels','halo','wall'],second:[['holy','halo'],'angels','judgment']},
+  deviling:{move:'flank',scale:1.62,radius:41,
+    first:['hex','shadowBolt','crossfire'],second:[['hex','shadowBolt'],'eclipseRing','shadowBolt']},
+  king:{move:'hop',scale:.54,radius:49,
+    first:['jellyFan','bounce','court','coins','royalSlam'],
+    second:[['bounce','rebound','rebound'],'jellyFan','sticky','pincer',['royalSlam','royalWave']]},
+  poison_spore:{move:'stalk',scale:1.52,radius:34,
+    first:['mist','poison','puff'],second:[['puff','mist'],'sporeTrail','poison']},
+  choco:{move:'flank',scale:1.98,radius:31,
+    first:['stone','snare','stone'],second:[['stone','stone'],'snare','barrage']},
+  elder_wilow:{move:'rooted',scale:1.24,radius:39,
+    first:['bolt','roots','embers'],second:[['embers','bolt'],'roots','fireRain']},
+  savage:{move:'stalk',scale:1.66,radius:39,
+    first:['rush','tusk','stomp'],second:[['rush','returnRush'],'tusk','tremor']},
+  bigfoot:{move:'pursue',scale:.97,radius:46,
+    first:['hammer','sweep','fissure'],second:[['hammer','aftershock'],'tremor',['fissure','sweep']]},
+  cat_o_nine_tail:{move:'zigzag',scale:1.13,radius:39,
+    first:['ambush','fanSlash','mirage'],second:[['ambush','fanSlash'],'mirage',['blink','ambush']]},
+  eddga:{move:'stalk',scale:1.18,radius:50,
+    first:['claw','bottle','hunt','fireball'],
+    second:[['claw','backhand','hammer'],['bottle','hunt'],'magnumWave','wildfire']}
+};
+
+// Distancias en unidades del mundo. El grosor de los pasillos es el ancho completo.
+const bossArts={
+  bounce:    {name:'Rebote',shape:'jump',cast:1.12,power:1.12,r:54},
+  rebound:   {name:'Segundo bote',shape:'jump',cast:.94,power:1.05,r:43},
+  splash:    {name:'Salto de agua',shape:'jump',cast:1.35,power:1.4,r:66,element:'water'},
+  tongue:    {name:'Lengüetazo',shape:'lane',cast:.85,power:.95,length:275,width:48,drain:5},
+  ripples:   {name:'Oleaje',shape:'wave',cast:1.16,power:1.12,r:212,width:25,element:'water',magic:true},
+  blink:     {name:'Teletransporte',shape:'blink',cast:1.08,power:1.2,r:50},
+  nip:       {name:'Mordisco',shape:'arc',cast:.86,power:1.2,r:123,degrees:80,drain:6},
+  gust:      {name:'Ráfaga lateral',shape:'lane',cast:.92,power:1.12,length:370,width:54,element:'wind'},
+  gale:      {name:'Vendaval',shape:'lane',cast:1.3,power:1.43,length:440,width:98,element:'wind'},
+  dive:      {name:'Picado',shape:'rush',cast:.93,power:1.26,length:324,width:56},
+  buzz:      {name:'Zumbido',shape:'ring',cast:1.15,power:.76,r:188,inner:94,status:'silence',magic:true,element:'wind'},
+  halo:      {name:'Halo',shape:'ring',cast:1.24,power:1.36,r:224,inner:112,magic:true,element:'holy'},
+  judgment:  {name:'Juicio',shape:'trail',cast:1.38,power:1.44,r:52,magic:true,element:'holy'},
+  hex:       {name:'Maldición',shape:'disc',cast:1.26,power:.86,r:61,status:'curse',magic:true,element:'shadow'},
+  shadowBolt:{name:'Almas oscuras',shape:'fan',cast:1.04,power:1.13,count:5,speed:228,element:'shadow',magic:true},
+  eclipseRing:{name:'Penumbra',shape:'ring',cast:1.4,power:1.12,r:236,inner:100,status:'blind',element:'shadow',magic:true},
+  court:     {name:'Corte real',shape:'summon',cast:1.24,count:5},
+  pincer:    {name:'Dos flancos',shape:'summon',cast:1.24,count:6},
+  royalSlam: {name:'Aplastamiento real',shape:'jump',cast:1.62,power:1.85,r:88},
+  royalWave: {name:'Marea real',shape:'wave',cast:1.14,power:1.55,r:270,width:32,element:'water',magic:true},
+  sticky:    {name:'Gelatina pegajosa',shape:'trail',cast:1.25,power:.74,r:42,life:3,status:'slow',element:'water'},
+  puff:      {name:'Esporas',shape:'disc',cast:1.12,power:.88,r:56,status:'poison',element:'poison',magic:true},
+  sporeTrail:{name:'Micelio',shape:'trail',cast:1.28,power:.78,r:44,life:3,status:'poison',element:'poison',magic:true},
+  stone:     {name:'Pedrada',shape:'disc',cast:.91,power:1.1,r:40},
+  snare:     {name:'Trampa de lianas',shape:'disc',cast:1.1,power:.7,r:46,life:3,status:'slow'},
+  barrage:   {name:'Pedrisco',shape:'fan',cast:1.06,power:1.2,count:7,speed:221},
+  embers:    {name:'Brasas',shape:'disc',cast:1.24,power:.92,r:59,life:2.9,magic:true,element:'fire'},
+  fireRain:  {name:'Lluvia de fuego',shape:'trail',cast:1.36,power:1.35,r:56,magic:true,element:'fire'},
+  rush:      {name:'Embestida',shape:'rush',cast:1.17,power:1.48,length:348,width:72},
+  returnRush:{name:'Contracarga',shape:'rush',cast:.94,power:1.2,length:306,width:52},
+  tusk:      {name:'Colmillos',shape:'arc',cast:1.02,power:1.23,r:131,degrees:104,status:'bleed'},
+  stomp:     {name:'Pisotón',shape:'disc',cast:1.14,power:1.42,r:58,element:'earth',status:'stagger'},
+  hammer:    {name:'Golpe al suelo',shape:'disc',cast:1.48,power:1.83,r:79,element:'earth'},
+  aftershock:{name:'Réplica',shape:'disc',cast:1.02,power:1.24,r:47,element:'earth'},
+  sweep:     {name:'Barrido',shape:'arc',cast:1.31,power:1.44,r:153,degrees:116},
+  fissure:   {name:'Fisura',shape:'lane',cast:1.27,power:1.51,length:355,width:84,element:'earth'},
+  tremor:    {name:'Temblor',shape:'wave',cast:1.22,power:1.38,r:248,width:29,element:'earth'},
+  ambush:    {name:'Emboscada',shape:'blink',cast:1.21,power:1.34,r:61,status:'blind'},
+  fanSlash:  {name:'Nueve colas',shape:'arc',cast:1.24,power:1.46,r:151,degrees:130},
+  mirage:    {name:'Espejismo',shape:'trail',cast:1.24,power:.95,r:49,status:'confuse',magic:true},
+  claw:      {name:'Zarpazo',shape:'arc',cast:1.14,power:1.26,r:140,degrees:106,status:'bleed'},
+  backhand:  {name:'Revés',shape:'arc',cast:1.08,power:1.28,r:134,degrees:96},
+  bottle:    {name:'Demonstration',shape:'disc',cast:1.24,power:.84,r:49,life:3.4,magic:true,element:'fire'},
+  hunt:      {name:'Cacería',shape:'rush',cast:1.16,power:1.56,length:345,width:74},
+  fireball:  {name:'Fire Ball',shape:'fan',cast:1.16,power:1.24,count:3,speed:252,element:'fire',magic:true},
+  magnumWave:{name:'Magnum Break',shape:'wave',cast:1.36,power:1.71,r:272,width:34,element:'fire'},
+  wildfire:  {name:'Fuego salvaje',shape:'trail',cast:1.41,power:1.04,r:50,life:3.1,magic:true,element:'fire'}
+};
+
+// El máximo se reparte una vez. El golpe que rompe la primera barra no atraviesa la segunda.
+function prepareBoss(mob){
+  const style=bossStyles[mob.kind];
+  if(!style||!['campo','payon'].includes(mob.route))return;
+  mob.style=style;
+  mob.phase=1;
+  mob.radius=style.radius;
+  mob.scale=style.scale;
+  mob.totalHp=mob.hp;
+  mob.hp=mob.maxHp=Math.round(mob.totalHp*.55);
+  mob.nextSkill=run.time+.9;
+  mob.side=mob.stage%2?1:-1;
+  mob.restUntil=0;
+  mob.chain=[];
+}
+function secondBar(mob){
+  mob.phase=2;
+  if(mob.wallUntil){
+    mob.wallUntil=0;
+    mob.def=enemyBook[mob.kind].def;
+  }
+  mob.hp=mob.maxHp=mob.totalHp-mob.maxHp;
+  mob.attack=mob.cast=null;
+  mob.stunUntil=mob.frozenUntil=mob.slowUntil=0;
+  mob.cycle=0;
+  mob.chain=[];
+  mob.side*=-1;
+  mob.restUntil=mob.nextHit=mob.nextSkill=mob.guardUntil=run.time+.85;
+  run.marks=run.marks.filter(m=>m.mob!==mob);
+  ring(mob.x,mob.y,mob.radius+22,'#ffc667',.7);
+  notify(monsters[mob.kind].name+' · Fase II',1.5);
+}
+
+const bossAilments={
+  stagger:['Aturdido',.4,'vit'],silence:['Silencio',1.5,'int'],curse:['Maldición',4,'luck'],blind:['Ceguera',4,'luck'],
+  bleed:['Sangrado',4,'vit'],confuse:['Confusión',3,'int']
+};
+function inflictAilment(id){
+  if(id==='slow'){
+    if(hero.stats.cards.has('eddga'))return;
+    hero.slow=Math.max(hero.slow,2);
+    return;
+  }
+  if(id==='poison'){
+    hero.poison=Math.max(hero.poison,5);
+    return;
+  }
+  const [name,duration,stat]=bossAilments[id];
+  hero.ailments??={};
+  const time=duration*(1-Math.min(.55,hero.stats.stats[stat]*.006));
+  if(hero.ailments[id]>run.time)return;
+  hero.ailments[id]=run.time+time;
+  if(id==='bleed')hero.bleedTick=run.time+.85;
+  if(id==='silence'||id==='stagger')hero.cast=null;
+  if(id==='stagger'){
+    hero.attack=null;
+    hero.cooldown=Math.max(hero.cooldown,time);
+  }
+  floatText(name,hero.x,hero.y-114,'#ffc0db',16);
+}
+function afflicted(id){
+  return hero.ailments?.[id]>run.time;
+}
+function updateAilments(){
+  if(afflicted('bleed')&&run.time>=hero.bleedTick){
+    hero.bleedTick+=1;
+    const loss=Math.min(hero.hp-1,Math.ceil(hero.maxHp*.015));
+    if(loss>0){
+      hero.hp-=loss;
+      floatText('Sangrado −'+loss,hero.x,hero.y-62,'#ffa9ac',14);
+    }
+  }
+}
+function showAilments(){
+  let text=hero.poison>0?'Veneno '+Math.ceil(hero.poison):'';
+  if(hero.slow>0)text+=(text?' · ':'')+'Lento '+Math.ceil(hero.slow);
+  for(const id in hero.ailments)if(afflicted(id))
+    text+=(text?' · ':'')+bossAilments[id][0]+' '+Math.ceil(hero.ailments[id]-run.time);
+  setHidden('ailments',!text);
+  if(text)setText('ailments',text);
+}
+
+// El desvío lateral solo se usa en terreno despejado. En puentes o rodeos manda la navegación.
+function steerBoss(mob,distance,ux,uy,speed,dt){
+  const move=mob.style.move;
+  const phase=run.time+mob.stage*.31;
+  if(mob.kind==='eddga'&&mob.phase===2)speed*=1.18;
+  let angle=0;
+  if(move==='zigzag')angle=Math.sin(phase*5)*.92;
+  if(move==='orbit'&&distance>105)angle=mob.side*(distance>185?.55:1.42);
+  if(move==='flank')angle=mob.side*(distance>180?.53:1.18);
+  if(move==='stalk'&&distance>115)angle=mob.side*.8;
+  if(move==='rooted'&&distance<196)speed=0;
+  if(move==='hop')speed*=1.5*Math.abs(Math.sin(phase*4));
+  let dx=ux,dy=uy;
+  if(angle){
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const vx=c*ux-s*uy,vy=s*ux+c*uy;
+    if(!run.navigation||run.navigation.walkable(mob.x+vx*30,mob.y+vy*30,8)){
+      dx=vx;dy=vy;
+    }
+  }
+  mob.face=direction(dx,dy);
+  shiftEnemy(mob,dx*dt*speed,dy*dt*speed);
+  return speed;
+}
+
+function chooseBossSkill(mob,distance){
+  const cycle=mob.phase===2?mob.style.second:mob.style.first;
+  const turn=mob.chain.length?mob.chain:cycle[mob.cycle%cycle.length];
+  const [key,...rest]=Array.isArray(turn)?turn:[turn];
+  const art=bossArts[key];
+  const range=art?.shape==='arc'?art.r-12:art?.shape==='ring'?art.r-12:
+    art?.shape==='wave'?art.r-18:art?.length?art.length-14:
+    mob.kind==='king'?445:mob.style.move==='rooted'?305:250;
+  if(distance>range){
+    // Si el jugador salió del alcance durante un combo se evita perseguirlo con el golpe pendiente.
+    if(mob.chain.length){mob.chain=[];mob.nextSkill=run.time+.65}
+    return;
+  }
+  if(!mob.chain.length)mob.cycle++;
+  mob.chain=rest;
+  mob.side*=-1;
+  markGround(mob,key);
+  const gap=rest.length?.28:mob.phase===2?1.25:1.85;
+  mob.nextSkill=run.time+mob.cast.max+gap;
+}
+
+function markBossArt(mob,key,art){
+  const a=Math.atan2(hero.y-mob.y,hero.x-mob.x),x=hero.x,y=hero.y;
+  const zones=[];
+  const mark={mob,key,art,angle:a,name:art.name,power:art.power,zones,age:-art.cast,max:art.cast,
+    arming:0,nextCheck:0,linger:art.life||.24};
+  const disc=(x,y,r,extra)=>zones.push({x,y,r,inner:0,...extra});
+  const safe=(x,y)=>run.navigation?.safePoint(fieldX(x),fieldY(y),true)||{x:fieldX(x),y:fieldY(y)};
+  switch(art.shape){
+    case 'jump':case 'blink':{
+      const side=art.shape==='blink'?mob.side*32:0;
+      const p=safe(x-Math.sin(a)*side,y+Math.cos(a)*side);
+      mark.destination=p;
+      disc(p.x,p.y,art.r);
+      break;
+    }
+    case 'arc':
+      disc(mob.x,mob.y,art.r,{a,half:art.degrees*Math.PI/360});
+      break;
+    case 'lane':case 'rush':{
+      const c=Math.cos(a),s=Math.sin(a);
+      let length=art.length;
+      if(art.shape==='rush'){
+        const max=Math.min(length,dist(hero,mob)+85);
+        length=0;
+        for(let d=6;d<=max;d+=6){
+          const px=mob.x+c*d,py=mob.y+s*d;
+          if(px!==fieldX(px,150)||py!==fieldY(py,148,196)||run.navigation&&!run.navigation.walkable(px,py))break;
+          length=d;
+        }
+        mark.destination={x:mob.x+length*c,y:mob.y+length*s};
+      }
+      if(length>0)zones.push({x:mob.x+c*length/2,y:mob.y+s*length/2,a,w:length,h:art.width});
+      break;
+    }
+    case 'fan':
+      for(let i=0;i<art.count;i++){
+        const dir=a+(i-(art.count-1)/2)*.39,c=Math.cos(dir),s=Math.sin(dir);
+        disc(mob.x+32*c,mob.y+32*s,13,{vx:art.speed*c,vy:art.speed*s});
+      }
+      mark.linger=2.1;
+      break;
+    case 'trail':
+      for(const d of [-135,0,135])disc(x-Math.sin(a)*d,y+Math.cos(a)*d,art.r);
+      break;
+    case 'wave':
+      // Dejar 90° libres. La abertura ya es visible al preparar la onda.
+      disc(mob.x,mob.y,art.r,{inner:art.r-art.width,a:a+Math.PI+mob.side*1.16,half:Math.PI*.75});
+      mark.linger=(art.r-30)/192;
+      break;
+    case 'ring':disc(mob.x,mob.y,art.r,{inner:art.inner});break;
+    case 'summon':
+      for(let i=0;i<art.count;i++){
+        const dir=key==='court'?a+(i+1)*TAU/6:a+(i%3-1)*.38+(i>=3?Math.PI:0);
+        const p=safe(x+Math.cos(dir)*218,y+Math.sin(dir)*218);
+        if(dist(p,hero)>125&&!zones.some(z=>dist(z,p)<48))disc(p.x,p.y,24);
+      }
+      break;
+    default:disc(x,y,art.r);
+  }
+  mob.cast=mark;
+  run.marks.push(mark);
+}
+
+function releaseBossArt(mark){
+  const {art,mob,zones,destination}=mark;
+  if(destination){
+    ring(mob.x,mob.y,36,'#ffe9ad');
+    mob.x=destination.x;mob.y=destination.y;
+    ring(mob.x,mob.y,mob.radius+12,'#ffcc79');
+  }
+  for(const z of zones){
+    if(art.shape==='summon'){
+      if(enemies.length<mobLimit()){
+        const m=spawn(0,0,0,'poring',z);
+        m.summoned=true;
+        m.nextHit=run.time+.75;
+      }
+    }else if(art.shape==='disc'||art.shape==='trail'||art.shape==='jump'){
+      if(art.element==='fire')effects.push({type:'fire',x:z.x,y:z.y,radius:z.r,life:.32,max:.32});
+      else flash('impact',z.x,z.y,z.r,.23);
+    }
+  }
+  if(art.power>=1.65)run.shake=Math.max(run.shake,.13);
+}

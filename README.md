@@ -1,5 +1,11 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 9 · Piloto de jefes y atributos en `arenas`
+
+Prontera y Payon tienen ocho itinerarios posibles cada una. Elige ruta con Ur y consulta el rival sorteado en el reloj de cada tramo. La segunda barra cambia la forma de atacar. El botín y el Warp se conceden al ganar el combate.
+
+**C** permite repartir hasta diez niveles por clic. Base concede puntos al subir cada nivel, con 1225 ganados hasta 99 y 48 iniciales. [Diseño](DISENO.md#atributos-experiencia-y-daño) · [Jefes](docs/COMBATE.md#piloto-de-prontera-y-payon) · [Pruebas del jugador](BACKLOG.md#sprint-9--jefes-y-música).
+
 ## Sprint 8 · Profesiones y combate en `arenas`
 
 Novice alcanza Job 10. Los demás oficios con ascenso permiten elegir entre cambiar desde 15 o seguir hasta 20. Los renacidos llegan a 30. Cada nivel ganado da un punto. **C** muestra el intervalo del ataque básico y **K** el de cada técnica, el coste de las auras y las reglas del hielo.
@@ -95,6 +101,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [town.js](town.js), [streets.js](streets.js), [square.css](square.css) | Servicios, vecinos, recorridos, interfaz de la plaza, misiones y registro de Job. |
 | [terrain.js](terrain.js), [assets/terrain.js](assets/terrain.js) | Fondo por sector a partir de [terrenos.cjs](recursos/terrenos.cjs) y terrain.png. |
 | [landscape.js](landscape.js), [rivers.js](rivers.js), [navigation.js](navigation.js) | Trazado por semilla, dibujo, colisiones y rutas de los 16 tramos. [Verificación geométrica](geografia.cjs). |
+| [bosses.js](bosses.js) | Fases, patrones, movimiento, estados y geometrías de los jefes del piloto. |
 | [world.js](world.js) | itinerary, patrullas, control de densidad, crossMap, cofres, radar. |
 | [playlist.js](playlist.js), [music.js](music.js), [ambience.js](ambience.js) | Catálogo musical, reproductor, música por escena y fuentes ambientales. |
 | [effects.js](effects.js) | Representación de efectos especiales. Seguir también drawEffect y drawSkillEffects. |

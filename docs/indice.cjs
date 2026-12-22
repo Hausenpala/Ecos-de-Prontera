@@ -70,7 +70,7 @@ table(['Ruta','Dificultad','HP inicial','HP extra por tramo','Daño','Densidad',
 const obstacles=get('sectorObstacles');
 const relief=get('reliefSpans');
 table(['Ruta','Tramo','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos','Celdas de relieve','Puente'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[
-  id,s.name,s.code,s.boss,r.mobs.join(', '),s.featured.join(', '),s.river?'24 por semilla':obstacles(s).length,
+  id,s.name,s.code,[s.boss,s.alternate].filter(Boolean).join(" / "),r.mobs.join(', '),s.featured.join(', '),s.river?'24 por semilla':obstacles(s).length,
   relief(s).reduce((n,[,a,b])=>n+b-a,0),s.river?({wood:'Madera',stone:'Piedra'}[s.river.model]||'Variable'):'—'
 ])));
 write('Cada región conserva su itinerario. La vida de jefes se calcula por etapa en spawn.');
@@ -101,8 +101,12 @@ table(['ID','Base / Job','Material','Exclusivo','Recuperación','Equipo','Carta 
   const {text,...effects}=cardTable[id];
   return [id,r.base+' / '+r.job,r.misc,r.special,r.food,gearSources(id).join(', '),text,cardPosition(id),cardGrowth(id),compact(effects)];
 }));
+title('Jefes del piloto');
+const {bossStyles,bossArts}=get('({bossStyles,bossArts})');
+const turns=phase=>phase.map(x=>Array.isArray(x)?x.join(' + '):x).join(' → ');
+table(['Especie','Movimiento','Barra I','Barra II'],entries(bossStyles).map(([id,b])=>[id,b.move,turns(b.first),turns(b.second)]));
 title('Hechizos enemigos');
-table(['ID','Nombre','Cast base','Factor','Propiedad'],entries(enemySpells).map(([id,s])=>[id,...s,elements[enemyElements[id]||'neutral']]));
+table(['ID','Nombre','Cast base','Factor','Propiedad'],entries(enemySpells).map(([id,s])=>[id,...s,elements[bossArts[id]?.element||enemyElements[id]||'neutral']]));
 title('Equipo');
 write('La profesión indicada incluye descendientes. Un guion en esa columna permite cualquier familia. Fuentes por monstruo según gearSources.','');
 table(['Modelo','Nombre','Lugar','CL','Profesión','Propiedades del modelo','Fuente','Icono'],entries(equipment).map(([id,item])=>{

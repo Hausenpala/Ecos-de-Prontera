@@ -133,6 +133,15 @@ kbd { font:600 12px/1.25 "Segoe UI",sans-serif; padding:2px 5px; border:1px soli
 #mobIcon { width:26px; height:26px }
 #goal { margin:6px auto 0; border-radius:7px; color:#fff1bd; padding:4px 10px; font-size:13px; font-weight:600 }
 #bossBar { height:9px; margin-top:4px; box-shadow:0 0 0 1px #fff9 }
+#bossBar[data-phase="1"], #bossBar[data-phase="2"] {height:16px;background:#392638}
+#bossBar[data-phase="1"] i,#bossBar[data-phase="2"] i {height:6px;display:block;position:static}
+#bossBar[data-phase="1"] i:first-child {background:#ffd168}
+#bossBar[data-phase="1"] i:last-child {width:100%;margin-top:2px;background:#d6585d}
+#bossBar[data-phase="2"] i:first-child {margin-top:8px;background:#ff6963}
+#bossBar[data-phase="2"] i:last-child,#bossBar i[hidden] {display:none}
+.statBatch {display:block;margin:6px 0;font-size:12px;cursor:pointer}
+.statBatch input {vertical-align:middle}
+#ailments {margin-top:4px;background:#38142fde;color:#ffd7e5;padding:3px 6px;font-size:12px;border-radius:5px}
 #toast { top:22%; border-radius:8px; padding:9px 17px; font-size:16px; font-weight:600; pointer-events:none; width:max-content; max-width:90% }
 #skills { display:flex; align-items:center; gap:6px; padding:6px; bottom:var(--inset); border-radius:10px; pointer-events:none }
 .skill { position:relative; height:40px; width:40px; border:1px solid #889db5; border-radius:5px; display:grid; place-items:center; background:#e4eeff; overflow:hidden }

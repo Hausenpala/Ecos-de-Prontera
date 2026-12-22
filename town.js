@@ -106,7 +106,7 @@ function sourceHint(key){
     const known=profile.bestiary[id];
     for(const route of Object.keys(habitats(id,false))){
       const r=regions[route],featured=r.sectors.find(s=>s.featured.includes(id));
-      const area=featured?featured.name:r.hunt.leader===id?'★ Cacería':r.sectors.find(s=>s.boss===id)?.name;
+      const area=featured?featured.name:r.hunt.leader===id?'★ Cacería':r.sectors.find(s=>s.boss===id||s.alternate===id)?.name;
       const tip=r.origin+(area?' · '+area:'');
       tips.add(known?monsters[id].name+' · '+tip:tip);
     }

@@ -11,11 +11,11 @@ const regions = {
     name:'Campos de Prontera',mobs:['poring','fabre','lunatic','hornet','rocker','roda_frog','creamy'],
     hunt:{leader:'vocal',guard:'rocker'},
     sectors:[
-      {code:'prt_fild08',name:'Puerta sur',boss:'mastering',featured:['roda_frog','poring'],
+      {code:'prt_fild08',name:'Puerta sur',boss:'mastering',alternate:'toad',featured:['roda_frog','poring'],
         river:{salt:0},trees:[]},
-      {code:'prt_fild07',name:'Senda del trébol',boss:'eclipse',featured:['lunatic','rocker','fabre'],
+      {code:'prt_fild07',name:'Senda del trébol',boss:'eclipse',alternate:'dragon_fly',featured:['lunatic','rocker','fabre'],
         tint:'#d1e68118',trees:[[649,620],[839,675],[1312,830],[1326,1015],[1950,675],[2465,1120],[2140,1470],[2260,1640],[1050,1550],[740,1942],[2066,757]]},
-      {code:'prt_fild06',name:'Colina del ángel',boss:'angeling',featured:['hornet','creamy','poring'],
+      {code:'prt_fild06',name:'Colina del ángel',boss:'angeling',alternate:'deviling',featured:['hornet','creamy','poring'],
         tint:'#fff4c329',trees:[[470,870],[580,1010],[715,1120],[1155,650],[1300,675],[2110,905],[2385,770],[2530,750],[1905,1530],[1800,1720],[952,1640],[1100,1830],[824,1564]]},
       {code:'prt_fild05',name:'Camino real',boss:'king',featured:['poring','hornet','lunatic'],
         tint:'#ff893423',trees:[[550,675],[1630,550],[2530,950],[2490,1080],[2470,1250],[1740,890],[1030,1250],[990,1405],[864,1535],[1700,1640],[1810,1790],[2490,1905],[1490,629]]}
@@ -28,14 +28,14 @@ const regions = {
     name:'Bosque de Payon',mobs:['spore','wilow','poporing','wolf','smokie','yoyo','zombie'],
     hunt:{leader:'vagabond_wolf',guard:'wolf'},
     sectors:[
-      {code:'pay_fild01',groves:[[555,645],[749,694],[1275,650],[1505,657],[2320,610],[2505,691],[710,1735],[923,1568],[2050,1512],[2235,1460],[574,1057],[2164,1307],[835,558]],name:'Linde del bosque',boss:'poison_spore',featured:['smokie','spore'],
+      {code:'pay_fild01',groves:[[555,645],[749,694],[1275,650],[1505,657],[2320,610],[2505,691],[710,1735],[923,1568],[2050,1512],[2235,1460],[574,1057],[2164,1307],[835,558]],name:'Linde del bosque',boss:'poison_spore',alternate:'choco',featured:['smokie','spore'],
         // Los dos riscos superiores están integrados en payon.webp.
         relief:[[0,0,10],[1,0,10],[2,0,10],[3,0,10],[4,0,10],[5,0,10],[6,0,10],[7,0,9],[8,0,9],[9,0,8],[10,0,8],[11,0,7],
           [0,76,88],[1,76,88],[2,76,88],[3,76,88],[4,76,88],[5,76,88],[6,76,88],[7,77,88],[8,78,88],[9,79,88],[10,80,88],[11,83,88]],
         trees:[[690,560],[1390,732],[2450,560],[819,1645],[1378,1910],[2128,1410],[2540,1750],[455,1136]]},
-      {code:'pay_fild02',name:'Sendero de sauces',boss:'elder_wilow',featured:['wilow','zombie','poporing'],
+      {code:'pay_fild02',name:'Sendero de sauces',boss:'elder_wilow',alternate:'savage',featured:['wilow','zombie','poporing'],
         tint:'#127b9824',river:{model:'stone',salt:0x70617902},trees:[]},
-      {code:'pay_fild03',name:'Paso del oso',boss:'bigfoot',featured:['wolf','spore','yoyo'],
+      {code:'pay_fild03',name:'Paso del oso',boss:'bigfoot',alternate:'cat_o_nine_tail',featured:['wolf','spore','yoyo'],
         tint:'#4b38772b',trees:[[500,688],[700,725],[920,729],[1110,800],[1880,585],[2010,715],[2140,800],[2490,1290],[2230,1440],[2040,1570],[780,1700],[850,1840],[1575,1605],[1460,1645],[1640,1820],[2390,1408]]},
       {code:'pay_fild06',name:'Guarida de Eddga',boss:'eddga',featured:['wolf','poporing','wilow'],
         tint:'#a04c2833',trees:[[605,625],[888,745],[1030,690],[1130,775],[730,1340],[815,1480],[945,1520],[1540,850],[2080,980],[2240,850],[2560,850],[2120,1450],[2180,1640],[2470,1610],[1430,1780],[1680,1750],[661,1473],[2336,1602]]}
@@ -233,6 +233,12 @@ const monsters = {
   poporing:{name:'Poporing',hp:13,size:1.34,radius:21},
   hornet:{name:'Hornet',hp:18,size:1.1,radius:18},
   wolf:{name:'Wolf',hp:24,size:1.05,radius:24},
+  toad:{name:'Toad',size:1.48},
+  dragon_fly:{name:'Dragon Fly',size:1.65},
+  deviling:{name:'Deviling',size:1.52},
+  choco:{name:'Choco',size:1.56},
+  savage:{name:'Savage',size:1.48},
+  cat_o_nine_tail:{name:"Cat o' Nine Tails",size:1.36},
   mastering:{name:'Mastering',size:2},
   eclipse:{name:'Eclipse',size:2.5},
   angeling:{name:'Angeling',size:2.35},
@@ -291,6 +297,13 @@ const enemyBook = {
   wilow:        enemyStats( 4, 4, 9, 5,15,1.67,   9,  12,66,0.28,0.31),
   poporing:     enemyStats(14,14,19, 0,10,1.67,  59,  72,77,0.22,0.29),
   wolf:         enemyStats(25,20,32, 0, 0,1.05,  37,  46,126,0.15,0.16),
+  // Invitados del piloto. Atributos adaptados al tramo, en la escala del juego.
+  toad:         enemyStats(10, 8,16, 3,10,1.35, 24, 32, 68,.32,.36),
+  dragon_fly:   enemyStats(12,32,28, 0,20,1.22, 32, 44,120,.18,.29),
+  deviling:     enemyStats(22,34,52, 8,45,1.23,115,170, 88,.27,.31),
+  choco:        enemyStats(19,24,32, 0,10,1.34, 67, 96,103,.22,.31),
+  savage:       enemyStats(22,15,25,14, 4,1.48,110,145, 93,.33,.36),
+  cat_o_nine_tail:enemyStats(27,32,42, 6,18,1.17,145,190,115,.21,.28),
   mastering:    enemyStats( 2, 2,17, 0,10,1.07,  18,  24,73,0.32,0.37),
   eclipse:      enemyStats( 6,36,11, 0,40,1.46,  20,  26,125,0.13,0.2),
   angeling:     enemyStats(20,50,68, 0,70,1.07, 120, 195,91,0.24,0.25),
@@ -339,6 +352,12 @@ const rewards = {
   spore:        {base:7,   job:5,   misc:'spores',                 gear:'robe',special:'fungus'},
   poporing:     {base:8,   job:4,   misc:'mucus',   food:'potion',  gear:'mail'},
   wolf:         {base:12,  job:7,  misc:'claw',                   gear:'coat',special:'hide'},
+  toad:         {base:30,job:10,misc:'webfoot',food:'potion',gear:'mail'},
+  dragon_fly:   {base:60,job:55,misc:'sting',food:'honey',gear:'bow'},
+  deviling:     {base:163,job:144,misc:'feather',gear:'rod'},
+  choco:        {base:95,job:75,misc:'claw',gear:'bow'},
+  savage:       {base:150,job:101,misc:'hide',gear:'mail'},
+  cat_o_nine_tail:{base:240,job:155,misc:'claw',food:'honey',gear:'blade'},
   mastering:    {base:30,  job:10,  misc:'jelly',   food:'potion',  gear:'mail'},
   eclipse:      {base:60,  job:55,  misc:'feather',  food:'potion', gear:'bow'},
   angeling:     {base:163, job:144, misc:'feather',                gear:'rod'},
@@ -488,6 +507,9 @@ const extraDrops = {
 };
 
 // Kafra ofrece una selección. Otros modelos son exclusivos del taller y las rutas.
+// Los dos candidatos dan acceso al mismo equipo de tramo.
+for(const region of Object.values(regions))for(const {boss,alternate} of region.sectors)
+  if(alternate)extraDrops[alternate]=extraDrops[boss];
 const drawGear={
   normal:['poringpack','saber','composite','arcwand',
     'angeldagger','stiletto','leather','silkrobe','mail','buckler','hood','muffler','sandals','shoes',
@@ -534,6 +556,12 @@ const cardTable = {
   wilow:{sp:12,text:'SP +12'},
   poporing:{skill:'detox',text:'Activa Detoxify ante veneno o lentitud'},
   wolf:{attack:8,crit:1,text:'Daño físico +8 % · crítico +1 %'},
+  toad:{hp:18,text:'HP +18'},
+  dragon_fly:{stats:{agi:2},text:'AGI +2'},
+  deviling:{stats:{int:2},sp:8,text:'INT +2 · SP +8'},
+  choco:{stats:{dex:2},text:'DEX +2'},
+  savage:{stats:{vit:2},text:'VIT +2'},
+  cat_o_nine_tail:{crit:3,text:'Crítico +3'},
   mastering:{stats:{luck:1},pair:'poring',text:'LUK +1 · con Poring, FLEE +18'},
   eclipse:{stats:{vit:1},pair:'lunatic',text:'VIT +1 · con Lunatic, FLEE +18'},
   angeling:{text:'Daño mágico recibido −25 %'},

@@ -132,9 +132,16 @@ function checks() {
   for(const id of [...Object.keys(supplies),...Object.keys(pickups)]) assert(exists(id),id);
   assert.deepEqual(['novice','super','hyper'].map(jobLimit),[10,20,30]);
   assert.deepEqual([.001,.002,.042].map(rollSkillRanks),[3,2,1]);
-  assert.equal([1,4,5,10,94].map(levelPoints).join(','),'3,3,3,3,7');
+  assert.equal([1,4,5,10,94].map(levelPoints).join(','),'3,3,4,5,21');
   assert.equal(Array.from({length:98},(_,i)=>statCost(i+1)).reduce((a,b)=>a+b),628);
-  assert.deepEqual([1,4,5,6,9,10,95,98,99].map(earnedPoints),[0,0,15,15,15,30,469,469,490]);
+  assert.deepEqual([1,4,5,6,9,10,95,98,99].map(earnedPoints),[0,9,12,16,28,32,1137,1203,1225]);
+  for(let n=1;n<99;n++)assert.equal(earnedPoints(n+1)-earnedPoints(n),3+Math.floor(n/5));
+  const maxPair={str:99,agi:99,vit:1,dex:1,int:1,luck:1};
+  assert.equal(remainingPoints(maxPair,99),17);
+  assert.equal(remainingPoints({...maxPair,str:100},99),-1);
+  assert.equal(remainingPoints({...maxPair,vit:10},99),-1);
+  assert.equal(nextGrant(98),'Base 99 · +22 pts');
+  assert.equal(nextGrant(99),'Base máxima');
   for(const base of baseJobs) {
     profile.selected=base;
     start('town');
@@ -159,7 +166,7 @@ function checks() {
     progress();
     assert.equal(dialog,'level');
     assert.equal(hero.draftOptions.length,base==='novice'?2:4);
-    assert.equal(hero.points,15);
+    assert.equal(hero.points,16);
     assert.equal(hero.offers,1);
     const offered=hero.draftOptions.join(),ranks=JSON.stringify(hero.draftRanks);
     showSkills();
@@ -187,7 +194,7 @@ function checks() {
     handleSkillMenu({learn:hero.draftOptions.find(id=>!hero.skills[id])});
     assert.equal(hero.offers,0);
     showStats();editStats('dex',1);applyStats();
-    assert.equal(hero.points,13);
+    assert.equal(hero.points,14);
     const [gate]=promotionOptions(base);
     assert(!promotionOptions(base)[0].ready);
     hero.jobLevel=gate.job;
@@ -305,7 +312,7 @@ function checks() {
         hero.invincible=10;
         update(.02);
         while(dialog==='level') handleSkillMenu({learn:hero.draftOptions[0]});
-        assert.equal(run.boss.kind,itinerary(id)[stage-1]);
+        assert.equal(run.boss.kind,itinerary(id,run.landSeed)[stage-1]);
         assert.equal(mapId,id);
         assert.equal(run.sector,stage-1);
         assert(currentSector().code.startsWith(regions[id].prefix+'_fild'));
@@ -328,7 +335,20 @@ function checks() {
           updateMarks(2.1);
           assert(Number.isFinite(hero.hp));
         }
+        const kills=run.kills,firstBar=boss.hp;
         damageMob(boss,1e6,0,true);
+        if(id==='campo'||id==='payon'){
+          assert.equal(boss.phase,2);
+          assert.equal(firstBar+boss.hp,boss.totalHp);
+          assert.equal(run.kills,kills);
+          assert.equal(run.cleared,stage-1);
+          assert(!run.portal&&!run.marks.some(m=>m.mob===boss));
+          damageMob(boss,1e6,0,true);
+          assert.equal(run.boss,boss);
+          run.time+=.9;
+          damageMob(boss,1e6,0,true);
+        }
+        assert.equal(run.kills,kills+1);
         assert.equal(run.cleared,stage);
         if(stage<4){
           assert(run.portal);
@@ -566,6 +586,7 @@ function checks() {
   run.time=300;
   const firstMvp=spawn(1,0,55);
   damageMob(firstMvp,1e6,0,true);
+  if(firstMvp.phase===2){run.time+=.9;damageMob(firstMvp,1e6,0,true)}
   assert(!('vouchers' in profile));
   assert.equal(characterLevel(profile,'sword'),2);
   assert.equal(characterLevel(profile,'archer'),1);
@@ -610,7 +631,7 @@ function checks() {
   progress();
   assert.equal(hero.level,99);
   assert.equal(hero.jobLevel,10);
-  assert.equal(hero.points,490);
+  assert.equal(hero.points,1225);
   assert.equal(remainingPoints(hero.powers,99),hero.points);
   assert.equal(hero.offers,9);
   for(let i=0;i<9;i++){
@@ -867,7 +888,7 @@ function checks() {
   assert(!store.has(legacyKey)&&!store.has('prontera-best'));
   assert.equal(store.get('prontera-player'),'music');
   assert.equal(store.get('prontera-muted'),'1');
-  console.log('OK · bloques de Base, elecciones y exclusiones, mejoras, botín en suelo, pociones y recuperación');
+  console.log('OK · atributos de RO clásico, elecciones y exclusiones, mejoras, botín en suelo, pociones y recuperación');
   assert.equal(playlist.length,new Set(playlist.map(t=>t.file)).size);
   assert(playlist.some(t=>t.file==='08.mp3'&&t.title==='Theme of Prontera'));
   console.log('OK · v2, misiones de clase, CL 100, Base 99, Job 10/20/30 y lista musical');
@@ -968,6 +989,87 @@ function professionChecks(){
   assert.equal(m.frozenUntil,0);
   console.log('OK · Job, aplazamiento, maestría, extremos de daño y hielo');
 }
+function pilotChecks(){
+  const seen=new Set();
+  for(const route of ['campo','payon']){
+    const r=regions[route],routes=new Set();
+    for(let seed=0;seed<128;seed++){
+      const picks=itinerary(route,seed);
+      assert.deepEqual(picks,itinerary(route,seed));
+      assert.equal(new Set(picks).size,4);
+      assert.equal(picks[3],r.sectors[3].boss);
+      routes.add(picks.join());
+    }
+    assert.equal(routes.size,8);
+    start('town');mapId=route;start('field');
+    for(const [i,sector] of r.sectors.entries()){
+      run.sector=i;run.stage=i+1;loadSector();
+      for(const kind of [sector.boss,sector.alternate].filter(Boolean)){
+        for(const card of weaponCards)assert(elementRate(pieceElement({id:'knife'},card),mobElements[kind])>0);
+        assert(cardPosition(kind)&&cardTable[kind]&&rewards[kind]);
+        enemies=[];run.marks=[];hero.invincible=300;
+        const boss=spawn(i+1,0,120,kind);
+        assert.equal(boss.phase,1);
+        assert(boss.radius<=64);
+        for(const key of enemyCycles[kind]){
+          assert(enemySpells[key],key);
+          run.marks=[];
+          markGround(boss,key);
+          const mark=boss.cast;
+          drawThreats();
+          updateMarks(mark.max+.001);
+          assert(mark.released,key);
+          drawThreats();
+          if(mark.destination)assert(run.navigation.walkable(boss.x,boss.y),key);
+          if(mark.art)seen.add(key);
+        }
+        run.marks=[];
+        if(kind==='angeling'){
+          markGround(boss,'wall');
+          updateMarks(boss.cast.max+.001);
+          assert(boss.wallUntil>run.time);
+          // Simular el impacto de Auto Counter mientras se recorren las marcas.
+          const hit=enemyHit;
+          try{
+            enemyHit=()=>damageMob(boss,1e6,0,true);
+            markGround(boss,'holy');
+            updateMarks(boss.cast.max+.001);
+          }finally{enemyHit=hit}
+          assert.equal(boss.def,enemyBook[kind].def);
+          assert.equal(boss.wallUntil,0);
+          assert.equal(run.marks.length,0);
+        }else damageMob(boss,1e6,0,true);
+        assert.equal(boss.phase,2);
+        freezeMob(boss,2);
+        assert(!boss.frozenUntil);
+        run.time+=1;
+        pickEnemySkill(boss,10);
+        assert(boss.cast);
+        assert.equal(boss.cast.key,[boss.style.second[0]].flat()[0]);
+      }
+    }
+  }
+  assert.equal(seen.size,Object.keys(bossArts).length);
+  const arc={x:0,y:0,r:120,inner:0,a:0,half:Math.PI/4};
+  Object.assign(hero,{x:100,y:0});
+  assert(insideThreat(arc));
+  hero.x=-100;
+  assert(!insideThreat(arc));
+  const m=run.boss;
+  hero.invincible=1;
+  enemyHit(m,1,true,0,0,'neutral','silence');
+  assert(!afflicted('silence'));
+  hero.invincible=0;
+  enemyHit(m,1,true,0,0,'neutral','silence');
+  assert(afflicted('silence'));
+  for(const id of Object.keys(bossAilments)){
+    inflictAilment(id);
+    assert(afflicted(id));
+    run.time+=5;
+    assert(!afflicted(id));
+  }
+  console.log('OK · 16 itinerarios, 14 jefes, '+seen.size+' ataques nuevos y estados');
+}
 module.exports=env;
-if(require.main===module)for(const check of [checks,professionChecks])
+if(require.main===module)for(const check of [checks,professionChecks,pilotChecks])
   vm.runInContext('('+check.toString()+')()',env,{filename:check.name});
