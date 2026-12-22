@@ -13,7 +13,8 @@ El **sprint 8** está implementado en `arenas` para [pruebas del jugador](#sprin
 - [x] **Perfil portátil** · Descargar, revisar e importar un perfil desde la plaza, con copia anterior recuperable. Conservar el modo local.
 - [x] **Integración en pruebas** · Correo y contraseña, copia inicial, guardado por revisión, cambios pendientes y elección ante conflictos. Separar el invitado de cada cuenta.
 - [x] **Presencia en pruebas** · Contar cuentas conectadas y en aventura. Apodos voluntarios por sesión, ocultos por defecto. Validar permisos en PostgreSQL y flujo de navegador con respuestas simuladas.
-- [ ] **Activación** · [Conectar el proyecto de pruebas](docs/CUENTAS.md), revisar el correo de confirmación y verificar las operaciones reales con dos dispositivos.
+- [x] **Conexión de arenas** · [Configurar el proyecto de pruebas](docs/CUENTAS.md#activación-en-arenas), aplicar la migración y verificar permisos, revisiones y presencia en Supabase.
+- [ ] **Activación** · Confirmar el alta por correo y el regreso al juego. Probar con dos usuarios reales en dos dispositivos, incluida la reconexión.
 - [ ] **Jugador** · Pasar un personaje con equipo refinado y cartas del celular al PC. Comprobar CL, inventario, fichas, Kafra y récords. Probar dos cambios simultáneos y la recuperación de una copia.
 - [ ] **Jugador** · Comparar el contador en plaza y campo. Verificar que una cuenta en dos dispositivos cuenta una vez, y que al ocultar el apodo desaparece de la lista.
 - [ ] **Más adelante** · Ladder con resultados verificados en servidor. Mantener fuera de la clasificación el perfil editable y los archivos importados.

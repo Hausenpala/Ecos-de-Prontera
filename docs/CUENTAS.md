@@ -25,6 +25,14 @@ Solo cuentan las cuentas autenticadas con actividad durante los últimos 90 segu
 
 ## Activación en arenas
 
+La rama `arenas` apunta a [ecos-de-prontera-arenas](https://supabase.com/dashboard/project/yoxdayzrtpkrodnciagb) de Hausen Palace, en São Paulo. Es un proyecto de pruebas independiente. La migración `cuentas` ya está aplicada (versión remota `20261222222408`). Reserva esta configuración para pruebas y usa perfiles de muestra.
+
+**Comprobaciones del piloto**. Auth admite altas por correo y requiere confirmación. La API rechazó las tres llamadas sin sesión con HTTP 401. En la base remota se probaron dos identidades y tres sesiones simuladas dentro de una transacción que se revirtió. Quedan por comprobar la entrega del correo, el [regreso tras la confirmación](https://supabase.com/dashboard/project/yoxdayzrtpkrodnciagb/auth/url-configuration) y el uso desde dos dispositivos reales.
+
+**Permisos**. El asesor de Supabase [advierte sobre las tres funciones con `SECURITY DEFINER`](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable). El permiso de ejecución para cuentas autenticadas es intencional. Las funciones identifican al jugador con `auth.uid()`, fijan `search_path` vacío y limitan la presencia pública a totales y apodos voluntarios. Las tablas privadas tienen RLS sin políticas de acceso directo. Mantener esa separación al modificar las funciones.
+
+### Configurar otro proyecto de pruebas
+
 1. Elegir un proyecto de pruebas de Supabase. Comprobar que su esquema esté separado de producción. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) sirve los archivos del cliente.
 2. Aplicar una vez la [migración](../supabase/migrations/202612190001_cuentas.sql) en ese proyecto. La Data API debe exponer las funciones del esquema public. Las tablas quedan en ecos_private con RLS y sin acceso directo para anon o authenticated. Las tres [funciones](https://supabase.com/docs/guides/database/functions) usan la identidad de Auth y la presencia distingue dispositivos por [sesión](https://supabase.com/docs/guides/auth/sessions).
 3. Comprobar el proveedor de [correo y contraseña](https://supabase.com/docs/guides/auth/passwords), el enlace de confirmación y la URL de regreso. El servicio de correo predeterminado se limita al equipo del proyecto. Configurar [SMTP](https://supabase.com/docs/guides/auth/auth-smtp) antes de probar confirmaciones con jugadores externos.

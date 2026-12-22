@@ -4,7 +4,7 @@
 
 En Prontera abre **Opciones → Cuenta y progreso**. Para cambiar de dispositivo puedes descargar una copia y abrirla en el otro navegador. Comprueba el resumen antes de importar. El perfil anterior se puede restaurar desde el mismo panel.
 
-La cuenta opcional usa correo y contraseña de Supabase. La conexión remota requiere [configurar el proyecto](docs/CUENTAS.md). Con la configuración vacía el juego funciona sin red. [Pruebas del piloto](BACKLOG.md#sprint-10--cuentas-y-presencia).
+La cuenta opcional de `arenas` usa correo y contraseña en el [proyecto de pruebas de Supabase](docs/CUENTAS.md#activación-en-arenas). El invitado puede jugar y trasladar archivos sin conexión. [Pruebas del piloto](BACKLOG.md#sprint-10--cuentas-y-presencia).
 
 ## Sprint 9 · Piloto de jefes y atributos en `arenas`
 
