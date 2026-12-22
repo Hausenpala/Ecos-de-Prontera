@@ -6,18 +6,14 @@
 
 ## Próximos sprints de arenas
 
-El **sprint 7** está implementado en `arenas` y queda para [pruebas del jugador](#sprint-7--balance-regional-y-equipamiento). Los mapas infinitos quedan en `develop`. La revisión de la banda sonora pasa al sprint 9.
+El **sprint 8** está implementado en `arenas` para [pruebas del jugador](#sprint-8--profesiones-y-ramas-de-evolución). La ampliación de profesiones espera las comparaciones de las ramas actuales. Los mapas infinitos quedan en `develop`.
 
-### Adelanto del próximo parche · Sprint 8
+### Adelanto del próximo parche · Sprint 9
 
-El [siguiente sprint](#sprint-8--profesiones-y-ramas-de-evolución) se centrará en cómo crece y pelea cada personaje.
+- **Jefes.** Tendrán dos barras de vida. Agotar la primera dará paso a una segunda fase con ataques más fuertes.
+- **Música.** Revisaremos cuándo cambia la pista, cómo se respeta la selección manual y cuánta memoria y tiempo consume cada transición.
 
-- **Job.** Podrás ascender en 15 o quedarte hasta 20 para ganar cinco puntos de habilidad adicionales. El Job renacido llegará a 30.
-- **Daño.** Verás el intervalo de daño de ataques y habilidades. DEX y STR afectarán los extremos del daño físico. El nivel de Job y la INT harán lo propio en los hechizos.
-- **Hielo.** Revisaremos cómo distinguir la congelación de la ralentización y el aturdimiento, qué la rompe y cómo resistirla.
-- **Oficios.** Compararemos las ramas de Archer, el gasto de SP de las auras y los cambios de arma.
-
-En el [sprint 9](#sprint-9--jefes-y-música) llegarán las segundas fases de los jefes y revisaremos el cambio de pistas y el coste de la reproducción.
+[Plan del sprint 9](#sprint-9--jefes-y-música)
 
 ### Sprint 4 · Legibilidad, interfaz y sonido
 
@@ -46,6 +42,7 @@ En el [sprint 9](#sprint-9--jefes-y-música) llegarán las segundas fases de los
 - [x] Mostrar **Rendimiento de la aventura** en Pausa y en el resumen. Separar por cantidad de enemigos en el mapa y excluir menús y cambios de tramo.
 - [ ] **Jugador** · Probar Payon 1 con Assassin y entre ocho y nueve enemigos visibles. Comparar la primera baja de Envenom, las bajas posteriores y los golpes directos. En Payon 3 repetir junto a Bigfoot y comparar con Payon 4.
 - [ ] **Jugador** · Jugar con la resolución y opciones habituales. Revisar con Esc el tramo de menor densidad y el de más de 175 enemigos. Si vuelve a pegarse, anotar el mapa, la acción y el máximo en ms. Comparar el color de los enemigos, las sombras, el botín y la fluidez con efectos de área.
+- [ ] **Diagnóstico pendiente** · En Payon 1, Thief → Assassin, reproducir el anuncio real de Job 15 y elegir «Más adelante». Comparar RAM del proceso de renderizado, heap de JS, pausas de recolección y tiempos de fotograma antes del aviso, durante, al cerrarlo y tras el Warp. Contrastar con aceptar el cambio y con otra región. Se reportó presión de RAM en un equipo con i9 de 13.ª generación y RTX 4080. La causa sigue abierta.
 - [ ] Si persisten picos largos, reproducir la situación observada con los datos de Pausa. Revisar apariciones, impactos simultáneos, recogidas y guardado según cuándo ocurran.
 
 ### Sprint 7 · Balance regional y equipamiento
@@ -64,11 +61,15 @@ En el [sprint 9](#sprint-9--jefes-y-música) llegarán las segundas fases de los
 
 ### Sprint 8 · Profesiones y ramas de evolución
 
-- [ ] Dar un punto de habilidad por cada nivel de Job ganado, con oferta de ascenso en 15 y máximo normal en 20. Seguir hasta 20 debe dar cinco puntos más que ascender en 15, sin premio extra al terminar. Ampliar el Job renacido a 30 y revisar costes de EXP, ofertas y topes.
-- [ ] Revisar el daño mínimo y máximo de básicos y habilidades. Para daño físico, DEX eleva el mínimo y STR el máximo. Para hechizos, INT eleva el máximo y el nivel de Job eleva levemente el mínimo. Aplicar el escalado propio de cada técnica y revisar armas a distancia, críticos y redondeo. Mostrar el rango al jugador.
-- [ ] Revisar Congelación como estado diferenciado de ralentización y aturdimiento. Buscar poses y efectos de hielo en el cliente, comprobar legibilidad, condiciones de ruptura y resistencias.
-- [ ] Revisar las tres ramas de Archer, el consumo de SP de las auras de Bard y Dancer y los cambios de arma en combate.
-- [ ] Ampliar las familias y ramas de evolución a partir de las comparaciones del jugador. Revisar la capacidad de `salon.png` antes de incorporar nuevos cuerpos.
+- [x] Un punto por nivel de Job ganado. Novice empieza en 1, termina en 10 y puede ascender ahí con el sello de Super Novice. Basic Skill empieza gratis en 1 y llega a 9. El Gremio pide Job 10 y conserva récords anteriores.
+- [x] Los demás oficios con ascenso pueden cambiar desde Job 15 o ganar cinco puntos adicionales hasta 20. Los renacidos alcanzan 30. Sin premio extra al final. [Costes y reglas](docs/COMBATE.md).
+- [x] Revisar el daño mínimo y máximo de básicos y habilidades. Para daño físico, DEX eleva el mínimo y STR el máximo. Para hechizos, INT eleva el máximo y el nivel de Job eleva levemente el mínimo. Aplicar el escalado propio de cada técnica y revisar armas a distancia, críticos y redondeo. Arco, instrumento y látigo mantienen DEX como atributo principal. C muestra el básico y K el daño por impacto.
+- [x] Congelación con [hielo y ruptura del cliente](ASSETS.md#congelación). Se rompe con el siguiente golpe que cause daño. Dura menos en élites y minijefes. MVP, muertos vivientes y enemigos con Endure son inmunes.
+- [x] Revisar las tres ramas de Archer. K muestra el gasto de las auras y la regeneración durante tres segundos. Verificados el cambio al arco, la cancelación de lanzamientos incompatibles y la reanudación al recuperar SP.
+- [x] Si los doce ángulos de refuerzo fallan, buscar en el perímetro fuera de cámara. Se detectó en pruebas de esquinas en Payon y Geffen.
+- [ ] Ampliar las familias y ramas de evolución a partir de las comparaciones del jugador. El atlas `salon.png` ya ocupa 3980 de 4096 filas. Revisar el empaquetado o separar hojas antes de añadir cuerpos.
+- [ ] **Jugador** · Con Novice gastar ocho puntos en Basic Skill y uno en First Aid. Comprobar el sello y la oferta en Job 10. En otra familia comparar cambiar en 15 con aplazar hasta 20. Revisar si la frecuencia de elecciones interrumpe el combate.
+- [ ] **Jugador** · Comparar el intervalo de C y K al subir STR, DEX o INT. En Payon comparar Cold Bolt con Storm Gust y comprobar si se distingue el hielo, su ruptura y la inmunidad de un MVP.
 - [ ] **Jugador** · Probar veneno y piedras con Novice usando el mismo equipo y sello. Anotar las opciones descartadas y la duración del último combate. Comparar la supervivencia inicial y el tiempo hasta cada ascenso con Thief.
 - [ ] **Jugador** · Probar Knight contra varios enemigos y revisar los tiempos de las habilidades. Comparar el control de grupos y el gasto de SP de ambas ramas de Mage, y el rendimiento del halcón, las trampas y las auras de Archer.
 

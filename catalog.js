@@ -116,17 +116,23 @@ const jobs = {
 // DEF por decena de VIT y MDEF por decena de INT, en puntos porcentuales.
 const defenseProfiles={novice:[1,1],sword:[1,1],thief:[1,1],archer:[1,1],mage:[1,2]};
 const attributes = {
-  str:{name:'STR',text:'ATQ y ángulo melee'},
+  str:{name:'STR',text:'ATQ máximo y barrido'},
   agi:{name:'AGI',text:'ASPD, alcance y esquiva'},
   vit:{name:'VIT',text:'Vida, defensa y recuperación'},
-  int:{name:'INT',text:'Magia, SP y MDEF'},
-  dex:{name:'DEX',text:'Arco, instrumento, látigo, HIT y recarga mágica'},
+  int:{name:'INT',text:'MATK máximo, SP y MDEF'},
+  dex:{name:'DEX',text:'ATQ mínimo, armas de Archer, HIT y recarga mágica'},
   luck:{name:'LUK',text:'Crítico y esquiva perfecta'}
 };
 
 const baseJobs = Object.keys(jobs).filter(k=>!jobs[k].from);
 // Una entrada por destino. El origen se declara una sola vez, en jobs[id].from.
-const gates = Object.fromEntries(Object.keys(jobs).filter(id=>jobs[id].from).map(id=>[id,{job:15}]));
+const limits = {base:99,novice:10,job:20,reborn:30,character:100};
+function jobLimit(id){
+  if(id==='novice')return limits.novice;
+  return jobs[jobs[id].from]?.from?limits.reborn:limits.job;
+}
+const gates = Object.fromEntries(Object.keys(jobs).filter(id=>jobs[id].from)
+  .map(id=>[id,{job:Math.min(15,jobLimit(jobs[id].from))}]));
 const signatures = {
   novice:'nv_basic', super:'al_heal', hyper:'sanctuary', sword:'sm_bash', knight:'kn_bowlingbash',
   archer:'ac_double',hunter:'ht_falcon',mage:'mg_firebolt',wizard:'wz_jupitel',
@@ -145,7 +151,6 @@ function lineage(job) {
   for(let id=job;id;id=jobs[id].from) chain.unshift(id);
   return chain;
 }
-const limits = {base:99,job:20,character:100};
 // Cada caja otorga un solo premio. Las listas de materiales se reservan para los cofres de provisiones.
 const draws = {price:65,
   weights:{zeny:50,normal:41.7,rare:8,job:.2,card:.1},
@@ -174,7 +179,7 @@ const baseQuests={
 const guildQuests={
   assassin:{title:'La prueba del katar',job:17,items:{sting:5,mucus:6,antenna:3,hide:3},weapon:'katar'},
   cross:{title:'La fórmula del gremio',job:20,items:{claw:16,fang:9,tail:7,ore:5}},
-  super:{title:'El encargo de Tozel',job:17,items:{jelly:10,fluff:8,largejelly:6,webfoot:4}},
+  super:{title:'El encargo de Tozel',job:limits.novice,items:{jelly:10,fluff:8,largejelly:6,webfoot:4}},
   hyper:{title:'La receta del bosque',job:20,items:{mucus:12,root:12,leaf:8,plume:6,ore:5}},
   lord:{title:'La espada de la orden',job:20,items:{iron:14,ore:4,claw:8,hide:4,shell:3}},
   hunter:{title:'El señuelo de Sherin',job:17,items:{fluff:7,clover:8,wingDust:4,leaf:2}},

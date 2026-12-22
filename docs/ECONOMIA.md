@@ -49,7 +49,7 @@ Cada aventura aporta 375 bajas por tramo y sus cuatro jefes. La muestra aproxima
 
 La receta previa de Lord Knight alcanzaba 0 %, 1 % y 20 % respectivamente en esta muestra. Conviene reservar hierro y Oridecon si se busca ese sello. Para Super Novice, las dos victorias de Prontera que desbloquean Novice también aportan materiales.
 
-Los porcentajes miden existencias. Aún se requiere el oficio anterior y Job 17 o 20 según la [misión](REFERENCIA.md#misiones-y-comercio). Knight es inicial y Lord Knight exige Job 20 de Knight. Se conservan las recompensas y los encargos de regiones posteriores. La duración real de una aventura, las muertes y los desvíos quedan para las [pruebas del jugador](../BACKLOG.md#sprint-5--misiones-y-economía-de-progresión).
+Los porcentajes miden existencias. Aún se requiere el oficio anterior y Job 10 para Super Novice, 17 o 20 según la [misión](REFERENCIA.md#misiones-y-comercio). Knight es inicial y Lord Knight exige Job 20 de Knight. Se conservan las recompensas y los encargos de regiones posteriores. La duración real de una aventura, las muertes y los desvíos quedan para las [pruebas del jugador](../BACKLOG.md#sprint-5--misiones-y-economía-de-progresión).
 
 ## Fichas y cartas
 

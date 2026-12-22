@@ -93,7 +93,7 @@ function initRoster(p) {
   const peaks=p.jobPeak;
   p.jobPeak={};
   for(const id of Object.keys(jobs)){
-    if(Number.isInteger(peaks?.[id]))p.jobPeak[id]=clamp(peaks[id],1,limits.job);
+    if(Number.isInteger(peaks?.[id]))p.jobPeak[id]=clamp(peaks[id],1,Math.max(limits.job,jobLimit(id)));
   }
   // Migración única al antiguo valor de canje. Las cajas ya no acumulan garantía.
   if(Number.isSafeInteger(p.vouchers)&&p.vouchers>0)p.soul+=65*p.vouchers;
@@ -210,6 +210,7 @@ function promotionOptions(job,unit=hero) {
 function showPromotion() {
   const choices=promotionOptions(hero.job).filter(step=>step.ready);
   if (zone!=='field' || hero.offers || !choices.length) return;
+  const max=jobLimit(hero.job),remaining=max-hero.jobLevel;
   showDialog('promotion',`
     ${heading(jobs[hero.job].name+' · Job '+hero.jobLevel,'Cambio de oficio')}
     ${choices.length>1?'<p>Elige una rama para esta aventura. En la próxima podrás probar otra.</p>':''}
@@ -218,7 +219,7 @@ function showPromotion() {
       <div class="actions"><button class="primary" data-action="promote" data-to="${step.to}">Ser ${jobs[step.to].name}</button></div></section>`).join('')}</div>
     <p>Conservas Base, atributos y habilidades. Job vuelve a 1. Aprendes la técnica de firma sin gastar puntos.</p>
     ${choices.some(step=>jobs[step.to].aura)?'<p>♫ Las ramas musicales también reciben un aura. Te sigue y consume SP cada 3 s. Puedes apagarla en K o en la barra.</p>':''}
-    <div class="promotionHint">${hero.jobLevel===limits.job?'Job 20 · Ya recibiste todos los puntos de este oficio.':'Si asciendes ahora, renuncias a '+jobChoices.filter(n=>n>hero.jobLevel).length+' puntos de este oficio. Job 20 otorga dos. Puedes retomar el ascenso desde K.'}</div>
+    <div class="promotionHint">${remaining?'Si sigues hasta Job '+max+', puedes ganar '+remaining+(remaining===1?' punto más':' puntos más')+' en este oficio.':'Job '+max+' · Has alcanzado el máximo de este oficio.'} Puedes retomar el ascenso desde K.</div>
     <div class="actions">${action('later','Más adelante')}</div>`,choices.length>1);
   $('dialog').querySelectorAll('canvas').forEach(el=>sprite(el.getContext('2d'),el.dataset.model,'idle7',0,53,108,1.09));
 }
@@ -265,7 +266,7 @@ function roster() {
     ${heading(townMap.name+' · '+profile.unlocked.length+' / '+Object.keys(jobs).length,'Personajes')}
     <p class="record">${careerText(profile,profile.selected)} · Elige tu clase inicial. El nivel de personaje (CL) se conserva entre aventuras.</p>
     <div class="careers">${list}</div>
-    <p class="record">Cambia tu aspecto con ${resident('stylist').name}. Consulta tus misiones con ${resident('guild').name} en el Gremio. Con el sello de una profesión puedes ascender desde Job 15 durante la aventura.</p>
+    <p class="record">Cambia tu aspecto con ${resident('stylist').name}. Consulta tus misiones con ${resident('guild').name} en el Gremio. Con el sello, Novice asciende en Job 10. Los demás pueden ascender desde Job 15.</p>
     <div class="actions">${action('close','Volver a Prontera',true)}</div>`,true);
   for(const el of $('dialog').querySelectorAll('[data-model]')) {
     sprite(el.getContext('2d'),el.dataset.model,'idle7',0,el.width/2,el.height-8,el.height/105);

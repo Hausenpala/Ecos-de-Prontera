@@ -1,5 +1,11 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 8 · Profesiones y combate en `arenas`
+
+Novice alcanza Job 10. Los demás oficios con ascenso permiten elegir entre cambiar desde 15 o seguir hasta 20. Los renacidos llegan a 30. Cada nivel ganado da un punto. **C** muestra el intervalo del ataque básico y **K** el de cada técnica, el coste de las auras y las reglas del hielo.
+
+[Pruebas del jugador](BACKLOG.md#sprint-8--profesiones-y-ramas-de-evolución) · [Cálculos de combate](docs/COMBATE.md) · [Hielo del cliente](ASSETS.md#congelación)
+
 ## Sprint 7 · Balance regional y equipamiento en `arenas`
 
 Habla con **Misty → Mejoras permanentes**. Las compras nuevas se aplican al personaje elegido y sus evoluciones. Los rangos antiguos pasan a cada familia. En **I → Todo** o **Equipo**, marca **Usable** para ver qué puedes equipar ahora. **Hollgrehenn → Ordenar** conserva la pieza seleccionada.
@@ -41,7 +47,7 @@ Juego local para una persona en HTML, JavaScript clásico y Canvas 2D. Este es e
 ## Arranque en cinco minutos
 
 1. Desde la carpeta **data**, abrir [Survivors/index.html](index.html) en un navegador moderno con Canvas 2D, Image.decode, Pointer Events, localStorage y audio MP3/WAV. Mantener las rutas relativas. Si el navegador bloquea el inicio de Theme of Prontera, hacer clic o pulsar una tecla para habilitar el sonido.
-2. Un perfil nuevo tiene Warrior y el sello de Knight. En Prontera, **P** permite elegir personaje. Muévete con WASD, flechas o arrastre. En ciudad también puedes tocar el suelo. **C** abre atributos, **K** habilidades, **V** bestiario e **I** la mochila. Habla con Ur para elegir ruta y modo. El ataque es automático y puedes ascender desde Job 15. Tras vencer al minijefe, viaja con **R**. **Esc** pausa en campo.
+2. Un perfil nuevo tiene Warrior y el sello de Knight. En Prontera, **P** permite elegir personaje. Muévete con WASD, flechas o arrastre. En ciudad también puedes tocar el suelo. **C** abre atributos, **K** habilidades, **V** bestiario e **I** la mochila. Habla con Ur para elegir ruta y modo. El ataque es automático y puedes ascender desde Job 15 o en Job 10 con Novice. Tras vencer al minijefe, viaja con **R**. **Esc** pausa en campo.
 3. Para trabajar en el código, usar Node 24 (verificado en 24.24.0). Los comandos del manual se ejecutan desde **data**, un directorio por encima de este README. Para jugar basta el navegador. No hay instalación npm, compilación, backend ni servicio de cuentas.
 4. Ejecutar la verificación de abajo. Para probar cambios que toquen el guardado usar un perfil de navegador de prueba y leer [Datos](docs/DATOS.md#respaldo-y-recuperación) primero. El arranque puede reescribir el perfil.
 

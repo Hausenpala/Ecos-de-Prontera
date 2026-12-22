@@ -9,7 +9,6 @@ const jobXP=(n,stage)=>Math.round(40*[1,1.25,1.5][stage]*(n-1)**1.6);
 const chance=(p,n)=>1-(1-p)**n;
 const levels=[13,...vm.runInContext('baseMilestones',env)];
 const minutes=[2,5,10,15,20];
-const threshold1=jobXP(10,0),threshold2=threshold1+jobXP(10,1);
 const levelAt=xp=>Array.from({length:99},(_,i)=>i+1).filter(l=>baseXP(l)<=xp).pop();
 function trial(job,mapid,mode,gear=true,move=true,seed=2177) {
   let rng=seed;
@@ -91,7 +90,11 @@ function simulate(job,gear=true,move=true,seed=2177){
 function report(){
   const cases=[[10,1257],[20,6505],[40,31648],[60,78682],[75,129512],[85,171165],[99,240269]];
   for(const [n,xp] of cases)assert.equal(baseXP(n),xp);
-  console.log('EXP para CL100',characterXP(100),'· JL10 primera etapa',threshold1,'· JL10 segunda etapa acumulada',threshold2);
+  console.log('EXP para CL100',characterXP(100));
+  console.table(['novice','sword','knight','lord'].map(id=>{
+    const {step,max,next}=vm.runInContext('({step:lineage("'+id+'").length-1,max:jobLimit("'+id+'"),next:gates[heirs("'+id+'")[0]]?.job})',env);
+    return {id,ascenso:next||'—',expAscenso:next?jobXP(next,step):'—',max,expMax:jobXP(max,step),puntos:max-1};
+  }));
   console.table(minutes.map((min,i)=>({min,BL:levels[i],total:baseXP(levels[i]),tramo:baseXP(levels[i])-(i?baseXP(levels[i-1]):0)})));
   const price=vm.runInContext('draws.price',env);
   const {soul,card}=vm.runInContext('dropRates',env);

@@ -76,7 +76,7 @@ En el navegador abrir las herramientas de desarrollo sobre index.html. Las expre
 | Reloj detenido al acercarse a una escolta | Ver la primera excepción en drawEnemy → sprite. Wolf comparte idle entre las ocho direcciones. Solicitar idleN solo cuando exista. | enemies.js, assets/frames.js, navegador.cjs |
 | Pantalla de carga fija | Primera excepción, rutas relativas y archivos faltantes | index.html, inicialización de profile, initRoster, init, Promise.all de imágenes, radio.mount |
 | Parece congelado | `({ready,zone,dialog,tiempo:run?.time})` | showDialog, back, animate. Verificar el foco al ocultar una pestaña. |
-| No aparece la elección | `[hero.job,hero.jobLevel,hero.offers,hero.draftOptions,hero.skills]` | earnExperience, progress, jobChoices, canLearn, drawOptions, chooseSkill |
+| No aparece la elección | `[hero.job,hero.jobLevel,hero.offers,hero.draftOptions,hero.skills]` | earnExperience, progress, jobCost, jobLimit, canLearn, drawOptions, chooseSkill |
 | No puede ascender | `[profile.unlocked,hero.delayPromotion,promotionOptions(hero.job)]` | from, gates, ofertas pendientes, destino del botón y promoción |
 | La técnica no sale | `[hero.sp,hero.maxSp,hero.cast,hero.disabledSkills,hero.skillReady,hero.skillCursor]` | syncSkills, weaponNeeded, costFor, targetFor, ready, updateSkills, release |
 | El daño parece duplicado | `[hero.stats,hero.strikes.length,hero.fields.length]` | skillOnBasic, later, barrage, tickFields, damageMob. Separar números dibujados de pérdidas de HP. |
@@ -111,7 +111,7 @@ Los pasos indican dependencias y verificaciones para desarrollo futuro. Consulta
 
 ### Añadir o ajustar una habilidad
 
-1. En [skills.js](../skills.js) registrar passive(id,name,max,describe,need) o active(id,name,max,describe,cost,delay,cast,use,options). describe recibe el rango. use recibe objetivo y rango. cost y cast pueden depender del rango. delay se usa numéricamente. Añadir icono por ID o alias de icon.
+1. En [skills.js](../skills.js) registrar passive(id,name,max,describe,need) o active(id,name,max,describe,cost,delay,cast,use,options). describe recibe el rango. use recibe objetivo y rango. cost y cast pueden depender del rango. delay se usa numéricamente. Para ataques usar offensive con una función damage(r) antes de use. Devolver ambos extremos con bounds y pasar el intervalo recibido en use(objetivo,rango,daño) a los impactos. K consulta la misma fórmula. Añadir icono por ID o alias de icon.
 2. Incluir el ID en paths o definir otra fuente explícita, como la carta de Poporing para detox. Declarar need y revisar reasignaciones posteriores. Resolver arma en weaponNeeded, blanco en targetFor, condiciones en ready y la marca manual si procede. Una pasiva necesita además un consumidor real.
 3. Para golpes múltiples decidir si el coeficiente indicado es total o por impacto y distribuir el daño de acuerdo con ello. Usar later, barrage, field o meteors. Mantener sincronizados interrupción, muerte del objetivo, efecto, sonido y devolución de control. Añadir representación en effects.js o drawSkillEffects según corresponda.
 4. Probar rango 1 y máximo, botón de activación, SP justo e insuficiente, falta de arma, ascenso, préstamo por carta, interrupción, cambio de mapa y baja única. Para cambiar la cantidad de alternativas revisar drawOptions, replaceDraft, chooseSkill, CSS de .skillDraft y teclas numéricas juntos.
@@ -159,6 +159,7 @@ Los originales viven en data, como carpetas hermanas de Survivors. Ver [inventar
 | `node Survivors/recursos/indexar.cjs` | Recorre data, omite entradas ocultas por nombre, enlaces simbólicos y Survivors. Escribe recursos/indice.js y hojas spr-N.png para el visor. Usa nombres originales, decodificación de latin1 a euc-kr y lectura parcial de formatos. Una miniatura no valida toda la animación. |
 | `node Survivors/recursos/habilidades.cjs` | Cruza las tablas Markdown de propuestas/ECOS_DE_PRONTERA_FINAL.md con definiciones de skills.js, BMP y PNG. Escribe recursos/habilidades.json, un inventario de candidatos. Depende del formato del documento y alias propios. |
 | `node Survivors/recursos/profesiones.cjs` | Lee sprite/Main Hands y bitmaps de texture. Combina cuerpo, pelo y arma según acción y dirección para lord, sniper, high, thief, assassin y cross, además de las ocho criaturas del atlas avanzado. Escribe assets/advanced.png, advanced.js e iconos. Requiere zlib.crc32. |
+| `node Survivors/recursos/profesiones.cjs --hielo` | [Congelación](../ASSETS.md#congelación). Añadir `--verificar` para comparar el PNG y la tabla JS sin escribir. |
 | `node Survivors/recursos/profesiones.cjs --plaza` | [Iconos, sonidos y caídas](../ASSETS.md#sprint-4--prontera). Añadir `--verificar` para comparar byte a byte sin escribir. |
 | `node Survivors/recursos/profesiones.cjs --salon` | Exporta salon.png, salon.js, Estilista, peinados, cuerpos, armas e iconos. Ver [recursos](../ASSETS.md#cuerpos-y-peinados). |
 | `node Survivors/recursos/profesiones.cjs --taller` | Exporta workshop.png y workshop.js con 15 gorros masculinos, 20 femeninos y 5 modelos de espalda en ambos sexos. Incluye iconos, materiales y Zeny. |

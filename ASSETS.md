@@ -4,6 +4,12 @@
 
 [Abrir catálogo visual](recursos/index.html) · [Candidatos de la propuesta por habilidad](recursos/habilidades.json) · [Plan de integración](PLAN.md)
 
+## Congelación
+
+Desde `data`, `node Survivors/recursos/profesiones.cjs --hielo` lee `sprite/Efectos/¾óÀ½¶¯.spr` y su ACT (얼음땡). La primera acción aporta el bloque y la segunda los 22 fotogramas de ruptura. Se conserva una instancia de cada forma por fotograma para limitar el trabajo al romper varios bloques. El exportador une las siete formas en [freeze.png](assets/freeze.png) de 256 × 128 y guarda recortes, posiciones y reflejos en [freeze.js](assets/freeze.js). Con `--hielo --verificar` compara ambos archivos sin escribir.
+
+[effects.js](effects.js) centra el bloque en los pies, ajusta la escala al radio del enemigo y muestra las esquirlas durante 0,32 s. [enemies.js](enemies.js) usa la pose de reposo mientras dure el estado. Ver [condiciones de ruptura](docs/COMBATE.md#congelación).
+
 ## Sprint 6 · Hojas de animación durante el combate
 
 El cliente prepara en memoria los recortes de `falls.png` que corresponden a la región al cargarla. [prepareFalls](enemies.js) conserva cada ancla y orientación de `falls.js`. Al añadir una invocación exclusiva de otra región, incorporarla al conjunto de especies de la ruta y a las comprobaciones de `balance.cjs`. Las hojas de élites y variantes se obtienen de los atlas existentes con el mismo filtro. El proceso de exportación sigue igual. [Mediciones en Payon](docs/RENDIMIENTO.md#payon-con-pocos-enemigos).

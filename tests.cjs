@@ -130,7 +130,7 @@ function checks() {
   assert.equal(p.feather,0);
   for(const [id,info] of Object.entries(equipment)) assert(exists(info.icon||id),id);
   for(const id of [...Object.keys(supplies),...Object.keys(pickups)]) assert(exists(id),id);
-  assert.deepEqual(jobChoices,[2,4,6,8,10,12,14,16,18,20,20]);
+  assert.deepEqual(['novice','super','hyper'].map(jobLimit),[10,20,30]);
   assert.deepEqual([.001,.002,.042].map(rollSkillRanks),[3,2,1]);
   assert.equal([1,4,5,10,94].map(levelPoints).join(','),'3,3,3,3,7');
   assert.equal(Array.from({length:98},(_,i)=>statCost(i+1)).reduce((a,b)=>a+b),628);
@@ -224,16 +224,16 @@ function checks() {
         assert(spriteAtlas(final).clips[final][clip+d].length);
       }
     }
-    hero.jobXp=jobXP(20,lineage(hero.job).length-1);
+    hero.jobXp=jobXP(jobLimit(hero.job),lineage(hero.job).length-1);
     hero.hp=1;
     progress();
-    assert.equal(hero.offers,jobChoices.length);
+    assert.equal(hero.offers,jobLimit(hero.job)-1);
     handleSkillMenu({draft:'skip'});
     assert.equal(hero.charges.skip,0);
     assert(hero.hp>1);
     handleSkillMenu({draft:'skip'});
-    assert.equal(hero.offers,jobChoices.length-1);
-    let safety=18;
+    assert.equal(hero.offers,jobLimit(hero.job)-2);
+    let safety=35;
     while(dialog==='level' && --safety){
       assert(!hero.draftOptions.includes(banned));
       const id=hero.draftOptions.find(k=>!hero.skills[k])||hero.draftOptions[0];
@@ -241,7 +241,7 @@ function checks() {
     }
     assert(safety>0);
     assert.equal(hero.offers,0);
-    assert.equal(hero.jobLevel,20);
+    assert.equal(hero.jobLevel,jobLimit(hero.job));
     if(base==='mage')assert.equal(hero.stats.weaponType,'rod');
     const active=hero.autoSkills[0];
     showSkills();
@@ -609,14 +609,18 @@ function checks() {
   hero.jobXp=jobXP(20,0);
   progress();
   assert.equal(hero.level,99);
-  assert.equal(hero.jobLevel,20);
+  assert.equal(hero.jobLevel,10);
   assert.equal(hero.points,490);
   assert.equal(remainingPoints(hero.powers,99),hero.points);
-  assert.equal(hero.offers,11);
-  for(let i=0;i<11;i++){
+  assert.equal(hero.offers,9);
+  for(let i=0;i<9;i++){
     assert.equal(dialog,'level');
-    handleSkillMenu({learn:hero.draftOptions.find(id=>!hero.skills[id])||hero.draftOptions[0]});
+    const id=i<8?'nv_basic':'nv_firstaid';
+    assert.equal(hero.draftRanks[id],1);
+    handleSkillMenu({learn:id});
   }
+  assert.equal(hero.skills.nv_basic,9);
+  assert.equal(hero.skills.nv_firstaid,1);
   assert.deepEqual(Object.keys(hero.skills).sort(),['nv_basic','nv_firstaid']);
   assert(hero.stats.stats.vit>=hero.powers.vit+2*hero.skills.nv_basic);
   assert.equal(dialog,'promotion');
@@ -630,8 +634,8 @@ function checks() {
   assert.equal(hero.level,99);
   assert(hero.skills.al_heal>=1);
   assert(hero.skills.nv_basic>=1);
-  assert.equal(profile.jobPeak.novice,20);
-  assert.equal(initRoster(loadProfile(JSON.parse(JSON.stringify(profile)))).jobPeak.novice,20);
+  assert.equal(profile.jobPeak.novice,10);
+  assert.equal(initRoster(loadProfile(JSON.parse(JSON.stringify(profile)))).jobPeak.novice,10);
   gainCharacterXP(characterXP(100));
   assert.equal(characterLevel(profile,'novice'),100);
   assert.equal(characterLevel(profile,'super'),100);
@@ -693,11 +697,11 @@ function checks() {
   assert.equal(profile.cards.poring,3);
   start('field');collectLoot(enemy,loot);finish(false);
   assert.equal(profile.cards.poring,3);
-  start('town');profile.selected='novice';start('field');
-  hero.jobXp=jobXP(3,0);
+  start('town');profile.selected='thief';start('field');
+  hero.jobXp=jobXP(2,0);
   progress();
   assert.equal(hero.offers,1);
-  const pick='nv_firstaid';
+  const pick=hero.draftOptions.find(id=>['tf_invenom','tf_throwstone'].includes(id));
   hero.draftRanks[pick]=3;
   chooseSkill();
   assert($('dialog').innerHTML.includes('data-gain="3"'));
@@ -866,9 +870,104 @@ function checks() {
   console.log('OK · bloques de Base, elecciones y exclusiones, mejoras, botín en suelo, pociones y recuperación');
   assert.equal(playlist.length,new Set(playlist.map(t=>t.file)).size);
   assert(playlist.some(t=>t.file==='08.mp3'&&t.title==='Theme of Prontera'));
-  console.log('OK · v2, misiones de clase, CL 100, Base 99, Job 20 y lista musical');
+  console.log('OK · v2, misiones de clase, CL 100, Base 99, Job 10/20/30 y lista musical');
   console.log('OK · impactos por rango, intervalos, baja única, cambio de mapa y linajes');
   console.log('OK · progreso, mochila, herrero, 5 líneas, '+Object.keys(monsters).length+' monstruos, '+Object.keys(regions).length+' mapas y 2 modos');
 }
+function professionChecks(){
+  ready=muted=true;
+  profile=initRoster(loadProfile({selected:'thief',unlocked:Object.keys(jobs),jobPeak:{novice:20,cross:29}}));
+  assert.equal(profile.jobPeak.novice,20);
+  assert.equal(profile.jobPeak.cross,29);
+  assert.equal(gates.super.job,10);
+  assert.equal(guildQuests.super.job,10);
+  for(const [id,job] of Object.entries(jobs)){
+    const limit=jobLimit(id),stage=lineage(id).length-1;
+    assert.equal(limit,id==='novice'?10:stage===2?30:20);
+    if(job.from)assert(gates[id].job<=jobLimit(job.from));
+    let total=0;
+    for(let i=1;i<limit;i++)total+=jobCost(id,i);
+    assert.equal(total,jobXP(limit,stage));
+    assert.equal(jobCost(id,limit),Infinity);
+  }
+  start('town');
+  mapId='payon';
+  start('field');
+  function spend(n){
+    while(n--){
+      assert.equal(dialog,'level');
+      handleSkillMenu({learn:hero.draftOptions[0]});
+    }
+  }
+  hero.jobXp=jobXP(15,0);
+  progress();
+  assert.equal(hero.offers,14);
+  spend(14);
+  assert.equal(dialog,'promotion');
+  back();
+  assert(hero.delayPromotion);
+  hero.jobXp=jobXP(20,0)-jobXP(15,0)+1;
+  progress();
+  assert.equal(hero.offers,5);
+  spend(5);
+  assert.equal(hero.jobXp,0);
+  assert(!dialog);
+  showPromotion();promote('assassin');
+  assert.equal(hero.pastJob,19);
+  assert.equal(hero.jobLevel,1);
+  assert.equal(hero.offers,0);
+  const stats=(job,powers={},jobLevel=1)=>statsFor({job,level:1,jobLevel,powers:{...startingStats(job),...powers}},profile);
+  const melee=stats('sword'),archer=stats('archer'),mage=stats('mage');
+  assert(stats('sword',{dex:50}).powerLow>melee.powerLow);
+  assert.equal(stats('sword',{dex:50}).power,melee.power);
+  assert(stats('sword',{str:50}).power>melee.power);
+  assert(stats('archer',{str:50}).power>archer.power);
+  assert(stats('archer',{dex:50}).powerLow>archer.powerLow);
+  assert(stats('mage',{int:50}).magic>mage.magic);
+  assert(stats('mage',{},15).magicLow>mage.magicLow);
+  assert.equal(stats('mage',{},15).magic,mage.magic);
+  enemies=[];
+  const m=spawn(0,0,44,'poring');
+  Object.assign(m,{hp:10000,def:50,flee:-100,attack:{},cast:{}});
+  freezeMob(m,2);
+  assert.equal(m.frozenUntil,run.time+2);
+  assert(!m.attack&&!m.cast);
+  const x=m.x;
+  shiftEnemy(m,5,0);
+  assert.equal(m.x,x);
+  const random=Math.random;
+  try{
+    Math.random=()=>.999;
+    m.flee=999;
+    damageMob(m,20);
+    assert(m.frozenUntil>run.time);
+    m.flee=-100;
+    Math.random=()=>0;
+    damageMob(m,{low:40,high:120},0,false,true,false,'neutral');
+    assert.equal(m.hp,10000-Math.round(20*hero.stats.strikeBonus));
+    assert.equal(m.frozenUntil,0);
+    assert(effects.some(e=>e.type==='iceBreak'));
+    const before=m.hp;
+    hero.stats.crit=1;hero.stats.perfectCrit=0;
+    damageMob(m,{low:40,high:120},0,false,false,false,'neutral');
+    assert.equal(before-m.hp,Math.round(120*hero.stats.strikeBonus*hero.stats.criticalFactor));
+  }finally{Math.random=random}
+  for(const immune of [{stage:4},{kind:'zombie'},{endureUntil:run.time+1}]){
+    const test={...m,...immune};
+    freezeMob(test,2);
+    assert(!test.frozenUntil);
+  }
+  for(const [type,factor] of [['king',.18],['elite',.67]]){
+    const test={...m,[type]:true};
+    freezeMob(test,2);
+    assert.equal(test.frozenUntil,run.time+2*factor);
+  }
+  freezeMob(m,1);
+  run.time+=1;
+  moveEnemies(.01);
+  assert.equal(m.frozenUntil,0);
+  console.log('OK · Job, aplazamiento, maestría, extremos de daño y hielo');
+}
 module.exports=env;
-if(require.main===module) vm.runInContext('('+checks.toString()+')()',env,{filename:'checks'});
+if(require.main===module)for(const check of [checks,professionChecks])
+  vm.runInContext('('+check.toString()+')()',env,{filename:check.name});

@@ -178,7 +178,7 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | unlocked, selected | Lista de IDs habilitados con ancestros y familia base elegida. Desbloquear una evolución permite ascender durante la aventura. |
 | initialStats | Familia → {str,agi,vit,int,dex,luck}. Al faltar, startingStats decide los valores. |
 | characters[family].talents | Renovar, Excluir y Saltar de 0 a 3. Nueve atributos de soulStats de 0 a 8. [Migración desde la cuenta](#desbloqueos-permanentes). |
-| jobPeak | Mejor Job observado por ID de profesión desde el sprint 6. Se inicializa vacío en perfiles anteriores. |
+| jobPeak | Mejor Job observado por ID de profesión desde el sprint 6. Se inicializa vacío en perfiles anteriores. Se conservan marcas históricas de Novice hasta 20 aunque el tope de la aventura sea 10. La etapa renacida permite guardar hasta 30. |
 | questVersion | Revisión 2 de objetivos de clase. Es independiente de version del inventario. |
 | baseProgress | ID de clase base con misión → contador entero entre 0 y baseQuests[id].goal. La propiedad unlocked determina si ya se reclamó. |
 | records | Máximo de bajas por clave ruta-modo, por ejemplo campo-normal. prototype conserva el récord histórico. |
@@ -294,7 +294,7 @@ Las misiones de [catalog.js](../catalog.js) se registran automáticamente. Para 
 
 El Gremio de Boya usa questState para mostrar el avance y completeQuest para reclamar. Una misión base lista no cobra nada. El desbloqueo añade el ID a unlocked, prepara el equipo inicial y permite elegir la clase en Personajes (P).
 
-[town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState y entrega el sello una sola vez en completeQuest. Se exige Job 17 para las segundas profesiones que se buscan y 20 para las últimas. El ascenso en partida con sello requiere Job 15. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
+[town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState y entrega el sello una sola vez en completeQuest. El sello de Super Novice y el ascenso con él requieren Job 10. Los demás encargos exigen Job 17 para la segunda profesión y 20 para la última. En esos casos, con el sello se asciende en partida desde Job 15. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
 
 [progression.js](../progression.js) limita possibleJobs a clases base pendientes sin misión lista. Las compras se hacen con Misty en Kafra. awardDraw cobra 65 fichas de Kafra en ciudad y da un premio por caja. draws.weights y draws.field contienen las probabilidades de [ambas tablas](REFERENCIA.md#misiones-y-comercio). Se usan 10.000 intervalos equiprobables. Si se agotan las clases disponibles, drawTable suma su peso al equipo raro. Las profesiones avanzadas quedan fuera del sorteo.
 

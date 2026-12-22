@@ -9,8 +9,8 @@ const entries=Object.entries, keys=Object.keys;
 const html=read('index.html');
 const files=[...html.matchAll(/script defer src="(.+?)"/g)].map(m=>m[1]);
 const src=Object.fromEntries(files.filter(f=>!f.startsWith('assets/') && f!=='playlist.js').map(f=>[f,read(f)]));
-const {jobs,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,baseQuests,guildQuests,cardPosition,cardGrowth}=
-  get('({jobs,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,baseQuests,guildQuests,cardPosition,cardGrowth})');
+const {jobs,gates,jobLimit,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,baseQuests,guildQuests,cardPosition,cardGrowth}=
+  get('({jobs,gates,jobLimit,signatures,monsters,enemyBook,enemySpells,fieldSpells,meleeProcs,enemyCycles,rewards,cardTable,equipment,supplies,regions,gearSources,gearIcon,starterWeapons,hatRecipes,baseQuests,guildQuests,cardPosition,cardGrowth})');
 // Extraer el catálogo privado con sus ajustes finales sin exponer otra API en el navegador.
 const skills=src['skills.js'], start=skills.indexOf('const book ='), end=skills.indexOf('function grantSignature(');
 assert(start>=0 && end>start,'Revisar límites del catálogo de habilidades');
@@ -35,13 +35,13 @@ write('# Índice técnico de Ecos de Prontera','',
   '', '[Profesiones](#profesiones) · [Habilidades](#habilidades) · [Regiones](#regiones) · [Enemigos](#enemigos) · [Hechizos enemigos](#hechizos-enemigos) · [Equipo](#equipo) · [Suministros](#suministros) · [Animaciones](#animaciones) · [DOM](#dom) · [Funciones](#funciones)');
 title('Profesiones');
 write('Valores antes de equipo y atributos. El orden de las habilidades sigue paths. Knight con lanza recibe kn_pierce en lugar de la firma predeterminada.','');
-table(['ID','Nombre','Anterior','HP / SP','Rango / intervalo','Firma','Arma inicial de familia'],entries(jobs).map(([id,j])=>{
+table(['ID','Nombre','Anterior','Ascenso desde Job','Tope Job','HP / SP','Rango / intervalo','Firma','Arma inicial de familia'],entries(jobs).map(([id,j])=>{
   assert(paths[id]?.includes(signatures[id])&&book[signatures[id]],id);
   const familySkills=get('lineage('+JSON.stringify(id)+')').flatMap(job=>paths[job]);
   for(const skill of paths[id])for(const [need,n] of entries(book[skill].need))
     assert(familySkills.includes(need)&&n<=book[need].max,id+' '+skill+' requiere '+need);
   if(j.aura)assert(paths[id].includes(j.aura)&&book[j.aura].aura);
-  return [id,j.name,j.from,j.hp+' / '+j.sp,j.range+' / '+j.delay,[signatures[id],j.aura].filter(Boolean).join(' + '),starterWeapons[j.family]];
+  return [id,j.name,j.from,gates[id]?.job,jobLimit(id),j.hp+' / '+j.sp,j.range+' / '+j.delay,[signatures[id],j.aura].filter(Boolean).join(' + '),starterWeapons[j.family]];
 }));
 title('Habilidades');
 write('El ID enlaza al registro. Costes y tiempos base del rango 1 al máximo, antes de modificadores. Arma, alcance y objetivos se resuelven aparte. Ver [Combate](COMBATE.md).','');
@@ -58,7 +58,7 @@ for(const [job,ids] of [...entries(paths),['other',other]]){
   table(['ID','Nombre','Uso','Máx.','Elemento fijo','Requiere','SP','Recarga s','Cast s','Icono'],ids.map(id=>{
     const s=book[id];
     assert(s,id);
-    const n=skills.split('\n').findIndex(l=>new RegExp("(active|passive|aura)\\(\\s*['\"]"+id+"['\"]").test(l))+1;
+    const n=skills.split('\n').findIndex(l=>new RegExp("(active|offensive|passive|aura)\\(\\s*['\"]"+id+"['\"]").test(l))+1;
     const type=s.aura?'Aura · SP por periodo':s.manual?'Manual':s.use?'Auto':'Pasiva';
     return [n?ref(id,'skills.js',n):id,s.name,type+(signatures[job]===id?' · firma':''),s.max,elements[skillElements[id]],compact(s.need),...[s.cost,s.delay,s.cast].map(v=>ends(v,s.max)),icon(s.icon)];
   }));

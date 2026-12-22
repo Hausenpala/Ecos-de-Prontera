@@ -150,10 +150,10 @@ function progress() {
   while (hero.jobXp >= jobCost(hero.job,hero.jobLevel)) {
     hero.jobXp -= jobCost(hero.job,hero.jobLevel);
     hero.jobLevel++;
-    hero.offers+=jobChoices.filter(n=>n===hero.jobLevel).length;
+    hero.offers++;
   }
   if(hero.level===limits.base)hero.xp=0;
-  if(hero.jobLevel===limits.job)hero.jobXp=0;
+  if(hero.jobLevel===jobLimit(hero.job))hero.jobXp=0;
   if (baseBefore !== hero.level || jobBefore !== hero.jobLevel) {
     recordJobPeak();
     const gain=earnedPoints(hero.level)-earnedPoints(baseBefore);
@@ -411,6 +411,13 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   play('poring_attack',.24);
 }
 
+function basicFactor(){
+  return hero.buffs.lk_aurablade>run.time?1.12+.03*hero.skills.lk_aurablade:1;
+}
+function damageRange(low,high,bonus){
+  const n=v=>Math.max(1,Math.round(v*bonus));
+  return n(low)+'–'+n(high);
+}
 // El coeficiente de la habilidad se mantiene al tirar entre ATQ mínimo y máximo.
 function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,element=magic?'neutral':hero.stats.weaponElement) {
   if (mob.hp<=0) return;
@@ -424,11 +431,13 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   }
   const affinity=elementRate(element,mobElements[mob.kind]);
   if(!affinity){floatText('Inmune',mob.x,mob.y-56,'#b2bcd1',15);return}
-  const minRatio = magic ? s.magicLow/s.magic : s.powerLow/s.power;
-  const roll = crit ? 1 : minRatio+Math.random()*(1-minRatio);
+  const mixed=typeof base==='object';
+  const high=mixed?base.high:base;
+  const low=mixed?base.low:high*(magic?s.magicLow/s.magic:s.powerLow/s.power);
+  const rolled=crit?high:low+Math.random()*(high-low);
   const resistance = crit ? 0 : (magic ? mob.mdef : mob.def);
-  if(!skill && hero.buffs.lk_aurablade>run.time)base*=1.12+.03*hero.skills.lk_aurablade;
-  const amount = Math.max(1,Math.round(base*s.strikeBonus*affinity*roll*(1-resistance/100)*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
+  const amount = Math.max(1,Math.round(rolled*(skill?1:basicFactor())*s.strikeBonus*affinity*(1-resistance/100)*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
+  if(mob.frozenUntil>run.time)breakIce(mob);
   mob.hp -= amount;
   mob.hit = .14;
   const impulse = mob.king || mob.endureUntil>run.time ? 0 : force/(dist(hero,mob)||1);
@@ -707,7 +716,7 @@ function setHidden(id,hidden){
 }
 function updateHUD() {
   setText('baseLabel','Base '+hero.level);
-  setText('jobLabel','Job '+hero.jobLevel);
+  setText('jobLabel','Job '+hero.jobLevel+'/'+jobLimit(hero.job));
   gauge('hp','hpText',hero.hp,hero.maxHp);
   gauge('sp','spText',hero.sp,hero.maxSp);
   gauge('xp','xpText',hero.xp,baseCost(hero.level));
@@ -1072,7 +1081,7 @@ function animate(now) {
   requestAnimationFrame(animate);
 }
 async function init() {
-  const files = ['falls.png','ico_location.png','ico_destination.png','icon_list_npc.png','terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','salon.png','field.png','icicle.png','ice.png','bolt.png'];
+  const files = ['falls.png','freeze.png','ico_location.png','ico_destination.png','icon_list_npc.png','terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','salon.png','field.png','icicle.png','ice.png','bolt.png'];
   const icons=['card',...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
   files.push(...icons.map(id=>id+'.png'));
   const pending=[...new Set(files)];

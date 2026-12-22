@@ -198,7 +198,7 @@ function guildMenu(message=''){
     <p class="record">Las misiones empiezan solas. Tus bajas se suman entre aventuras en Clásico y Rush. Vuelve aquí a reclamar tu clase.</p>
     <div class="questGrid baseGoals">${bases}</div>
     <h2>Profesiones avanzadas</h2>
-    <p class="record">Busca los materiales y alcanza el Job indicado con la profesión anterior. Se guarda tu récord. La entrega usa primero la mochila y luego Kafra. Con el sello ya puedes ascender desde Job 15 en cada aventura.</p>
+    <p class="record">Busca los materiales y alcanza el Job indicado con la profesión anterior. Se guarda tu récord. La entrega usa primero la mochila y luego Kafra. Con el sello puedes ascender desde Job 15. Novice asciende en Job 10.</p>
     <div class="questGrid">${lines}</div>
     <div class="actions">${action('album','Bestiario')}${action('roster','Personajes')}${action('close','Volver',true)}</div>`,true);
   for(const el of $('dialog').querySelectorAll('[data-job]')){

@@ -20,7 +20,26 @@ function monsterVisual(mark) {
   if(key==='bolt')for(const z of zones)flash('meteor',z.x,z.y,z.r,.45);
   if(key==='spray')ring(mob.x,mob.y,154,'#ffd04a',.6);
 }
+function drawIce(unit,pose,alpha){
+  const scale=clamp(unit.radius/26,.56,1.45);
+  ctx.save();
+  ctx.globalAlpha*=alpha;
+  ctx.translate(Math.round(unit.x),Math.round(unit.y));
+  ctx.scale(scale,scale);
+  for(const [id,x,y,flip] of pose){
+    const [sx,sy,w,h]=freezeFrames.boxes[id];
+    if(flip)ctx.scale(-1,1);
+    ctx.drawImage(images.freeze,sx,sy,w,h,(flip?-x:x)-w/2,y-h/2,w,h);
+    if(flip)ctx.scale(-1,1);
+  }
+  ctx.restore();
+}
 function drawSpell(e,t) {
+  if(e.type==='iceBreak'){
+    const frames=freezeFrames.shards;
+    drawIce(e,frames[Math.min(frames.length-1,Math.floor(t*frames.length))],.9);
+    return true;
+  }
   const {x,y,radius:r}=e;
   if(e.type==='lightning'||e.type==='frost') {
     const bolt=e.type==='lightning';

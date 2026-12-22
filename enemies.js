@@ -39,7 +39,7 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
   const hp = Math.round(baseHp*regionalHp*(elite ? 2.4+.6*late : variant==='sturdy' ? 1.55+.45*late : 1));
   const mob = {
     ...stats,kind,x,y,king,stage,elite,route:run.route,sector:run.sector,variant,hp,maxHp:hp,
-    face:0,hit:0,step:Math.random()*10,kx:0,ky:0,slowUntil:0,stunUntil:0,
+    face:0,hit:0,step:Math.random()*10,kx:0,ky:0,slowUntil:0,stunUntil:0,frozenUntil:0,
     speed:stats.speed*(king ? 1 : (.92+.27*progress)*(elite ? 1.09 : variant==='swift' ? 1.24 : 1)),
     scale:king ? (info.bossSize||info.size)*.83 : info.size*.77*factor,radius:king ? 34+stage*6 : info.radius*.77*factor,
     nextHit:0,procReady:0,attack:null,cast:null,cycle:0,nextSkill:run.time+(king ? 1.4 : 1+Math.random()*3)
@@ -418,7 +418,21 @@ function pickEnemySkill(mob,distance) {
   }
 }
 
+// El hielo inmoviliza hasta el siguiente golpe que cause daño o hasta que se derrita.
+function freezeMob(mob,seconds){
+  if(mob.hp<=0||mob.stage===4||mobElements[mob.kind]==='undead'||mob.endureUntil>run.time)return;
+  const duration=seconds*(mob.king?.18:mob.elite?.67:1);
+  mob.frozenUntil=Math.max(mob.frozenUntil||0,run.time+duration);
+  mob.attack=mob.cast=null;
+  mob.kx=mob.ky=0;
+}
+function breakIce(mob){
+  mob.frozenUntil=0;
+  effects.push({type:'iceBreak',x:mob.x,y:mob.y,radius:mob.radius,life:.32,max:.32});
+}
+
 function shiftEnemy(mob,dx,dy){
+  if(mob.frozenUntil>run.time)return;
   if(run.navigation)run.navigation.move(mob,dx,dy);
   else {mob.x+=dx;mob.y+=dy}
 }
@@ -441,6 +455,10 @@ function moveEnemies(dt) {
       profile.bestiary[mob.kind]=true;
       unsavedLoot=true;
     }
+    if(mob.frozenUntil){
+      if(mob.frozenUntil<=run.time||mob.endureUntil>run.time)breakIce(mob);
+      else mob.patrol=false;
+    }
     if(mob.hunt&&!mob.hunt.awake){
       if(distance>255 && mob.hp===mob.maxHp)continue;
       mob.hunt.awake=true;
@@ -459,7 +477,7 @@ function moveEnemies(dt) {
       mob.patrol=false;
     }
     if (mob.endureUntil>run.time) mob.stunUntil = mob.slowUntil = 0;
-    const stunned = mob.stunUntil>run.time;
+    const stunned = mob.stunUntil>run.time||mob.frozenUntil>run.time;
     mob.hit = Math.max(0,mob.hit-dt);
     if (mob.wallUntil && mob.wallUntil<=run.time) {
       mob.def = enemyBook[mob.kind].def;
@@ -722,9 +740,10 @@ function drawEnemy(mob) {
   } else {
     // Wolf solo tiene la pose compartida idle. Rocker y los líderes tienen ocho.
     const idle=clips['idle'+mob.face]?'idle'+mob.face:'idle';
-    const pose=mob.hit?'hit'+mob.face:mob.hunt&&!mob.hunt.awake?idle:'walk'+mob.face;
+    const pose=mob.frozenUntil>run.time?idle:mob.hit?'hit'+mob.face:mob.hunt&&!mob.hunt.awake?idle:'walk'+mob.face;
     drawMobFrame(mob,atlas,clips[pose],mob.step);
   }
+  if(mob.frozenUntil>run.time)drawIce(mob,freezeFrames.block,.72);
   const top = y-(mob.kind==='king' ? 198 : king ? 141 : mob.huntLeader ? 142 : elite ? 96 : 73);
   if(mob.huntLeader)label('★ '+monsters[mob.kind].name+' · '+elements[mobElements[mob.kind]],x,top-36,16,'#e9bcff');
   if (elite) spark(x,top,10,'#ffdb48');

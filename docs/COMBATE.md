@@ -9,10 +9,10 @@
 | Nivel | EXP acumulada para nivel n, redondeada | Tope | Reinicio |
 | --- | --- | --- | --- |
 | Base, BL | 10 × (n−1)^2,2 | 99 | Nueva aventura |
-| Oficio, JL | 40 × factor de etapa × (n−1)^1,6 | 20 | Nueva aventura y cada ascenso |
+| Oficio, JL | 40 × factor de etapa × (n−1)^1,6 | 10 / 20 / 30 | Nueva aventura y cada ascenso |
 | Personaje, CL | 100 × (n−1)^1,8 | 100 | Persiste en characters por familia |
 
-El factor de etapa es 1, 1,25 o 1,5 según la longitud de lineage. JL15 inicial requiere 2728 EXP, BL99 requiere 240269 y CL100 requiere 390970. Una cuarta etapa exige ampliar la tabla de factores tanto en producción como en el simulador.
+El factor de etapa es 1, 1,25 o 1,5 según la longitud de lineage. Novice alcanza JL10 con 1345 EXP. En la primera etapa normal, JL15 requiere 2728 EXP y JL20 requiere 4447. En la segunda son 3410 y 5559. La tercera alcanza JL30 con 13122. BL99 requiere 240269 y CL100 requiere 390970. Una cuarta etapa exige ampliar la tabla de factores tanto en producción como en el simulador.
 
 ### De una baja a la siguiente decisión
 
@@ -39,11 +39,13 @@ En las fórmulas siguientes, piso redondea hacia abajo. Los nombres coinciden co
 | Magnitud | Cálculo |
 | --- | --- |
 | Atributo ofensivo suavizado f(x) | x hasta 40. Después 40 + 0,68 × (x−40). |
-| Principal y secundario | Arco, instrumento y látigo usan f(DEX) y STR. Otras armas usan f(STR) y DEX. La vara tiene golpe básico físico. |
-| Base física | principal + piso((f(10 × piso(atributo principal real/10))/10)²) + piso(secundario/5) + piso(LUK/5) |
-| Arma mínima | min(ATK del equipo, ATK del refinado + piso(DEX × (0,8 + 0,2 × nivel de arma))) |
-| powerLow y power | (base física + arma mínima o ATK completo) × bonus.power × (1 + gear.damage/100) |
-| magicLow y magic | Con I = f(INT), usar (I + piso(I/7)²) o (I + piso(I/5)²). Multiplicar por bonus.magic y, con vara o grimorio, por 1 + ATK/65. |
+| Atributo principal P | DEX para arco, instrumento y látigo. STR para el resto. La vara tiene golpe básico físico. |
+| Base física B | f(P) + piso((f(10 × piso(P/10))/10)²) + piso(LUK/5) |
+| Precisión p | DEX / (DEX + 6 × (0,8 + 0,2 × nivel del arma)). A es el ATQ total del equipo, R la parte de refinado. |
+| powerLow | B × (0,8 + 0,2p) + R + (A − R) × p. |
+| power | B + A, más 0,25 × STR si P es DEX. Ambos extremos se multiplican por bonus.power × (1 + gear.damage/100). |
+| magic | Con I = f(INT), máximo (I + piso(I/5)²) × foco. Foco es bonus.magic, multiplicado por 1 + A/65 con vara o grimorio. |
+| magicLow | 0,9 × (I + piso(I/7)²) × foco + 0,0025 × niveles de Job ganados × magic, limitado a magic. |
 | Aprendizaje a | Solo novice usa max(0,(15−BL)/14). Resta 12a a la base de HP y 24a al rango de arco, añade 0,23a al retraso y reduce recuperación. |
 | Intervalo de ataque | max(0,2 s, (job.delay + 0,23a) × arma × (1 − 4 AGI/1000) × bonus.interval). Lanza 1,13, espada de dos manos 1,09, daga 0,87, katar 0,95, resto 1. ASPD mostrado = piso(200 − 50 × intervalo). |
 | Crecimiento g | min(24, (BL−1) × 0,30). HIT = 1 + piso(g) + DEX + bonos. FLEE usa AGI, equipo y bonos. |
@@ -60,11 +62,17 @@ Cada nivel ganado de Job aporta +0,4 % al daño y cada tres niveles +1 HIT. past
 
 autoAttack descuenta cooldown y retira la animación al llegar a min(0,284 s, intervalo). updateSkills tiene prioridad. Si no ocupa el paso y se cumplen los tiempos, nearestMonster usa distancia al borde, da preferencia al jefe en alcance salvo amenaza a 36 unidades o menos. swing orienta la animación. Arco, vara y grimorio impactan de inmediato sobre un objetivo. El básico melee anuncia durante 115 ms el sector del golpe, con ángulo total de 118° para daga y 154° para el resto, más 5° por decena de STR hasta 50° adicionales. La dirección se fija al iniciar y el centro sigue al héroe. El contacto se comprueba al impactar. Después se llama a skillOnBasic y se fija el próximo intervalo.
 
-`damageMob(mob,base,force,magic,skill,allowCrit,element)` recibe daño ya multiplicado por el coeficiente de la habilidad. El valor por defecto de skill es verdadero.
+`damageMob(mob,base,force,magic,skill,allowCrit,element)` admite un valor para básicos o un intervalo `{low, high}` con los coeficientes ya aplicados. Las técnicas registradas con `offensive` calculan ambos extremos al lanzar y los conservan para ráfagas, campos y trampas. Las técnicas híbridas suman las contribuciones de cada fuente. Soul Breaker separa los golpes físico y mágico. El menú K y las ofertas consultan la misma función para el rango mostrado y C muestra el básico. El valor por defecto de skill es verdadero.
 
 1. Puede haber crítico físico en un básico o si se permite explícitamente. La probabilidad de impacto normal es 80 + HIT − FLEE del blanco + 10 para habilidad, limitada a 52…100 % o 58…100 % contra jefe. Magia y crítico omiten esa tirada.
-2. Escoge una proporción uniforme entre mínimo/máximo y 1 del tipo de ataque. Multiplica base por esa proporción y por 1 − DEF/100 o 1 − MDEF/100. El crítico usa máximo, ignora defensa y multiplica por 1,4. Aura Blade modifica básicos. La carta king activa aplica un factor de 1,12 a 1,24 contra jefes según su nivel.
+2. Cada impacto sortea un valor uniforme dentro del intervalo. Para una entrada numérica usa la proporción del mínimo al máximo físico o mágico. Se aplican maestría y mejoras, afinidad elemental, 1 − DEF/100 o 1 − MDEF/100 y bonos contra jefes. El crítico físico toma el máximo, ignora defensa y multiplica por el factor crítico (base 1,4). Aura Blade solo modifica básicos.
 3. Redondea con mínimo 1. Aplica impulso salvo jefe o Endure, muestra un número por impacto, alternando columnas, y procesa la muerte una vez. La animación de un proyectil no garantiza que el daño ocurra al final de su vuelo. Revisar la llamada real a hit o damageMob.
+
+### Congelación
+
+`freezeMob` interrumpe ataques y casteos, anula el impulso y bloquea el movimiento. Frost Joke puede congelar sin dañar. Jack Frost Nova, Freezing Trap y Storm Gust necesitan causar daño. Cada impacto válido rompe el hielo anterior antes de aplicar su propio estado. Fallos e inmunidad elemental conservan el bloque. El vencimiento y Endure también inician la [ruptura](../ASSETS.md#congelación).
+
+La duración se multiplica por 0,67 en élites y por 0,18 en minijefes. El MVP del cuarto tramo, los muertos vivientes y quienes tienen Endure activo resisten el estado. El hielo conserva el elemento del enemigo. Cold Bolt mantiene la ralentización y Scream el aturdimiento.
 
 ### Propiedades elementales
 
@@ -85,21 +93,21 @@ skillBonuses consume los rangos recibidos. Bragi multiplica el tiempo restante d
 
 ## Árbol, ofertas y promoción
 
-Novice solo ofrece nv_basic (10 rangos, +2 VIT y +4 % de ATQ y MATK por rango) y nv_firstaid. Las cartas conservan su función de prestar técnicas. Super Novice abre Play Dead y Recovery. Los rangos se conservan al cambiar. Si las dos técnicas se completan antes de Job 20, sigue acumulando Job para el ascenso.
+Novice recibe nv_basic a rango 1, con tope 9, +2 VIT y +4 % de ATQ y MATK por rango. nv_firstaid tiene cinco rangos. Cada elección de Novice suma exactamente uno. Puede maximizar Basic Skill y asignar el punto restante a First Aid. Las cartas siguen prestando técnicas. Super Novice abre Play Dead y Recovery y conserva los rangos anteriores.
 
 Thief inicia con Double Attack y daga. El sello de Assassin equipa un katar en su conjunto avanzado. Es de dos manos y duplica la probabilidad de crítico antes del tope del 75 %. Las dos maestrías requieren katar. Sonic Blow admite daga o katar y separa ocho impactos. Assassin Cross aporta Soul Breaker, Enchant Deadly Poison, Meteor Assault y Advanced Katar Mastery. Ver [árbol y requisitos generados](REFERENCIA.md#habilidades).
 
-En [skills.js](../skills.js), book registra active y passive. paths contiene IDs propios por profesión. sections combina ancestros y descendientes y trees aplana sus listas. Algunas condiciones need se sustituyen **después** de definir las habilidades. Consultar [la tabla efectiva](REFERENCIA.md#habilidades). tier busca la primera sección que contiene el ID. currentTier restringe el aprendizaje a la línea ya alcanzada.
+En [skills.js](../skills.js), book registra active, offensive, aura y passive. paths contiene IDs propios por profesión. sections combina ancestros y descendientes y trees aplana sus listas. Algunas condiciones need se sustituyen **después** de definir las habilidades. Consultar [la tabla efectiva](REFERENCIA.md#habilidades). tier busca la primera sección que contiene el ID. currentTier restringe el aprendizaje a la línea ya alcanzada.
 
-Job llega a 20 por etapa. Cada nivel par da un punto y Job 20 da dos, para un total de 11. No hay límite de técnicas distintas. Se ofrecen hasta cuatro alternativas o cinco con LUK efectiva de 15. Las firmas son gratuitas.
+jobLimit fija el tope en 10 para Novice, 20 para el resto de la primera etapa y la segunda, y 30 para la tercera. Se empieza en 1. Son 9, 19 y 29 puntos respectivamente. Pasar de 15 a 20 concede cinco. No hay límite de técnicas distintas. Se ofrecen hasta cuatro alternativas o cinco con LUK efectiva de 15. Las firmas son gratuitas.
 
-1. progress incrementa hero.offers según jobChoices, con dos al alcanzar el tope. chooseSkill conserva draftOptions al consultar K. Si ya no existen opciones legales, pone offers en cero.
+1. progress incrementa hero.offers una vez por cada nivel ganado y descarta la EXP sobrante al tope. chooseSkill conserva draftOptions al consultar K. Si ya no existen opciones legales, pone offers en cero.
 2. canLearn exige estar en campo, pertenecer al árbol, rango disponible, arma compatible, ausencia de exclusión y desbloqueo. unlocked acepta un rango efectivo existente o todos los requisitos need cumplidos en una etapa alcanzada. rank suma el aprendido y un rango si cardSkills contiene el ID, hasta max.
 3. drawOptions intenta asegurar acceso ofensivo inicial, especialización del oficio recién alcanzado, mejora y técnica nueva en ese orden mientras queden plazas. Completa con candidatos al azar sin repetir. El texto «Abre paso a» indica que se cruza un requisito individual. Otros requisitos pueden seguir pendientes.
-4. resolveChoice valida la tarjeta y vuelve a comprobar canLearn. rollSkillRanks sortea por opción +1 (95,8 %), +2 (4 %) o +3 (0,2 %). draftRanks conserva el resultado al consultar K. El marco indica la ganancia efectiva hasta el máximo. Renovar repite la tirada y Excluir solo reemplaza la opción descartada. Se descuenta una oferta, se borra el borrador y se llama de nuevo a progress.
+4. resolveChoice valida la tarjeta y vuelve a comprobar canLearn. Fuera de Novice, rollSkillRanks sortea por opción +1 (95,8 %), +2 (4 %) o +3 (0,2 %). draftRanks conserva el resultado al consultar K. El marco indica la ganancia efectiva hasta el máximo. Renovar repite la tirada y Excluir solo reemplaza la opción descartada. Se descuenta una oferta, se borra el borrador y se llama de nuevo a progress.
 5. Renovar parte con dos cargas, Excluir y Saltar con una cada uno, más [talentos](DATOS.md#desbloqueos-permanentes). replaceDraft evita las tarjetas anteriores si puede, gasta solo si consigue novedad y excluye únicamente técnicas sin rango. Saltar consume una elección y recupera 25 % de HP y SP con bloqueo de curación durante Berserk.
 
-[promotionOptions](../progression.js) comprueba los sucesores directos de jobs.from, desbloqueo del perfil y JL mínimo de gates, actualmente 15. Se puede aplazar en delayPromotion y retomar desde K. promote valida el destino y el diálogo, conserva Base, atributos y habilidades, cancela ataque y cast, reinicia JL a 1 y Job XP a cero, registra stepAt, concede firma, aplica 0,85 s de invencibilidad, recalcula y repone SP. Al ascender se reinicia Job sin puntos adicionales. El historial jobPeak por oficio habilita misiones en Prontera.
+[promotionOptions](../progression.js) comprueba los sucesores directos de jobs.from, desbloqueo del perfil y JL mínimo de gates, 10 para el paso a Super Novice y 15 para los demás. Se puede aplazar en delayPromotion y retomar desde K. promote valida el destino y el diálogo, conserva Base, atributos y habilidades, cancela ataque y cast, reinicia JL a 1 y Job XP a cero, registra stepAt, concede firma, aplica 0,85 s de invencibilidad, recalcula y repone SP. Al ascender se reinicia Job sin puntos adicionales. El historial jobPeak por oficio habilita misiones en Prontera.
 
 ### Bifurcación de Mage
 
@@ -148,7 +156,7 @@ Cada orden de aparición múltiplo de 19 después de 12 puede ser élite si la a
 | 5 | 3,6 | 240 | 810 |
 | 6 | 5 | 320 | 870 |
 
-scatterPatrols separa las patrullas al menos 145, 135, 125 o 115 unidades según el tramo. Evita cofres y árboles. Tres exploradores se acercan al entrar. Las patrullas arrancan 60 unidades más allá de la distancia de detección y marchan al 13 % hasta acercarse, sufrir daño o alcanzar wake. Hay reposición lejana desde el segundo 36, cada 18 − 9p s. Las oleadas ordinarias buscan posiciones fuera de cámara. La cacería opcional conserva su propia detección.
+scatterPatrols separa las patrullas al menos 145, 135, 125 o 115 unidades según el tramo. Evita cofres y árboles. Tres exploradores se acercan al entrar. Las patrullas arrancan 60 unidades más allá de la distancia de detección y marchan al 13 % hasta acercarse, sufrir daño o alcanzar wake. Hay reposición lejana desde el segundo 36, cada 18 − 9p s. Las oleadas ordinarias prueban doce ángulos fuera de cámara. Si ninguno sirve, reinforcementPoint busca en el perímetro exterior con la misma distancia mínima y separación de obstáculos y enemigos. La cacería opcional conserva su propia detección.
 
 enemyFormation intenta anillo abierto, cuña y flancos alternos desde el segundo 55 del primer tramo o 26 del resto, cada 34 − 16p s. Omite el intento si hay jefe o poco espacio. Toma índices 0, 2 y 3 de la lista regional. Un líder puede tener apertura especial.
 

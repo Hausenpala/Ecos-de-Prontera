@@ -121,8 +121,8 @@ function audit(){
       {zeny:5000,normal:4170,rare:800,job:20,card:10});
   }
   for(const [id,q] of Object.entries(guildQuests)){
-    assert(q.job<=limits.job&&q.job>=17);
     const from=jobs[id].from;
+    assert(q.job<=jobLimit(from)&&q.job===(from==='novice'?10:jobs[from].from?20:17),id);
     const account=initRoster({...emptyProfile(),unlocked:[from],jobPeak:{[from]:q.job-1},...q.items});
     assert(!questState(account,id).ready,id);
     account.jobPeak[from]++;
@@ -623,6 +623,18 @@ function musicalChecks(){
     assert.equal(hero.sp,7);
     assert.equal(hero.auras[id],1);
     assert(job==='bard'?hero.stats.magicCDR>initial.magicCDR:hero.stats.crit>initial.crit);
+    const weapon=activeGear(profile,job).weapon;
+    hero.cast={skill:{id:signatures[job]},left:2};
+    assert(changeFieldGear(profile,job,bow,'weapon'));
+    recalculate();
+    assert.equal(hero.stats.weaponType,'bow');
+    assert.equal(hero.cast,null);
+    assert.equal(hero.auras[id],1);
+    assert(changeFieldGear(profile,job,weapon,'weapon'));
+    recalculate();
+    assert.equal(hero.stats.weaponType,type);
+    assert.equal(hero.auras[id],1);
+    assert.equal(activeGear(profile,'hunter').weapon,bow);
     hero.job=last;
     grantSignature();recalculate();
     assert.equal(hero.skills.cg_arrowvulcan,1);

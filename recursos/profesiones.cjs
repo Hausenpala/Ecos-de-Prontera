@@ -82,6 +82,33 @@ function read(name){
     return {layers,x,y};
   }));
 }
+if(process.argv.includes('--hielo')){
+  // 얼음땡. La primera acción es el bloque. La segunda contiene las esquirlas.
+  files.set('freeze',path.join(root,'sprite','Efectos','¾óÀ½¶¯.spr'));
+  const [solid,breakup]=read('freeze');
+  const boxes=[],width=256,height=128,pixels=Buffer.alloc(width*height*4);
+  let left=0;
+  function pose({layers}){
+    const ids=new Set(),result=[];
+    for(const {frame:{frameId:id,w,h,data},x,y,flip} of layers){
+      // Una instancia por forma para limitar el coste de romper un grupo.
+      if(ids.has(id))continue;
+      ids.add(id);
+      if(!boxes[id]){
+        if(left+w>width||h>height)throw Error('Falta espacio para el hielo');
+        boxes[id]=[left,0,w,h];
+        for(let row=0;row<h;row++)data.copy(pixels,(row*width+left)*4,row*w*4,(row+1)*w*4);
+        left+=w+1;
+      }
+      result.push([id,x,y,flip]);
+    }
+    return result;
+  }
+  const block=pose(solid[0]),shards=breakup.map(pose);
+  png('freeze',width,height,pixels);
+  require('./exportar.cjs')(out,'freeze.js','const freezeFrames='+JSON.stringify({boxes,block,shards})+';\n');
+  process.exit(0);
+}
 const width=4096,buf=Buffer.alloc(width*4096*4),clips={},boxes=[];
 let u=1,v=1,rowHeight=0;
 function paint(layers){

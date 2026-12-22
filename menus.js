@@ -86,7 +86,7 @@ function guide() {
     ${heading('Prontera · Kafra','Antes de salir')}
     <div class="guideBody">${icon('kafra')}<div>
       <p><b>Tu primera aventura.</b> Habla con ${resident('expedition').name} para elegir Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Viaja con R o Warp listo, o espera 30 s. El tiempo de combate con el jefe no se descuenta del tramo siguiente.</p>
-      <p><b>Elige cómo crecer.</b> Cada cinco niveles Base, reparte puntos en Atributos (C). Cada dos niveles de Job eliges entre habilidades al azar. Puedes evolucionar desde Job 15. Job 20 da dos puntos. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con F o su icono si las aprendiste.</p>
+      <p><b>Elige cómo crecer.</b> Cada cinco niveles Base, reparte puntos en Atributos (C). Cada nivel ganado de Job da un punto. Novice asciende en 10. Los demás pueden ascender en 15 o seguir hasta 20 para ganar cinco puntos más. La última etapa llega a 30. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con F o su icono si las aprendiste.</p>
       <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
       <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
@@ -128,10 +128,12 @@ function showStats(keep=false) {
     <p class="record">Ataque · ${elements[stats.weaponElement]} &nbsp; | &nbsp; Armadura · ${elementSummary(stats.armorElement)}</p>
     <div class="statsPanes"><section>${rows}</section>
       <div class="statsPreview">${Object.entries(metrics).map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div></div>
+    <p class="record">Básico ${damageRange(stats.powerLow,stats.power,stats.strikeBonus*basicFactor())} · Crítico ${Math.round(stats.power*stats.strikeBonus*basicFactor()*stats.criticalFactor)} · Antes de elemento y defensa</p>
     <details class="bookInfo" ${expanded?'open':''}><summary>Bonos por decena y recargas</summary>
       <p>Recarga física −${rate(stats.physicalCDR)} · Recarga mágica −${rate(stats.magicCDR)} · Casteo −${rate(1-stats.cast)}<br>
-      ${stats.angle?'Barrido '+stats.angle+'°':'Golpe individual'} · Alcance por AGI +${stats.reachBonus} · ATQ por decenas de ${stats.weaponType==='bow'?'DEX':'STR'} +${stats.atkStep}</p>
+      ${stats.angle?'Barrido '+stats.angle+'°':'Golpe individual'} · Alcance por AGI +${stats.reachBonus} · ATQ por decenas de ${dexWeapon(stats.weaponType)?'DEX':'STR'} +${stats.atkStep}</p>
       <p>Cada 10 puntos efectivos, incluido el equipo, STR amplía 5° el barrido y AGI suma 2 de alcance, hasta 10 tramos. VIT aporta ${phys} % de DEF, INT ${magic} % de MDEF y LUK 1 % de Perfect Dodge.</p>
+      <p>DEX eleva el mínimo físico y STR el máximo. Arcos, instrumentos y látigos escalan principalmente con DEX. INT eleva el máximo mágico. Cada nivel de Job ganado suma un 0,25 % del máximo al mínimo mágico.</p>
       <p>AGI acelera los básicos y reduce 0,2 % por punto la recarga de ataques físicos (máx. 20 %). DEX reduce 0,25 % por punto la recarga mágica y otro 1 % cada 10 (máx. 32 %).</p>
       <p>Alcance ${Math.round(stats.range)} · Perfect Dodge ${Math.round(stats.dodge*100)} % · Perfect Crit ${Math.round(stats.perfectCrit*100)} %<br>
       Daño +${((stats.strikeBonus-1)*100).toFixed(1)} % · Crítico ×${stats.criticalFactor.toFixed(2)} · Resistencia elemental ${Math.round(stats.ward*100)} %</p>

@@ -42,7 +42,7 @@ button img, .skill img, .choice img, #face, #mobIcon { image-rendering:pixelated
 .name b { font-size:18px; letter-spacing:-.4px }
 .name span { font-size:13px; font-weight:700; color:#496489 }
 .stat { display:flex; gap:5px; align-items:center; margin-top:4px }
-.stat label { font-size:11px; color:#4a6282; font-weight:800; width:44px }
+.stat label { font-size:11px; color:#4a6282; font-weight:800; width:58px; white-space:nowrap }
 .track, #bossBar {
   position:relative; height:14px; flex:1; text-align:center; border-radius:4px;
   border:1px solid #526484; overflow:hidden; box-shadow:0 1px 0 #fff,inset 0 2px 2px #2a364052;

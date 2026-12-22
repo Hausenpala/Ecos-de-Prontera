@@ -53,18 +53,20 @@ function statsFor(hero, profile) {
   const offense=n=>n<=40?n:40+.68*(n-40);
   const intellect=offense(int);
   const dexBased=dexWeapon(weaponType);
-  const main = offense(dexBased ? dex : str), secondary = dexBased ? str : dex;
+  const main = offense(dexBased ? dex : str);
   const tens=n=>Math.floor(n/10);
   const atkStep=Math.floor((offense(tens(dexBased?dex:str)*10)/10)**2);
-  const base = main+atkStep+Math.floor(secondary/5)+Math.floor(luck/5);
-  // DEX estabiliza el daño de arma. El refinado queda fuera de esa tirada.
-  const weaponMin = Math.min(attack,gear.refineAttack+Math.floor(dex*(.8+.2*weaponLevel)));
-  // Las varas y los grimorios convierten el ATK del arma en un multiplicador de MATK.
-  const focus = (rod ? 1+attack/65 : 1)*(bonus.magic ?? 1);
-  const magicLow = (intellect+Math.floor(intellect/7)**2)*focus;
-  const magic = (intellect+Math.floor(intellect/5)**2)*focus;
-  const power = (base+attack)*(bonus.power ?? 1)*(1+gear.damage/100);
-  const powerLow = (base+weaponMin)*(bonus.power ?? 1)*(1+gear.damage/100);
+  const base=main+atkStep+Math.floor(luck/5);
+  // El refinado es fijo. DEX cierra parte de la dispersión aun con armas de poco ATQ.
+  const precision=dex/(dex+6*(.8+.2*weaponLevel));
+  const factor=(bonus.power??1)*(1+gear.damage/100);
+  const power=(base+attack+(dexBased?.25*str:0))*factor;
+  const powerLow=(base*(.80+.20*precision)+gear.refineAttack+
+    (attack-gear.refineAttack)*precision)*factor;
+  // La maestría conserva los niveles ganados en las etapas anteriores.
+  const focus=(rod?1+attack/65:1)*(bonus.magic??1);
+  const magic=(intellect+Math.floor(intellect/5)**2)*focus;
+  const magicLow=Math.min(magic,.9*(intellect+Math.floor(intellect/7)**2)*focus+.0025*mastery*magic);
   // El aprendizaje se completa en Base 15 o al cambiar de oficio.
   const learning = hero.job==='novice' ? Math.max(0,(15-hero.level)/14) : 0;
   const delay = (job.delay+.23*learning) * ({spear:1.13,twoHandSword:1.09,dagger:.87,katar:.95}[weaponType] || 1);
@@ -109,7 +111,7 @@ const characterXP=n=>Math.round(100*(n-1)**1.8);
 function baseCost(n){return n>=limits.base?Infinity:baseXP(n+1)-baseXP(n)}
 function jobCost(job,n){
   const stage=lineage(job).length-1;
-  return n>=limits.job?Infinity:jobXP(n+1,stage)-jobXP(n,stage);
+  return n>=jobLimit(job)?Infinity:jobXP(n+1,stage)-jobXP(n,stage);
 }
 function career(p,job){
   return p.characters[jobs[job].family];

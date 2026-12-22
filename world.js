@@ -157,14 +157,26 @@ function scatterPatrols(count,clearance){
 // El héroe puede estar lejos del centro de la cámara, sobre todo en las esquinas.
 function reinforcementPoint(angle){
   const radius=670+Math.random()*310;
+  const available=(x,y)=>fieldX(x,158)===x&&fieldY(y,155,204)===y&&
+    (x-hero.x)**2+(y-hero.y)**2>=radius*radius-1e-6&&clearSite(x,y,65)&&
+    !enemies.some(m=>(m.x-x)**2+(m.y-y)**2<60**2);
   for(let i=0;i<12;i++,angle+=2.4){
     const dx=Math.sin(angle),dy=Math.cos(angle);
     const edgeX=(dx>0?view.x+view.w+60-hero.x:hero.x-view.x+60)/Math.abs(dx);
     const edgeY=(dy>0?view.y+view.h+110-hero.y:hero.y-view.y+90)/Math.abs(dy);
     const d=Math.max(radius,Math.min(edgeX,edgeY));
     const x=hero.x+d*dx,y=hero.y+d*dy;
-    if(fieldX(x,158)!==x||fieldY(y,155,204)!==y||!clearSite(x,y,65))continue;
-    if(!enemies.some(m=>(m.x-x)**2+(m.y-y)**2<60**2))return {x,y};
+    if(available(x,y))return {x,y};
+  }
+  // En las esquinas pueden quedar pocos ángulos libres. Buscar en el perímetro exterior.
+  const left=view.x-60,right=view.x+view.w+60,top=view.y-90,bottom=view.y+view.h+110;
+  for(let x=left;x<=right;x+=120){
+    if(available(x,top))return {x,y:top};
+    if(available(x,bottom))return {x,y:bottom};
+  }
+  for(let y=top;y<=bottom;y+=120){
+    if(available(left,y))return {x:left,y};
+    if(available(right,y))return {x:right,y};
   }
 }
 function fieldWaves(dt) {
