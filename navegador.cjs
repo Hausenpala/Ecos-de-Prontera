@@ -83,6 +83,11 @@ async function check(){
       await wait(100);
     }
     assert(await js("document.getElementById('loading')?.hidden"),await js("document.body.innerText.slice(-240)"));
+    if(process.argv.includes('--cuentas')){
+      await require('./supabase/navegador.cjs')({js,call,capture});
+      if(errors.length)throw Error(errors.join('\n'));
+      return;
+    }
     // Revisar la plaza sin iniciar una aventura. Solo usa el perfil temporal.
     const visit=async id=>{
       await js(`(()=>{

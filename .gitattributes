@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Conservar byte por byte el cliente UMD distribuido por Supabase, incluidas sus plantillas.
+vendor/supabase-*.js -text whitespace=-blank-at-eol

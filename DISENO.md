@@ -87,6 +87,8 @@ Al abrir el juego suena **08 · Theme of Prontera** al 16 %. Si el navegador blo
 
 El indicador **Saldo** muestra Zeny y fichas de Kafra en Prontera. **Ganado** cuenta solo lo obtenido en la aventura. En pausa y al finalizar puedes desplegar los materiales, cartas y piezas recogidos. Las fichas conservan el saldo y los precios de las antiguas almas.
 
+En **Opciones → Cuenta y progreso**, desde Prontera, puedes mover el perfil completo por archivo o entrar a una cuenta si el servicio está configurado. La copia inicial deja intacto al invitado. Los cambios simultáneos requieren elegir una versión. La aventura en memoria, el audio, la pantalla y las barras son de cada dispositivo. La plaza cuenta usuarios de cuenta activos, agrupa sus sesiones y muestra apodos voluntarios. [Flujo y límites](docs/CUENTAS.md).
+
 Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una vez el perfil anterior `prontera-inventory-v1` y conserva esa copia. Las partidas nuevas usan `prontera-inventory-v2`. Se mantienen las fichas de Kafra, Zeny, materiales, cartas, equipo, clases, sellos y récords. Cada vale anterior se convierte una sola vez en 65 fichas de Kafra. El antiguo sello Hyper da acceso a Expanded Super Novice. La clave interna sigue siendo `hyper`.
 
 ### Niveles y equipo

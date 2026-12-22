@@ -14,7 +14,7 @@ const node={dataset:{},children:[],getContext:()=>canvas,style:{},classList:{tog
   addEventListener:noop,setAttribute:noop,querySelectorAll:()=>[],focus:noop,replaceChildren:noop};
 node.querySelector=()=>node;
 const env=vm.createContext({
-  assert,console,innerWidth:1200,innerHeight:800,window:node,
+  assert,console,structuredClone,innerWidth:1200,innerHeight:800,window:node,
   document:{...node,getElementById:()=>node,createElement:()=>({...node})},localStorage:{setItem:noop,getItem:()=>null},
   exists:name=>fs.existsSync(path.join(__dirname,'assets',name+'.png'))
 });
@@ -85,6 +85,22 @@ function checks() {
   assert(mixed.unlocked.includes('hyper'));
   assert.deepEqual(initRoster(loadProfile(JSON.parse(JSON.stringify(mixed)))),mixed);
   assert(!('misses' in mixed));
+  const portable=JSON.parse(JSON.stringify(mixed));
+  portable.characters.archer.xp=characterXP(27);
+  portable.records['payon-normal']=521;
+  portable.storage.ore=82;
+  portable.initialStats.archer=startingStats('archer');
+  const roundTrip=restoreProfile(portable);
+  assert.equal(roundTrip.gear.shirt.plus,7);
+  assert.equal(roundTrip.cards.wolf,1);
+  assert.equal(roundTrip.storage.ore,82);
+  assert.equal(characterLevel(roundTrip,'archer'),27);
+  assert.equal(roundTrip.records['payon-normal'],521);
+  assert.equal(JSON.stringify(restoreProfile(roundTrip)),JSON.stringify(roundTrip));
+  assert.throws(()=>restoreProfile({...portable,version:3}));
+  assert.throws(()=>restoreProfile({...portable,zeny:-1}));
+  assert.throws(()=>restoreProfile({...portable,selected:'<b>'}));
+  assert.throws(()=>restoreProfile({...portable,initialStats:{archer:{str:99}}}));
   assert(!equipGear(mixed,'novice',1,'shirt','body'));
   const p=profile;
   p.gear.gakkung=newGear('gakkung');

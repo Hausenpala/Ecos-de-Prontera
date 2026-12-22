@@ -4,11 +4,13 @@
 
 ## Límite de persistencia
 
-La única base de datos es localStorage del navegador. Cada guardado de inventario serializa **todo profile** con JSON.stringify y setItem síncrono. No hay servidor, transacciones entre claves, bloqueo entre pestañas, sistema de cuentas ni reanudación de la aventura. Dos pestañas pueden sobrescribirse. El perfil es editable por el jugador. No considerarlo una fuente confiable para una futura clasificación compartida.
+El perfil de invitado se guarda en localStorage con JSON.stringify. Dos pestañas del invitado pueden sobrescribirse. Una sesión de [cuenta](CUENTAS.md) separa los cambios pendientes del invitado y comprueba la revisión del servidor antes de escribir. El perfil sigue siendo editable. La clasificación futura requerirá resultados verificados aparte.
 
 | Clave | Contenido | Lectura y escritura |
 | --- | --- | --- |
-| prontera-inventory-v2 | Perfil JSON vigente | [game.js](../game.js), inicio y saveInventory |
+| prontera-backup-v2 | Perfil anterior a la última importación confirmada | [accounts.js](../accounts.js) |
+| prontera-pending-… | Revisión de partida y perfil pendiente por proyecto y usuario | Se elimina después de confirmar el guardado o elegir la copia remota |
+| prontera-inventory-v2 | Perfil JSON del invitado | [game.js](../game.js), inicio y saveInventory |
 | prontera-inventory-v1 | Inventario antiguo | Alternativa solo si la clave v2 es nula o ausente |
 | prontera-best | Récord numérico inicial | Si el número es verdadero se copia a records.prototype al cargar |
 | prontera-player | JSON con fx, ambience, shuffle, musicByArea, map, numbers, shake, brightness, skin | [music.js](../music.js) guarda volúmenes de efectos y ambiente de 0 a 1, orden, cambio de música por zona y ajustes de pantalla. |

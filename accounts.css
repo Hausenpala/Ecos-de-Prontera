@@ -1,0 +1,23 @@
+#onlineStatus {
+  pointer-events:auto; display:block; margin:5px auto; padding:4px 12px;
+  font-size:13px; line-height:1.3; color:white; background:#203f70ed;
+  border:1px solid #b3daff; border-radius:12px; white-space:nowrap
+}
+#onlineStatus:hover {background:#34639a}
+.accountPanel {line-height:1.45; overflow-wrap:anywhere}
+.accountPanel form,.accountBlock {display:grid; gap:9px; padding:12px 0; border-top:1px solid #8795af75}
+.accountPanel form label {display:grid;gap:3px}
+.accountPanel input:not([type=checkbox]) {
+  box-sizing:border-box; width:100%; min-width:0; padding:8px;
+  border:1px solid #91a6c1; border-radius:5px; background:white; color:#172e4b;
+  font:16px system-ui,sans-serif; user-select:text
+}
+.accountPanel .aliasRow {display:flex;gap:7px;align-items:center}
+.accountPanel .aliasRow button {flex:none; white-space:nowrap}
+.accountPanel .actions {margin:0;flex-wrap:wrap}
+.accountPanel p {margin:4px 0 10px}
+.accountPanel #accountMessage:empty {display:none}
+.accountPanel #accountMessage {padding:7px;background:#5d99d52a;border-radius:6px}
+.accountPanel #onlineNames {max-height:90px;overflow:auto}
+.accountPanel #resolve {padding:9px;background:#cc923b30;border-radius:5px}
+.accountPanel small {font-size:13px;line-height:1.4}

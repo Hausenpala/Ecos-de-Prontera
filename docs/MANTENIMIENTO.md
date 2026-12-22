@@ -183,7 +183,7 @@ La raíz de [Ecos de Prontera](https://github.com/Hausenpala/Ecos-de-Prontera) e
 
 ### Distribución local
 
-Una copia jugable incluye index.html, todos los JS de ejecución y CSS que enlaza, assets completo y BGM junto a ellos. En la revisión inicial hay 187 archivos en assets (164 PNG, 17 WAV, 3 WebP y 3 JS) y 174 MP3 en BGM. Los originales, propuestas, visor, documentos y herramientas de Node pueden permanecer en desarrollo. Entregar el conjunto de scripts, índices e imágenes de la misma versión. Abrir una copia en otra ruta puede usar otro almacén. No copiar perfiles de usuario con la distribución.
+Una copia jugable incluye index.html, todos los JS de ejecución y CSS que enlaza, assets completo, BGM y vendor junto a ellos. Para la conexión opcional revisar [cuentas y presencia](CUENTAS.md). En la revisión inicial hay 187 archivos en assets (164 PNG, 17 WAV, 3 WebP y 3 JS) y 174 MP3 en BGM. Los originales, propuestas, visor, documentos y herramientas de Node pueden permanecer en desarrollo. Entregar el conjunto de scripts, índices e imágenes de la misma versión. Abrir una copia en otra ruta puede usar otro almacén. No copiar perfiles de usuario con la distribución.
 
 ## Verificación antes de entregar cambios de juego
 

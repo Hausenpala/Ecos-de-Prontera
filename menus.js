@@ -294,6 +294,10 @@ function confirmReset(){
     <div class="actions">${action('close','Cancelar',true)}${action('reset','Sí, borrar progreso')}</div>`);
 }
 function back() {
+  if(dialog==='account'){
+    if(!accounts.busy)closeDialog();
+    return;
+  }
   if(dialog==='tally')return showSummary();
   if(dialog==='reset'){
     const paused=$('dialog').dataset.fromPause==='1';
@@ -324,6 +328,7 @@ function onMenuClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
   const data = button.dataset;
+  if(dialog==='account'&&data.account)return accounts.handle(data.account);
   if(dialog==='bag'&&data.browse)return cardDeskFor(data.browse);
   if(dialog==='bag'&&bagTab==='cards'&&data.cardPlace)return cardDesk(data.cardPlace);
   if(dialog==='bag'&&bagTab==='cards'&&data.chooseCard!==undefined)return changeCard(data.chooseCard);
@@ -343,6 +348,7 @@ function onMenuClick(event) {
     case 'summary':showSummary();break;
     case 'deposit': if(dialog==='kafra')openBag();break;
     case 'settings': radio.open();break;
+    case 'account': accounts.open();break;
     case 'askReset': confirmReset();break;
     case 'reset': resetProgress();break;
     case 'storage': if(zone==='town')openBag('storage');break;

@@ -30,7 +30,10 @@ let unsavedLoot = false;
 window.addEventListener('pagehide',()=>{ if (unsavedLoot) saveInventory(); });
 function saveInventory() {
   if (!persistent) return;
-  try { localStorage.setItem(saveKey, JSON.stringify(profile)); unsavedLoot=false; }
+  try {
+    if(!accounts.save())localStorage.setItem(saveKey, JSON.stringify(profile));
+    unsavedLoot=false;
+  }
   catch {
     persistent = false;
     $('saveWarning').hidden=false;
@@ -38,7 +41,7 @@ function saveInventory() {
 }
 
 function resetProgress() {
-  if (dialog!=='reset') return;
+  if (dialog!=='reset'||accounts.active) return;
   const fresh=initRoster(emptyProfile());
   try {
     localStorage.removeItem(legacyKey);
@@ -116,6 +119,7 @@ function start(zoneName) {
     progress();
   }
   if(town)updateSquare(0);
+  accounts.tick();
   if(!town||returning)playTeleport();
 }
 
@@ -247,6 +251,7 @@ function closeDialog() {
 }
 
 
+$('onlineStatus').onclick=accounts.open;
 $('talk').onclick=()=>speak(closestService());
 $('warp').onclick = useWarp;
 $('rosterButton').onclick = () => roster();
@@ -264,6 +269,10 @@ window.addEventListener('keydown', event => {
   if (!ready || event.metaKey || event.ctrlKey) return;
   if (event.altKey && event.code !== 'KeyE') return;
   const code = event.code;
+  if(dialog==='account'){
+    if(code==='Escape'){event.preventDefault();back()}
+    return;
+  }
   if(hudBars.shortcut(event))return;
   if(dialog&&event.target?.tagName==='SELECT'&&code!=='Escape')return;
   if(dialog==='bag'&&event.target?.id==='bagSearch'){

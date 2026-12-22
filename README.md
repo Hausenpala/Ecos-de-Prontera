@@ -1,5 +1,11 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 10 · Cuenta y progreso en `arenas`
+
+En Prontera abre **Opciones → Cuenta y progreso**. Para cambiar de dispositivo puedes descargar una copia y abrirla en el otro navegador. Comprueba el resumen antes de importar. El perfil anterior se puede restaurar desde el mismo panel.
+
+La cuenta opcional usa correo y contraseña de Supabase. La conexión remota requiere [configurar el proyecto](docs/CUENTAS.md). Con la configuración vacía el juego funciona sin red. [Pruebas del piloto](BACKLOG.md#sprint-10--cuentas-y-presencia).
+
 ## Sprint 9 · Piloto de jefes y atributos en `arenas`
 
 Prontera y Payon tienen ocho itinerarios posibles cada una. Elige ruta con Ur y consulta el rival sorteado en el reloj de cada tramo. La segunda barra cambia la forma de atacar. El botín y el Warp se conceden al ganar el combate.
@@ -54,7 +60,7 @@ Juego local para una persona en HTML, JavaScript clásico y Canvas 2D. Este es e
 
 1. Desde la carpeta **data**, abrir [Survivors/index.html](index.html) en un navegador moderno con Canvas 2D, Image.decode, Pointer Events, localStorage y audio MP3/WAV. Mantener las rutas relativas. Si el navegador bloquea el inicio de Theme of Prontera, hacer clic o pulsar una tecla para habilitar el sonido.
 2. Un perfil nuevo tiene Warrior y el sello de Knight. En Prontera, **P** permite elegir personaje. Muévete con WASD, flechas o arrastre. En ciudad también puedes tocar el suelo. **C** abre atributos, **K** habilidades, **V** bestiario e **I** la mochila. Habla con Ur para elegir ruta y modo. El ataque es automático y puedes ascender desde Job 15 o en Job 10 con Novice. Tras vencer al minijefe, viaja con **R**. **Esc** pausa en campo.
-3. Para trabajar en el código, usar Node 24 (verificado en 24.24.0). Los comandos del manual se ejecutan desde **data**, un directorio por encima de este README. Para jugar basta el navegador. No hay instalación npm, compilación, backend ni servicio de cuentas.
+3. Para trabajar en el código, usar Node 24 (verificado en 24.24.0). Los comandos del manual se ejecutan desde **data**, un directorio por encima de este README. Para jugar basta el navegador. El modo local funciona sin instalar paquetes. Las cuentas usan un servicio externo opcional.
 4. Ejecutar la verificación de abajo. Para probar cambios que toquen el guardado usar un perfil de navegador de prueba y leer [Datos](docs/DATOS.md#respaldo-y-recuperación) primero. El arranque puede reescribir el perfil.
 
 ```powershell
@@ -106,6 +112,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [playlist.js](playlist.js), [music.js](music.js), [ambience.js](ambience.js) | Catálogo musical, reproductor, música por escena y fuentes ambientales. |
 | [effects.js](effects.js) | Representación de efectos especiales. Seguir también drawEffect y drawSkillEffects. |
 | [drops.js](drops.js) | Separación de recompensa inmediata y botín físico, recogida, curación y potenciadores temporales. |
+| [profiles.js](profiles.js) y [accounts.js](accounts.js) | Validación, copia portátil, sesión, guardado de cuenta y presencia opcional. |
 | [game.js](game.js) | Composición final. Estado global, guardado, inicio, entradas, reloj, daño, cámara, sprites y HUD. |
 | [style.css](style.css) → [equipment.css](equipment.css) → [skills.css](skills.css) → [journey.css](journey.css) → [sprint.css](sprint.css) → [basic.css](basic.css) → [square.css](square.css) | Cascada de estilos. Localizar la regla ganadora en el inspector antes de modificar la base. |
 | [tests.cjs](tests.cjs), [evaluar.cjs](evaluar.cjs) | Contexto aislado, pruebas por aserción y simulaciones de balance. |

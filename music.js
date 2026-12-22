@@ -191,7 +191,7 @@ const radio=(()=>{
     const fromPause=dialog==='pause';
     showDialog('music',`
       <div class="radioMenu">
-      <div class="radioHead"><h1 id="heading">Opciones</h1>${action('close',fromPause?'Volver a la pausa':'Listo',true)}</div>
+      <div class="radioHead"><h1 id="heading">Opciones</h1>${zone==='town'?action('account','Cuenta y progreso'):''}${action('close',fromPause?'Volver a la pausa':'Listo',true)}</div>
       <section class="viewSettings">
         <label class="brightness">Brillo del mapa <input id="brightness" type="range" min="60" max="140" step="5" value="${brightness}"><output id="percent">${brightness} %</output></label>
         <label class="skinPicker">Apariencia <select id="skinPicker">
@@ -226,7 +226,7 @@ const radio=(()=>{
       <button id="radioMute"></button></div>
       <input type="search" id="searchSong" placeholder="Buscar en las ${playlist.length} pistas por título o número" aria-label="Buscar canción">
       <div id="tracks"></div><small id="areaHelp">Elegir otra canción fuera de esta lista desactiva la música por zona.</small>
-      ${action('askReset','Borrar progreso')}</div>`,true);
+      ${accounts.active?'':action('askReset','Borrar progreso')}</div>`,true);
     $('dialog').dataset.fromPause=fromPause?'1':'0';
     $('skinPicker').value=skin;
     hudBars.options();

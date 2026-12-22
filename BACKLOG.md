@@ -8,6 +8,16 @@
 
 El **sprint 8** está implementado en `arenas` para [pruebas del jugador](#sprint-8--profesiones-y-ramas-de-evolución). La ampliación de profesiones espera las comparaciones de las ramas actuales. Los mapas infinitos quedan en `develop`.
 
+### Sprint 10 · Cuentas y presencia
+
+- [x] **Perfil portátil** · Descargar, revisar e importar un perfil desde la plaza, con copia anterior recuperable. Conservar el modo local.
+- [x] **Integración en pruebas** · Correo y contraseña, copia inicial, guardado por revisión, cambios pendientes y elección ante conflictos. Separar el invitado de cada cuenta.
+- [x] **Presencia en pruebas** · Contar cuentas conectadas y en aventura. Apodos voluntarios por sesión, ocultos por defecto. Validar permisos en PostgreSQL y flujo de navegador con respuestas simuladas.
+- [ ] **Activación** · [Conectar el proyecto de pruebas](docs/CUENTAS.md), revisar el correo de confirmación y verificar las operaciones reales con dos dispositivos.
+- [ ] **Jugador** · Pasar un personaje con equipo refinado y cartas del celular al PC. Comprobar CL, inventario, fichas, Kafra y récords. Probar dos cambios simultáneos y la recuperación de una copia.
+- [ ] **Jugador** · Comparar el contador en plaza y campo. Verificar que una cuenta en dos dispositivos cuenta una vez, y que al ocultar el apodo desaparece de la lista.
+- [ ] **Más adelante** · Ladder con resultados verificados en servidor. Mantener fuera de la clasificación el perfil editable y los archivos importados.
+
 ### Sprint 9 · Disponible para probar en arenas
 
 - Prontera y Payon tienen dos candidatos por tramo antes de su MVP, dos barras y nuevas formas de esquivar.
