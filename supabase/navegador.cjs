@@ -12,10 +12,10 @@ module.exports=async({js,call,capture})=>{
       document.querySelector('[data-account="'+id+'"]').click();
       await wait();
     };
-    const login=async()=>{
-      $('accountEmail').value='player@example.invalid';
+    const login=async(register=false)=>{
+      $('accountEmail').value=register?'Lunático':'lunático';
       $('accountPassword').value='demo-de-prueba';
-      $('accountForm').requestSubmit();
+      $('accountForm').requestSubmit($('accountForm').querySelector(register?'[value="new"]':'.primary'));
       await wait();
       verify(accounts.active,'No se pudo abrir el perfil');
     };
@@ -49,6 +49,7 @@ module.exports=async({js,call,capture})=>{
     window.fetch=async (url,init)=>{
       if(!String(url).startsWith(endpoint+'/'))return orig(url,init);
       const route=new URL(url).pathname;
+      if(route==='/functions/v1/crear-cuenta')return reply({code:'created'},201);
       if(route==='/auth/v1/token')return reply({access_token:'example',refresh_token:'test',token_type:'bearer',
         expires_in:3600,user:{id:'11111111-1111-4111-8111-111111111111'}});
       if(route==='/auth/v1/logout')return new Response(null,{status:204});
@@ -70,7 +71,8 @@ module.exports=async({js,call,capture})=>{
     Object.assign(onlineConfig,{url:endpoint,publishableKey:'sb_publishable_demo'});
     window.confirm=()=>true;
     accounts.open();
-    await login();
+    await login(true);
+    verify($('accountMessage').dataset.tone==='success','Anuncio de alta');
     verify(cloud.profile.zeny===112&&!names.length,'Primer guardado privado');
     $('publicAlias').checked=true;
     $('nickname').value='Lunático';

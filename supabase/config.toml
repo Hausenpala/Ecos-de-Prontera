@@ -1,0 +1,3 @@
+# El alta se llama antes de iniciar sesión. La función valida la clave publicable.
+[functions.crear-cuenta]
+verify_jwt = false

@@ -164,7 +164,13 @@ const accounts=(()=>{
   async function login(register){
     if(!configured()||!persistent)return message('Comprueba que este navegador permite guardar el progreso.');
     const {url,publishableKey}=onlineConfig;
-    const email=$('accountEmail').value.trim(),password=$('accountPassword').value;
+    const username=$('accountEmail').value.normalize('NFKC').trim().toLowerCase(),password=$('accountPassword').value;
+    if(username.length<3)return message('Usa al menos 3 caracteres como usuario o correo.');
+    const encoder=new TextEncoder();
+    if(encoder.encode(password).length>72)return message('La contraseña es demasiado larga. Usa hasta 72 bytes.');
+    const bytes=await crypto.subtle.digest('SHA-256',encoder.encode(username));
+    const id=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+    const email=id+'@players.ecos.invalid';
     $('accountPassword').value='';
     const api=await library();
     const client=api.createClient(url,publishableKey,{
@@ -173,9 +179,18 @@ const accounts=(()=>{
     });
     const s={client,guest:profile,nickname:'',rev:0};
     try{
-      const result=register?await client.auth.signUp({email,password}):await client.auth.signInWithPassword({email,password});
-      if(result.error)return message(register?'No se pudo crear la cuenta. Revisa el correo, la contraseña y el límite de intentos.':'Revisa el correo, la contraseña y la confirmación de la cuenta.');
-      if(!result.data.session)return message('Revisa tu correo para confirmar la cuenta. Después inicia sesión aquí.');
+      if(register){
+        const response=await fetch(url+'/functions/v1/crear-cuenta',{
+          method:'POST',headers:{apikey:publishableKey,'Content-Type':'application/json'},
+          body:JSON.stringify({id,password}),signal:AbortSignal.timeout(15000)
+        });
+        if(response.status===409)return message('Ese usuario ya existe. Pulsa Entrar o elige otro.');
+        if(response.status===429)return message('Demasiados registros. Inténtalo más tarde.');
+        if(response.status!==201)return message(response.status===400?'Elige una contraseña más segura.':'No se pudo crear la cuenta. Inténtalo más tarde.');
+        message('Cuenta creada. Guardando tu progreso…','success');
+      }
+      const result=await client.auth.signInWithPassword({email,password});
+      if(result.error||!result.data.session)return message(register?'Cuenta creada. Pulsa Entrar para guardar el progreso.':'Revisa tu usuario o correo y contraseña.');
       s.key='prontera-pending-'+url.split('/')[2]+'-'+result.data.user.id;
       if(!await ownTab(s))return message('La cuenta ya está abierta en otra pestaña de este navegador.');
       const remote=await read(s);
@@ -197,8 +212,9 @@ const accounts=(()=>{
       current=s;
       install(selected);
       s.heartbeat=setInterval(tick,30000);
-      panel(remote?'Perfil de la cuenta abierto.':'Tu perfil local se copió a esta cuenta.');
+      panel(register?'Cuenta creada. Guardando tu progreso…':'Sesión iniciada.');
       await flush(s);
+      if(register)message(s.pending?'Cuenta creada. Tu progreso sigue pendiente de subir.':'¡Cuenta creada! Tu progreso se guardó en la nube.',s.pending?'warning':'success');
     }finally{
       if(s!==current)await disconnect(s);
     }
@@ -211,8 +227,12 @@ const accounts=(()=>{
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   }
-  function message(text){
-    if(dialog==='account')$('accountMessage').textContent=text;
+  function message(text,tone=''){
+    if(dialog!=='account')return;
+    const box=$('accountMessage');
+    box.textContent=text;
+    box.dataset.tone=tone;
+    if(text)$('dialog').scrollTop=0;
   }
   async function previewFile(file){
     if(!file||current)return;
@@ -307,10 +327,10 @@ const accounts=(()=>{
         <div class="actions">${button('cancel','Cancelar')}${button('applyFile','Usar este perfil',true)}</div>`;
     }else if(!s){
       content=configured()?`<form id="accountForm">
-        <label>Correo<input type="email" id="accountEmail" required autocomplete="email" maxlength="254"></label>
-        <label>Contraseña<input type="password" id="accountPassword" required autocomplete="current-password" minlength="8" maxlength="128"></label>
+        <label>Usuario o correo<input type="text" id="accountEmail" required autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="254"></label>
+        <label>Contraseña (mínimo 8 caracteres)<input type="password" id="accountPassword" required autocomplete="current-password" minlength="8" maxlength="128"></label>
         <div class="actions"><button type="submit" class="primary">Entrar</button><button type="submit" value="new" class="secondary">Crear cuenta</button></div>
-        <small>Si la cuenta está vacía, se copiará tu progreso local. Al abrir una cuenta existente, tu perfil local se conserva aparte. La sesión dura hasta cerrar o recargar el juego.</small>
+        <small>Al crear tu cuenta se guarda el progreso de este dispositivo. Guarda tus datos de acceso. No enviamos correos de confirmación ni recuperación.</small>
       </form>`:`<p>El servicio de cuentas aún no está conectado en esta edición. Para cambiar de dispositivo, descarga tu perfil y ábrelo desde el otro equipo.</p>`;
     }else{
       content=`<div class="accountBlock"><b id="syncState" role="status"></b>
@@ -325,9 +345,9 @@ const accounts=(()=>{
     let hasBackup=false;
     try{hasBackup=!!localStorage.getItem(backupKey)}catch{}
     showDialog('account',`<div class="accountPanel">${heading('Prontera','Cuenta y progreso')}
+      <p id="accountMessage" role="status" aria-live="polite"></p>
       <p><b>${s?'Cuenta':'En este dispositivo'}</b> · ${summary(profile)}</p>
       ${content}
-      <p id="accountMessage" role="status"></p>
       <div class="accountBlock"><b>Trasladar progreso</b>
       <small>Incluye personajes, objetos, cartas y récords. La aventura en curso, el sonido y la pantalla se quedan en este dispositivo.</small>
       <div class="actions">${button('download','Descargar copia')}

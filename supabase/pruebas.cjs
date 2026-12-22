@@ -9,6 +9,7 @@ async function sandbox(){
   await db.exec(`
     create role anon;
     create role authenticated;
+    create role service_role bypassrls;
     create schema auth;
     create table auth.users(id uuid primary key);
     create function auth.jwt() returns jsonb language sql as
@@ -17,6 +18,7 @@ async function sandbox(){
       $$ select (auth.jwt()->>'sub')::uuid $$;
   `);
   await db.exec(fs.readFileSync(path.join(__dirname,'migrations/202612190001_cuentas.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(__dirname,'migrations/20261222230211_limite_altas_ecos.sql'),'utf8'));
   return db;
 }
 async function check(){
@@ -31,10 +33,16 @@ async function check(){
   }
   try{
     await db.query('insert into auth.users values ($1),($2)',[a,b]);
-    await db.exec('set role anon');
+    await db.exec('begin; set role service_role');
+    for(let i=0;i<31;i++)assert.equal(await call('allow_registration'),i<30);
+    await db.exec('reset role; update ecos_private.registration_limit set attempts=300 where seconds=3600; update ecos_private.registration_limit set bucket=0 where seconds=60; set role service_role');
+    assert.equal(await call('allow_registration'),false);
+    await db.exec('rollback; set role anon');
+    await assert.rejects(call('allow_registration'),e=>e.code==='42501');
     for(const [fn,args] of [['read',[]],['write',[0,'{}']],['online',['town',null]]])
       await assert.rejects(call(fn,args),e=>e.code==='42501');
     await db.exec('set role authenticated');
+    await assert.rejects(call('allow_registration'),e=>e.code==='42501');
     await login(a,pc);
     await assert.rejects(db.query('select * from ecos_private.profiles'),e=>e.code==='42501');
     const write=(n,zeny)=>call('write',[n,JSON.stringify({version:2,zeny})]);

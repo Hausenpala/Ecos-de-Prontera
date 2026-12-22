@@ -17,7 +17,9 @@
 .accountPanel .actions {margin:0;flex-wrap:wrap}
 .accountPanel p {margin:4px 0 10px}
 .accountPanel #accountMessage:empty {display:none}
-.accountPanel #accountMessage {padding:7px;background:#5d99d52a;border-radius:6px}
+#dialog .accountPanel #accountMessage {padding:13px 12px;margin:8px 0 12px;background:#e8f2ff;color:#173d6a;border:2px solid #779dcd;border-radius:7px;font-size:17px;font-weight:700;line-height:1.35;text-align:center}
+#dialog .accountPanel #accountMessage[data-tone=success] {background:#daf6df;color:#12542d;border-color:#38975c}
+#dialog .accountPanel #accountMessage[data-tone=warning] {background:#fff3cf;color:#71460a;border-color:#b98b32}
 .accountPanel #onlineNames {max-height:90px;overflow:auto}
 .accountPanel #resolve {padding:9px;background:#cc923b30;border-radius:5px}
 .accountPanel small {font-size:13px;line-height:1.4}
