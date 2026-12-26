@@ -294,7 +294,7 @@ El fallo consume el coste. En armas hay una segunda tirada del 20 % de rotura. b
 
 Las misiones de [catalog.js](../catalog.js) se registran automáticamente. Para clases base, creditBaseQuests recibe {route,mob} en damageMob antes de collectLoot, o {route,won:true} en finish al ganar. Se excluyen invocaciones, clases obtenidas y objetivos ya completos. Los contadores se comparten entre personajes y modos. Los récords antiguos solo reflejan máximos de bajas. Las nuevas misiones empiezan en cero.
 
-El Gremio de Boya usa questState para mostrar el avance y completeQuest para reclamar. Una misión base lista no cobra nada. El desbloqueo añade el ID a unlocked, prepara el equipo inicial y permite elegir la clase en Personajes (P).
+Job Changer de Boya usa questState para mostrar el avance y completeQuest para reclamar. Una misión base lista no cobra nada. El desbloqueo añade el ID a unlocked, prepara el equipo inicial y permite elegir la clase en Personajes (P).
 
 [town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState y entrega el sello una sola vez en completeQuest. El sello de Super Novice y el ascenso con él requieren Job 10. Los demás encargos exigen Job 17 para la segunda profesión y 20 para la última. En esos casos, con el sello se asciende en partida desde Job 15. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
 

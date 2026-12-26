@@ -7,6 +7,9 @@ module.exports=({files,read,paint,boxes,png,icon,exportBitmap,itemsDir,root,out,
   for(const id of ['ico_destination','ico_location','icon_list_npc']){
     exportBitmap(id,path.join(itemsDir,'..','navigation_interface3',id+'.bmp'));
   }
+  for(const [name,icon] of [['roster','party'],['account','info']]){
+    exportBitmap(name,path.join(itemsDir,'..','ro_menu_icon',icon+'_1.bmp'));
+  }
   const audio=['se_prtbird_01','se_prtbird_05','se_prtchbell_03','se_prtmarket01','se_prtmarket_04',
     'se_prtthewaterofabrook','se_field_wind_02','se_field_wind_05','se_moc_wind_little','se_moc_wind_middle',
     'se_get_coin'];

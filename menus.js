@@ -1,5 +1,54 @@
 'use strict';
 
+// Ayuda de los controles fijos, incluidos los que solo muestran un icono en móvil.
+function mountMenuTips(){
+  const tip=$('menuTip');
+  let timer,hideTimer,held=null;
+  function hide(){
+    clearTimeout(timer);
+    clearTimeout(hideTimer);
+    tip.hidden=true;
+  }
+  function show(button){
+    if(dialog||!button.getClientRects().length)return;
+    hide();
+    tip.textContent=button.dataset.tip;
+    tip.hidden=false;
+    const r=button.getBoundingClientRect(),gap=7;
+    tip.style.left=clamp((r.left+r.right-tip.offsetWidth)/2,gap,innerWidth-tip.offsetWidth-gap)+'px';
+    const below=r.top<innerHeight/2&&r.bottom+gap+tip.offsetHeight<innerHeight;
+    tip.style.top=(below?r.bottom+gap:Math.max(gap,r.top-tip.offsetHeight-gap))+'px';
+  }
+  for(const button of document.querySelectorAll('#shortcuts button,#deck button,.tools button')){
+    button.dataset.tip ||= button.title||button.getAttribute('aria-label');
+    button.removeAttribute('title');
+    button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show(button)});
+    button.addEventListener('focus',()=>{if(button.matches(':focus-visible'))show(button)});
+    button.addEventListener('blur',hide);
+    button.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hide()});
+    button.addEventListener('contextmenu',e=>e.preventDefault());
+    button.addEventListener('pointerdown',e=>{
+      hide();
+      held=null;
+      if(e.pointerType!=='mouse')timer=setTimeout(()=>{held=button;show(button)},420);
+    });
+    button.addEventListener('pointerup',()=>{
+      clearTimeout(timer);
+      if(held===button)hideTimer=setTimeout(hide,1500);
+    });
+    button.addEventListener('pointercancel',()=>{held=null;hide()});
+    button.addEventListener('click',e=>{
+      if(held===button&&e.detail){
+        held=null;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }else hide();
+    },true);
+  }
+  window.addEventListener('resize',hide);
+  window.addEventListener('blur',hide);
+}
+
 function icon(id) {
   return `<img src="assets/${id}.png" alt="">`;
 }
@@ -90,7 +139,7 @@ function guide() {
       <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
       <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
-      <p><b>De vuelta en Prontera.</b> En el Gremio con ${resident('guild').name} reclama nuevas clases por tus hazañas y entrega materiales para conseguir los sellos de ascenso. Selecciona tu clase en Personajes (P) y cambia su aspecto gratis con ${resident('stylist').name}. En Kafra con ${resident('kafra').name} puedes gastar fichas de Kafra en mejoras permanentes o en el gacha. En Mochila (I) abre el catálogo para ver dónde encontrar equipo. Haz encargos en la Sombrerería de ${resident('hats').name} y busca las alas en el gacha de Kafra.</p>
+      <p><b>De vuelta en Prontera.</b> Habla con ${resident('guild').name} en Job Changer para cambiar de personaje, reclamar nuevas clases por tus hazañas y entregar materiales para conseguir los sellos de ascenso. Selecciona tu clase en Personajes (P) y cambia su aspecto gratis con ${resident('stylist').name}. En Kafra con ${resident('kafra').name} puedes gastar fichas de Kafra en mejoras permanentes o en el gacha. En Mochila (I) abre el catálogo para ver dónde encontrar equipo. Haz encargos en la Sombrerería de ${resident('hats').name} y busca las alas en el gacha de Kafra.</p>
       <p><b>Opciones (O).</b> Ajusta brillo, minimapa, vibración y sonido. Pulsa N para cambiar de canción.</p>
     </div></div>
     <div class="actions">${action('close','Volver a Kafra')}</div>`,true);
@@ -224,7 +273,7 @@ function album(filter='all'){
     </div>`;
   });
   const percent=rate=>(rate*100).toLocaleString('es-CL',{minimumFractionDigits:2})+' %';
-  const label=albumFrom==='guild'?'Volver al gremio':albumFrom==='hats'?'Volver al taller':albumFrom==='smith'?'Volver a la forja':albumFrom==='pause'?'Volver a pausa':zone==='field'?'Continuar':'Cerrar';
+  const label=albumFrom==='guild'?'Volver a Job Changer':albumFrom==='hats'?'Volver al taller':albumFrom==='smith'?'Volver a la forja':albumFrom==='pause'?'Volver a pausa':zone==='field'?'Continuar':'Cerrar';
   showDialog('album',`
     <div class="bookHead"><h1 id="heading">Bestiario</h1><strong>${seen} / ${list.length} vistos</strong>${action('close',label,true)}</div>
     <div class="bookTabs">${tabs}</div>
@@ -278,7 +327,7 @@ function showSummary(){
     ${heading(regions[mapId].name+' · '+modes[modeId].name,won?'¡Aventura completada!':'Fin de la aventura')}
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel}</p>
     <p class="careerGain">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
-    ${available.length?`<p class="townNotice">Reclama en el Gremio con ${resident('guild').name} · ${available.join(' · ')}</p>`:''}
+    ${available.length?`<p class="townNotice">Reclama en Job Changer con ${resident('guild').name} · ${available.join(' · ')}</p>`:''}
     <div class="results"><span>${formatTime(run.time)}</span><span>${run.kills} bajas</span><span>${run.cleared} / ${run.bosses.length} jefes</span></div>
     ${bag(run.loot)}<p>Cofres abiertos · ${run.opened}</p>
     <p class="record">Récord de este mapa y modo · ${profile.records[record]} bajas</p>

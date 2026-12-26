@@ -204,7 +204,7 @@ function updateSound() {
   if(muted)for(const audio of sounds.values())audio.pause();
   $('sound').classList.toggle('muted', muted);
   $('sound').setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar');
-  $('sound').title = $('sound').getAttribute('aria-label') + ' (M)';
+  $('sound').dataset.tip = $('sound').getAttribute('aria-label') + ' (M)';
 }
 function toggleSound() {
   muted = !muted;
@@ -228,6 +228,7 @@ function resetInput() {
 }
 function showDialog(mode, content, wide = false) {
   resetInput();
+  $('menuTip').hidden=true;
   dialog = mode;
   for (const el of document.querySelectorAll('#game > :not(#overlay)')) el.inert = true;
   $('dialog').classList.toggle('wide', wide);
@@ -251,7 +252,7 @@ function closeDialog() {
 }
 
 
-$('onlineStatus').onclick=accounts.open;
+$('accountButton').onclick=accounts.open;
 $('talk').onclick=()=>speak(closestService());
 $('warp').onclick = useWarp;
 $('rosterButton').onclick = () => roster();
@@ -312,6 +313,7 @@ window.addEventListener('keydown', event => {
   if (code === 'KeyF')return manualSkill();
   if (code === 'KeyC') return showStats();
   if (code === 'KeyK') return showSkills();
+  if (code === 'KeyU' && zone === 'town') return accounts.open();
   if (code === 'KeyP' && zone === 'town') return roster();
   if(zone==='town' && (code==='Space'||(code==='Enter'&&document.activeElement.tagName!=='BUTTON'))){
     event.preventDefault();
@@ -380,7 +382,8 @@ function moveHero(dt) {
     }
   }
   const distance = Math.hypot(oldX - hero.x,oldY - hero.y);
-  hero.moving = distance > .06;
+  // Un último subpaso de pocas décimas de ms sigue siendo parte de la caminata.
+  hero.moving = distance > 3.6 * dt;
   if (hero.moving) hero.step += distance / 12;
 }
 
@@ -1063,7 +1066,7 @@ let lastFrame = 0;
 function animate(now) {
   let time = Math.min(.1,(now-lastFrame)/1000);
   lastFrame = now;
-  while (!dialog && time > 0) {
+  while (!dialog && time > 1e-9) {
     const dt = Math.min(time,1/60);
     update(dt);
     time -= dt;
@@ -1099,6 +1102,7 @@ async function init() {
   if(persistent)saveInventory();
   radio.mount();
   hudBars.mount();
+  mountMenuTips();
   $('saveWarning').hidden=persistent;
   updateSound();
   start('town');

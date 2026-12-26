@@ -97,3 +97,18 @@
   .questGrid{grid-template-columns:1fr}
   .questTitle{flex-direction:row;text-align:left;min-height:0}
 }
+@media (min-width:731px) and (max-height:560px) {
+  #game.town #shortcuts,#game[data-compact].town #shortcuts {top:62px}
+}
+#menuTip {
+  position:fixed; z-index:80; pointer-events:none; max-width:min(320px,90vw);
+  border:1px solid #e1efff; border-radius:5px; background:#142945f5; color:white;
+  font:600 13px/1.35 system-ui; padding:6px 10px; box-shadow:0 2px 6px #10233973;
+  text-align:center; overflow-wrap:anywhere
+}
+#shortcuts button, #deck button, .tools button {-webkit-touch-callout:none;touch-action:manipulation}
+#shortcuts img {pointer-events:none}
+.jobChoices {display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px}
+.jobChoices button {display:flex;align-items:center;gap:3px;flex:1 0 135px;justify-content:center}
+.jobChoices small {display:block;margin-top:4px}
+#game #dialog .jobChoices [aria-pressed=true] {background:#dff4ed;color:#174539;box-shadow:inset 0 0 0 2px #298467}

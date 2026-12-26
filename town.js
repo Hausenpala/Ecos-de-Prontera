@@ -154,11 +154,16 @@ function completeQuest(id) {
   saveInventory();
   play('st_job_level_up',.22);
   updateCharacter();
-  if(!state.from)return guildMenu(jobs[id].name+' disponible. Elige tu nueva clase en Personajes (P).');
+  if(!state.from)return guildMenu(jobs[id].name+' disponible. Ya puedes elegirlo aquí.');
   guildMenu('Sello de '+jobs[id].name+' obtenido. Evoluciona desde '+jobs[state.from].name+' en Job '+gates[id].job+'.'+(weapon?' Recibes un '+equipment[weapon].name+' equipado para el ascenso.':''));
 }
 function guildMenu(message=''){
   if(!atService('guild'))return;
+  const choices=baseJobs.filter(id=>profile.unlocked.includes(id)).map(id=>
+    `<button class="secondary" data-character="${id}" aria-pressed="${id===profile.selected}">
+      <canvas data-job="${id}" width="50" height="68"></canvas>
+      <span><b>${jobs[id].name}</b> · CL ${characterLevel(profile,id)}<small>${id===profile.selected?'En uso':'Elegir'}</small></span>
+    </button>`).join('');
   const bases=baseMissionIds.map(id=>{
     const q=baseQuests[id],{owned,count,goal,ready}=questState(profile,id);
     return `<article class="quest ${owned?'finished':ready?'ready':''}">
@@ -192,15 +197,17 @@ function guildMenu(message=''){
     </article>`;
   }).join('');
   showDialog('guild',`
-    ${heading('Prontera · Gremio de aventureros','Misiones de oficio')}
+    ${heading(townMap.name+' · '+resident('guild').name,'Job Changer')}
     ${message?`<p class="townNotice" role="status">${message}</p>`:''}
-    <h2>Clases base</h2>
+    <h2>Cambiar personaje</h2>
+    <div class="jobChoices">${choices}</div>
+    <h2>Misiones de clase</h2>
     <p class="record">Las misiones empiezan solas. Tus bajas se suman entre aventuras en Clásico y Rush. Vuelve aquí a reclamar tu clase.</p>
     <div class="questGrid baseGoals">${bases}</div>
     <h2>Profesiones avanzadas</h2>
     <p class="record">Busca los materiales y alcanza el Job indicado con la profesión anterior. Se guarda tu récord. La entrega usa primero la mochila y luego Kafra. Con el sello puedes ascender desde Job 15. Novice asciende en Job 10.</p>
     <div class="questGrid">${lines}</div>
-    <div class="actions">${action('album','Bestiario')}${action('roster','Personajes')}${action('close','Volver',true)}</div>`,true);
+    <div class="actions">${action('album','Bestiario')}${action('roster','Ver profesiones')}${action('close','Volver',true)}</div>`,true);
   for(const el of $('dialog').querySelectorAll('[data-job]')){
     sprite(el.getContext('2d'),el.dataset.job,'idle7',0,25,64,.65);
   }

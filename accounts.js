@@ -41,9 +41,14 @@ const accounts=(()=>{
     const s=current,info=s?.online;
     const activity=info?info.online+' en línea · '+info.playing+' en aventura':'Sin conexión con la plaza';
     const indicator=$('onlineStatus');
+    const warning=!!(s?.conflict||s?.error);
+    const label='Cuenta y progreso (U)'+(s?' · '+(warning?'Revisar progreso':activity):'');
+    $('accountButton').dataset.tip=label;
+    $('accountButton').setAttribute('aria-label',label);
     indicator.hidden=!s;
     if(!s)return;
-    indicator.textContent=s.conflict||s.error?'Cuenta · Revisar progreso':activity;
+    indicator.textContent=warning?'!':info?.online??'–';
+    indicator.classList.toggle('warning',warning);
     if(dialog!=='account')return;
     $('syncState').textContent=status();
     $('presenceCount').textContent=activity;

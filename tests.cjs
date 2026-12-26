@@ -1005,6 +1005,28 @@ function professionChecks(){
   assert.equal(m.frozenUntil,0);
   console.log('OK · Job, aplazamiento, maestría, extremos de daño y hielo');
 }
+function walkChecks(){
+  zone='field';
+  run={trees:[]};
+  hero={vx:180,vy:0,x:1000,y:1000,stats:{speed:180},step:0};
+  keys.add('KeyD');
+  let distance=0;
+  for(const ms of [16.6,16.7,16.8,17,33.4,8.33,50]){
+    for(let t=ms/1000;t>1e-9;){
+      const dt=Math.min(t,1/60);
+      moveHero(dt);
+      t-=dt;
+    }
+    distance+=ms*.18;
+    assert(hero.moving,'Paso interrumpido a '+ms+' ms');
+    assert(Math.abs(hero.step*12-distance)<1e-8);
+  }
+  keys.clear();
+  hero.vx=0;
+  moveHero(1/60);
+  assert(!hero.moving);
+  console.log('OK · Marcha continua y reposo');
+}
 function easyChecks(){
   start('town');mapId='campo';start('field');
   const random=Math.random;
@@ -1107,5 +1129,5 @@ function pilotChecks(){
   console.log('OK · 16 itinerarios, 14 jefes, '+seen.size+' ataques nuevos y estados');
 }
 module.exports=env;
-if(require.main===module)for(const check of [checks,professionChecks,easyChecks,pilotChecks])
+if(require.main===module)for(const check of [checks,professionChecks,easyChecks,pilotChecks,walkChecks])
   vm.runInContext('('+check.toString()+')()',env,{filename:check.name});

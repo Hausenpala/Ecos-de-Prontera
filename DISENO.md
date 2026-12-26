@@ -26,6 +26,7 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 | WASD, flechas o arrastre | Moverse en ocho direcciones, sin dash. El ataque básico es automático y gratuito. Sigue las flechas doradas del radar hasta los rombos de los cofres. |
 | F o icono con F | Usar Play Dead o Berserk si lo aprendiste. La acción interrumpe el lanzamiento actual. |
 | Esc | Pausa o volver. Desde el árbol, vuelve a la misma oferta si hay una elección pendiente. |
+| U | Cuenta y progreso en la plaza. |
 | O, B, N y M | Opciones de juego y sonido, pausa musical, siguiente pista y silencio general. |
 
 ### Plaza de Prontera
@@ -35,7 +36,7 @@ Camina por las calles entre los jardines y los mercados. Toca al personaje o su 
 | Dónde | A quién buscar | Servicio |
 |---|---|---|
 | Paseo sur, entre los estandartes | **Ur** | Preparar una aventura y elegir región y modo |
-| Paseo sur, lado este | **Boya** | Reclamar misiones del gremio, clases y sellos |
+| Paseo sur, lado este | **Boya** | Job Changer · Cambiar personaje, reclamar clases y sellos |
 | A la izquierda de la fuente | **Misty** | Kafra, almacén, introducción, gacha y mejoras permanentes |
 | A la derecha de la fuente | **Hollgrehenn** | Refinar y abrir una ranura por pieza |
 | Mercado oeste | **Príncipe Shammi** | Cambiar peinado y sexo gratis |
@@ -59,7 +60,7 @@ La primera carta de cada especie desbloquea su efecto base (+0). Cada repetida a
 
 Las habilidades y la inmunidad conservan su función. Cada diez niveles, Envenom y Magnum Break suman 0,2 puntos de daño físico porcentual, Hiding aporta 0,1 puntos de esquiva perfecta, Detoxify da 2 HP y Eddga da 1 HP. [Posiciones y efectos por especie](docs/REFERENCIA.md).
 
-Habla con Misty y elige **Guardar desde la mochila** para depositar objetos. Elige **Almacén de Kafra** para retirar una unidad, una pila, una categoría o todo el almacén. El equipo guardado debe retirarse para usarlo. El Gremio, la Sombrerería y la forja muestran las existencias en ambos sitios. Cuando confirmas una operación, se usan primero tus materiales y después los de Kafra.
+Habla con Misty y elige **Guardar desde la mochila** para depositar objetos. Elige **Almacén de Kafra** para retirar una unidad, una pila, una categoría o todo el almacén. El equipo guardado debe retirarse para usarlo. Job Changer, la Sombrerería y la forja muestran las existencias en ambos sitios. Cuando confirmas una operación, se usan primero tus materiales y después los de Kafra.
 
 ### Opciones y música local
 
@@ -87,7 +88,7 @@ Al abrir el juego suena **08 · Theme of Prontera** al 16 %. Si el navegador blo
 
 El indicador **Saldo** muestra Zeny y fichas de Kafra en Prontera. **Ganado** cuenta solo lo obtenido en la aventura. En pausa y al finalizar puedes desplegar los materiales, cartas y piezas recogidos. Las fichas conservan el saldo y los precios de las antiguas almas.
 
-En **Opciones → Cuenta y progreso**, desde Prontera, puedes mover el perfil completo por archivo o entrar a una cuenta si el servicio está configurado. La copia inicial deja intacto al invitado. Los cambios simultáneos requieren elegir una versión. La aventura en memoria, el audio, la pantalla y las barras son de cada dispositivo. La plaza cuenta usuarios de cuenta activos, agrupa sus sesiones y muestra apodos voluntarios. [Flujo y límites](docs/CUENTAS.md).
+En **Cuenta (U)**, desde Prontera, puedes mover el perfil completo por archivo o entrar a una cuenta si el servicio está configurado. La copia inicial deja intacto al invitado. Los cambios simultáneos requieren elegir una versión. La aventura en memoria, el audio, la pantalla y las barras son de cada dispositivo. La plaza cuenta usuarios de cuenta activos, agrupa sus sesiones y muestra apodos voluntarios. [Flujo y límites](docs/CUENTAS.md).
 
 Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una vez el perfil anterior `prontera-inventory-v1` y conserva esa copia. Las partidas nuevas usan `prontera-inventory-v2`. Se mantienen las fichas de Kafra, Zeny, materiales, cartas, equipo, clases, sellos y récords. Cada vale anterior se convierte una sola vez en 65 fichas de Kafra. El antiguo sello Hyper da acceso a Expanded Super Novice. La clave interna sigue siendo `hyper`.
 
@@ -111,7 +112,7 @@ Los personajes nuevos salen como **Warrior** (sword) y tienen Knight desbloquead
 
 Cada caja contiene un premio. Cuando sale dinero, Kafra entrega 1.800, 2.500 o 4.000 Zeny. La caja gratuita del campo entrega 400, 600 o 1.000. Cada cantidad y cada modelo dentro de su categoría son equiprobables. Se pueden repetir piezas. Los cofres de provisiones siguen dando materiales y minerales.
 
-Las tiradas son independientes. El porcentaje de clase se reparte entre las bases pendientes. Se excluyen las clases disponibles y las que ya puedes reclamar en el gremio. Al agotar las candidatas la probabilidad pasa al equipo raro. La vía segura para las clases es completar objetivos en el Gremio.
+Las tiradas son independientes. El porcentaje de clase se reparte entre las bases pendientes. Se excluyen las clases disponibles y las que ya puedes reclamar en Job Changer. Al agotar las candidatas la probabilidad pasa al equipo raro. La vía segura para las clases es completar objetivos en Job Changer.
 
 La tasa de fichas de Kafra parte en 5,5 %, las cartas comunes en 0,10 % y el equipo en 0,11 % para bajas normales o 0,9 % para élites. Los cuatro tramos aplican factores de 1, 0,90, 0,79 y 0,70 para compensar el aumento de densidad. Las élites comparten la tasa de carta común. Para Mimic, líderes de cacería y minijefes la base es 0,08 %. El MVP final tiene una tirada al 0,50 % sin reducción por tramo. Botín mejora todas las tasas de carta. Con 1.500 bajas repartidas por igual, la esperanza es de unas 70 fichas de Kafra. El equipo y los minerales tienen además un factor regional. Hay 18 materiales ligados a especies concretas. Ver [probabilidades y excepciones](docs/DATOS.md#de-la-baja-a-la-mochila).
 
@@ -134,7 +135,7 @@ La tercera baja y cada jefe de tramo dejan una poción roja. Se usa al recogerla
 
 ## Evolución durante la partida
 
-Las misiones de clase se registran desde la primera baja y se reclaman con **Boya en el Gremio**. Se puede usar cualquier personaje en Clásico o Rush. Las bajas se acumulan entre partidas. Las invocaciones de los jefes quedan excluidas.
+Las misiones de clase se registran desde la primera baja y se reclaman con **Boya en Job Changer**. Se puede usar cualquier personaje en Clásico o Rush. Las bajas se acumulan entre partidas. Las invocaciones de los jefes quedan excluidas.
 
 | Clase | Objetivo |
 | --- | --- |
@@ -145,7 +146,7 @@ Las misiones de clase se registran desde la primera baja y se reclaman con **Boy
 
 Las profesiones avanzadas se consiguen mediante búsquedas de materiales. Knight es el sello inicial de Warrior. Boya separa lo que llevas, lo guardado y lo que falta. Las pistas identifican zonas y revelan nombres conforme completas el bestiario. [Rutas y estimaciones](docs/ECONOMIA.md).
 
-El gremio registra automáticamente tu récord de Job por oficio a partir de esta versión. Para conseguir un sello entrega materiales de la mochila y de Kafra. Super Novice exige Job 10 de Novice. El resto de la primera etapa avanzada exige un récord de Job 17 y la última exige Job 20 en la profesión anterior. Knight es la excepción inicial. [Tabla de misiones](docs/REFERENCIA.md#misiones-y-comercio). Las búsquedas se adaptaron a los objetos locales tomando como referencia las misiones de [Super Novice](https://ratemyserver.net/quest_db.php?qid=60025&type=60000), [Knight](https://ratemyserver.net/quest_db.php?qid=60010&type=60000), [Hunter](https://ratemyserver.net/quest_db.php?qid=60014&type=60000) y [Wizard](https://ratemyserver.net/quest_db.php?qid=60013&type=60000).
+Job Changer registra automáticamente tu récord de Job por oficio a partir de esta versión. Para conseguir un sello entrega materiales de la mochila y de Kafra. Super Novice exige Job 10 de Novice. El resto de la primera etapa avanzada exige un récord de Job 17 y la última exige Job 20 en la profesión anterior. Knight es la excepción inicial. [Tabla de misiones](docs/REFERENCIA.md#misiones-y-comercio). Las búsquedas se adaptaron a los objetos locales tomando como referencia las misiones de [Super Novice](https://ratemyserver.net/quest_db.php?qid=60025&type=60000), [Knight](https://ratemyserver.net/quest_db.php?qid=60010&type=60000), [Hunter](https://ratemyserver.net/quest_db.php?qid=60014&type=60000) y [Wizard](https://ratemyserver.net/quest_db.php?qid=60013&type=60000).
 
 Con el sello, Novice puede ascender al llegar a su tope de Job 10. En los demás oficios con ascenso, puedes aceptar el cambio en Job 15 o aplazarlo y sumar hasta cinco puntos más antes de Job 20. No se piden atributos. Recuperas SP y recibes la habilidad de firma de rango 1 sin gastar puntos ni exigir requisitos adicionales.
 
@@ -160,7 +161,7 @@ Con el sello, Novice puede ascender al llegar a su tope de Job 10. En los demás
 | Mage | Fire Bolt | Wizard · Jupitel Thunder | High Wizard · Amplify Magic Power |
 | Mage | Fire Bolt | Sage · Auto Spell | Professor · Double Casting |
 
-**Tres caminos para Archer.** Hunter conserva el arco y el halcón. Bard recibe un violín que ataca a distancia. Dancer recibe un látigo que barre un arco corto. Los tres usan DEX y conservan sus técnicas de Archer. El Gremio reserva cada arma para su rama. Puedes encontrar otro violín en Rocker, otro látigo en Yoyo o Scorpion, el arpa rara en Vocal o Mimic y el látigo raro en Orc Lady o Phreeoni. El traje corresponde al oficio. Puedes elegir la cabeza y el peinado en el Estilista para cualquiera de las tres rutas.
+**Tres caminos para Archer.** Hunter conserva el arco y el halcón. Bard recibe un violín que ataca a distancia. Dancer recibe un látigo que barre un arco corto. Los tres usan DEX y conservan sus técnicas de Archer. Job Changer reserva cada arma para su rama. Puedes encontrar otro violín en Rocker, otro látigo en Yoyo o Scorpion, el arpa rara en Vocal o Mimic y el látigo raro en Orc Lady o Phreeoni. El traje corresponde al oficio. Puedes elegir la cabeza y el peinado en el Estilista para cualquiera de las tres rutas.
 
 **Actuaciones ♫.** Al ascender recibes una técnica ofensiva y un aura. El círculo de notas te sigue. Cada aura consume SP cada tres segundos mientras siga activada, incluso al desplazarte sin enemigos. En K ves el coste total y puedes apagar cada una. También puedes usar la barra. Si se agotan los SP, la actuación se reanuda cuando vuelves a tener suficiente.
 
@@ -170,7 +171,7 @@ Con el sello, Novice puede ascender al llegar a su tope de Job 10. En los demás
 
 Las técnicas se adaptan al combate individual. Referencias de [Bragi](https://ratemyserver.net/index.php?page=skill_db&skid=321), [Dancer](https://ratemyserver.net/index.php?jid=20&page=skill_db) y [Arrow Vulcan](https://ratemyserver.net/index.php?page=skill_db&re=1&skid=394).
 
-**Dos caminos para Mage.** Puedes obtener ambos sellos en el Gremio. En cada aventura eliges una rama. Wizard se especializa en áreas de daño. Sage se mueve mientras lanza conjuros, recupera SP con ataques básicos y controla terrenos. El herbario de Juno exige haber alcanzado Job 17 con Mage y entrega un Grimorio de Juno para Sage y Professor. También puedes encontrar el libro en Elder Willow. La tesis de los elementos exige Job 20 con Sage. Revisa los materiales y sus ubicaciones en J.
+**Dos caminos para Mage.** Puedes obtener ambos sellos en Job Changer. En cada aventura eliges una rama. Wizard se especializa en áreas de daño. Sage se mueve mientras lanza conjuros, recupera SP con ataques básicos y controla terrenos. El herbario de Juno exige haber alcanzado Job 17 con Mage y entrega un Grimorio de Juno para Sage y Professor. También puedes encontrar el libro en Elder Willow. La tesis de los elementos exige Job 20 con Sage. Revisa los materiales y sus ubicaciones en J.
 
 ### Puntos y selección de habilidades
 
@@ -183,7 +184,7 @@ Cada nivel ganado de Job da un punto. Empiezas en 1 y puedes ganar 9, 19 o 29 pu
 - Cada nivel ganado de Job aporta 0,4 % de daño y cada tres niveles se gana 1 HIT. Los bonos se conservan al ascender. En C se consultan alcance, esquiva perfecta y crítico perfecto.
 - Los golpes básicos cuerpo a cuerpo anuncian su arco 115 ms antes del impacto. Las armas de dos manos tienen mayor radio. A partir de rango 2, Bash salpica, Double Strafe atraviesa y Fire Bolt salta a enemigos cercanos. Los dos últimos añaden otro objetivo a rango 4.
 - Novice se centra en sobrevivir hasta el cambio con Basic Skill (+2 VIT y +4 % de ATQ y MATK por rango) y First Aid. Basic Skill empieza en rango 1 gratis. Gastar ocho puntos en ella permite llegar a su máximo de 9 y todavía queda uno para First Aid. También se puede priorizar la curación hasta rango 5. Las cartas pueden conceder técnicas adicionales.
-- [Thief](https://ratemyserver.net/index.php?jid=6&page=skill_db) escala con STR y AGI. En el gremio puedes conseguir un katar para Assassin. [Sonic Blow](https://ratemyserver.net/index.php?page=skill_db&skid=136) da ocho golpes y permite usar daga en esta adaptación. [Assassin Cross](https://ratemyserver.net/index.php?jid=4013&page=skill_db) puede combinar daño físico y mágico o especializarse en katar.
+- [Thief](https://ratemyserver.net/index.php?jid=6&page=skill_db) escala con STR y AGI. En Job Changer puedes conseguir un katar para Assassin. [Sonic Blow](https://ratemyserver.net/index.php?page=skill_db&skid=136) da ocho golpes y permite usar daga en esta adaptación. [Assassin Cross](https://ratemyserver.net/index.php?jid=4013&page=skill_db) puede combinar daño físico y mágico o especializarse en katar.
 
 | Línea | Básicas | Avanzadas |
 |---|---|---|

@@ -4,7 +4,7 @@
 
 ## Cambio de dispositivo
 
-Abre **Opciones → Cuenta y progreso** en la plaza. Elige una de estas vías.
+En la plaza, abre **Cuenta (U)** en la barra personal. También puedes entrar desde **Opciones → Cuenta y progreso**. El número en el botón indica las cuentas conectadas. Un signo de exclamación avisa de un problema de guardado. Elige una de estas vías.
 
 - **Por archivo**. Pulsa **Descargar copia**, lleva el JSON al otro dispositivo y usa **Abrir archivo** desde el perfil local. Comprueba clase, CL, Zeny, piezas y cartas. **Usar este perfil** guarda primero el anterior en ese navegador. **Copia anterior** permite recuperarlo. Esta copia rota en cada importación. Guarda tus archivos en privado.
 - **Por cuenta**. Empieza en el equipo que tiene tu progreso. Elige un usuario o correo y una contraseña de al menos ocho caracteres. Pulsa **Crear cuenta** y espera el aviso verde. No se envían correos. Conserva tu contraseña y una copia de respaldo. Si dejaste pendiente el registro del piloto anterior, crea la cuenta una vez con el nuevo sistema. En el primer acceso se copia el perfil de ese dispositivo si la cuenta está vacía. Cuando ya hay progreso se abre el de la cuenta. El invitado local se conserva aparte. Antes de pasar al otro equipo vuelve a Prontera, pulsa **Sincronizar** y verifica la versión. En el otro juego entra con la misma cuenta o pulsa **Sincronizar** si ya estaba abierta.

@@ -2,6 +2,12 @@
 
 [Manual](../README.md) · [Funciones y DOM](REFERENCIA.md#dom) · [Reglas de combate](COMBATE.md) · [Datos](DATOS.md)
 
+## Caminata y menús personales
+
+Para teclado y arrastre, moveHero compara la distancia recorrida con 3,6 unidades por segundo multiplicadas por la duración del subpaso. Así un último paso muy breve mantiene la marcha. La animación conserva una pose cada 12 unidades. El desplazamiento por clic en calles usa stepOnStreet. Ejecutar `node tests.cjs` para comprobar los tiempos de cuadro entre 8,33 y 50 ms y la vuelta al reposo.
+
+mountMenuTips muestra la ayuda al pasar el ratón, enfocar con teclado o mantener pulsado 420 ms. La pulsación larga consume el toque. `node navegador.cjs --plaza` comprueba la barra, la ayuda táctil y el cambio de personaje con Boya en un perfil temporal.
+
 ## Composición del proceso
 
 Una pestaña aloja toda la aplicación. El HTML contiene el HUD y dos canvas principales, `scene` y `map`. Los paneles montan su propio HTML y lienzos de previsualización. Los archivos de ejecución son scripts clásicos con `defer`. El navegador los ejecuta después de analizar el HTML y en orden de documento. Las constantes y variables de nivel superior comparten entorno léxico. En consola se puede consultar `hero` directamente aunque `window.hero` no esté definido.

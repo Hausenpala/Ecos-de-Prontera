@@ -307,7 +307,7 @@ function openBag(tab='all',index=0,message='',selling=false) {
     if(tab==='all'||tab==='misc')quick+=supplyButton('misc','Varios a Kafra',1,blockedBatch(tab));
     if(tab==='all'||tab==='gear')quick+=supplyButton('duplicates','Duplicados a Kafra',1,blockedBatch(tab));
   }
-  const help=usableView(tab)?'Solo el equipo que puedes usar ahora.'+(withKafra?' Desmarca Usable para mover en lote.':''):zone!=='town'?'Los cambios de equipo se guardan en tu conjunto.':stored?'El Gremio, la Sombrerería y la forja usan primero la mochila y después Kafra. Retira el equipo para usarlo.':
+  const help=usableView(tab)?'Solo el equipo que puedes usar ahora.'+(withKafra?' Desmarca Usable para mover en lote.':''):zone!=='town'?'Los cambios de equipo se guardan en tu conjunto.':stored?'Job Changer, la Sombrerería y la forja usan primero la mochila y después Kafra. Retira el equipo para usarlo.':
     !withKafra?'Habla con '+resident('kafra').name+' en Kafra para guardar objetos.':
     'Duplicados conserva una copia por calidad y protege conjuntos, refinados, cartas y ranuras.';
   renderInventory('bag',`
@@ -563,7 +563,7 @@ function catalogMenu(filter='all'){
   }).sort((a,b)=>a[1].min-b[1].min||a[1].name.localeCompare(b[1].name,'es'));
   const tiles=rows.map(([id,m])=>{
     const where=[(Object.values(starterWeapons).includes(id)||id==='shirt')&&'Inicial',hatHunts[id]?'Encargo · Sombrerería':hatRecipes[id]&&'Sombrerería',
-      gacha.has(id)&&'Gacha',Object.values(guildQuests).some(q=>q.weapon===id)&&'Gremio',...(sources[id]||[])].filter(Boolean);
+      gacha.has(id)&&'Gacha',Object.values(guildQuests).some(q=>q.weapon===id)&&'Job Changer',...(sources[id]||[])].filter(Boolean);
     return `<article class="${m.rare?'rarePiece':''}">
       ${icon(gearIcon({id}))}<div><b>${m.rare?'★ ':''}${m.name}</b>
       <small>${pieceType(m)} · CL ${m.min} · ${m.job?jobs[m.job].name+' y evoluciones':'Todos'}</small>

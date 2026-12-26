@@ -71,7 +71,7 @@ function gachaMenu(){
       ${Object.entries(labels).map(([k,label])=>
         '<tr><td>'+label+'</td><td>'+percent(paid[k])+'</td><td>'+percent(field[k])+'</td></tr>').join('')}
     </tbody></table>
-    <p class="record">${pool.length?'Clases posibles · '+pool.map(id=>jobs[id].name).join(', ')+'. Cada caja es independiente.':'Ya tienes todas las clases o puedes reclamarlas en el Gremio. Su probabilidad pasa al equipo raro.'}</p>
+    <p class="record">${pool.length?'Clases posibles · '+pool.map(id=>jobs[id].name).join(', ')+'. Cada caja es independiente.':'Ya tienes todas las clases o puedes reclamarlas con Job Changer. Su probabilidad pasa al equipo raro.'}</p>
     <details class="poolInfo"><summary>Ver todos los premios</summary>
       <p>Zeny en Kafra · ${draws.coins.map(zenyLabel).join(' / ')}<br>Zeny en campo · ${draws.fieldCoins.map(zenyLabel).join(' / ')}</p>
       ${Object.entries(drawGear).map(([k,list])=>'<p><b>'+labels[k]+'</b> · '+list.map(id=>equipment[id].name).join(' · ')+'</p>').join('')}
@@ -253,20 +253,20 @@ function roster() {
       const open=profile.unlocked.includes(to);
       return `<div class="seal ${open?'available':''}">
         <canvas data-model="${to}" width="50" height="74"></canvas>
-        <span><b>${jobs[to].name}</b><small>${open?'Job '+gates[to].job:questState(profile,to).ready?'Entregar en J':'Misión del gremio'}</small></span></div>`;
+        <span><b>${jobs[to].name}</b><small>${open?'Job '+gates[to].job:questState(profile,to).ready?'Entregar a Boya':'Job Changer'}</small></span></div>`;
     };
     const paths=heirs(id).map(branch=>
       `<div class="careerPath">${[branch,...descendants(branch)].map(seal).join('')}</div>`);
     return `<div class="career"><button data-character="${id}" aria-pressed="${id===profile.selected}" ${owned?'':'disabled'}>
       <canvas data-model="${id}" width="54" height="82"></canvas>
-      <span><b>${job.name}</b><small>${id==='novice'?'Difícil · ':''}${owned?'CL '+characterLevel(profile,id):questState(profile,id).ready?'Reclamar en J':'Misión en J'}</small></span>
+      <span><b>${job.name}</b><small>${id==='novice'?'Difícil · ':''}${owned?'CL '+characterLevel(profile,id):questState(profile,id).ready?'Reclamar con Boya':'Job Changer'}</small></span>
     </button><div class="branches">${paths.join('')}</div></div>`;
   }).join('');
   showDialog('roster',`
     ${heading(townMap.name+' · '+profile.unlocked.length+' / '+Object.keys(jobs).length,'Personajes')}
     <p class="record">${careerText(profile,profile.selected)} · Elige tu clase inicial. El nivel de personaje (CL) se conserva entre aventuras.</p>
     <div class="careers">${list}</div>
-    <p class="record">Cambia tu aspecto con ${resident('stylist').name}. Consulta tus misiones con ${resident('guild').name} en el Gremio. Con el sello, Novice asciende en Job 10. Los demás pueden ascender desde Job 15.</p>
+    <p class="record">Cambia tu aspecto con ${resident('stylist').name}. Consulta tus misiones con ${resident('guild').name} en Job Changer. Con el sello, Novice asciende en Job 10. Los demás pueden ascender desde Job 15.</p>
     <div class="actions">${action('close','Volver a Prontera',true)}</div>`,true);
   for(const el of $('dialog').querySelectorAll('[data-model]')) {
     sprite(el.getContext('2d'),el.dataset.model,'idle7',0,el.width/2,el.height-8,el.height/105);
@@ -274,8 +274,11 @@ function roster() {
 }
 function selectCharacter(id) {
   if(zone!=='town'||!baseJobs.includes(id)||!profile.unlocked.includes(id)) return;
+  const fromGuild=dialog==='guild';
+  if(fromGuild&&!atService('guild'))return;
   profile.selected=id;
   saveInventory();
   start('town');
+  if(fromGuild)return guildMenu('Personaje activo · '+jobs[id].name);
   roster();
 }

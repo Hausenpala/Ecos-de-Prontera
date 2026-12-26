@@ -34,7 +34,7 @@ const cities={
       ['smith','Hollgrehenn','Herrero','smith',1027,500,'anvil','Muéstrame la pieza que quieres mejorar.'],
       ['hats','Alora','Sombrerería','vendor',1328,531,'poringhat','¿Buscas algo para completar tu atuendo?'],
       ['stylist','Príncipe Shammi','Estilista','stylist',329,516,'comb','¿Probamos otro peinado? Es gratis.'],
-      ['guild','Boya','Gremio','knight',921,845,'skills','Veamos cómo van tus encargos y tus sellos.'],
+      ['guild','Boya','Job Changer','knight',921,845,'skills','Elige tu personaje o revisa tus misiones y sellos.'],
       ['expedition','Ur','Aventuras','sword',744,783,'bow','Los caminos están abiertos. ¿Adónde partimos hoy?']
     ],
     locals:[['child',1455,461,1,9],['cat',455,525,1,9],['vendor',253,412,.96,7]],

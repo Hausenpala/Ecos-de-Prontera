@@ -111,6 +111,22 @@ async function check(){
         await call('Emulation.setTouchEmulationEnabled',{enabled:touch});
         await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:touch});
         await js("resize();follow(1)");
+        assert(await js(`(()=>{
+          const controls=[...document.querySelectorAll('#shortcuts button:not([hidden])')];
+          return controls.length===6&&controls.every(b=>{
+            const r=b.getBoundingClientRect();
+            return b.dataset.tip && r.left>=0 && r.right<=innerWidth && r.height>0;
+          });
+        })()`),'Barra personal '+width);
+        if(width===390){
+          // Esperar a que la rotación de pantalla deje de emitir resize antes de pulsar.
+          await js("new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true))))");
+          await js("$('accountButton').dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch'}))");
+          await js("new Promise(ok=>setTimeout(ok,520))");
+          assert(await js("!$('menuTip').hidden&&$('menuTip').textContent.includes('Cuenta')"));
+          await js("$('accountButton').dispatchEvent(new PointerEvent('pointerup',{pointerType:'touch'}));$('accountButton').dispatchEvent(new MouseEvent('click',{detail:1,bubbles:true}))");
+          assert.equal(await js('dialog'),'');
+        }
         await capture({x:0,y:0,width,height,scale:1});
         assert(await js("!closestService() && !document.getElementById('start')"));
         await js("for(const n of townServices)n.open()");
@@ -118,6 +134,11 @@ async function check(){
       }
       await call('Emulation.setTouchEmulationEnabled',{enabled:false});
       await call('Emulation.clearDeviceMetricsOverride');
+      await js("$('accountButton').click()");
+      assert.equal(await js('dialog'),'account');
+      await js("back();window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyU'}))");
+      assert.equal(await js('dialog'),'account');
+      await js('back()');
       // Los antiguos accesos no abren servicios ni permiten depositar a distancia.
       for(const code of ['KeyE','KeyJ','KeyL','KeyH','KeyT','Space','Enter']){
         await js("window.dispatchEvent(new KeyboardEvent('keydown',{code:'"+code+"'}))");
@@ -128,6 +149,11 @@ async function check(){
       await js('closeDialog()');
       for(const id of ['kafra','smith','hats','stylist','guild','expedition']){
         await visit(id);
+        if(id==='guild'){
+          await js("profile.unlocked.push('thief');initRoster(profile);guildMenu();document.querySelector('.jobChoices [data-character=thief]').click()");
+          assert(await js("dialog==='guild'&&profile.selected==='thief'&&hero.job==='thief'&&$('heading').textContent==='Job Changer'"));
+          await js("document.querySelector('.jobChoices [data-character=sword]').click()");
+        }
         if(id==='hats')assert(await js("!document.querySelector('[data-action=gacha]')"));
         if(id==='kafra'){
           await capture();

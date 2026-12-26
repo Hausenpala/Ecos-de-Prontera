@@ -43,7 +43,7 @@ const radio=(()=>{
       $('song').replaceChildren(text);
       resizeTitle();
     }
-    $('options').title=label+' · Opciones y apariencia (O)';
+    $('options').dataset.tip='Opciones y apariencia (O) · '+label;
     $('playSong').setAttribute('aria-label',playing?'Pausar música':'Reproducir música');
     $('playSong').textContent=playing?'Ⅱ':'▶';
     $('deck').classList.toggle('playing',playing);

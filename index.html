@@ -70,7 +70,6 @@
     <div id="location" class="townOnly">
       <div class="banner"><span id="cityName">Prontera</span></div>
       <div id="district" class="subtitle">Plaza central</div>
-      <button id="onlineStatus" hidden title="Cuenta y progreso"></button>
     </div>
     <div id="clock" class="fieldOnly">
       <div class="timer"><time id="time">00:00</time><span class="divider"></span><canvas id="mobIcon" width="36" height="36"></canvas><b id="kills">0</b></div>
@@ -97,13 +96,14 @@
       </div>
       <div class="panel map"><canvas id="map" width="208" height="208" aria-label="Minimapa"></canvas><span>N</span></div>
     </aside>
-    <nav id="shortcuts" aria-label="Personaje y oficio">
-      <button id="warp" class="primary fieldOnly" hidden>Warp listo · Viajar (R)</button>
+    <nav id="shortcuts" aria-label="Menús personales">
+      <button title="Viajar (R)" id="warp" class="primary fieldOnly" hidden>Warp listo · Viajar (R)</button>
       <button id="statsButton" title="Atributos (C)" aria-label="Atributos (C)"><img src="assets/stats.png" alt="">Atributos<b id="statPoints" hidden></b></button>
       <button id="skillsButton" title="Habilidades (K)" aria-label="Habilidades (K)"><img src="assets/skills.png" alt="">Habilidades</button>
-      <button id="bagButton" title="Inventario (I o Alt + E)" aria-label="Inventario (I o Alt + E)"><img src="assets/pack.png" alt="">Mochila</button>
+      <button id="bagButton" title="Mochila (I o Alt + E)" aria-label="Mochila (I o Alt + E)"><img src="assets/pack.png" alt="">Mochila</button>
       <button id="bestiaryButton" title="Bestiario (V)" aria-label="Bestiario (V)"><img src="assets/card.png" alt="">Bestiario</button>
-      <button id="rosterButton" class="townOnly" title="Personajes (P)" aria-label="Personajes (P)"><img src="assets/stats.png" alt="">Personajes</button>
+      <button id="rosterButton" class="townOnly" title="Cambiar personaje (P)" aria-label="Cambiar personaje (P)"><img src="assets/roster.png" alt="">Personajes</button>
+      <button id="accountButton" class="townOnly" title="Cuenta y progreso (U)" aria-label="Cuenta y progreso (U)"><img src="assets/account.png" alt="">Cuenta<b id="onlineStatus" hidden></b></button>
     </nav>
     <div id="departure" class="townOnly">
       <span id="saveWarning" role="alert" hidden>Guardado local bloqueado. El progreso durará hasta cerrar la pestaña.</span>
@@ -121,6 +121,7 @@
       <span title="Zeny"><img src="assets/zenybag.png" alt="Zeny"><b id="zenyCount">0</b></span>
       <span title="Fichas de Kafra"><img src="assets/kafraCoin.png" alt="Fichas de Kafra"><b id="soulCount">0</b></span>
     </div>
+    <div id="menuTip" role="tooltip" hidden></div>
     <span id="toast" hidden></span>
     <div id="overlay" hidden>
       <section id="dialog" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section>

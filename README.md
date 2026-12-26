@@ -1,5 +1,9 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 11 · Prontera en `arenas`
+
+**Cuenta (U)** y **Personajes (P)** están en la barra personal. Pasa el cursor, usa Tab o mantén pulsado un icono para ver su función. También puedes hablar con **Boya · Job Changer** y elegir una clase desbloqueada arriba de las misiones. [Plan y pruebas pendientes](BACKLOG.md#próximos-sprints-de-arenas).
+
 ## Sprint 10 · Cuenta y progreso en `arenas`
 
 En Prontera abre **Opciones → Cuenta y progreso**. Para cambiar de dispositivo puedes descargar una copia y abrirla en el otro navegador. Comprueba el resumen antes de importar. El perfil anterior se puede restaurar desde el mismo panel.
@@ -50,7 +54,7 @@ Desde la raíz de este repositorio, abre [index.html](index.html) para jugar. Pa
 
 Primera versión etiquetada de la rama `arenas`. Conserva los mapas clásicos ampliados y el guardado local v2.
 
-- El Gremio de Prontera ofrece los sellos de Bard → Clown y Dancer → Gypsy. Las dos ramas conservan sus propias armas, auras y trajes. [Cómo ascender y usar las actuaciones](DISENO.md).
+- Job Changer en Prontera ofrece los sellos de Bard → Clown y Dancer → Gypsy. Las dos ramas conservan sus propias armas, auras y trajes. [Cómo ascender y usar las actuaciones](DISENO.md).
 - El Warp de entrada, cambio de tramo y regreso usa el efecto breve de teletransporte. Al volver a la plaza se reinicia Theme of Prontera.
 - Incluye el HUD de ruta, el botín visible, los cambios de equipo en campo y las categorías de Kafra del sprint anterior.
 
