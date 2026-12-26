@@ -6,11 +6,14 @@ const env=require('./tests.cjs');
 
 function checkGeography(){
   images.campo=images.payon=images.terrain={};
-  const rivers=[],entry={x:arrival[0],y:arrival[1]};
+  const rivers=[],entry={};
   let paths=0,cliffs=0,cells=0,impacts=0;
   for(const [route,region] of Object.entries(regions))for(const [sector,source] of region.sectors.entries()){
     run={route,sector,landSeed:2177};
     loadSector();
+    [entry.x,entry.y]=arrival;
+    assert.equal(arena.width,route==='campo'?4990:3696);
+    assert.equal(arena.height,route==='campo'?3912:2898);
     const area=currentSector(),nav=run.navigation;
     assert(nav.reachable(...arrival),area.code+' llegada');
     assert.equal(!!area.rivers,!!source.river);

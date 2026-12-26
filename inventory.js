@@ -462,7 +462,7 @@ function modifyEquipment(uid,place,remove=false) {
     if(!remove&&blocked)return inspectPiece(uid,blocked);
     const before=activeGear(profile,hero.job);
     if(!changeFieldGear(profile,hero.job,uid,place||placeFor(uid),remove))return inspectPiece(uid,'No puedes hacer ese cambio.');
-    if(activeGear(profile,hero.job).weapon!==before.weapon)hero.attack=null;
+    if(activeGear(profile,hero.job).weapon!==before.weapon)hero.attack=hero.skillPose=null;
     saveGear();
     return inspectPiece(uid,remove?'Pieza retirada.':'Equipo actualizado.');
   }

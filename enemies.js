@@ -453,10 +453,41 @@ function shiftEnemy(mob,dx,dy){
   else {mob.x+=dx;mob.y+=dy}
 }
 
-const neighborOffsets=[-33,-32,-31,-1,0,1,31,32,33];
+// No desplazar unidades que participan en el combate, aunque salgan de cámara.
+function distantCommon(mob){
+  return !mob.king&&!mob.elite&&!mob.hunt&&!mob.summoned&&mob.kind!=='mimic'&&
+    !mob.attack&&!mob.cast&&!mob.frozenUntil&&!mob.hit&&mob.stunUntil<=run.time&&
+    mob.slowUntil<=run.time&&mob.nextHit<=run.time&&!(mob.lastNumber>run.time-3)&&
+    hero.attack?.target!==mob&&hero.cast?.target!==mob&&
+    !hero.fields.some(f=>dist(mob,f)<f.r+mob.radius+48)&&!run.marks.some(mark=>mark.mob===mob);
+}
+function beyondView(x,y){
+  return x<view.x-200||x>view.x+view.w+200||y<view.y-240||y>view.y+view.h+240;
+}
+// Continuar por el lado opuesto solo si hay una salida válida. No tocar HP ni botín.
+function returnToField(mob,dx,dy,distance){
+  const ux=dx/distance,uy=dy/distance;
+  for(const lateral of [0,240,-240,480,-480]){
+    const x=hero.x+ux*1030-uy*lateral,y=hero.y+uy*1030+ux*lateral;
+    if(!beyondView(x,y)||fieldX(x)!==x||fieldY(y)!==y||!clearSite(x,y,88))continue;
+    if(enemies.some(m=>m.hp>0&&(m.x-x)**2+(m.y-y)**2<96**2))continue;
+    if(run.chests.some(c=>(c.x-x)**2+(c.y-y)**2<96**2))continue;
+    if(hero.fields.some(f=>(f.x-x)**2+(f.y-y)**2<(f.r+mob.radius+48)**2))continue;
+    mob.x=x;mob.y=y;mob.patrol=false;mob.farDt=0;
+    return true;
+  }
+  return false;
+}
+
+const neighborOffsets=[-65,-64,-63,-1,0,1,63,64,65];
 function moveEnemies(dt) {
   hero.slow = Math.max(0,hero.slow-dt);
   run.navigation?.routeTo(hero);
+  const travelX=hero.x-run.lastFieldX,travelY=hero.y-run.lastFieldY;
+  run.lastFieldX=hero.x;run.lastFieldY=hero.y;
+  const travel=Math.hypot(travelX,travelY);
+  let canReturn=run.route==='campo'&&!run.boss&&!run.portal&&run.time>=run.relayAt&&travel>dt*20&&travel<60;
+  let attempts=0;
   const drag = Math.exp(-dt*10);
   // Cada celda mantiene el orden de inserción. Vaciar solo las usadas en este paso.
   const cells=run.collisionCells??=[],used=run.usedCells??=[],sight=patrolSight();
@@ -465,6 +496,20 @@ function moveEnemies(dt) {
     if (mob.hp<=0) continue;
     const dx = hero.x-mob.x, dy = hero.y-mob.y;
     const distance = Math.hypot(dx,dy) || 1;
+    let elapsedStep=dt;
+    if(run.route==='campo'&&distance>1150&&beyondView(mob.x,mob.y)&&distantCommon(mob)){
+      if(canReturn&&distance>1550&&travelX*dx+travelY*dy>.35*travel*distance){
+        if(returnToField(mob,dx,dy,distance)){
+          canReturn=false;run.relayAt=run.time+.25;
+          continue;
+        }
+        if(++attempts>=2){canReturn=false;run.relayAt=run.time+.1}
+      }
+      mob.farDt=(mob.farDt||0)+dt;
+      if(mob.farDt<.10+(i%7)*.007)continue;
+      elapsedStep=mob.farDt;
+    }
+    mob.farDt=0;
     // Las patrullas lejanas ya existen al entrar. Solo cuenta verlas en cámara.
     if(!profile.bestiary[mob.kind] && mob.x>=view.x && mob.x<=view.x+view.w &&
        mob.y>=view.y && mob.y<=view.y+view.h){
@@ -480,14 +525,15 @@ function moveEnemies(dt) {
       mob.hunt.awake=true;
       notify('Cacería · '+monsters[mob.hunt.leader].name+' y su escolta',2.5);
     }
-    const reach=mob.radius+(mob.kind==='king'?43:22)+(mob.stage===4?16:0);
+    const quick=!mob.king&&!mob.huntLeader;
+    const reach=mob.radius+(quick?36:mob.kind==='king'?43:22)+(mob.stage===4?16:0);
     const target=run.navigation&&(mob.patrol||distance>reach-5)?run.navigation.aim(mob,hero):hero;
     const length=target===hero?distance:dist(mob,target)||1;
     const ux=(target.x-mob.x)/length,uy=(target.y-mob.y)/length;
     if(mob.patrol) {
       if(distance>sight && run.time<mob.wake && mob.hp===mob.maxHp) {
-        shiftEnemy(mob,ux*dt*mob.speed*.13,uy*dt*mob.speed*.13);
-        mob.step+=dt*mob.speed*.038;
+        shiftEnemy(mob,ux*elapsedStep*mob.speed*.13,uy*elapsedStep*mob.speed*.13);
+        mob.step+=elapsedStep*mob.speed*.038;
         continue;
       }
       mob.patrol=false;
@@ -507,11 +553,11 @@ function moveEnemies(dt) {
     } else if (mob.attack) {
       const attack = mob.attack;
       attack.age += dt;
-      if (attack.melee && attack.age>=mob.windup) {
+      if (attack.melee && attack.age>=attack.windup) {
         attack.melee = false;
         if (distance<=reach+13) meleeImpact(mob);
       }
-      if(attack.double&&attack.age>=mob.windup+.19){
+      if(attack.double&&attack.age>=attack.windup+.19){
         attack.double=false;
         if(mob.hp>0&&distance<=reach+13)enemyHit(mob,.55);
       }
@@ -523,14 +569,16 @@ function moveEnemies(dt) {
         mob.speed *= 1.18;
         floatText('Power Up',mob.x,mob.y-130,'#ffd08d',21);
       }
-      pickEnemySkill(mob,distance);
+      // Un común listo para golpear a quemarropa no se detiene a iniciar un hechizo.
+      if(!quick||distance>reach||run.time<mob.nextHit)pickEnemySkill(mob,distance);
       if (!mob.cast && !mob.chain?.length && distance<=reach && run.time>=mob.nextHit) {
         const double=(mob.elite||mob.king||mob.huntLeader)&&run.time>=(mob.doubleAt??0);
         if(double){
           mob.doubleAt=run.time+5;
           floatText('×2',mob.x,mob.y-80,'#ffbf82',18);
         }
-        mob.attack = {age:0,duration:mob.windup+Math.max(double ? .24 : 0,mob.recovery),melee:true,double};
+        const windup=quick?Math.min(mob.windup,distance<=mob.radius+8 ? .07 : .14):mob.windup;
+        mob.attack={age:0,windup,duration:windup+Math.max(double ? .24 : 0,mob.recovery),melee:true,double};
         mob.nextHit = run.time+mob.delay;
       }
     }
@@ -540,13 +588,13 @@ function moveEnemies(dt) {
     let speed = walking ? (mob.speed+pursuit)*(mob.slowUntil>run.time ? .45 : 1) : 0;
     if(walking&&mob.style&&target===hero){
       speed=steerBoss(mob,distance,ux,uy,speed,dt);
-    }else shiftEnemy(mob,(ux*speed+mob.kx)*dt,(uy*speed+mob.ky)*dt);
+    }else shiftEnemy(mob,(ux*speed+mob.kx)*elapsedStep,(uy*speed+mob.ky)*elapsedStep);
     mob.kx *= drag;
     mob.ky *= drag;
-    mob.step += dt*(walking ? 3+speed*.115 : 0);
+    mob.step += elapsedStep*(walking ? 3+speed*.115 : 0);
 
     // El diámetro máximo de colisión cabe en una celda de 128 px.
-    const cell=Math.floor(mob.x/128)+32*Math.floor(mob.y/128);
+    const cell=Math.floor(mob.x/128)+64*Math.floor(mob.y/128);
     for(const offset of neighborOffsets) {
       const neighbors=cells[cell+offset];
       if(!neighbors) continue;

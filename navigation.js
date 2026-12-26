@@ -84,7 +84,8 @@ function createNavigation(area,obstacles){
 
   // Una búsqueda en anchura desde la celda del héroe sirve a todos los enemigos.
   // El margen deja espacio para redondear curvas sin cortar las esquinas.
-  const step=32,cols=Math.ceil(arena.width/step),size=cols*Math.ceil(arena.height/step);
+  // Misma densidad de nodos por sector, sin multiplicar la cola y el grafo por el área.
+  const step=Math.round(32*arena.zoom),cols=Math.ceil(arena.width/step),size=cols*Math.ceil(arena.height/step);
   const nodes=new Array(size),next=new Int32Array(size),queue=new Int32Array(size);
   for(let i=0;i<size;i++){
     const x=(i%cols)*step,y=Math.floor(i/cols)*step;

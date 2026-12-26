@@ -143,7 +143,7 @@ function inflictAilment(id){
   if(id==='silence'||id==='stagger')hero.cast=null;
   if(id==='stagger'){
     hero.staggerGuard=run.time+time+2;
-    hero.attack=null;
+    hero.attack=hero.skillPose=null;
     hero.cooldown=Math.max(hero.cooldown,time);
   }
   floatText(name,hero.x,hero.y-114,'#ffc0db',16);

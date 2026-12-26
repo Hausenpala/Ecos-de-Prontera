@@ -13,17 +13,28 @@ function currentSector(){
   if(run.encounter?.code===template.code)return run.encounter;
   return run.landscape?.code===template.code?run.landscape:template;
 }
-// Un solo cambio de escala para arte, posiciones, límites y radar. Ciudad independiente.
-const arenaScale=7/6;
-const arena={width:Math.round(3168*arenaScale),height:Math.round(2484*arenaScale)};
+// La superficie rasterizada conserva su resolución incluso en el piloto grande.
+const groundScale=7/6;
+const arena={};
+const arrival=[];
+let arenaScale;
+function sizeArena(route){
+  arena.zoom=route==='campo'?1.35:1;
+  arenaScale=groundScale*arena.zoom;
+  arena.width=Math.round(3168*arenaScale);
+  arena.height=Math.round(2484*arenaScale);
+  arrival[0]=arena.width/2;
+  arrival[1]=arena.height/2;
+}
+sizeArena(null);
 const arenaPoint=([x,y])=>[x*arenaScale,y*arenaScale];
-const arrival=[arena.width/2,arena.height/2];
 const fieldX=(x,margin=183)=>clamp(x,margin*arenaScale,arena.width-margin*arenaScale);
 const fieldY=(y,top=173,bottom=226)=>clamp(y,top*arenaScale,arena.height-bottom*arenaScale);
 const clearOfTrees=(x,y,r)=>run.trees.every(([a,b])=>(a-x)**2+(b-y)**2>=r*r);
 const clearSite=(x,y,r)=>clearOfTrees(x,y,r) && (!run.navigation || run.navigation.dry(x,y,r));
 let fallbackLandSeed=2177;
 function loadSector(){
+  sizeArena(run.route);
   if(run.fallAtlas?.route!==run.route)run.fallAtlas=prepareFalls(run.route);
   const template=regions[run.route].sectors[run.sector];
   run.landSeed??=globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??fallbackLandSeed++>>>0;
@@ -39,7 +50,13 @@ function loadSector(){
   run.navigation=createNavigation(area,run.trees);
   const base=terrainAtlas.grounds[area.code]?null:images[run.route];
   run.canopies=[];
-  run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area,arenaScale,base,images,run.canopies);
+  run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area,groundScale,base,images,run.canopies);
+  for(const tree of run.canopies){
+    tree.x*=arena.zoom;tree.y*=arena.zoom;
+    tree.left*=arena.zoom;tree.top*=arena.zoom;
+    tree.width=tree.sheet.width*arena.zoom;
+    tree.height=tree.sheet.height*arena.zoom;
+  }
   const ground=run.background.getContext('2d');
   ground.fillStyle=({campo:'#2039340b',payon:'#133d4312',geffen:'#16162b15',morroc:'#80422016'})[run.route];
   ground.fillRect(0,0,3168,2484);
@@ -139,6 +156,8 @@ const patrolSight=()=>pressureAt(pressure.sight);
 const treasureSites=[[410,445],[1350,410],[2320,465],[2760,896],[495,1260],
   [910,1970],[1620,2100],[2490,1980],[1900,1050],[1020,1030],[2130,1540],[640,1660]];
 function seedField() {
+  run.lastFieldX=hero.x;run.lastFieldY=hero.y;
+  run.relayAt=run.time+.25;
   refreshThreat();
   run.chests=[];
   run.sites=(currentSector().sites||treasureSites).map(arenaPoint).filter(([x,y])=>clearSite(x,y,100));
@@ -194,8 +213,10 @@ function scatterPatrols(count,clearance){
   for(let n=0;n<attempts&&count>0&&enemies.length<mobLimit();n++){
     const pair=previous&&Math.random()<.38;
     const a=Math.random()*TAU,r=gap+20+Math.random()*125;
-    const x=pair?previous.x+r*Math.cos(a):300+Math.random()*(arena.width-600);
-    const y=pair?previous.y+r*Math.sin(a):295+Math.random()*(arena.height-650);
+    // Mantener la mayoría de patrullas a distancia de encuentro al ampliar Prontera.
+    const local=arena.zoom>1&&n%5!==4;
+    const x=pair?previous.x+r*Math.cos(a):local?hero.x+(Math.random()-.5)*3000:300+Math.random()*(arena.width-600);
+    const y=pair?previous.y+r*Math.sin(a):local?hero.y+(Math.random()-.5)*2200:295+Math.random()*(arena.height-650);
     if(fieldX(x,221)!==x||fieldY(y,216,260)!==y||Math.hypot(hero.x-x,hero.y-y)<clearance)continue;
     if(!clearSite(x,y,85)||run.chests.some(c=>Math.hypot(c.x-x,c.y-y)<92))continue;
     if(enemies.some(m=>(m.x-x)**2+(m.y-y)**2<gap*gap))continue;
@@ -273,7 +294,7 @@ function crossMap() {
   }
   [hero.x,hero.y]=arrival;
   hero.vx=hero.vy=0;
-  hero.cast=hero.attack=hero.falcon=null;
+  hero.cast=hero.attack=hero.skillPose=hero.falcon=null;
   hero.fields=[];
   hero.strikes=[];
   hero.wall=null;
@@ -354,8 +375,8 @@ function drawRadar(source,size) {
   const dx=hero.x-radius,dy=hero.y-radius;
   map.fillStyle='#243a46';
   map.fillRect(0,0,size,size);
-  map.drawImage(source,dx,dy,2*radius,2*radius,0,0,size,size);
-  for(const t of run.canopies)map.drawImage(t.sheet,(t.left-dx)*scale,(t.top-dy)*scale,t.sheet.width*scale,t.sheet.height*scale);
+  map.drawImage(source,dx/arena.zoom,dy/arena.zoom,2*radius/arena.zoom,2*radius/arena.zoom,0,0,size,size);
+  for(const t of run.canopies)map.drawImage(t.sheet,(t.left-dx)*scale,(t.top-dy)*scale,t.width*scale,t.height*scale);
   const glow=map.createRadialGradient(center,center,center*.5,center,center,center);
   glow.addColorStop(0,'#10243800');
   glow.addColorStop(1,'#102438bc');

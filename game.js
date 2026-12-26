@@ -107,7 +107,7 @@ function start(zoneName) {
   initSkills();
   if(!town)grantSignature();
   initEnemies();
-  if(!town){loadSector();seedField()}
+  if(!town){loadSector();[hero.x,hero.y]=arrival;seedField()}
   recalculate();
   $('toast').hidden = true;
   $('bossBar').hidden = true;
@@ -565,27 +565,32 @@ function basicStrike(target,arc=meleeArc(target)) {
   }
   skillOnBasic(target);
 }
-function swing(target,arc=null) {
+function swing(target,arc=null,skill=false) {
   const face = direction(target.x-hero.x,target.y-hero.y);
-  hero.attack = {age:0,face,target,arc};
+  if(skill)hero.skillPose={age:0,face};
+  else hero.attack={age:0,face,target,arc};
   if (!hero.moving) hero.face = face;
 }
 function autoAttack(dt) {
-  hero.cooldown -= dt;
+  const remainder=hero.cooldown>0?Math.min(0,hero.cooldown-dt):0;
+  hero.cooldown-=dt;
+  if(hero.cooldown<1e-8)hero.cooldown=0;
   if (hero.attack) {
     hero.attack.age += dt;
     if(hero.attack.arc && hero.attack.age>=.115){
       basicStrike(hero.attack.target,hero.attack.arc);
       hero.attack.arc=null;
     }
-    if (hero.attack.age>=Math.min(.284,hero.stats.interval)) hero.attack=null;
+    if(hero.attack.age+1e-8>=Math.min(.284,hero.stats.interval)||!hero.cooldown)hero.attack=null;
   }
-  if (updateSkills(dt) || hero.attack || hero.cooldown>0) return;
+  // El lanzamiento puede matar al objetivo, por eso el básico lo elige después.
+  updateSkills(dt);
+  if(hero.attack||hero.cooldown>0||afflicted('stagger'))return;
   const target = nearestMonster();
   if (!target) return;
   swing(target,meleeArc(target));
   if(!hero.attack.arc)basicStrike(target);
-  hero.cooldown = hero.stats.interval;
+  hero.cooldown=hero.stats.interval+Math.max(-.05,remainder);
 }
 
 function update(dt) {
@@ -791,7 +796,7 @@ function resize() {
 }
 function follow(dt) {
   const town = zone === 'town';
-  const terrain = town ? images[townMap.image] : fieldImage();
+  const terrain = town ? images[townMap.image] : arena;
   const centerY = hero.y-(town?74:35);
   const left = clamp(hero.x-view.w/2,0,terrain.width-view.w);
   const top = clamp(centerY-view.h/2,0,terrain.height-view.h);
@@ -872,7 +877,7 @@ function drawTown(){
   }
 }
 function drawHero() {
-  const {x,y,attack} = hero;
+  const {x,y}=hero,attack=hero.skillPose||hero.attack;
   if (zone === 'town') {
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#ffffe6dc';
@@ -1003,7 +1008,7 @@ function drawField() {
   }
   order.push(hero);
   for(const t of run.canopies||[]){
-    if(t.left<=right && t.top<=bottom && t.left+t.sheet.width>=view.x && t.top+t.sheet.height>=view.y)order.push(t);
+    if(t.left<=right && t.top<=bottom && t.left+t.width>=view.x && t.top+t.height>=view.y)order.push(t);
   }
   order.sort((a,b)=>a.y-b.y);
   run.tintBuilt=false;
@@ -1011,10 +1016,10 @@ function drawField() {
     if (actor === hero) drawHero();
     else if(actor.sheet){
       const {left,top,sheet,x,y}=actor;
-      const cover=hero.y<=y && y-hero.y<283 && Math.abs(x-hero.x)<140;
-      const target=!cover && enemies.some(m=>m.y<=y && y-m.y<240 && Math.abs(m.x-x)<105);
+      const cover=hero.y<=y && y-hero.y<283*arena.zoom && Math.abs(x-hero.x)<140*arena.zoom;
+      const target=!cover && enemies.some(m=>m.y<=y && y-m.y<240*arena.zoom && Math.abs(m.x-x)<105*arena.zoom);
       ctx.globalAlpha=cover||target ? .5 : 1;
-      ctx.drawImage(sheet,left,top);
+      ctx.drawImage(sheet,left,top,actor.width,actor.height);
       ctx.globalAlpha=1;
     }else drawEnemy(actor);
   }
@@ -1056,7 +1061,8 @@ function draw() {
   const shake = radio.shake ? run.shake * 23 : 0;
   ctx.setTransform(scale,0,0,scale,Math.round(-view.x*scale+shake*Math.sin(elapsed*134)),Math.round(-view.y*scale+shake*Math.cos(elapsed*112)));
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(zone === 'town' ? images[townMap.image] : fieldImage(),0,0);
+  if(zone==='town')ctx.drawImage(images[townMap.image],0,0);
+  else ctx.drawImage(fieldImage(),0,0,arena.width,arena.height);
   ctx.imageSmoothingEnabled = false;
   if (zone === 'town') {
     drawTown();

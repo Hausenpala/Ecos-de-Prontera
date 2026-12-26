@@ -23,7 +23,7 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 | I o Alt + E | Abrir la mochila, el equipo y el catálogo de modelos. Seleccionar o arrastrar una pieza. En Prontera se puede reservar para cuando cumplas el nivel. |
 | V | Bestiario y botín por especie. |
 | R | Viajar al siguiente tramo tras vencer al minijefe. |
-| WASD, flechas o arrastre | Moverse en ocho direcciones, sin dash. El ataque básico es automático y gratuito. Sigue las flechas doradas del radar hasta los rombos de los cofres. |
+| WASD, flechas o arrastre | Moverse en ocho direcciones, sin dash. El ataque básico es automático y gratuito. Mantiene su ritmo al usar habilidades y durante el casteo. Sigue las flechas doradas del radar hasta los rombos de los cofres. |
 | F o icono con F | Usar Play Dead o Berserk si lo aprendiste. La acción interrumpe el lanzamiento actual. |
 | Esc | Pausa o volver. Desde el árbol, vuelve a la misma oferta si hay una elección pendiente. |
 | U | Cuenta y progreso en la plaza. |
@@ -230,7 +230,7 @@ Cada nivel ganado de Job da un punto. Empiezas en 1 y puedes ganar 9, 19 o 29 pu
 - **Lectura.** C muestra el básico y el crítico. K y las ofertas muestran el daño por impacto principal antes de defensa, elemento o crítico. Cada golpe de una ráfaga tira por separado.
 - **Congelación.** Frost Joke, Jack Frost Nova, Freezing Trap y Storm Gust inmovilizan e interrumpen al enemigo. El siguiente golpe que cause daño rompe el bloque. El hielo dura menos en élites y minijefes. MVP, muertos vivientes y enemigos con Endure son inmunes. Cold Bolt ralentiza.
 - **Ritmo.** AGI acelera los básicos y reduce hasta 20 % la recarga de ataques físicos. DEX reduce el casteo y hasta 32 % la recarga mágica. En C puedes ver ambos valores y los bonos por decena. Cada 10 STR amplían el arco de golpe 5°, cada 10 AGI dan 2 de alcance y cada 10 LUK dan 1 % de Perfect Dodge.
-- **Resistencia.** VIT aporta DEF e INT aporta MDEF en porcentajes. La protección tras recibir un golpe dura 0,16 s. El aviso ×2 anticipa un segundo golpe esquivable 0,19 s después del primero. Tras un aturdimiento tienes dos segundos de protección ante otra interrupción de ese tipo. Puedes seguir moviéndote al recibir daño. King Poring lanza una salva en abanico que pasa de cinco a siete proyectiles al empezar la segunda barra.
+- **Resistencia.** VIT aporta DEF e INT aporta MDEF en porcentajes. La protección tras recibir un golpe dura 0,16 s. Los enemigos comunes empiezan antes el golpe a corta distancia y vuelven a comprobar el alcance al impactar. El aviso ×2 anticipa un segundo golpe esquivable 0,19 s después del primero. Tras un aturdimiento tienes dos segundos de protección ante otra interrupción de ese tipo. Puedes seguir moviéndote al recibir daño. King Poring lanza una salva en abanico que pasa de cinco a siete proyectiles al empezar la segunda barra.
 
 ## Propiedades y cacerías
 
@@ -263,7 +263,7 @@ Los itinerarios y la fuerza de las criaturas se adaptan a una partida corta. En 
 
 Cada tramo tiene 5 minutos en Clásico y 2 min 30 s en Rush. El reloj se detiene al aparecer el jefe. Tras los tres primeros jefes hay 30 segundos de aventura para recoger botín antes de viajar. Pulsa R o Warp listo para adelantar el viaje. Los menús pausan la cuenta. Ya no aparecen refuerzos. El viaje inicia un reloj nuevo. El tiempo total incluye los jefes y la espera. Al terminar aparece un recuento de bajas por especie y luego el resumen.
 
-Las cuatro regiones usan arenas cerradas un 16,7 % más largas y anchas. Las patrullas se distribuyen con separación mínima. Solo tres exploradores comunes empiezan dentro del radio de alerta. La densidad crece en cada tramo siguiendo la secuencia 1→3, 2→4, 4→5 y 5→6. El ritmo recorre la misma curva en Clásico y Rush. Ver [tabla de presión](docs/COMBATE.md#escalado-y-densidad).
+Prontera prueba arenas cerradas de 4990 × 3912, un 35 % más por dimensión que las de Payon, Morroc y Geffen. Los enemigos comunes que dejas muy atrás pueden volver a entrar por delante sin recuperar vida. Las patrullas se distribuyen con separación mínima. Solo tres exploradores comunes empiezan dentro del radio de alerta. La densidad crece en cada tramo siguiendo la secuencia 1→3, 2→4, 4→5 y 5→6. El ritmo recorre la misma curva en Clásico y Rush. Ver [tabla de presión](docs/COMBATE.md#escalado-y-densidad).
 
 La dificultad interna **Fácil** usa la misma [tabla por tramo](docs/COMBATE.md#escalado-y-densidad) en todas las regiones y en los dos modos de duración. Se ajusta en `difficultyPresets.easy` de catalog.js. Los enemigos comunes se mueven un 8 % más despacio y el límite de las oleadas llega a 400. El MVP gana 15 % de vida, 12 % de velocidad base y más alcance.
 

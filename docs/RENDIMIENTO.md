@@ -1,5 +1,31 @@
 # Rendimiento en campo
 
+## Prontera y ataques básicos
+
+Sprints 14 y 15. Comparación con ed2fdb2 en Camino real, Edge 1920 × 1080, RTX 4080, 400 enemigos y efectos, caso [400,true] en measure. Tras 45 cuadros de calentamiento se tomaron 180 muestras por versión.
+
+| Medida | Anterior | Piloto |
+| --- | ---: | ---: |
+| Trabajo mediano / p95 | 3,5 / 4,3 ms | 3,7 / 4,9 ms |
+| Intervalos sobre 25 ms en muestra | 0 | 0 |
+| Peor intervalo de calentamiento | 280 ms | 250 ms |
+| Memoria JS aproximada / fondo RGBA / tintes | 13 / 41 / 33 MiB | 13 / 41 / 33 MiB |
+
+La memoria JS procede de performance.memory. El fondo se estima a cuatro bytes por píxel. Falta medir RAM total de proceso en partidas largas. El piloto amplía el terreno en pantalla usando la misma textura. Revisar nitidez en juego antes de extenderlo.
+
+Ejecutar `node densidad.cjs` desde el repositorio. La VM toma los primeros 30 s de cada tramo en Prontera, semilla 2177, jugador inmóvil o en trayectoria circular, en Clásico y Rush. El control elimina como máximo un objetivo en 220 unidades cada medio segundo. Para la línea anterior usar el mismo guion con tests.cjs de ed2fdb2. Las cifras resumen los cuatro tramos. El guion muestra el desglose de EXP Base, Job, cacerías y unidades cercanas.
+
+| Control | Bajas/min antes | Bajas/min piloto | ★ antes / piloto |
+| --- | ---: | ---: | ---: |
+| Clásico quieto | 60 | 57 | 0 / 0 |
+| Clásico en movimiento | 79,5 | 68,5 | 2 / 0 |
+| Rush quieto | 60,5 | 57 | 0 / 0 |
+| Rush en movimiento | 79,5 | 72 | 2 / 0 |
+
+Con `node densidad.cjs --combate` se usa autoAttack con regeneración real de SP. Thief Base 45 intercambia 32 y 10 de AGI e INT, y rangos 5 y 1 de Double Attack y Envenom. En Clásico, quieto, la variante de AGI registró 69,5 bajas/min, 10.495 de daño efectivo y 154 SP gastados, frente a 81 bajas/min, 12.495 y 140 SP con Envenom. La trayectoria móvil produjo 16,5 y 25 bajas/min respectivamente. El ensayo aísla el combate sin subir de nivel ni morir. Una semilla y un cambio en encuentros ★ no bastan para decidir el recorte de EXP. Medir aventuras completas de Knight en el sprint 16.
+
+`node tests.cjs` compara 60 s de básicos cada 250 ms en daga, arco y vara, con habilidades, sin ellas y sin SP. También verifica el contacto al cruzar cinco especies a dos velocidades y al salir de alcance.
+
 ## Aviso de ascenso en Payon 1
 
 Dos pruebas cortas con Edge sin ventana a 1920 × 1080, aceleración activa en RTX 4080 y perfil temporal. Se usó un encuentro controlado con Thief, Envenom y 60 enemigos. Al pasar de Job 14 a 15 se eligió la habilidad, se esperó unos cinco segundos en la oferta real de Assassin y se pulsó «Más adelante». Se midieron cinco segundos tras el clic y tres tras el Warp. Son muestras técnicas con sonido desactivado.

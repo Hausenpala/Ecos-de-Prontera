@@ -539,7 +539,7 @@ function checks() {
     assert.equal(hero.strikes.length,0);
     assert(hero.sp>=0 && hero.sp<hero.maxSp);
   }
-  hero.attack=null;hero.skills={mg_lightningbolt:5};hero.sp=hero.maxSp;recalculate();
+  hero.attack=hero.skillPose=null;hero.skills={mg_lightningbolt:5};hero.sp=hero.maxSp;recalculate();
   for(let i=0;i<200&&!hero.strikes.length;i++){run.time+=.01;updateSkills(.01);}
   assert.equal(hero.strikes.length,5);
   const victim=enemies[0];
@@ -583,7 +583,7 @@ function checks() {
   enemies=[];spawn(0,0,61,'poring');
   updateSkills(.05);
   assert.equal(hero.amplify,1.25);
-  hero.attack=null;updateSkills(.05);updateSkills(2);
+  hero.attack=hero.skillPose=null;updateSkills(.05);updateSkills(2);
   assert.equal(hero.amplify,0);
   assert.equal(hero.fields[0].magic,hero.stats.magic*1.25);
   for(const id of ['sword','archer','mage','thief']){
@@ -879,7 +879,7 @@ function checks() {
   hero.skills={mg_firebolt:1};syncSkills();
   for(let i=0;i<200;i++){run.time+=.01;updateSkills(.01)}
   assert.equal(d.hp,4775-2*Math.round(.5*105));
-  hero.attack=null;hero.skills={mg_firewall:1};syncSkills();
+  hero.attack=hero.skillPose=null;hero.skills={mg_firewall:1};syncSkills();
   for(let i=0;i<320;i++){run.time+=.01;updateSkills(.01)}
   assert.equal(d.hp,4775-2*Math.round(.5*105)-4*Math.round(.5*65));
   const hp=hero.hp;
@@ -1048,6 +1048,105 @@ function easyChecks(){
   }finally{Math.random=random}
   console.log('OK · Fácil, vida, daño y acierto por tramo');
 }
+function contactChecks(){
+  start('town');mapId='campo';start('field');
+  const random=Math.random;
+  try{
+    Math.random=()=>.5;
+    hero.stats.dodge=hero.stats.flee=0;
+    for(const kind of ['poring','fabre','zombie','wilow','hornet'])for(const speed of [123,260]){
+      enemies=[];run.marks=[];run.time=10;
+      [hero.x,hero.y]=arrival;hero.hp=1000;hero.invincible=0;
+      const mob=spawn(0,0,0,kind,{x:hero.x+94,y:hero.y});
+      mob.patrol=true;mob.wake=999;mob.nextSkill=999;
+      for(let step=0;step<Math.ceil(190/speed*60)&&hero.hp===1000;step++){
+        run.time+=1/60;hero.x+=speed/60;
+        moveEnemies(1/60);
+      }
+      assert(hero.hp<1000&&hero.x<mob.x+mob.radius,kind+' '+speed);
+    }
+    enemies=[];[hero.x,hero.y]=arrival;hero.hp=1000;hero.invincible=0;
+    const mob=spawn(0,0,0,'zombie',{x:hero.x+10,y:hero.y});
+    mob.opening='water';mob.nextSkill=0;
+    moveEnemies(.01);
+    assert(mob.attack.windup<=.07&&!mob.cast);
+    hero.x-=130;
+    moveEnemies(.08);
+    assert.equal(hero.hp,1000);
+    assert(!mob.attack.melee);
+  }finally{Math.random=random}
+  console.log('OK · contacto al cruzar a 123 y 260 u/s y evasión por retirada');
+}
+function cadenceChecks(){
+  const strike=basicStrike;
+  try{
+    for(const job of ['thief','archer','mage']){
+      const counts=[];
+      for(const mode of ['basic','skills','empty']){
+        start('town');mapId='campo';profile.selected=job;start('field');
+        enemies=[];
+        const target=spawn(0,0,40,'poring');
+        target.hp=target.maxHp=1e9;
+        if(job==='thief'){hero.skills.tf_invenom=1;syncSkills()}
+        hero.stats.interval=.25;
+        if(mode==='basic')hero.autoSkills=[];
+        let hits=0,overlap=false,spent=0;
+        basicStrike=(...args)=>{
+          hits++;
+          if(hero.cast||hero.skillPose)overlap=true;
+          strike(...args);
+        };
+        for(let frame=0;frame<3600;frame++){
+          run.time+=1/60;
+          const sp=hero.sp=mode==='empty'?0:hero.maxSp;
+          autoAttack(1/60);
+          spent+=sp-hero.sp;
+          effects.length=numbers.length=0;
+        }
+        counts.push(hits);
+        assert.equal(spent>0,mode==='skills',job);
+        assert.equal(overlap,mode==='skills',job);
+        assert(target.hp<target.maxHp);
+        assert(Math.abs(hits-240)<=1,job+' '+hits);
+      }
+      assert.equal(new Set(counts).size,1);
+    }
+  }finally{basicStrike=strike}
+  console.log('OK · 60 s de básicos con y sin habilidades o SP, daga, arco y magia');
+}
+function arenaChecks14(){
+  start('town');mapId='campo';start('field');
+  assert.deepEqual([arena.width,arena.height],[4990,3912]);
+  assert.deepEqual([run.background.width,run.background.height],[3696,2898]);
+  assert.deepEqual([hero.x,hero.y],arrival);
+  run.sector=3;loadSector();
+  [hero.x,hero.y]=arrival;follow(1);
+  run.lastFieldX=hero.x-5;run.lastFieldY=hero.y;
+  run.time=10;run.relayAt=0;
+  enemies=[];
+  const mob=spawn(0,0,0,'poring',{x:hero.x-1820,y:hero.y});
+  mob.hp--;
+  const hp=mob.hp;
+  assert(distantCommon(mob));
+  for(const key of ['king','elite','hunt','summoned','cast','attack','frozenUntil','hit']){
+    const old=mob[key];mob[key]=true;assert(!distantCommon(mob),key);mob[key]=old;
+  }
+  hero.fields.push({x:mob.x,y:mob.y,r:10});
+  assert(!distantCommon(mob));
+  hero.fields=[];
+  run.marks.push({mob});assert(!distantCommon(mob));run.marks=[];
+  moveEnemies(.03);
+  assert(mob.x>hero.x&&beyondView(mob.x,mob.y)&&run.navigation.reachable(mob.x,mob.y));
+  assert.equal(mob.hp,hp);
+  assert.equal(enemies.length,1);
+  assert.equal(run.kills,0);
+  for(const route of ['payon','morroc','geffen']){
+    start('town');mapId=route;start('field');
+    assert.deepEqual([arena.width,arena.height],[3696,2898]);
+    assert.deepEqual([hero.x,hero.y],arrival);
+  }
+  console.log('OK · escala de Prontera, transiciones y retorno fuera de vista');
+}
 function threatChecks(){
   assert.deepEqual(Object.keys(roMonsters).sort(),Object.keys(enemyBook).sort());
   assert.equal(new Set(Object.values(roMonsters).map(r=>r.id)).size,51);
@@ -1121,7 +1220,7 @@ function threatChecks(){
     Math.random=()=>.5;
     moveEnemies(.01);
     assert(mob.attack.double);
-    moveEnemies(mob.windup+.001);
+    moveEnemies(mob.attack.windup+.001);
     assert(hero.hp<1000&&hero.invincible===.16);
     const hp=hero.hp;
     hurt(10,mob,true);
@@ -1220,5 +1319,5 @@ function pilotChecks(){
   console.log('OK · 240 itinerarios, 14 jefes, '+seen.size+' ataques nuevos y estados');
 }
 module.exports=env;
-if(require.main===module)for(const check of [checks,professionChecks,easyChecks,threatChecks,pilotChecks,walkChecks])
+if(require.main===module)for(const check of [checks,professionChecks,easyChecks,threatChecks,pilotChecks,arenaChecks14,contactChecks,cadenceChecks,walkChecks])
   vm.runInContext('('+check.toString()+')()',env,{filename:check.name});

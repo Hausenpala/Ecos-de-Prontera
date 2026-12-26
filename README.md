@@ -14,6 +14,8 @@ En **Opciones → Cuenta y progreso**, crea tu cuenta con usuario o correo y con
 
 Prontera y Payon tienen 120 itinerarios posibles cada una. Cada región sortea tres de sus seis minijefes sin repetir. Elige ruta con Ur y consulta el rival sorteado en el reloj de cada tramo. La segunda barra cambia la forma de atacar. El botín y el Warp se conceden al ganar el combate.
 
+Prontera prueba campos un 35 % más grandes por eje. Los básicos siguen el ritmo de ASPD al lanzar habilidades. Los enemigos comunes reaccionan más rápido si intentas atravesarlos.
+
 ☠ marca la amenaza (1–6). Las oleadas incorporan especies y refuerzan las anteriores. ◆ cuenta los tesoros que aparecen mientras exploras. ★ señala una cacería Dead Branch opcional, hasta tres por tramo. El bestiario permite comparar los valores de combate con las [51 fichas de RO](docs/REFERENCIA.md#fichas-de-referencia-de-ro).
 
 **C** permite repartir hasta diez niveles por clic. Base concede puntos al subir cada nivel, con 1225 ganados hasta 99 y 48 iniciales. [Diseño](DISENO.md#atributos-experiencia-y-daño) · [Jefes](docs/COMBATE.md#piloto-de-prontera-y-payon) · [Pruebas del jugador](BACKLOG.md#sprint-9--jefes-y-música).

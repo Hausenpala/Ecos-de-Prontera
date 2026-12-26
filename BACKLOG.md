@@ -6,7 +6,7 @@
 
 ## Plan propuesto · Sprints 14 a 21
 
-Pendiente de elegir el próximo sprint. Los números son objetivos de prueba. Antes de tocar la EXP conviene estabilizar cuántos enemigos llegan al jugador y cuántos puede derrotar. Los cambios de exploración del 17 pueden adelantarse de forma independiente.
+Sprints 14 y 15 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Próximo objetivo, medir la curva de Knight en el sprint 16. Los cambios de exploración del 17 pueden adelantarse de forma independiente.
 
 | Sprint | Qué cambia para el jugador | Qué comprobar |
 | --- | --- | --- |
@@ -21,16 +21,21 @@ Pendiente de elegir el próximo sprint. Los números son objetivos de prueba. An
 
 ### Sprint 14 · Mapas y rendimiento
 
-- [ ] Pilotear +35 % por dimensión. Medir RAM, navegación y tiempos de cuadro antes de extender los cambios. Mantener bordes y semillas en arenas. Los mapas infinitos quedan en develop.
-- [ ] Reducir actualizaciones fuera de cámara y reubicar comunes lejanos por el lado opuesto fuera de la vista, en terreno transitable. Conservar HP y cantidad, excluyendo jefes, cacerías y unidades en combate.
-- [ ] Medir antes y después por tramo, con la misma semilla y equipo. Registrar enemigos en alcance, bajas por minuto, EXP Base y Job, tiempo de ascenso y participación de ★. Separar rutas de exploración y combate estacionario en Clásico y Rush. El límite de 400 enemigos por sí solo no indica cuánta EXP recibe el jugador.
+- [x] Pilotear +35 % por dimensión. Medir RAM, navegación y tiempos de cuadro antes de extender los cambios. Mantener bordes y semillas en arenas. Los mapas infinitos quedan en develop.
+- [x] Reducir actualizaciones fuera de cámara y reubicar comunes lejanos por el lado opuesto fuera de la vista, en terreno transitable. Conservar HP y cantidad, excluyendo jefes, cacerías y unidades en combate.
+- [x] [Medir antes y después](docs/RENDIMIENTO.md#prontera-y-ataques-básicos) por tramo, con la misma semilla y equipo. Registrar enemigos en alcance, bajas por minuto, EXP Base y Job y participación de ★. Cronometrar ascensos en el sprint 16. Separar rutas de exploración y combate estacionario en Clásico y Rush. El límite de 400 enemigos por sí solo no indica cuánta EXP recibe el jugador.
+
+- [ ] **Jugador** · Comparar el cruce del río, la distancia entre objetivos y la presión en movimiento con las demás regiones antes de extender el piloto.
 
 ### Sprint 15 · Autoataque y ASPD
 
-- [ ] Separar el reloj del básico de la ejecución de habilidades en [autoAttack](game.js) y [updateSkills](skills.js). Hoy el reloj ya descuenta tiempo y la falta de SP permite el básico, pero los lanzamientos y las activaciones pueden impedir que salga un golpe listo.
-- [ ] Permitir que un golpe y una habilidad coincidan. Conservar alcance, proyectiles, impactos en curso y el coste y recarga propios de cada técnica. Dar prioridad visual al lanzamiento sin borrar el impacto del básico. Mantener el ataque físico durante silencio y respetar la interrupción por aturdimiento.
-- [ ] Con un blanco resistente en alcance durante 60 s, comparar básicos solos, casteo continuo, habilidades instantáneas y SP agotado. A igual ASPD, buscar una diferencia máxima de un golpe sin interrupciones. Probar daga, arco y magia. Evitar golpes acumulados tras una pausa, un Warp o la pérdida de objetivo.
-- [ ] Medir daño y bajas por minuto de una configuración de AGI frente a otra de habilidades, con inversión comparable. Repetir la medición del 14 antes de fijar la curva de EXP.
+- [x] Separar el reloj del básico de la ejecución de habilidades en [autoAttack](game.js) y [updateSkills](skills.js). Hoy el reloj ya descuenta tiempo y la falta de SP permite el básico, pero los lanzamientos y las activaciones pueden impedir que salga un golpe listo.
+- [x] Permitir que un golpe y una habilidad coincidan. Conservar alcance, proyectiles, impactos en curso y el coste y recarga propios de cada técnica. Dar prioridad visual al lanzamiento sin borrar el impacto del básico. Mantener el ataque físico durante silencio y respetar la interrupción por aturdimiento.
+- [x] Con un blanco resistente en alcance durante 60 s, comparar básicos solos, casteo continuo, habilidades instantáneas y SP agotado. A igual ASPD, buscar una diferencia máxima de un golpe sin interrupciones. Probar daga, arco y magia. Evitar golpes acumulados tras una pausa, un Warp o la pérdida de objetivo.
+- [x] Medir daño y bajas por minuto de una configuración de AGI frente a otra de habilidades, con inversión comparable. Repetir la medición del 14 antes de fijar la curva de EXP.
+
+- [x] Contacto en las cuatro regiones. Comunes y élites priorizan el golpe listo con preparación máxima de 140 ms y de 70 ms al superponerse. Mantener las tiradas de acierto, la recuperación y la evasión al retirarse.
+- [ ] **Jugador** · Atravesar grupos en Prontera I y Payon I. Comparar el contacto con y sin FLEE y probar básicos durante el casteo. Valorar si hace falta una reacción leve adicional al recibir un golpe.
 
 ### Sprint 16 · EXP y mejoras de Kafra
 

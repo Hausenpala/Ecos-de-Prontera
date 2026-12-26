@@ -802,7 +802,7 @@ const {
     const cooldown=cooldownFor(skill,hero.stats);
     hero.skillCooldown[skill.id]=cooldown;
     hero.skillReady[skill.id]=run.time+cooldown;
-    if(target!==hero) swing(target);
+    if(target!==hero) swing(target,null,true);
     // El campo y los proyectiles capturan el MATK al lanzar una sola vez.
     const amplified=hero.amplify&&/^(mg_|wz_|hw_)/.test(skill.id)
       && !['mg_safetywall','mg_energycoat','wz_quagmire','hw_ganbantein','hw_magicpower'].includes(skill.id);
@@ -853,6 +853,10 @@ const {
     if(changed)refreshAuras();
   }
   function updateSkills(dt) {
+    if(hero.skillPose){
+      hero.skillPose.age+=dt;
+      if(hero.skillPose.age>=Math.min(.284,hero.stats.interval))hero.skillPose=null;
+    }
     if(hero.auraSkills.length)tickAuras();
     if(hero.strikes.length) tickStrikes();
     if(hero.fields.length) tickFields();
@@ -886,7 +890,7 @@ const {
       }
       return true;
     }
-    if(hero.attack || !enemies.length) return false;
+    if(hero.skillPose || !enemies.length) return false;
 
     // Rotate the next affordable cast so cheap attacks do not drain the reserve forever.
     // The basic attack continues while SP regenerates or the target is out of range.
