@@ -4,7 +4,71 @@
 
 [Abrir juego](index.html) · [Guía de diseño](DISENO.md) · [Mantenimiento](docs/MANTENIMIENTO.md#trabajo-pendiente)
 
-## Próximos sprints de arenas
+## Plan propuesto · Sprints 14 a 21
+
+Pendiente de elegir el próximo sprint. Los números son objetivos de prueba. Antes de tocar la EXP conviene estabilizar cuántos enemigos llegan al jugador y cuántos puede derrotar. Los cambios de exploración del 17 pueden adelantarse de forma independiente.
+
+| Sprint | Qué cambia para el jugador | Qué comprobar |
+| --- | --- | --- |
+| 14 | Más espacio para explorar y presión sostenida al moverse | Densidad efectiva, RAM y tiempos de cuadro |
+| 15 | Ataques básicos al ritmo de la ASPD mientras usa habilidades | Golpes por segundo, daño y consumo de SP |
+| 16 | Job 20 de Knight hacia la mitad de Prontera IV y mejoras de Kafra más graduales | Ritmo sin bono y con +10 % y +20 % |
+| 17 | Misiones y mapas que dejan espacio para descubrir | Objetivos claros sin revelar el botín ni los jefes |
+| 18 | Regiones desbloqueables y mejores recompensas por avanzar | Ruta inicial viable, sin bloqueos de clases ni atajos de equipo |
+| 19 | Acolyte | Supervivencia y daño en solitario |
+| 20 | Merchant | Combate y economía sin depender del saldo permanente |
+| 21 | Gunslinger y Ninja como alternativas de Novice | Tres caminos viables al llegar a Job 10 |
+
+### Sprint 14 · Mapas y rendimiento
+
+- [ ] Pilotear +35 % por dimensión. Medir RAM, navegación y tiempos de cuadro antes de extender los cambios. Mantener bordes y semillas en arenas. Los mapas infinitos quedan en develop.
+- [ ] Reducir actualizaciones fuera de cámara y reubicar comunes lejanos por el lado opuesto fuera de la vista, en terreno transitable. Conservar HP y cantidad, excluyendo jefes, cacerías y unidades en combate.
+- [ ] Medir antes y después por tramo, con la misma semilla y equipo. Registrar enemigos en alcance, bajas por minuto, EXP Base y Job, tiempo de ascenso y participación de ★. Separar rutas de exploración y combate estacionario en Clásico y Rush. El límite de 400 enemigos por sí solo no indica cuánta EXP recibe el jugador.
+
+### Sprint 15 · Autoataque y ASPD
+
+- [ ] Separar el reloj del básico de la ejecución de habilidades en [autoAttack](game.js) y [updateSkills](skills.js). Hoy el reloj ya descuenta tiempo y la falta de SP permite el básico, pero los lanzamientos y las activaciones pueden impedir que salga un golpe listo.
+- [ ] Permitir que un golpe y una habilidad coincidan. Conservar alcance, proyectiles, impactos en curso y el coste y recarga propios de cada técnica. Dar prioridad visual al lanzamiento sin borrar el impacto del básico. Mantener el ataque físico durante silencio y respetar la interrupción por aturdimiento.
+- [ ] Con un blanco resistente en alcance durante 60 s, comparar básicos solos, casteo continuo, habilidades instantáneas y SP agotado. A igual ASPD, buscar una diferencia máxima de un golpe sin interrupciones. Probar daga, arco y magia. Evitar golpes acumulados tras una pausa, un Warp o la pérdida de objetivo.
+- [ ] Medir daño y bajas por minuto de una configuración de AGI frente a otra de habilidades, con inversión comparable. Repetir la medición del 14 antes de fijar la curva de EXP.
+
+### Sprint 16 · EXP y mejoras de Kafra
+
+- [ ] Usar como referencia Warrior → Knight en Prontera, cambio inmediato en Job 15, equipo inicial sin refinar, sin mejoras permanentes y sin exigir Lord Knight. Objetivo sin bono de EXP, **Knight Job 20 hacia la mitad del cuarto tramo** (17 min 30 s de ruta en Clásico, 8 min 45 s en Rush). Una partida excelente puede llegar al final del tercero (15 min o 7 min 30 s). Registrar aparte el cambio tardío en Job 20.
+- [ ] Ajustar las oleadas según bajas y mezcla de especies por tramo. Primera aproximación por tipo de EXP = 0,90 × EXP de referencia del tramo ÷ EXP observada con la nueva densidad. Aplicar el factor una sola vez a las oleadas y validar el hito de Knight. Separar élites, ★ y jefes en el informe. Revisar la moderación de Base y la ayuda temprana de Job en [earnExperience](game.js) para evitar una doble penalización. Conservar CL.
+- [ ] Comparar varias semillas y rutas con 0, 10 y 20 % de bono. Registrar Base y Job por tramo, minuto del primer ascenso y del tope, y tiempo sin evoluciones disponibles. Comprobar que Kafra adelanta los hitos y que completar Prontera sigue siendo viable sin comprar EXP. Revisar también Novice 10 y renacidos 30.
+- [ ] **Kafra por personaje y sus evoluciones.** Probar EXP Base y Job en 20 rangos de +1 % en vez de 8 de +2,4 %. Hoy completar una mejora cuesta 1.080 fichas. Como punto de partida, 10 fichas por el primer rango y 4 adicionales por cada rango siguiente suman 960. Comparar coste por punto de bono y coste total.
+- [ ] Usar +1 % hasta +20 % como referencia para las mejoras porcentuales. Revisar por separado daño, ASPD, movimiento, resistencia y botín según su impacto. Evitar recortar Recogida por aplicar el mismo techo. Mantener Puntería en HIT y Renovar, Excluir y Saltar en cargas. Migrar las compras según el beneficio adquirido, compensar excedentes y comprobar que importar o sincronizar dos veces no duplica fichas.
+
+### Sprint 17 · Descubrimiento y misiones
+
+- [ ] En la selección de aventura mostrar nombre, paisaje, zonas y una descripción breve inspirada en el lugar de RO. Retirar nombres, retratos, listas de posibles rivales y pistas que adelanten jefes, incluso en rutas fijas. Conservar el selector de modo y el botón de inicio visibles en móvil. Mantener los avisos de combate dentro de la aventura.
+- [ ] En encargos de materiales mostrar objeto, cantidad, existencias en mochila y Kafra, faltante y recompensa. Retirar las pistas de [procedencia](town.js) de los encargos y sus ayudas. Mantener el conocimiento ganado en el bestiario. En misiones de caza nombrar el objetivo necesario para entender la tarea, sin explicar dónde buscarlo.
+- [ ] Proponer encargos adicionales de recolección, caza y exploración con texto breve de NPC. Comprobar con un perfil nuevo que se entiende cómo entregarlos y que los requisitos pueden cumplirse antes de pedir el siguiente desbloqueo.
+
+### Sprint 18 · Regiones, clases y valor del botín
+
+- [ ] Prontera abierta desde el inicio. Derrotar al MVP de Prontera abre Payon, el de Payon abre Morroc y el de Morroc abre Geffen. Propuesta de progreso compartido por perfil en ambos modos. Una ★, un minijefe o llegar al cuarto tramo no cuentan como victoria.
+- [ ] Guardar la victoria en [finish](menus.js) y validar el acceso tanto en la selección como al entrar. Los récords de bajas se guardan incluso al perder. Definir una transición para perfiles anteriores que conserve los accesos ya utilizados sin atribuir victorias falsas. Verificar guardado local, importación y Supabase.
+- [ ] Cruzar cada clase, sello, arma y material con la primera región donde se puede obtener. Mantener Warrior y Knight desde el inicio, Archer y Thief alcanzables en Prontera y Mage como ejemplo de apertura en Payon. Revisar Novice y sus futuras ramas. Cada MVP debe poder vencerse con opciones de las regiones ya abiertas.
+- [ ] Hoy [storeEquipment](equipment.js) asigna grado 0 a Prontera y 1 a las otras tres regiones. Probar una progresión diferenciada por región, tramo y dificultad del encuentro. Reservar las mejores piezas para avances profundos y victorias. Revisar cofres, ★, gacha y forja para que repetir el primer minuto no sustituya completar la región. Conservar equipo y refines existentes.
+
+### Sprint 19 · Acolyte
+
+- [ ] Diseñar una familia de apoyo viable en solitario, con daño sagrado, curación y una alternativa ofensiva cuando el personaje tiene toda la vida. Proponer acceso temprano y evaluar Priest y Monk como evoluciones posteriores.
+- [ ] Antes de añadir cuerpos, inventariar sprites, armas, iconos y efectos. Resolver el límite de [salon.png](ASSETS.md#cuerpos-y-peinados) con otra hoja o reempaquetado. Validar peinados, ocho direcciones y memoria. Reutilizar este proceso en los sprints 20 y 21.
+
+### Sprint 20 · Merchant
+
+- [ ] Diseñar una familia de daño físico, carro y gestión de recursos obtenidos en la aventura. Probar acceso temprano mediante un encargo de materiales. Evaluar Blacksmith y Alchemist como evoluciones posteriores.
+- [ ] Garantizar un ataque útil sin dinero. Evitar que una habilidad automática gaste ahorros de la cuenta o que el comercio permita saltarse los requisitos del equipo regional.
+
+### Sprint 21 · Ramas de Novice
+
+- [ ] Al alcanzar Novice Job 10, ofrecer Gunslinger y Ninja junto a Super Novice según los sellos obtenidos. Conservar Super Novice → Hyper Novice y las mejoras de la familia. Definir el tope y las evoluciones de cada rama antes de implementar.
+- [ ] Contrastar Gunslinger de disparos rápidos y Ninja de movilidad y técnicas elementales. Verificar acceso al arma inicial, habilidades, cartas y equipo compatibles en la región del desbloqueo. Evitar exigir una clase para obtener su propia arma.
+
+## Sprints anteriores y pruebas pendientes
 
 ### Sprint 11 · Interfaz y movimiento
 
@@ -27,11 +91,6 @@
 - [x] Dead Branch · Repetir la estrella morada como encuentro opcional con selección y recompensas independientes del Warp. Generar tesoros durante la exploración, persistentes hasta recogerlos o salir del tramo. Comenzar con cero cofres.
 
 - [ ] **Jugador** · Repetir Prontera y Payon. Revisar el tamaño y la dificultad de un antiguo tercer jefe en el primer tramo. Derrotar dos ★ sin abrir el Warp y volver a un cofre que quedó atrás.
-
-### Sprint 14 · Mapas y rendimiento
-
-- [ ] Pilotear +35 % por dimensión. Medir RAM, navegación y tiempos de cuadro antes de extender los cambios. Mantener bordes y semillas en arenas. Los mapas infinitos quedan en develop.
-- [ ] Reducir actualizaciones fuera de cámara y reubicar comunes lejanos por el lado opuesto fuera de la vista, en terreno transitable. Conservar HP y cantidad, excluyendo jefes, cacerías y unidades en combate.
 
 ### Sprint 10 · Cuentas y presencia
 
@@ -285,7 +344,7 @@ Con equipo inicial, 5 de 6 Novice en movimiento alcanzaron tres minutos y ningun
 | Prioridad | Partida o prueba | Qué observar antes de ajustar |
 |---|---|---|
 | P0 | Novice en Campos de Prontera con equipo inicial | Tiempo al primer cofre y a la primera invocación, causa de muerte y posibilidad de escapar de la primera oleada. Comparar con arco +3. |
-| P0 | Mage con vara básica frente a Swordman y Archer | Comparar bajas, SP restante y golpes recibidos al minuto 3. Probar una rama de control y otra de daño. Si Mage se queda sin opciones, revisar coste, recuperación y primera elección. |
+| P0 | Mage con vara básica frente a Warrior y Archer | Comparar bajas, SP restante y golpes recibidos al minuto 3. Probar una rama de control y otra de daño. Si Mage se queda sin opciones, revisar coste, recuperación y primera elección. |
 | P0 | Clásico y Rush, misma clase y equipo | Registrar Base, Job y hora de evolución al llegar al segundo mapa. Anotar si el requisito que frenó el cambio fue el sello o la EXP. |
 | P0 | Último cuarto de la partida con equipo inicial y refinado | Comprobar que el personaje preparado pueda sobrevivir identificando huecos. Medir si se distingue el ataque del jefe entre patrullas y efectos. Revisar el rendimiento con el mapa lleno. |
 | P1 | Varias expediciones de una misma cuenta | Revisar frecuencia de sellos, cartas y excedentes en Kafra. Comparar cuánto aporta buscar cofres frente a permanecer en una zona segura. |
