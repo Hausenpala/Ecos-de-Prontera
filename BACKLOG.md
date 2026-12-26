@@ -6,7 +6,7 @@
 
 ## Plan propuesto · Sprints 14 a 21
 
-Sprints 14 y 15 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Próximo objetivo, medir la curva de Knight en el sprint 16. Los cambios de exploración del 17 pueden adelantarse de forma independiente.
+Sprints 14 a 16 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Al retomar, validar el ritmo de Knight en partidas reales y decidir si seguimos con el sprint 17. Los cambios de exploración del 17 pueden adelantarse de forma independiente.
 
 | Sprint | Qué cambia para el jugador | Qué comprobar |
 | --- | --- | --- |
@@ -39,11 +39,15 @@ Sprints 14 y 15 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 
 ### Sprint 16 · EXP y mejoras de Kafra
 
-- [ ] Usar como referencia Warrior → Knight en Prontera, cambio inmediato en Job 15, equipo inicial sin refinar, sin mejoras permanentes y sin exigir Lord Knight. Objetivo sin bono de EXP, **Knight Job 20 hacia la mitad del cuarto tramo** (17 min 30 s de ruta en Clásico, 8 min 45 s en Rush). Una partida excelente puede llegar al final del tercero (15 min o 7 min 30 s). Registrar aparte el cambio tardío en Job 20.
-- [ ] Ajustar las oleadas según bajas y mezcla de especies por tramo. Primera aproximación por tipo de EXP = 0,90 × EXP de referencia del tramo ÷ EXP observada con la nueva densidad. Aplicar el factor una sola vez a las oleadas y validar el hito de Knight. Separar élites, ★ y jefes en el informe. Revisar la moderación de Base y la ayuda temprana de Job en [earnExperience](game.js) para evitar una doble penalización. Conservar CL.
-- [ ] Comparar varias semillas y rutas con 0, 10 y 20 % de bono. Registrar Base y Job por tramo, minuto del primer ascenso y del tope, y tiempo sin evoluciones disponibles. Comprobar que Kafra adelanta los hitos y que completar Prontera sigue siendo viable sin comprar EXP. Revisar también Novice 10 y renacidos 30.
-- [ ] **Kafra por personaje y sus evoluciones.** Probar EXP Base y Job en 20 rangos de +1 % en vez de 8 de +2,4 %. Hoy completar una mejora cuesta 1.080 fichas. Como punto de partida, 10 fichas por el primer rango y 4 adicionales por cada rango siguiente suman 960. Comparar coste por punto de bono y coste total.
-- [ ] Usar +1 % hasta +20 % como referencia para las mejoras porcentuales. Revisar por separado daño, ASPD, movimiento, resistencia y botín según su impacto. Evitar recortar Recogida por aplicar el mismo techo. Mantener Puntería en HIT y Renovar, Excluir y Saltar en cargas. Migrar las compras según el beneficio adquirido, compensar excedentes y comprobar que importar o sincronizar dos veces no duplica fichas.
+- [x] Ajustar las oleadas por densidad y aplicar el descuento del 10 %. Calibrar Job en Prontera sin tocar CL. [Simulación de 25 semillas](docs/ECONOMIA.md#sprint-16) con cambio de Warrior a Knight en Job 15. Mediana de Knight 20 en 17:42 sin bono, 16:50 con +10 % y 16:06 con +20 %. Rush sin bono en 8:44.
+- [x] [Kafra por personaje](docs/DATOS.md#desbloqueos-permanentes). EXP +1 % hasta +20 %, 960 fichas en total. Ajustar los otros topes, conservar las cargas y migrar las compras anteriores compensando diferencias una sola vez.
+- [ ] **Jugador** · Probar Prontera con equipo inicial sin refinar, sin bono y sin Lord Knight. Anotar bajas, estrellas, Base y Job por tramo y minuto de Knight 20. Comparar Clásico y Rush, cambio en 15 frente a 20 y una partida con bono. Verificar las compras anteriores al cambiar de dispositivo. La simulación presupone las victorias.
+- [ ] **Al retomar** · Contrastar con `node experiencia.cjs`, revisar Novice y renacidos en partidas y ajustar solo si hace falta. Luego continuar con el sprint 17.
+
+### Futuro · Avisos de nivel y puntos pendientes
+
+- [ ] Añadir una animación breve de subida de nivel y un sonido tenue. Revisar el efecto y audio existentes y agrupar subidas consecutivas para evitar repeticiones.
+- [ ] Mostrar dos cuadros al estilo de RO cuando haya puntos disponibles. Atributos a la izquierda y habilidades a la derecha, con contador y acceso directo. Permitir aplazar la elección de habilidades, conservar los puntos pendientes durante la aventura y comprobar ascensos, Warp y móvil.
 
 ### Sprint 17 · Descubrimiento y misiones
 

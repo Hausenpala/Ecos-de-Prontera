@@ -312,9 +312,9 @@ function audit(){
   assert.equal(soulRank(improved,'hit','mage'),0);
   const legacyUpgrades=initRoster(loadProfile({unlocked:['mage','sword'],talents:{force:3,skip:2}}));
   assert(!Object.hasOwn(legacyUpgrades,'talents'));
-  assert.equal(soulRank(legacyUpgrades,'force','mage'),3);
+  assert.equal(soulRank(legacyUpgrades,'force','mage'),7);
   legacyUpgrades.characters.sword.talents.force++;
-  assert.equal(soulRank(legacyUpgrades,'force','mage'),3);
+  assert.equal(soulRank(legacyUpgrades,'force','mage'),7);
   assert.equal(soulRank(legacyUpgrades,'skip','knight'),2);
   assert.deepEqual(initRoster(loadProfile(structuredCopy(legacyUpgrades))),legacyUpgrades);
   assert(boosted.speed>base.speed&&boosted.interval<base.interval&&boosted.pickup>base.pickup);
@@ -337,10 +337,21 @@ function audit(){
   }
   for(const id of Object.keys(soulStats)){
     assert.equal(soulBonus(p,id),0);
-    assert.equal(talentPrice(p,id),30);
+    assert.equal(talentPrice(p,id),id==='hit'?18:10);
+    assert.equal(Array.from({length:talentLimit(id)},(_,n)=>rankPrice(id,n)).reduce((a,b)=>a+b),id==='hit'?810:960);
     const capped=initRoster(loadProfile({selected:'sword',talents:{[id]:100}}));
-    assert.equal(soulRank(capped,id),8);
+    assert(soulRank(capped,id)<=talentLimit(id));
+    const old={hit:1,force:1.6,ward:1.6,stride:1.2,haste:1.2,critical:2.4,fortune:3.2,wisdom:2.4,reach:6.4};
+    for(let n=0;n<=8;n++){
+      const prior=initRoster(loadProfile({characters:{sword:{talents:{[id]:n}}}}));
+      assert(soulRank(prior,id,'sword')*soulStats[id][1]+1e-8>=n*old[id]);
+      assert.deepEqual(initRoster(structuredCopy(prior)),prior);
+    }
   }
+  const shared=initRoster(loadProfile({talents:{wisdom:8}}));
+  assert.equal(shared.soul,120);
+  assert.equal(soulBonus(shared,'wisdom','knight'),.20);
+  assert.equal(restoreProfile(structuredCopy(shared)).soul,120);
   // Dar a la tirada de equipo y a la de rareza sus valores límite por separado.
   const drawAt=(mob,gear,rarity)=>{
     const values=[1,1,1,gear,rarity,0],earned={items:[]};
@@ -518,9 +529,9 @@ function cardChecks(){
   assert.equal(cardChance({huntLeader:true}),.0008);
   assert.equal(cardChance({king:true,stage:4,sector:3}),.005);
   const selected=career(profile,profile.selected);
-  selected.talents.fortune=8;
-  assert(Math.abs(cardChance({king:true,stage:4,sector:3})-.00628)<1e-12);
-  assert(Math.abs(cardChance({kind:'mimic',sector:3})-.00070336)<1e-12);
+  selected.talents.fortune=20;
+  assert(Math.abs(cardChance({king:true,stage:4,sector:3})-.0063)<1e-12);
+  assert(Math.abs(cardChance({kind:'mimic',sector:3})-.0007056)<1e-12);
   selected.talents.fortune=0;
   assert.equal(rollLoot({kind:'poring',sector:0},()=>.00099).card,'poring');
   assert.equal(rollLoot({kind:'poring',sector:0},()=>.001).card,null);

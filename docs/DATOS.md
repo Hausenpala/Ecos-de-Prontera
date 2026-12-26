@@ -304,15 +304,15 @@ Sombrerería permite obtener 17 gorros mediante bajas acumuladas de la especie s
 
 Los modelos de drawGear.normal y drawGear.rare son independientes de los materiales de drawPools, que se usan para provisiones y Mimics. awardDraw usa storeEquipment y devuelve uid para las piezas. Los premios en dinero usan draws.coins o draws.fieldCoins. revealDraw añade solo el premio recibido al resumen de campo y guarda el perfil una vez.
 
-**Kafra → Mejoras permanentes** es la primera opción de Misty. `buyTalent` cobra del saldo común y modifica solo `characters[family].talents`. `soulRank` busca la familia de la profesión, así que un ascenso conserva los rangos. Se mantiene la clave de guardado v2. Al cargar el formato compartido, `initRoster` copia los rangos a cada familia, incluso las que aún faltan por desbloquear, y elimina `profile.talents`. Si una familia ya tiene rangos propios, estos tienen prioridad. Se conservan los rangos comprados y se aplica el nuevo valor de cada rango. Puntería comienza en cero. La migración no altera el saldo.
+**Kafra → Mejoras permanentes** es la primera opción de Misty. `buyTalent` cobra del saldo común y modifica solo `characters[family].talents`. `soulRank` busca la familia de la profesión, así que un ascenso conserva los rangos. Se mantiene la clave de guardado v2. Al cargar el formato compartido, `initRoster` copia los rangos a cada familia, incluso las que aún faltan por desbloquear, y elimina `profile.talents`. Si una familia ya tiene rangos propios, estos tienen prioridad. Con talentVersion 2 se convierte cada bono anterior al rango equivalente, redondeando hacia arriba. Si el coste acumulado anterior supera el nuevo se devuelve la diferencia, sin cobros adicionales. Las compras compartidas antiguas se compensan una vez y las de familia por separado. Al restaurar el perfil actualizado se conservan los rangos sin repetir compensaciones.
 
 | Mejora | Por rango | Tope |
 |---|---:|---:|
-| Puntería | +1 HIT | +8 HIT |
-| Daño y resistencia elemental, por separado | +1,6 % | +12,8 % |
-| Movimiento y velocidad de ataque, por separado | +1,2 % | +9,6 % |
-| Daño crítico y EXP Base y Job, por separado | +2,4 % | +19,2 % |
-| Botín | +3,2 % relativo | +25,6 % |
-| Recogida | +6,4 % | +51,2 % |
+| Puntería | +1 HIT | +10 HIT |
+| Daño y resistencia elemental, por separado | +0,7 % | +14 % |
+| Movimiento y velocidad de ataque, por separado | +0,5 % | +10 % |
+| Daño crítico y EXP Base y Job, por separado | +1 % | +20 % |
+| Botín | +1,3 % relativo | +26 % |
+| Recogida | +2,6 % | +52 % |
 
-El rango n de cada atributo cuesta 30 × n fichas, hasta 8. Renovar, Excluir y Saltar empiezan con 2, 1 y 1 usos por aventura respectivamente. Cada herramienta admite tres compras de un uso adicional por 50, 100 y 150 fichas. [Coste acumulado y muestra regional](ECONOMIA.md).
+El rango n cuesta 10 + 4 × (n−1) fichas, hasta 20. Puntería cuesta 18 + 14 × (n−1), hasta 10. Renovar, Excluir y Saltar empiezan con 2, 1 y 1 usos por aventura respectivamente. Cada herramienta admite tres compras de un uso adicional por 50, 100 y 150 fichas. [Coste acumulado y muestra regional](ECONOMIA.md).

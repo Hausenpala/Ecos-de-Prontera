@@ -131,15 +131,25 @@ function baseWaveFactor(mob) {
   // Solo se modera el adelanto. Una baja siempre sigue aportando EXP.
   return 1-.65*clamp((hero.level-target)/14,0,1);
 }
+// Corrección de densidad por tramo de Prontera, antes del descuento común de oleadas.
+const waveDensity=[1.05,1.12,1.10,1.03];
 function earnExperience(mob) {
   const reward=rewards[mob.kind],p=mapProgress();
   const rate=modes[modeId].xp*(mob.elite ? 3 : 1)*(1+soulBonus(profile,'wisdom'));
   const tranche=p<.1?3:p<.25?8:p<.5?13:p<.75?9:6;
-  hero.xp+=Math.round(reward.base*rate*tranche*baseWaveFactor(mob));
+  const wave=!mob.king&&!mob.hunt&&!mob.huntLeader&&mob.kind!=='mimic';
+  const pilot=run.route==='campo'&&wave;
+  const scale=wave ? .90*(pilot?waveDensity[run.sector]:1):1;
+  // Acumular fracciones para que incluso el primer 1 % beneficie a las bajas pequeñas.
+  const base=reward.base*rate*tranche*baseWaveFactor(mob)*scale+(run.baseFraction||0);
+  hero.xp+=Math.floor(base);
+  run.baseFraction=base%1;
   const earlyTarget=Math.min(10,1+Math.floor((routeTime()-(run.stepAt||0))*40/run.duration));
   const help=hero.jobLevel<earlyTarget ? 1.25 : 1;
   const pace=lineage(hero.job).length===1 ? (p<.06 ? 2.5 : p<.25 ? 1.4 : 1) : .86;
-  hero.jobXp+=Math.round(reward.job*rate*help*pace)+(mob.stage===1?300:0);
+  const job=reward.job*rate*help*pace*scale*(pilot?2.03:1)+(run.jobFraction||0);
+  hero.jobXp+=Math.floor(job)+(mob.stage===1?300:0);
+  run.jobFraction=job%1;
   // Se paga una sola vez por baja. Los periodos sin actividad no dan EXP de personaje.
   const seconds=Math.min(12,Math.floor(run.time)-run.lastActive);
   run.lastActive=Math.floor(run.time);

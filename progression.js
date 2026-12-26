@@ -6,13 +6,13 @@ const talents={
   skip:{name:'Saltar',initial:1}
 };
 const soulStats={
-  hit:['Puntería',1,'HIT'],force:['Daño',1.6],ward:['Resistencia elemental',1.6],stride:['Movimiento',1.2],
-  haste:['Velocidad de ataque',1.2],critical:['Daño crítico',2.4],fortune:['Botín',3.2],
-  wisdom:['EXP Base y Job',2.4],reach:['Recogida',6.4]
+  hit:['Puntería',1,'HIT'],force:['Daño',.7],ward:['Resistencia elemental',.7],stride:['Movimiento',.5],
+  haste:['Velocidad de ataque',.5],critical:['Daño crítico',1],fortune:['Botín',1.3],
+  wisdom:['EXP Base y Job',1],reach:['Recogida',2.6]
 };
 const soulRank=(p,id,job=p.selected)=>p.characters?.[jobs[job]?.family]?.talents?.[id]||0;
 const soulBonus=(p,id,job)=>soulRank(p,id,job)*soulStats[id][1]/(id==='hit'?1:100);
-const talentLimit=id=>Object.hasOwn(soulStats,id)?8:3;
+const talentLimit=id=>id==='hit'?10:Object.hasOwn(soulStats,id)?20:3;
 const talentIds=[...Object.keys(soulStats),...Object.keys(talents)];
 function normalizeTalents(ranks){
   return Object.fromEntries(talentIds.map(id=>[id,clamp(Math.trunc(ranks?.[id])||0,0,talentLimit(id))]));
@@ -29,7 +29,22 @@ function buyTalent(id) {
   updateHUD();
   upgradesMenu(id);
 }
-function talentPrice(p,id){return (Object.hasOwn(soulStats,id)?30:50)*(soulRank(p,id)+1)}
+function rankPrice(id,n){
+  if(id==='hit')return 18+14*n;
+  return Object.hasOwn(soulStats,id)?10+4*n:50*(n+1);
+}
+function talentPrice(p,id){return rankPrice(id,soulRank(p,id))}
+// Unidades de décima de punto para redondear a favor del personaje sin errores binarios.
+function migrateRanks(p,ranks,refund){
+  const steps={hit:10,force:16,ward:16,stride:12,haste:12,critical:24,fortune:32,wisdom:24,reach:64};
+  for(const [id,step] of Object.entries(steps)){
+    const old=Math.min(8,ranks[id]);
+    ranks[id]=Math.ceil(old*step/Math.round(10*soulStats[id][1]));
+    let difference=15*old*(old+1);
+    for(let n=0;n<ranks[id];n++)difference-=rankPrice(id,n);
+    if(refund)p.soul+=Math.max(0,difference);
+  }
+}
 function talentMenu(){
   const amount=n=>n.toLocaleString('es-CL',{maximumFractionDigits:2});
   return talentIds.map(id=>{
@@ -83,13 +98,20 @@ function initRoster(p) {
   // El guardado compartido otorgaba los mismos rangos a cada familia, incluso las pendientes.
   const legacyTalents=p.talents;
   delete p.talents;
+  let sharedRefunded=false;
   p.characters ||= {};
   for(const family of baseJobs){
-    const xp=p.characters[family]?.xp;
+    const xp=p.characters[family]?.xp,ownedRanks=p.characters[family]?.talents;
     p.characters[family]={xp:Number.isSafeInteger(xp)?clamp(xp,0,characterXP(100)):0,
       look:normalizeLook(p.characters[family]?.look),
-      talents:normalizeTalents(p.characters[family]?.talents??legacyTalents)};
+      talents:normalizeTalents(ownedRanks??legacyTalents)};
+    if(p.talentVersion!==2){
+      const shared=!!legacyTalents&&!ownedRanks;
+      migrateRanks(p,p.characters[family].talents,!shared||!sharedRefunded);
+      if(shared)sharedRefunded=true;
+    }
   }
+  p.talentVersion=2;
   const peaks=p.jobPeak;
   p.jobPeak={};
   for(const id of Object.keys(jobs)){
@@ -234,6 +256,7 @@ function promote(destination) {
   hero.pastJob=(hero.pastJob||0)+hero.jobLevel-1;
   hero.jobLevel=1;
   hero.jobXp=0;
+  run.jobFraction=0;
   grantSignature();
   hero.invincible=.85;
   recalculate();

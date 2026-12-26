@@ -51,9 +51,22 @@ La receta previa de Lord Knight alcanzaba 0 %, 1 % y 20 % respectivamente en est
 
 Los porcentajes miden existencias. Aún se requiere el oficio anterior y Job 10 para Super Novice, 17 o 20 según la [misión](REFERENCIA.md#misiones-y-comercio). Knight es inicial y Lord Knight exige Job 20 de Knight. Se conservan las recompensas y los encargos de regiones posteriores. La duración real de una aventura, las muertes y los desvíos quedan para las [pruebas del jugador](../BACKLOG.md#sprint-5--misiones-y-economía-de-progresión).
 
+## Sprint 16
+
+Ejecutar `node experiencia.cjs`. Se reproducen recompensas en Prontera con 25 semillas por escenario, sin equipo adicional. La referencia supone 190, 290, 430 y 590 bajas de oleada por tramo, la mitad en Rush, con un élite cada 19 y los cuatro jefes. La simulación mide EXP por bajas y presupone las victorias. Falta validar el ritmo de combate con el jugador.
+
+| Mediana con cambio en Job 15 | Ascenso Clásico | Knight 20 Clásico | Knight 20 Rush |
+|---|---:|---:|---:|
+| Sin bono | 8:04 | 17:42 | 8:44 |
+| EXP +10 % | 7:29 | 16:50 | 8:18 |
+| EXP +20 % | 7:01 | 16:06 | 7:56 |
+| 40 % más bajas y dos ★, sin bono | 5:48 | 14:37 | 7:06 |
+
+Al aplazar hasta Job 20 sin bono, la mediana de Knight 20 es 19:31 o 9:43. El modelo anterior sin bono terminaba en Knight 15 en la muestra de referencia. La corrección por densidad es una estimación moderada a partir del [piloto](RENDIMIENTO.md#prontera-y-ataques-básicos). El multiplicador de Job se calibró aparte para Prontera. El informe separa las fuentes de Job y muestra segundos de ruta, sin espera del Warp ni duración del combate del jefe.
+
 ## Fichas y cartas
 
-Con 1.500 bajas comunes repartidas por igual entre los tramos, los factores son 1, 0,90, 0,79 y 0,70. A 5,5 % de base se esperan 69,9 fichas. Una caja cuesta 65. Los cinco primeros rangos de un atributo pasan de 525 a 450 fichas. Los ocho suman 1.080 fichas, unas 15,4 muestras si se dedica todo a ese atributo. En los ocho atributos anteriores el bono por rango baja un 20 % y el máximo total sube un 28 %. Puntería alcanza +8 HIT. Cada herramienta completa cuesta 300 fichas por tres usos extra. [Precios y migración](DATOS.md#desbloqueos-permanentes).
+Con 1.500 bajas comunes repartidas por igual entre los tramos, los factores son 1, 0,90, 0,79 y 0,70. A 5,5 % de base se esperan 69,9 fichas. Una caja cuesta 65. Los primeros cinco rangos porcentuales cuestan 90 fichas y los 20 suman 960, unas 13,7 muestras. El coste medio por punto porcentual de EXP baja de 56,25 a 48 fichas. Puntería alcanza +10 HIT por 810 fichas. Cada herramienta completa cuesta 300 fichas por tres usos extra. [Precios y migración](DATOS.md#desbloqueos-permanentes).
 
 | Carta | Tramo 1 | Tramo 2 | Tramo 3 | Tramo 4 | Tramo 4 con Botín máximo |
 |---|---:|---:|---:|---:|---:|
