@@ -3,6 +3,7 @@
 function initEnemies() {
   hero.slow = 0;
   hero.ailments={};
+  hero.staggerGuard=0;
   run.marks = [];
   run.nextFormation = 33;
   run.nextCaster = 4;
@@ -25,27 +26,33 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
   if(run.navigation)({x,y}=run.navigation.safePoint(x,y,true));
   const progress = mapProgress();
   const region=regions[run.route],king=stage>0;
-  const pool=region.mobs.concat(currentSector().featured);
-  const variety = progress<.07 ? 3 : pool.length;
-  const kind = forcedKind || (king ? run.bosses[stage-1] : pool[Math.floor(Math.random()*variety)]);
+  if(!run.threat)refreshThreat();
+  const {pool,next}=run.threat;
+  const kind=forcedKind||(king?run.bosses[stage-1]:next||pool[Math.floor(Math.random()*pool.length)]);
+  if(next&&!king&&!forcedKind)run.threat.next=null;
   const info = monsters[kind], stats = enemyBook[kind];
   const elite = !king && !forcedKind && run.order>12 && run.order%19===0;
-  const roll = !king && !elite && kind!==region.hunt.leader && run.order>7 ? Math.random() : 1;
+  const roll = !king && !elite && !branchLeaders.includes(kind) && run.order>7 ? Math.random() : 1;
   const variant = roll < .08+progress*.08 ? 'sturdy' : roll < .15+progress*.12 ? 'swift' : '';
   const factor = elite ? 1.42 : variant==='sturdy' ? 1.17 : variant==='swift' ? .87 : .92+Math.random()*.16;
   // En la segunda mitad resisten más los grupos, sobre todo los de aura violeta.
   const late=Math.max(0,2*progress-1);
-  const baseHp = king ? [0,410,805,1630,3600][stage] : info.hp + 46*progress**1.34 + 35*late**2;
+  const baseHp = king ? [0,410,805,1630,4140][stage] : info.hp + 46*progress**1.34 + 35*late**2;
   const regionalHp=region.hp+run.sector*(region.sectorHp||0);
   const difficulty=enemyDifficulty[run.sector];
   const hp = Math.round(baseHp*regionalHp*(king?difficulty.bossHp:difficulty.hp)*(elite ? 2.4+.6*late : variant==='sturdy' ? 1.55+.45*late : 1));
   const mob = {
     ...stats,kind,x,y,king,stage,elite,route:run.route,sector:run.sector,variant,hp,maxHp:hp,
     face:0,hit:0,step:Math.random()*10,kx:0,ky:0,slowUntil:0,stunUntil:0,frozenUntil:0,
-    speed:stats.speed*(king ? 1 : (.92+.27*progress)*(elite ? 1.09 : variant==='swift' ? 1.24 : 1)),
+    speed:stats.speed*(king ? (stage===4?1.12:1) : .92*(.92+.27*progress)*(elite ? 1.09 : variant==='swift' ? 1.24 : 1)),
     scale:king ? (info.bossSize||info.size)*.83 : info.size*.77*factor,radius:king ? 34+stage*6 : info.radius*.77*factor,
     nextHit:0,procReady:0,attack:null,cast:null,cycle:0,nextSkill:run.time+(king ? 1.4 : 1+Math.random()*3)
   };
+  if(!king&&run.threat.active.includes(kind)){
+    mob.tier=mob.unlock=Math.max(1,run.roster.indexOf(kind));
+    mob.initialHp=hp;
+    reinforceMob(mob,run.threat.tier);
+  }
   run.order++;
   enemies.push(mob);
   if (king) {
@@ -64,7 +71,8 @@ function enemyFormation() {
   if (run.boss || enemies.length>mobLimit()-10) return;
   const angle = Math.random()*TAU, pattern = run.formation++%3;
   const count = 6+Math.floor(4*progress);
-  const kind = regions[mapId].mobs[pattern===0 ? 0 : pattern===1 ? 2 : 3];
+  const pool=run.threat.active;
+  const kind=pool[(pattern===0?0:pattern+1)%pool.length];
   for (let i=0;i<count;i++) {
     const offset = i-(count-1)/2;
     const bearing = [angle+offset*TAU/(count+2),angle+offset*.115,angle+offset*.064+(i%2)*Math.PI][pattern];
@@ -79,11 +87,15 @@ function enemyFormation() {
 }
 
 function enemyHitChance(mob,flee){
-  return Math.min(98,Math.max(15,80+mob.hitRate-flee)+enemyDifficulty[mob.sector??0].accuracy);
+  const bonus=enemyDifficulty[mob.sector??0].accuracy;
+  return physicalChance(mob.hitRate,flee,bonus,15+bonus);
 }
 function enemyDamage(mob,multiplier=1) {
-  const attack = mob.min+Math.random()*(mob.max-mob.min);
-  const base = mob.king ? (10+3*mob.stage)*attack*2/(mob.min+mob.max) :
+  const attack=rollAttack(mob.min,mob.max);
+  const mean=(mob.min+mob.max)/2;
+  // Una especie fuerte puede salir primera. Limitar su ventaja sin borrar el ATQ.
+  const weight=mob.king?clamp(1+.1*Math.log2(mean/[0,50,90,160,800][mob.stage]),.87,1.14):1;
+  const base = mob.king ? (10+3*mob.stage)*weight*attack/mean :
     4.2+.73*Math.sqrt(attack)+2.85*mapProgress();
   return Math.round(base*multiplier*(mob.kind==='king'?1.10:1)*regions[mob.route].attack*enemyDifficulty[mob.sector??0].damage*(mob.elite?1.5:1)*(mob.phase===2?1.12:mob.enraged?1.32:1));
 }
@@ -373,7 +385,7 @@ function updateMarks(dt) {
     const magic = art?.magic||['jellyFan','quake','heavensDrive','fire','flame','bolt','ghost','holy','oil','decrease','mist'].includes(key);
     const slow = key==='decrease'?3:key==='stun'||key==='roots'?1.6:0;
     if (zones.some(insideThreat)) {
-      enemyHit(mob,mark.power,magic,slow,art?.drain,art?.element||enemyElements[key],art?.status);
+      enemyHit(mob,mark.power,magic,slow,art?.drain,art?.element||enemyElements[key],art?.status||(key==='stun'?'stagger':undefined));
       mark.nextCheck = art?.life||['oil','mist','venom'].includes(key) ? mark.age+1 : Infinity;
     }
     // Las zonas de impacto breve no hacen daño si entras después del golpe.
@@ -402,7 +414,7 @@ const fieldSpells = {
 function pickEnemySkill(mob,distance) {
   if(run.time<mob.nextSkill)return;
   if(mob.style)return chooseBossSkill(mob,distance);
-  if(distance>(mob.king||mob.huntLeader?mob.radius+166:260))return;
+  if(distance>(mob.king||mob.huntLeader?mob.radius+(mob.stage===4?210:166):260))return;
   if(mob.king||mob.huntLeader){
     const list=enemyCycles[mob.kind];
     markGround(mob,list[mob.cycle++%list.length]);
@@ -466,9 +478,9 @@ function moveEnemies(dt) {
     if(mob.hunt&&!mob.hunt.awake){
       if(distance>255 && mob.hp===mob.maxHp)continue;
       mob.hunt.awake=true;
-      notify('Cacería · '+monsters[run.quarry.kind].name+' y su escolta',2.5);
+      notify('Cacería · '+monsters[mob.hunt.leader].name+' y su escolta',2.5);
     }
-    const reach=mob.radius+(mob.kind==='king'?43:22);
+    const reach=mob.radius+(mob.kind==='king'?43:22)+(mob.stage===4?16:0);
     const target=run.navigation&&(mob.patrol||distance>reach-5)?run.navigation.aim(mob,hero):hero;
     const length=target===hero?distance:dist(mob,target)||1;
     const ux=(target.x-mob.x)/length,uy=(target.y-mob.y)/length;
@@ -499,6 +511,10 @@ function moveEnemies(dt) {
         attack.melee = false;
         if (distance<=reach+13) meleeImpact(mob);
       }
+      if(attack.double&&attack.age>=mob.windup+.19){
+        attack.double=false;
+        if(mob.hp>0&&distance<=reach+13)enemyHit(mob,.55);
+      }
       if (attack.age>=attack.duration) mob.attack = null;
     } else if (!mob.cast&&!resting) {
       mob.face = direction(dx,dy);
@@ -509,7 +525,12 @@ function moveEnemies(dt) {
       }
       pickEnemySkill(mob,distance);
       if (!mob.cast && !mob.chain?.length && distance<=reach && run.time>=mob.nextHit) {
-        mob.attack = {age:0,duration:mob.windup+mob.recovery,melee:true};
+        const double=(mob.elite||mob.king||mob.huntLeader)&&run.time>=(mob.doubleAt??0);
+        if(double){
+          mob.doubleAt=run.time+5;
+          floatText('×2',mob.x,mob.y-80,'#ffbf82',18);
+        }
+        mob.attack = {age:0,duration:mob.windup+Math.max(double ? .24 : 0,mob.recovery),melee:true,double};
         mob.nextHit = run.time+mob.delay;
       }
     }
@@ -649,7 +670,7 @@ function packFrames(ids,source,limit){
 // Preparar solo las especies de la ruta y retener los píxeles entre tramos.
 function prepareFalls(route){
   const region=regions[route];
-  const kinds=new Set([...region.mobs,region.hunt.leader,region.hunt.guard,'mimic']);
+  const kinds=new Set([...region.mobs,...branchLeaders,region.hunt.guard,'mimic']);
   for(const sector of region.sectors){
     kinds.add(sector.boss);
     if(sector.alternate)kinds.add(sector.alternate);

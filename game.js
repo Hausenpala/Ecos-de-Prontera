@@ -403,6 +403,15 @@ function floatText(text,x,y,color,size = 20) {
 function ring(x,y,radius,color,life = .36) {
   effects.push({type:'ring',x,y,radius,color,life,max:life});
 }
+function physicalChance(hit,flee,bonus=0,min=15,max=98){
+  return clamp(80+hit-flee+bonus,min,max);
+}
+function rollAttack(low,high,crit=false){
+  return crit?high:low+Math.random()*(high-low);
+}
+function defenseFactor(target,magic){
+  return 1-(magic?target.mdef:target.def)/100;
+}
 function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   if (hero.invincible>0 || hero.hp<=0) return;
   const s = hero.stats;
@@ -415,11 +424,10 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   if(magic && s.magicGuard)damage*=1-s.magicGuard/100;
   if (s.insectGuard && ['dragon_fly','hornet','fabre','rocker','creamy','vocal','scorpion'].includes(mob.kind))damage*=1-s.insectGuard/100;
   if(element!=='neutral')damage*=1-s.ward;
-  const hard = magic ? s.mdef : s.def;
-  damage = skillGuard(Math.max(1,damage*(1-hard/100)*affinity));
+  damage = skillGuard(Math.max(1,damage*defenseFactor(s,magic)*affinity));
   if (!damage) return;
   hero.hp = Math.max(0,hero.hp-damage);
-  hero.invincible = .24;
+  hero.invincible = .16;
   run.shake = .12;
   floatText('−'+damage,hero.x,hero.y-92,'#ff8980',24);
   play('poring_attack',.24);
@@ -438,19 +446,18 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const s = hero.stats;
   const perfect=!skill&&!magic&&Math.random()<s.perfectCrit;
   const crit=perfect||((!skill||allowCrit)&&!magic&&Math.random()<s.crit);
-  const accuracy = clamp(80+s.hit-mob.flee+(skill?10:0)-(afflicted('blind')?18:afflicted('confuse')?10:0),mob.king?58:52,100);
+  const accuracy = physicalChance(s.hit,mob.flee,(skill?10:0)-(afflicted('blind')?18:afflicted('confuse')?10:0),mob.king?58:52,100);
   if (!crit && !magic && Math.random()*100>=accuracy) {
     floatText('MISS',mob.x,mob.y-56,'#e6e5d8',15);
     return;
   }
-  const affinity=elementRate(element,mobElements[mob.kind]);
+  const affinity=mobAffinity(mob.kind,element);
   if(!affinity){floatText('Inmune',mob.x,mob.y-56,'#b2bcd1',15);return}
   const mixed=typeof base==='object';
   const high=mixed?base.high:base;
   const low=mixed?base.low:high*(magic?s.magicLow/s.magic:s.powerLow/s.power);
-  const rolled=crit?high:low+Math.random()*(high-low);
-  const resistance = crit ? 0 : (magic ? mob.mdef : mob.def);
-  const amount = Math.max(1,Math.round(rolled*(skill?1:basicFactor())*s.strikeBonus*(afflicted('curse')?.8:1)*affinity*(1-resistance/100)*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
+  const rolled=rollAttack(low,high,crit);
+  const amount = Math.max(1,Math.round(rolled*(skill?1:basicFactor())*s.strikeBonus*(afflicted('curse')?.8:1)*affinity*(crit?1:defenseFactor(mob,magic))*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
   if(mob.frozenUntil>run.time)breakIce(mob);
   const dealt=mob.phase===1?Math.min(mob.hp,amount):amount;
   mob.hp -= dealt;
@@ -486,7 +493,8 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
     notify(monsters[mob.kind].name+' derrotado'+(run.portal?' · Warp listo (R)':'')+(heal?' · +'+heal+' HP':''),4);
     run.boss = enemies.find(enemy=>enemy.king && enemy.hp>0) || null;
   } else if(mob.huntLeader){
-    notify(monsters[mob.kind].name+' derrotado · Recoge tu equipo y los dos potenciadores.',4);
+    run.huntAt=run.time+.15*sectorLength();
+    notify(monsters[mob.kind].name+' derrotado · Recoge el botín de la ★.',4);
     play('st_job_level_up',.18);
   } else if (mob.kind === 'poring' || mob.kind === 'poporing') play('poring_die',.1);
   const poses=falls.deaths[mob.kind]?.[mob.face]||falls.deaths[mob.kind]?.[0];
@@ -756,7 +764,7 @@ function updateHUD() {
   setText('regionName',regions[run.route].origin);
   setText('sectorName',currentSector().name);
   setText('sectorStep',(run.sector+1)+'/'+run.bosses.length);
-  setText('chestCount','◆ '+run.chests.length);
+  setText('chestCount','☠ '+(run.threat?.tier??threatLevel())+' · ◆ '+run.chests.length);
   setHidden('bossBar',!run.boss);
   if (run.boss) {
     const bar=$('bossBar'),boss=run.boss;

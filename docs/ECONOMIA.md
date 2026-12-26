@@ -15,7 +15,7 @@ El coste de entrar temprano se ve sobre todo en Geffen. Para Warrior, el CL camb
 
 ### Presión y recompensas por tramo
 
-La tabla muestra los multiplicadores regionales y la media de piezas de los tramos 1 a 4. Los refuerzos por segundo parten de 0,6–1,6 / 1–2,4 / 2,4–3,6 / 3,6–5 antes de multiplicar por densidad, con topes de 55–120 / 80–175 / 175–240 / 240–320 enemigos. Las patrullas adicionales dependen del tiempo y del espacio disponible.
+La tabla muestra los multiplicadores regionales y la media de piezas de los tramos 1 a 4. Los refuerzos por segundo parten de 0,6–1,6 / 1–2,4 / 2,4–3,6 / 3,6–5 antes de multiplicar por densidad, con topes de 55–120 / 80–175 / 175–270 / 270–400 enemigos. Las patrullas adicionales dependen del tiempo y del espacio disponible.
 
 | Región | HP | ATQ | Densidad | Equipo ordinario y minerales por baja | Piezas por tramo |
 |---|---|---:|---:|---|---|

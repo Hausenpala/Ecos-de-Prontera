@@ -51,9 +51,12 @@ function checkGeography(){
   assert(impacts>300);
   console.log('OK · 16 tramos, 3 ríos con 64 semillas cada uno, '+cells+' celdas de relieve, '+impacts+' impactos, '+paths+' rutas');
   function checkRiver(route,sector,source,area,nav){
+    const terrain=run.landscape;
     loadSector();
-    assert.equal(currentSector(),area);
-    assert.deepEqual(buildLandscape(source,2177),area);
+    assert.equal(run.landscape,terrain);
+    assert.deepEqual(currentSector(),area);
+    assert.deepEqual(buildLandscape(source,2177),terrain);
+    assert.equal(area.boss,itinerary(route,2177)[sector]);
     run={route,sector};loadSector();
     const first=currentSector();
     run={route,sector};loadSector();

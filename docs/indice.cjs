@@ -32,7 +32,7 @@ write('# Índice técnico de Ecos de Prontera','',
   '[Manual](../README.md) · [Mantenimiento](MANTENIMIENTO.md) · Generado por [indice.cjs](indice.cjs).',
   '', 'Regenerar con node Survivors/docs/indice.cjs --actualizar desde data. Sin argumento comprueba si hay diferencias. Buscar por identificador si el editor ignora los números de línea.',
   '',keys(jobs).length+' profesiones, '+keys(book).length+' habilidades definidas, '+keys(monsters).length+' enemigos, '+keys(equipment).length+' modelos y '+keys(supplies).length+' suministros.',
-  '', '[Profesiones](#profesiones) · [Habilidades](#habilidades) · [Regiones](#regiones) · [Enemigos](#enemigos) · [Hechizos enemigos](#hechizos-enemigos) · [Equipo](#equipo) · [Suministros](#suministros) · [Animaciones](#animaciones) · [DOM](#dom) · [Funciones](#funciones)');
+  '', '[Profesiones](#profesiones) · [Habilidades](#habilidades) · [Regiones](#regiones) · [Enemigos](#enemigos) · [RO](#fichas-de-referencia-de-ro) · [Hechizos enemigos](#hechizos-enemigos) · [Equipo](#equipo) · [Suministros](#suministros) · [Animaciones](#animaciones) · [DOM](#dom) · [Funciones](#funciones)');
 title('Profesiones');
 write('Valores antes de equipo y atributos. El orden de las habilidades sigue paths. Knight con lanza recibe kn_pierce en lugar de la firma predeterminada.','');
 table(['ID','Nombre','Anterior','Ascenso desde Job','Tope Job','HP / SP','Rango / intervalo','Firma','Arma inicial de familia'],entries(jobs).map(([id,j])=>{
@@ -66,14 +66,15 @@ for(const [job,ids] of [...entries(paths),['other',other]]){
 
 title('Regiones');
 table(['Ruta','Dificultad','HP inicial','HP extra por tramo','Daño','Densidad','Botín','Cacería + 4 escoltas','BGM'],
-  entries(regions).map(([id,r])=>[id,r.difficulty,r.hp,r.sectorHp||0,r.attack,r.density,r.loot,r.hunt.leader+' + '+r.hunt.guard,r.music.join(', ')]));
+  entries(regions).map(([id,r])=>[id,r.difficulty,r.hp,r.sectorHp||0,r.attack,r.density,r.loot,'Dead Branch + '+r.hunt.guard,r.music.join(', ')]));
+const {miniPool,branchLeaders,roMonsters}=get('({miniPool,branchLeaders,roMonsters})');
 const obstacles=get('sectorObstacles');
 const relief=get('reliefSpans');
 table(['Ruta','Tramo','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos','Celdas de relieve','Puente'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[
-  id,s.name,s.code,[s.boss,s.alternate].filter(Boolean).join(" / "),r.mobs.join(', '),s.featured.join(', '),s.river?'24 por semilla':obstacles(s).length,
+  id,s.name,s.code,s.alternate?miniPool(r).join(' / '):s.boss,r.mobs.join(', '),s.featured.join(', '),s.river?'24 por semilla':obstacles(s).length,
   relief(s).reduce((n,[,a,b])=>n+b-a,0),s.river?({wood:'Madera',stone:'Piedra'}[s.river.model]||'Variable'):'—'
 ])));
-write('Cada región conserva su itinerario. La vida de jefes se calcula por etapa en spawn.');
+write('Prontera y Payon sortean tres sin repetir. Dead Branch elige entre '+branchLeaders.join(', ')+'. La vida de jefes se calcula por etapa en spawn.');
 title('Misiones y comercio');
 const {draws,drawGear,workshopFrames,hatHunts}=get('({draws,drawGear,workshopFrames,hatHunts})');
 table(['Caja','Zeny','Normal','Raro','Clase','Carta','Cantidades de Zeny'],[
@@ -93,13 +94,23 @@ title('Enemigos');
 write('Probabilidades base en [catalog.js](../catalog.js). Las excepciones se detallan en [Datos](DATOS.md#de-la-baja-a-la-mochila). Factores de tramo · '+sectorLoot.join(' / ')+'.','');
 table(['Premio','Probabilidad base'],entries(dropRates).map(([id,p])=>[id,Number((p*100).toFixed(4))+' %']));
 write('Valores previos a spawn. Tiempos en segundos. Las recompensas son candidatas. La carta usa el ID del enemigo.','');
-table(['ID','Nombre','Propiedad','Nv.','HP','Vel.','ATK','DEF / MDEF','Intervalo / preparación / recuperación','Contacto','Hechizo o ciclo'],entries(monsters).map(([id,m])=>{
+table(['ID','Nombre','Propiedad','Nv.','HP','Vel.','HIT / FLEE','ATK','DEF / MDEF','Intervalo / preparación / recuperación','Contacto','Hechizo o ciclo'],entries(monsters).map(([id,m])=>{
   const b=enemyBook[id], s=fieldSpells[id];
-  return [id,m.name,elements[mobElements[id]],b.level,m.hp??'por etapa',b.speed,b.min+'–'+b.max,b.def+' / '+b.mdef,[b.delay,b.windup,b.recovery].join(' / '),meleeProcs[id],s?compact(s):enemyCycles[id]?.join(' → ')];
+  return [id,m.name,elements[mobElements[id]],b.level,m.hp??'por etapa',b.speed,b.hitRate+' / '+b.flee,b.min+'–'+b.max,b.def+' / '+b.mdef,[b.delay,b.windup,b.recovery].join(' / '),meleeProcs[id],s?compact(s):enemyCycles[id]?.join(' → ')];
 }));
 table(['ID','Base / Job','Material','Exclusivo','Recuperación','Equipo','Carta +0','Posición','Mejora','Efectos'],entries(rewards).map(([id,r])=>{
   const {text,...effects}=cardTable[id];
   return [id,r.base+' / '+r.job,r.misc,r.special,r.food,gearSources(id).join(', '),text,cardPosition(id),cardGrowth(id),compact(effects)];
+}));
+title('Fichas de referencia de RO');
+write('Cada ID enlaza a RateMyServer Pre-Renewal salvo King Poring (Renewal). Los valores jugables están en [Enemigos](#enemigos). Las habilidades y el botín son ejemplos de referencia. Un asterisco marca un objeto sin icono vinculado en este catálogo.','',
+  'Afinidades originales en % contra Neutral, Agua, Tierra, Fuego, Viento, Veneno, Sagrado, Sombra, Fantasma y Muerto viviente, en ese orden. El combate adapta los grados altos y mantiene Agua para King Poring.','');
+const art={'Large Jellopy':'largejelly',Jellopy:'jelly',Clover:'clover','Tree Root':'root','Sticky Mucus':'mucus','Wolf Claw':'claw','Animal Skin':'hide','Orc Helm':'orchelm',Iron:'iron',Elunium:'elunium','Orcish Voucher':'orcMark','Orc Claw':'orcNail'};
+for(const id of Object.values(art))assert(supplies[id]||equipment[id],id);
+table(['ID RO','Especie','Nv.','HP','STR AGI VIT INT DEX LUK','ATQ','DEF / MDEF','Alcance','Raza / tamaño','Propiedad','Afinidades','Habilidades','Botín'],keys(monsters).map(id=>{
+  const b=roMonsters[id];
+  const url='https://ratemyserver.net/index.php?mob_id='+b.id+'&page='+(id==='king'?'re_':'')+'mob_db';
+  return ['['+b.id+']('+url+')',monsters[id].name,b.level,b.hp,[b.str,b.agi,b.vit,b.int,b.dex,b.luk].join(' '),b.min+'–'+b.max,b.def+' / '+b.mdef,b.reach,b.race+' / '+b.size,elements[b.element]+' '+b.grade,b.affinity.join(' '),b.skills.join(', '),b.drops.map(d=>d+(art[d]?' ('+art[d]+')':'&#42;')).join(', ')];
 }));
 title('Jefes del piloto');
 const {bossStyles,bossArts}=get('({bossStyles,bossArts})');

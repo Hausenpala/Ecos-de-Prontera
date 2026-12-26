@@ -169,7 +169,7 @@ function checks() {
     assert.equal(hero.skills[first],1);
     assert.equal(hero.offers,0);
     assert(enemies.length>=25 && enemies.length<=mobLimit()+3 && enemies.some(m=>dist(m,hero)>1300));
-    assert.equal(run.chests.length,4);
+    assert.equal(run.chests.length,0);
     if(base==='thief')for(const j of ['thief','assassin','cross'])for(let d=0;d<8;d++){
       for(const action of ['idle','walk','attack','cast',...(j==='thief'?[]:['katar'])]){
         assert(spriteAtlas(j).clips[j][action+d].length);
@@ -308,6 +308,7 @@ function checks() {
   selectCard(p,'mage','feet',null);
   assert.equal(baseCost(limits.base),Infinity);
   assert.equal(jobCost('mage',limits.job),Infinity);
+  addChest('mimic');
   const chest=run.chests.find(c=>c.kind==='mimic');
   hero.x=chest.x;hero.y=chest.y;
   checkTreasure();
@@ -392,7 +393,7 @@ function checks() {
           assert.equal(run.sector,stage);
           assert.equal(run.portal,null);
           assert.equal(mapId,id);
-          assert.equal(run.chests.length,4);
+          assert.equal(run.chests.length,0);
           crossMap();
           assert.equal(run.sector,stage);
           while(dialog==='level')handleSkillMenu({learn:hero.draftOptions[0]});
@@ -814,7 +815,7 @@ function checks() {
         assert(Math.hypot(hero.x-x,hero.y-y)>=45*arenaScale-.01,currentSector().code+' obstáculo sin colisión');
       }
       hero.x=startX;hero.y=startY;
-      assert.equal(m.kind,regions[route].hunt.leader);
+      assert(branchLeaders.includes(m.kind));
       assert(!m.king&&!run.boss&&m.huntLeader);
       assert.equal(enemies.filter(e=>e.hunt===m.hunt&&dist(e,m)<90).length,5);
       // En Payon el primer lobo visible usaba idleN aunque solo tenía idle.
@@ -1039,31 +1040,121 @@ function easyChecks(){
       const p=mapProgress(),t=Math.max(0,2*p-1);
       const hp=monsters.poring.hp+46*p**1.34+35*t*t;
       assert.equal(mob.hp,Math.round(hp*(1+i*.045)*[1.10,1.15,1.22,1.28][i]));
-      assert.equal(boss.totalHp,Math.round([410,805,1630,3600][i]*(1+i*.045)*[1.20,1.25,1.30,1.35][i]));
+      assert.equal(boss.totalHp,Math.round([410,805,1630,4140][i]*(1+i*.045)*[1.20,1.25,1.30,1.35][i]));
       assert.equal(enemyHitChance(mob,300),[15,15,18,20][i]);
       assert.equal(enemyHitChance(boss,0),Math.min(98,80+boss.hitRate+[0,0,3,5][i]));
-      assert.equal(enemyDamage(boss,10),Math.round((13+3*i)*10*(i===3?1.1:1)*[1.03,1.04,1.06,1.08][i]));
+      assert.equal(enemyDamage(boss,10),Math.round((13+3*i)*10*[1+.1*Math.log2(21/50),.87,1+.1*Math.log2(157.5/160),.87][i]*(i===3?1.1:1)*[1.03,1.04,1.06,1.08][i]));
     }
   }finally{Math.random=random}
   console.log('OK · Fácil, vida, daño y acierto por tramo');
+}
+function threatChecks(){
+  assert.deepEqual(Object.keys(roMonsters).sort(),Object.keys(enemyBook).sort());
+  assert.equal(new Set(Object.values(roMonsters).map(r=>r.id)).size,51);
+  for(const [id,r] of Object.entries(roMonsters)){
+    const b=enemyBook[id];
+    assert.equal(b.hitRate,b.level+b.dex);
+    assert.equal(b.flee,b.level+b.agi);
+    assert.equal(r.affinity.length,10);
+    assert(r.grade>=1&&r.grade<=4&&r.hp>0&&r.max>=r.min&&r.drops.length);
+    for(const elem of Object.keys(elements))assert(mobAffinity(id,elem)>=0);
+    assert(monsterDetails(id).includes('#'+r.id));
+  }
+  assert.equal(mobAffinity('orc_lord','fire'),1.75);
+  assert.equal(mobAffinity('king','wind'),1.75);
+  for(const route of Object.keys(regions))for(const mode of Object.values(modes)){
+    start('town');mapId=route;start('field');
+    run.duration=mode.seconds;
+    const order=run.roster;
+    assert.equal(new Set(order).size,7);
+    assert.deepEqual(threatRoster(route,run.landSeed),order);
+    const m=spawn(0,0,100,order[0]),hit=m.hitRate;
+    assert(Math.abs(m.speed-enemyBook[m.kind].speed*.92*.92*(m.variant==='swift'?1.24:1))<1e-8);
+    for(const [i,minute] of [0,2,5,8,12,16].entries()){
+      run.time=minute*run.duration/20;
+      run.sector=Math.floor(minute/5);
+      run.sectorStart=run.sector*sectorLength();
+      refreshThreat();
+      assert.equal(run.threat.tier,i+1);
+      assert.equal(run.threat.active.length,i+2);
+      assert(run.threat.pool.every(k=>run.threat.active.includes(k)));
+      if(i)assert.equal(spawn().kind,order[i+1]);
+      assert.equal(m.hitRate,hit+i);
+      assert.equal(m.hp,Math.round(m.initialHp*(1+.03*i)));
+    }
+    run.time=run.duration;
+    assert.equal(mobLimit(),400);
+  }
+  start('town');mapId='campo';start('field');
+  enemies=[];
+  const first=run.quarry;
+  const leaders=new Set([first.kind]);
+  assert.equal(run.chests.length,0);
+  run.time=run.supplyAt;
+  fieldWaves(.01);
+  const chest=run.chests[0];
+  assert(chest&&dist(chest,hero)>450);
+  for(let i=0;i<3;i++){
+    const current=run.quarry;
+    damageMob(current,1e6,0,true);
+    run.time=run.huntAt-.01;fieldWaves(.01);
+    assert.equal(run.quarry,current);
+    run.time+=.02;fieldWaves(.01);
+    assert(run.chests.includes(chest));
+    assert(!run.portal&&!run.boss&&!run.cleared);
+    leaders.add(run.quarry.kind);
+  }
+  assert.equal(leaders.size,3);
+  assert(run.quarry.hp<=0);
+  openPortal(1);crossMap();
+  assert.equal(run.chests.length,0);
+  assert(run.quarry.hp>0);
+  hero.invincible=0;
+  hero.hp=hero.maxHp=1000;
+  hero.stats.dodge=0;
+  hero.stats.flee=0;
+  enemies=[];
+  const mob=spawn(0,0,0,'poring',{x:hero.x+10,y:hero.y});
+  mob.elite=true;mob.nextSkill=Infinity;
+  const random=Math.random;
+  try{
+    Math.random=()=>.5;
+    moveEnemies(.01);
+    assert(mob.attack.double);
+    moveEnemies(mob.windup+.001);
+    assert(hero.hp<1000&&hero.invincible===.16);
+    const hp=hero.hp;
+    hurt(10,mob,true);
+    assert.equal(hero.hp,hp);
+    hero.invincible=0;
+    moveEnemies(.19);
+    assert(hero.hp<hp);
+    inflictAilment('stagger');
+    assert(afflicted('stagger'));
+    run.time+=.5;inflictAilment('stagger');
+    assert(!afflicted('stagger'));
+    run.time+=2;inflictAilment('stagger');
+    assert(afflicted('stagger'));
+  }finally{Math.random=random}
+  console.log('OK · 51 fichas, amenaza, densidad, cofres, Dead Branch, golpe doble y protección');
 }
 function pilotChecks(){
   const seen=new Set();
   for(const route of ['campo','payon']){
     const r=regions[route],routes=new Set();
-    for(let seed=0;seed<128;seed++){
+    for(let seed=0;seed<4096;seed++){
       const picks=itinerary(route,seed);
       assert.deepEqual(picks,itinerary(route,seed));
       assert.equal(new Set(picks).size,4);
       assert.equal(picks[3],r.sectors[3].boss);
       routes.add(picks.join());
     }
-    assert.equal(routes.size,8);
+    assert.equal(routes.size,120);
     start('town');mapId=route;start('field');
     for(const [i,sector] of r.sectors.entries()){
       run.sector=i;run.stage=i+1;loadSector();
-      for(const kind of [sector.boss,sector.alternate].filter(Boolean)){
-        for(const card of weaponCards)assert(elementRate(pieceElement({id:'knife'},card),mobElements[kind])>0);
+      for(const kind of sector.alternate?miniPool(r):[sector.boss]){
+        for(const card of weaponCards)assert(mobAffinity(kind,pieceElement({id:'knife'},card))>0);
         assert(cardPosition(kind)&&cardTable[kind]&&rewards[kind]);
         enemies=[];run.marks=[];hero.invincible=300;
         const boss=spawn(i+1,0,120,kind);
@@ -1126,8 +1217,8 @@ function pilotChecks(){
     run.time+=5;
     assert(!afflicted(id));
   }
-  console.log('OK · 16 itinerarios, 14 jefes, '+seen.size+' ataques nuevos y estados');
+  console.log('OK · 240 itinerarios, 14 jefes, '+seen.size+' ataques nuevos y estados');
 }
 module.exports=env;
-if(require.main===module)for(const check of [checks,professionChecks,easyChecks,pilotChecks,walkChecks])
+if(require.main===module)for(const check of [checks,professionChecks,easyChecks,threatChecks,pilotChecks,walkChecks])
   vm.runInContext('('+check.toString()+')()',env,{filename:check.name});

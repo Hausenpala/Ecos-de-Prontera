@@ -11,18 +11,22 @@
 - [x] Integrar Cuenta (U) en la barra personal. Diferenciar las imágenes de Personajes y Cuenta y mostrar ayudas con ratón, teclado o pulsación larga.
 - [x] Boya · Job Changer permite cambiar directamente de personaje, desbloquear clases y entregar materiales. Conservar Personajes (P).
 - [x] Corregir el paso que interrumpía la caminata con cuadros de duración variable. Conservar las velocidades y poses originales.
-- [ ] **Jugador** · Probar caminata continua en plaza y campo, junto a obstáculos y durante ataques. Verificar los seis botones en móvil y el cambio con Boya después de reclamar una clase.
+- [x] **Jugador** · Sprint 11 aprobado. Probar caminata continua en plaza y campo, junto a obstáculos y durante ataques. Verificar los seis botones en móvil y el cambio con Boya después de reclamar una clase.
 
 ### Sprint 12 · Monstruos y combate
 
-- [ ] Completar las [51 fichas](docs/REFERENCIA.md#enemigos) con ID de RO, atributos, raza, tamaño, propiedad y nivel elemental, resistencias, habilidades y drops de referencia. Usar [RateMyServer Pre-Renewal](https://ratemyserver.net/index.php?page=mob_db), marcando excepciones y objetos aún sin sprite.
-- [ ] Compartir cálculos de ataque, defensa, precisión y evasión. Revisar el peso del ATK de jefes. Escalar con seis niveles de amenaza visibles, por zona y tiempo, acortados en Rush. Desbloquear especies y reforzar las anteriores.
-- [ ] Probar invulnerabilidad de 240 a 160 ms, golpes múltiples y stagger con protección contra interrupciones consecutivas. Medir por separado el máximo de 320 a 400 enemigos y velocidad común −8 %.
+- [x] Completar las [51 fichas](docs/REFERENCIA.md#enemigos) con ID de RO, atributos, raza, tamaño, propiedad y nivel elemental, resistencias, habilidades y drops de referencia. Usar [RateMyServer Pre-Renewal](https://ratemyserver.net/index.php?page=mob_db), marcando excepciones y objetos aún sin sprite.
+- [x] Compartir cálculos de ataque, defensa, precisión y evasión. Revisar el peso del ATK de jefes. Escalar con seis niveles de amenaza visibles, por zona y tiempo, acortados en Rush. Desbloquear especies y reforzar las anteriores.
+- [x] Probar invulnerabilidad de 240 a 160 ms, golpes múltiples y stagger con protección contra interrupciones consecutivas. Medir por separado el máximo de 320 a 400 enemigos y velocidad común −8 %.
+
+- [ ] **Jugador** · Probar el inicio con Novice y el final con Assassin. Comparar ☠ 1 y 6, esquivar el segundo impacto de ×2 y comprobar que se recupera el control después de un golpe al suelo.
 
 ### Sprint 13 · Jefes y exploración
 
-- [ ] Elegir tres minijefes sin repetición entre los seis de cada región piloto, con la semilla de la aventura. Cualquier candidato puede salir en los tramos 1 a 3. MVP exclusivo del cuarto con más movilidad, alcance, vida y afinidades.
-- [ ] Dead Branch · Repetir la estrella morada como encuentro opcional con selección y recompensas independientes del Warp. Generar tesoros durante la exploración, persistentes hasta recogerlos o salir del tramo. Comenzar con cero cofres.
+- [x] Elegir tres minijefes sin repetición entre los seis de cada región piloto, con la semilla de la aventura. Cualquier candidato puede salir en los tramos 1 a 3. MVP exclusivo del cuarto con más movilidad, alcance, vida y afinidades.
+- [x] Dead Branch · Repetir la estrella morada como encuentro opcional con selección y recompensas independientes del Warp. Generar tesoros durante la exploración, persistentes hasta recogerlos o salir del tramo. Comenzar con cero cofres.
+
+- [ ] **Jugador** · Repetir Prontera y Payon. Revisar el tamaño y la dificultad de un antiguo tercer jefe en el primer tramo. Derrotar dos ★ sin abrir el Warp y volver a un cofre que quedó atrás.
 
 ### Sprint 14 · Mapas y rendimiento
 
@@ -42,7 +46,7 @@
 
 ### Sprint 9 · Disponible para probar en arenas
 
-- Prontera y Payon tienen dos candidatos por tramo antes de su MVP, dos barras y nuevas formas de esquivar.
+- Prontera y Payon tienen seis candidatos regionales antes de su MVP, dos barras y nuevas formas de esquivar.
 - Base entrega los puntos de RO clásico en cada subida. Se mantienen las elecciones de Job del sprint 8.
 - [Pruebas y pendientes](#sprint-9--jefes-y-música). La revisión de música sigue pendiente.
 

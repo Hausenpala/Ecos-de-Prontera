@@ -251,7 +251,7 @@ function audit(){
         prevRate=waveRate();prevSight=patrolSight();prevLimit=mobLimit();
       }
       assert.equal(pressureLevel(),to);
-      assert.equal(mobLimit(),[55,80,120,175,240,320][to-1]);
+      assert.equal(mobLimit(),[55,80,120,175,270,400][to-1]);
       assert.equal(waveRate(),[.6,1,1.6,2.4,3.6,5][to-1]*regions[route].density);
     }
   }
@@ -470,7 +470,7 @@ function performanceChecks(){
     run={};
     const atlas=prepareFalls(route);
     assert(atlas);
-    const ids=[...region.mobs,...itinerary(route),...region.sectors.map(s=>s.alternate).filter(Boolean),region.hunt.leader,region.hunt.guard,'mimic'];
+    const ids=[...region.mobs,...itinerary(route),...region.sectors.map(s=>s.alternate).filter(Boolean),...branchLeaders,region.hunt.guard,'mimic'];
     if(route==='campo')ids.push('poporing');
     for(const kind of ids){
       for(const seq of falls.deaths[kind])for(const [id] of seq){

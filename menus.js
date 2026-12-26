@@ -91,18 +91,20 @@ function expedition() {
   const buttons = Object.entries(modes).map(([id,mode])=>`
     <button class="secondary" data-mode="${id}" aria-pressed="${modeId===id}">${mode.name} · ${mode.seconds/60} min</button>`).join('');
   const region = regions[mapId];
+  const pool=miniPool(region);
   const milestones = itinerary(mapId).map((id,i)=>`
-    <div><b>${'Tramo '+(i+1)}</b>${region.sectors[i].name}<br><strong>${[id,region.sectors[i].alternate].filter(Boolean).map(k=>monsters[k].name).join(' o ')}</strong></div>`).join('');
+    <div><b>${'Tramo '+(i+1)}</b>${region.sectors[i].name}<br><strong>${region.sectors[i].alternate?'Minijefe al azar':monsters[id].name}</strong></div>`).join('');
   const record = profile.records[mapId+'-'+modeId];
   showDialog('expedition',`
     ${heading(townMap.name+' · '+jobs[hero.job].name,'Elige tu aventura')}
     <div class="destinations">${maps}</div>
     <p class="mapAdvice"><b>${region.sectors.map(s=>s.code).join(' → ')}</b><br>${region.advice}</p>
     <div class="actions">${buttons}</div>
-    <p class="record">Tienes ${formatTime(modes[modeId].seconds/4)} por tramo antes de cada jefe. Tras cada minijefe viajas en 30 s. Pulsa R para adelantar el viaje. Busca la ★ violeta para desafiar a ${monsters[region.hunt.leader].name} y su escolta. Es opcional.</p>
+    <p class="record">${formatTime(modes[modeId].seconds/4)} por tramo · Warp en 30 s o con R · Hasta tres ★ Dead Branch opcionales.</p>
     <div class="milestones">${milestones}</div>
     <p class="record">${modeId==='rush'?'EXP Base y Job ×2':'EXP Base y Job ×1'}${record?' · Récord de '+record+' bajas':''}</p>
-    <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>`,true);
+    <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>
+    ${pool.length?'<details class="record"><summary>Minijefes posibles · tres sin repetir</summary>'+pool.map(k=>monsters[k].name).join(', ')+'</details>':''}`,true);
   $('dialog').querySelectorAll('.destination').forEach(button=>{
     const id=button.dataset.map;
     const boss=itinerary(id).at(-1);
@@ -236,18 +238,27 @@ function habitats(id,includeSummons=true){
   for(const [key,r] of Object.entries(regions)){
     const clues=[];
     if(id==='mimic')clues.push('Dentro de cofres');
-    if(r.mobs.includes(id))clues.push('Todos los tramos');
-    if(id===r.hunt.leader)clues.push('★ Cacería en cada tramo');
-    if(id===r.hunt.guard)clues.push('★ Escolta de '+monsters[r.hunt.leader].name);
+    if(r.mobs.includes(id))clues.push('Según amenaza');
+    if(miniPool(r).includes(id))clues.push('Minijefe · tramos 1–3');
+    if(branchLeaders.includes(id))clues.push('★ Dead Branch');
+    if(id===r.hunt.guard)clues.push('★ Escolta');
     r.sectors.forEach((s,i)=>{
       const area=(i+1)+' · '+s.name;
-      if(s.boss===id||s.alternate===id)clues.push('Jefe '+area);
-      if(s.featured.includes(id))clues.push('Frecuente en '+area);
+      if(!s.alternate&&s.boss===id)clues.push('Jefe '+area);
+      if(s.featured.includes(id))clues.push('Al desbloquearse · '+area);
       if(includeSummons&&id==='poporing'&&enemyCycles[s.boss]?.includes('angels'))clues.push('Invocado por '+monsters[s.boss].name);
     });
     if(clues.length)found[key]=clues;
   }
   return found;
+}
+function monsterDetails(id){
+  const b=enemyBook[id],r=roMonsters[id];
+  const race={Brute:'Bestia',Plant:'Planta',Insect:'Insecto',Formless:'Amorfo','Demi-Human':'Semihumano',Undead:'Muerto viviente',Fish:'Pez',Demon:'Demonio',Angel:'Ángel'}[r.race];
+  const size={Small:'Pequeño',Medium:'Mediano',Large:'Grande'}[r.size];
+  return `<details><summary>Nv. ${b.level} · ${race} · ${size}</summary>
+    <small>Base · ATQ ${b.min}–${b.max} · DEF ${b.def} · MDEF ${b.mdef} · HIT ${b.hitRate} · FLEE ${b.flee}</small>
+    <small>RO #${r.id} · Nv. ${r.level} · ${elements[r.element]} ${r.grade} · STR ${r.str} · AGI ${r.agi} · VIT ${r.vit} · INT ${r.int} · DEX ${r.dex} · LUK ${r.luk}</small></details>`;
 }
 let albumFrom='';
 function album(filter='all'){
@@ -268,7 +279,7 @@ function album(filter='all'){
       <canvas width="56" height="56" data-monster="${id}" aria-hidden="true"></canvas>
       <span><b>${mob.name}</b><small class="habitat">${place}</small>
       <small><strong>Botín</strong> · ${loot}</small>
-      ${known?`<small>${reward.base} Base · ${reward.job} Job · ${elementSummary(mobElements[id])}</small>`:''}
+      ${known?`<small>${reward.base} Base · ${reward.job} Job · ${elementSummary(mobElements[id],id)}</small>${monsterDetails(id)}`:''}
       ${known||owned?`<small><strong>Carta ${owned?'+'+cardRank(profile,id):'sin obtener'}</strong>${owner?' · '+jobs[owner.family].name:''} · ${cardPosition(id)} · ${cardEffect(id)}</small>`:''}</span>
     </div>`;
   });

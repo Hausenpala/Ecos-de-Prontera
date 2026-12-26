@@ -230,13 +230,15 @@ Cada nivel ganado de Job da un punto. Empiezas en 1 y puedes ganar 9, 19 o 29 pu
 - **Lectura.** C muestra el básico y el crítico. K y las ofertas muestran el daño por impacto principal antes de defensa, elemento o crítico. Cada golpe de una ráfaga tira por separado.
 - **Congelación.** Frost Joke, Jack Frost Nova, Freezing Trap y Storm Gust inmovilizan e interrumpen al enemigo. El siguiente golpe que cause daño rompe el bloque. El hielo dura menos en élites y minijefes. MVP, muertos vivientes y enemigos con Endure son inmunes. Cold Bolt ralentiza.
 - **Ritmo.** AGI acelera los básicos y reduce hasta 20 % la recarga de ataques físicos. DEX reduce el casteo y hasta 32 % la recarga mágica. En C puedes ver ambos valores y los bonos por decena. Cada 10 STR amplían el arco de golpe 5°, cada 10 AGI dan 2 de alcance y cada 10 LUK dan 1 % de Perfect Dodge.
-- **Resistencia.** VIT aporta DEF e INT aporta MDEF en porcentajes. La protección tras recibir un golpe dura 0,24 s. Puedes seguir moviéndote al recibir daño. King Poring lanza una salva en abanico que pasa de cinco a siete proyectiles al empezar la segunda barra.
+- **Resistencia.** VIT aporta DEF e INT aporta MDEF en porcentajes. La protección tras recibir un golpe dura 0,16 s. El aviso ×2 anticipa un segundo golpe esquivable 0,19 s después del primero. Tras un aturdimiento tienes dos segundos de protección ante otra interrupción de ese tipo. Puedes seguir moviéndote al recibir daño. King Poring lanza una salva en abanico que pasa de cinco a siete proyectiles al empezar la segunda barra.
 
 ## Propiedades y cacerías
 
-La [tabla elemental clásica](https://ratemyserver.net/index.php?page=misc_table_attr) se adapta a defensa de nivel 1. Usa fuego contra Tierra, viento contra Agua y sagrado contra los muertos vivientes. Las absorciones pasan a inmunidad. La ficha de cada carta indica si altera el arma o la armadura. El bestiario (V) muestra debilidades y resistencias y el panel C resume las propiedades activas.
+La [tabla elemental clásica](https://ratemyserver.net/index.php?page=misc_table_attr) usa nivel 1 para armaduras. Para monstruos de grado superior se aplica la mitad de la diferencia con la resistencia de su grado original, con un mínimo de cero en la tabla de origen. King Poring conserva Agua. Usa fuego contra Tierra, viento contra Agua y sagrado contra los muertos vivientes. Las absorciones pasan a inmunidad. La ficha de cada carta indica si altera el arma o la armadura. El bestiario (V) muestra debilidades y resistencias y el panel C resume las propiedades activas.
 
-Cada tramo tiene una ★ violeta opcional. [Vocal](https://ratemyserver.net/index.php?page=mob_db&mob_id=1088) y cuatro Rockers esperan en Prontera. [Vagabond Wolf](https://ratemyserver.net/index.php?page=mob_db&mob_id=1092) y cuatro Wolves esperan en Payon. Desert Wolf protege a sus cuatro crías en Morroc y Kobold Leader dirige a cuatro kobolds en Geffen. Al vencerlos, recoge ambos potenciadores. Hay un 24 % de probabilidad de equipo. El jefe del reloj sigue siendo quien abre el portal.
+La ★ violeta señala una cacería opcional de Dead Branch. Vocal, Vagabond Wolf, Desert Wolf y Kobold Leader pueden aparecer con cuatro escoltas de la región. Tras derrotar al líder puedes encontrar otro, hasta tres distintos por tramo. Cada líder deja dos potenciadores y tiene un 40 % de probabilidad de soltar equipo. Solo el jefe del reloj abre el Warp.
+
+Al llegar no hay cofres. El primero puede aparecer entre los segundos 33 y 57 en Clásico, y en la mitad de tiempo en Rush. Los cofres siguen donde aparecieron hasta que los abras o cambies de tramo. El contador ◆ incluye los que están fuera del alcance del radar.
 
 ## Mapas y presión
 
@@ -248,12 +250,12 @@ El trazado permanece estable durante la aventura. En **Esc** puedes consultar la
 
 | Región | Jefes en orden |
 | --- | --- |
-| Prontera | Mastering o Toad → Eclipse o Dragon Fly → Angeling o Deviling → King Poring |
-| Payon | Poison Spore o Choco → Elder Willow o Savage → Bigfoot o Cat o' Nine Tails → Eddga |
+| Prontera | Tres de Mastering, Toad, Eclipse, Dragon Fly, Angeling y Deviling → King Poring |
+| Payon | Tres de Poison Spore, Choco, Elder Willow, Savage, Bigfoot y Cat o' Nine Tails → Eddga |
 | Morroc | Peco Peco, Sandman, Golem, [Phreeoni](https://ratemyserver.net/index.php?mob_id=1159&page=re_mob_db) |
 | Geffen | Orc Lady, High Orc, Orc Hero, [Orc Lord](https://ratemyserver.net/mapinfo.php?map=gef_fild10&re_mob=0) |
 
-En Prontera y Payon se elige uno de los dos candidatos por tramo al comenzar la aventura. El reloj anuncia el resultado de cada tramo. El MVP siempre es el de la región. La ★ violeta sigue marcando la cacería independiente.
+En Prontera y Payon se sortean tres minijefes sin repetir al comenzar la aventura. Cada uno puede salir en cualquiera de los tres primeros tramos. El reloj anuncia el resultado de cada tramo. El MVP siempre es el de la región. La ★ violeta sigue marcando la cacería independiente.
 
 La barra dorada contiene el 55 % de la vida y la roja el resto. Al romper la primera, el jefe interrumpe su ataque y prepara otro patrón. En la segunda golpea un 12 % más fuerte. Las ondas dejan un hueco, los saltos anuncian su aterrizaje y los barridos se pueden esquivar por el flanco. El reloj muestra los segundos restantes de los estados negativos. [Detalles del piloto](docs/COMBATE.md#piloto-de-prontera-y-payon).
 
@@ -263,7 +265,9 @@ Cada tramo tiene 5 minutos en Clásico y 2 min 30 s en Rush. El reloj se detiene
 
 Las cuatro regiones usan arenas cerradas un 16,7 % más largas y anchas. Las patrullas se distribuyen con separación mínima. Solo tres exploradores comunes empiezan dentro del radio de alerta. La densidad crece en cada tramo siguiendo la secuencia 1→3, 2→4, 4→5 y 5→6. El ritmo recorre la misma curva en Clásico y Rush. Ver [tabla de presión](docs/COMBATE.md#escalado-y-densidad).
 
-La dificultad interna **Fácil** usa la misma [tabla por tramo](docs/COMBATE.md#escalado-y-densidad) en todas las regiones y en los dos modos de duración. Se ajusta en `difficultyPresets.easy` de catalog.js. La velocidad, la densidad, las recompensas y los atributos del jugador se conservan.
+La dificultad interna **Fácil** usa la misma [tabla por tramo](docs/COMBATE.md#escalado-y-densidad) en todas las regiones y en los dos modos de duración. Se ajusta en `difficultyPresets.easy` de catalog.js. Los enemigos comunes se mueven un 8 % más despacio y el límite de las oleadas llega a 400. El MVP gana 15 % de vida, 12 % de velocidad base y más alcance.
+
+☠ señala la amenaza. Empiezas con dos especies. A los minutos 2, 5, 8, 12 y 16 se suma otra y las anteriores ganan vida, precisión y evasión. Rush reduce los tiempos a la mitad. Las escoltas, las invocaciones y los jefes tienen su propia selección.
 
 La resistencia conserva la progresión de la ruta. Con p igual a la fracción de tiempo transcurrida, la vida común antes de multiplicadores es `HP de especie + 46 × p^1,34 + 35 × t²`, donde `t = máx(0, 2p − 1)`. En Prontera el factor parte en 1 y sube 0,045 por tramo. En Payon es 1,34, en Morroc 1,51 y en Geffen 1,68. Las variantes resistentes multiplican por `1,55 + 0,45 × t` y los élites por `2,4 + 0,6 × t`. Los jefes parten de 410, 805, 1630 y 3600 HP antes de los factores del mapa.
 

@@ -61,8 +61,14 @@ function pieceElement(item,card){
   if(model.place==='body' && armorCards.has(card))return mobElements[card];
   return model.element||'neutral';
 }
-function elementSummary(defense){
-  const pairs=Object.keys(elements).map(id=>[id,elementRate(id,defense)]);
+// Mitad de la diferencia con el grado original. Evita bloquear armas contra, por ejemplo, Angeling.
+function mobAffinity(kind,attack='neutral'){
+  const adapted=elementRate(attack,mobElements[kind]),ro=roMonsters[kind];
+  if(ro.element!==mobElements[kind]||ro.grade===1)return adapted;
+  return (adapted+Math.max(0,ro.affinity[elementIndex[attack]])/100)/2;
+}
+function elementSummary(defense,kind){
+  const pairs=Object.keys(elements).map(id=>[id,kind?mobAffinity(kind,id):elementRate(id,defense)]);
   const list=items=>items.map(([id,rate])=>elements[id]+' '+Math.round(rate*100)+' %').join(', ');
   const weak=list(pairs.filter(([,rate])=>rate>1));
   const resist=list(pairs.filter(([,rate])=>rate<1));

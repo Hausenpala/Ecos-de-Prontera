@@ -94,7 +94,7 @@ const baseMilestones=[28,52,72,85];
 const pressure = {
   stages:[[1,3],[2,4],[4,5],[5,6]],
   rate:[.6,1,1.6,2.4,3.6,5],
-  limit:[55,80,120,175,240,320],
+  limit:[55,80,120,175,270,400],
   sight:[600,640,690,750,810,870]
 };
 const modes = {
@@ -268,7 +268,7 @@ const monsters = {
 // HP y el daño se comprimen para una partida de un solo personaje.
 // delay entre inicios, windup hasta el golpe y recovery sin caminar, en segundos.
 function enemyStats(level,agi,dex,def,mdef,delay,min,max,speed,windup,recovery) {
-  return {level,flee:level+agi,hitRate:level+dex,def,mdef,delay,min,max,speed,windup,recovery};
+  return {level,agi,dex,flee:level+agi,hitRate:level+dex,def,mdef,delay,min,max,speed,windup,recovery};
 }
 const enemyBook = {
   // Morroc y Geffen usan valores adaptados al combate de veinte minutos.

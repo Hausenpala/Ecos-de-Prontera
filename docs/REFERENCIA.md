@@ -6,7 +6,7 @@ Regenerar con node Survivors/docs/indice.cjs --actualizar desde data. Sin argume
 
 21 profesiones, 123 habilidades definidas, 51 enemigos, 81 modelos y 32 suministros.
 
-[Profesiones](#profesiones) · [Habilidades](#habilidades) · [Regiones](#regiones) · [Enemigos](#enemigos) · [Hechizos enemigos](#hechizos-enemigos) · [Equipo](#equipo) · [Suministros](#suministros) · [Animaciones](#animaciones) · [DOM](#dom) · [Funciones](#funciones)
+[Profesiones](#profesiones) · [Habilidades](#habilidades) · [Regiones](#regiones) · [Enemigos](#enemigos) · [RO](#fichas-de-referencia-de-ro) · [Hechizos enemigos](#hechizos-enemigos) · [Equipo](#equipo) · [Suministros](#suministros) · [Animaciones](#animaciones) · [DOM](#dom) · [Funciones](#funciones)
 
 ## Profesiones
 
@@ -281,20 +281,20 @@ El ID enlaza al registro. Costes y tiempos base del rango 1 al máximo, antes de
 
 | Ruta | Dificultad | HP inicial | HP extra por tramo | Daño | Densidad | Botín | Cacería + 4 escoltas | BGM |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| campo | I · Inicial | 1 | 0.045 | 1 | 1 | 1 | vocal + rocker | 12, 3, 128, 7 |
-| payon | II · Difícil | 1.34 | 0 | 1.14 | 1.1 | 1.5 | vagabond_wolf + wolf | 14, 105, 47, 20, 99 |
-| morroc | III · Experto | 1.51 | 0 | 1.22 | 1.14 | 1.7 | desert_wolf + desert_wolf_b | 11, 38, 106, 46 |
-| geffen | IV · Maestro | 1.68 | 0 | 1.32 | 1.19 | 1.9 | kobold_leader + kobold_1 | 13, 125, 162, 44, 48 |
+| campo | I · Inicial | 1 | 0.045 | 1 | 1 | 1 | Dead Branch + rocker | 12, 3, 128, 7 |
+| payon | II · Difícil | 1.34 | 0 | 1.14 | 1.1 | 1.5 | Dead Branch + wolf | 14, 105, 47, 20, 99 |
+| morroc | III · Experto | 1.51 | 0 | 1.22 | 1.14 | 1.7 | Dead Branch + desert_wolf_b | 11, 38, 106, 46 |
+| geffen | IV · Maestro | 1.68 | 0 | 1.32 | 1.19 | 1.9 | Dead Branch + kobold_1 | 13, 125, 162, 44, 48 |
 
 | Ruta | Tramo | Mapa | Jefe | Población | Mayor frecuencia | Obstáculos | Celdas de relieve | Puente |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| campo | Puerta sur | prt_fild08 | mastering / toad | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | roda_frog, poring | 24 por semilla | 0 | Variable |
-| campo | Senda del trébol | prt_fild07 | eclipse / dragon_fly | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | lunatic, rocker, fabre | 11 | 169 | — |
-| campo | Colina del ángel | prt_fild06 | angeling / deviling | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | hornet, creamy, poring | 11 | 739 | — |
+| campo | Puerta sur | prt_fild08 | mastering / toad / eclipse / dragon_fly / angeling / deviling | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | roda_frog, poring | 24 por semilla | 0 | Variable |
+| campo | Senda del trébol | prt_fild07 | mastering / toad / eclipse / dragon_fly / angeling / deviling | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | lunatic, rocker, fabre | 11 | 169 | — |
+| campo | Colina del ángel | prt_fild06 | mastering / toad / eclipse / dragon_fly / angeling / deviling | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | hornet, creamy, poring | 11 | 739 | — |
 | campo | Camino real | prt_fild05 | king | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | poring, hornet, lunatic | 13 | 0 | — |
-| payon | Linde del bosque | pay_fild01 | poison_spore / choco | spore, wilow, poporing, wolf, smokie, yoyo, zombie | smokie, spore | 21 | 238 | — |
-| payon | Sendero de sauces | pay_fild02 | elder_wilow / savage | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wilow, zombie, poporing | 24 por semilla | 36 | Piedra |
-| payon | Paso del oso | pay_fild03 | bigfoot / cat_o_nine_tail | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wolf, spore, yoyo | 12 | 801 | — |
+| payon | Linde del bosque | pay_fild01 | poison_spore / choco / elder_wilow / savage / bigfoot / cat_o_nine_tail | spore, wilow, poporing, wolf, smokie, yoyo, zombie | smokie, spore | 21 | 238 | — |
+| payon | Sendero de sauces | pay_fild02 | poison_spore / choco / elder_wilow / savage / bigfoot / cat_o_nine_tail | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wilow, zombie, poporing | 24 por semilla | 36 | Piedra |
+| payon | Paso del oso | pay_fild03 | poison_spore / choco / elder_wilow / savage / bigfoot / cat_o_nine_tail | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wolf, spore, yoyo | 12 | 801 | — |
 | payon | Guarida de Eddga | pay_fild06 | eddga | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wolf, poporing, wilow | 13 | 718 | — |
 | morroc | Ruta de las caravanas | moc_fild11 | pecopeco | picky, muka, desert_wolf_b, scorpion, pecopeco, hode, sand_man | picky, pecopeco, muka | 12 | 245 | — |
 | morroc | Mar de arena | moc_fild07 | sand_man | picky, muka, desert_wolf_b, scorpion, pecopeco, hode, sand_man | scorpion, hode, sand_man | 15 | 36 | — |
@@ -305,7 +305,7 @@ El ID enlaza al registro. Costes y tiempos base del rango 1 al máximo, antes de
 | geffen | Bosque del héroe | gef_fild12 | ork_hero | orc_baby, kobold_1, ork_warrior, orc_archer, orc_lady, orc_zombie, high_orc | orc_lady, high_orc, orc_zombie | 24 por semilla | 613 | Madera |
 | geffen | Aldea de los orcos | gef_fild10 | orc_lord | orc_baby, kobold_1, ork_warrior, orc_archer, orc_lady, orc_zombie, high_orc | ork_warrior, high_orc, orc_archer | 22 | 0 | — |
 
-Cada región conserva su itinerario. La vida de jefes se calcula por etapa en spawn.
+Prontera y Payon sortean tres sin repetir. Dead Branch elige entre vocal, vagabond_wolf, desert_wolf, kobold_leader. La vida de jefes se calcula por etapa en spawn.
 
 ## Misiones y comercio
 
@@ -406,59 +406,59 @@ Probabilidades base en [catalog.js](../catalog.js). Las excepciones se detallan 
 
 Valores previos a spawn. Tiempos en segundos. Las recompensas son candidatas. La carta usa el ID del enemigo.
 
-| ID | Nombre | Propiedad | Nv. | HP | Vel. | ATK | DEF / MDEF | Intervalo / preparación / recuperación | Contacto | Hechizo o ciclo |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| picky | Picky | Fuego | 3 | 12 | 97 | 9–12 | 0 / 0 | 1.46 / 0.14 / 0.22 | Fire Attack | — |
-| desert_wolf_b | Baby Desert Wolf | Fuego | 9 | 17 | 124 | 30–36 | 0 / 0 | 1.21 / 0.12 / 0.21 | Lick | — |
-| muka | Muka | Tierra | 17 | 24 | 56 | 40–49 | 5 / 5 | 1.83 / 0.35 / 0.35 | Earth Attack | — |
-| scorpion | Scorpion | Fuego | 24 | 23 | 105 | 80–91 | 12 / 5 | 1.17 / 0.16 / 0.25 | Poison Attack | id poison, cast 1.12, chance 0.18, range 155, cooldown 7 |
-| pecopeco | Peco Peco | Fuego | 19 | 29 | 123 | 50–64 | 0 / 0 | 1.32 / 0.18 / 0.25 | Piercing Attack | charge → spray → bash |
-| hode | Hode | Tierra | 26 | 30 | 65 | 86–104 | 0 / 30 | 1.76 / 0.26 / 0.33 | Earth Attack | — |
-| sand_man | Sandman | Tierra | 34 | 35 | 75 | 103–126 | 10 / 15 | 1.67 / 0.29 / 0.34 | Sleep Attack | id earth, cast 1.22, chance 0.21, range 180, cooldown 6 |
-| golem | Golem | Neutral | 25 | por etapa | 60 | 175–187 | 35 / 0 | 2.28 / 0.52 / 0.43 | — | stun → wall → earth |
-| phreeoni | Phreeoni | Neutral | 69 | por etapa | 98 | 880–1030 | 10 / 20 | 1.11 / 0.24 / 0.25 | — | hodes → heavensDrive → leap → stun → lick |
-| desert_wolf | Desert Wolf | Fuego | 27 | 270 | 151 | 112–134 | 0 / 10 | 1.02 / 0.12 / 0.18 | Fire Attack | pierce → flame → charge |
-| orc_baby | Orc Baby | Tierra | 21 | 16 | 105 | 31–37 | 5 / 5 | 1.38 / 0.14 / 0.21 | — | — |
-| kobold_1 | Kobold | Viento | 27 | 20 | 112 | 57–81 | 10 / 5 | 1.27 / 0.16 / 0.21 | Wind Attack | — |
-| ork_warrior | Orc Warrior | Tierra | 24 | 26 | 94 | 68–82 | 10 / 5 | 1.63 / 0.29 / 0.31 | Earth Attack | — |
-| orc_lady | Orc Lady | Tierra | 31 | 25 | 117 | 85–105 | 10 / 10 | 1.05 / 0.15 / 0.2 | Piercing Attack | bash → arrows → charge |
-| orc_archer | Orc Archer | Tierra | 39 | 18 | 78 | 90–118 | 5 / 5 | 1.94 / 0.35 / 0.31 | — | id arrows, cast 1.05, chance 1, range 255, cooldown 5 |
-| orc_zombie | Orc Zombie | Muerto viviente | 24 | 36 | 42 | 90–110 | 5 / 10 | 2.42 / 0.55 / 0.44 | Dark Attack | — |
-| high_orc | High Orc | Fuego | 52 | 35 | 104 | 134–166 | 15 / 5 | 1.13 / 0.21 / 0.24 | Fire Attack | id flame, cast 1.18, chance 0.18, range 180, cooldown 6 |
-| ork_hero | Orc Hero | Tierra | 77 | por etapa | 112 | 810–1110 | 25 / 20 | 1.08 / 0.21 / 0.22 | Earth Attack | charge → stun → crossfire → bash |
-| orc_lord | Orc Lord | Tierra | 74 | por etapa | 118 | 930–1250 | 20 / 25 | 1.01 / 0.18 / 0.23 | Piercing Attack | quake → charge → bolt → orcs → magnum |
-| kobold_leader | Kobold Leader | Viento | 45 | 285 | 128 | 160–190 | 15 / 10 | 1.02 / 0.14 / 0.23 | — | arrows → bash → spray |
-| rocker | Rocker | Tierra | 9 | 21 | 63 | 24–29 | 5 / 10 | 1.86 / 0.34 / 0.3 | Earth Attack | id earth, cast 1.25, chance 0.16, range 165, cooldown 6 |
-| roda_frog | Roda Frog | Agua | 5 | 19 | 49 | 11–14 | 0 / 5 | 2.02 / 0.33 / 0.4 | Water Attack | id water, cast 1.45, chance 0.12, range 154, cooldown 8 |
-| creamy | Creamy | Viento | 16 | 15 | 143 | 53–64 | 0 / 30 | 1.14 / 0.13 / 0.18 | Wind Attack | — |
-| vocal | Vocal | Tierra | 18 | 168 | 82 | 71–82 | 10 / 30 | 1.08 / 0.22 / 0.23 | Earth Attack | earth → spray → roots |
-| smokie | Smokie | Tierra | 18 | 23 | 75 | 61–72 | 0 / 10 | 1.58 / 0.23 / 0.27 | Lick | — |
-| yoyo | Yoyo | Tierra | 21 | 26 | 92 | 71–82 | 0 / 0 | 1.05 / 0.13 / 0.22 | Piercing Attack | id bash, cast 0.9, chance 0.1, range 140, cooldown 7 |
-| zombie | Zombie | Muerto viviente | 15 | 36 | 33 | 67–79 | 0 / 10 | 2.61 / 0.58 / 0.6 | Dark Attack | — |
-| vagabond_wolf | Vagabond Wolf | Tierra | 24 | 245 | 142 | 135–159 | 10 / 0 | 1.05 / 0.16 / 0.2 | Piercing Attack | charge → pierce → bash |
-| mimic | Mimic | Neutral | 51 | 85 | 118 | 150–200 | 10 / 20 | 1.1 / 0.17 / 0.25 | — | id pierce, cast 0.75, chance 0.32, range 150, cooldown 4 |
-| poring | Poring | Agua | 1 | 12 | 53 | 7–10 | 0 / 5 | 1.87 / 0.31 / 0.37 | Water Attack | — |
-| fabre | Fabre | Tierra | 2 | 18 | 36 | 8–11 | 0 / 0 | 1.67 / 0.39 / 0.32 | Earth Attack | — |
-| lunatic | Lunatic | Neutral | 3 | 10 | 101 | 9–12 | 0 / 20 | 1.46 / 0.13 / 0.19 | — | — |
-| spore | Spore | Agua | 16 | 14 | 47 | 24–48 | 0 / 5 | 1.87 / 0.35 / 0.4 | Sleep Attack | — |
-| wilow | Willow | Tierra | 4 | 15 | 66 | 9–12 | 5 / 15 | 1.67 / 0.28 / 0.31 | Earth Attack | id ghost, cast 1.14, chance 0.47, range 252, cooldown 6 |
-| poporing | Poporing | Veneno | 14 | 13 | 77 | 59–72 | 0 / 10 | 1.67 / 0.22 / 0.29 | Poison Attack | id poison, cast 1.18, chance 0.2, range 145, cooldown 5 |
-| hornet | Hornet | Viento | 8 | 18 | 139 | 22–27 | 5 / 5 | 1.29 / 0.1 / 0.14 | Piercing Attack | id pierce, cast 0.68, chance 0.11, range 125, cooldown 6 |
-| wolf | Wolf | Tierra | 25 | 24 | 126 | 37–46 | 0 / 0 | 1.05 / 0.15 / 0.16 | Provocation | id earth, cast 0.82, chance 0.09, range 108, cooldown 6 |
-| toad | Toad | Agua | 10 | por etapa | 68 | 24–32 | 3 / 10 | 1.35 / 0.32 / 0.36 | — | splash → tongue → water → ripples |
-| dragon_fly | Dragon Fly | Viento | 12 | por etapa | 120 | 32–44 | 0 / 20 | 1.22 / 0.18 / 0.29 | — | gust → dive → buzz → gale |
-| deviling | Deviling | Sombra | 22 | por etapa | 88 | 115–170 | 8 / 45 | 1.23 / 0.27 / 0.31 | — | hex → shadowBolt → crossfire → eclipseRing |
-| choco | Choco | Fuego | 19 | por etapa | 103 | 67–96 | 0 / 10 | 1.34 / 0.22 / 0.31 | — | stone → snare → barrage |
-| savage | Savage | Tierra | 22 | por etapa | 93 | 110–145 | 14 / 4 | 1.48 / 0.33 / 0.36 | — | rush → tusk → stomp → returnRush → tremor |
-| cat_o_nine_tail | Cat o' Nine Tails | Fuego | 27 | por etapa | 115 | 145–190 | 6 / 18 | 1.17 / 0.21 / 0.28 | — | ambush → fanSlash → mirage → blink |
-| mastering | Mastering | Agua | 2 | por etapa | 73 | 18–24 | 0 / 10 | 1.07 / 0.32 / 0.37 | — | bounce → porings → water → rebound → ripples |
-| eclipse | Eclipse | Neutral | 6 | por etapa | 125 | 20–26 | 0 / 40 | 1.46 / 0.13 / 0.2 | Lick | blink → rabbits → nip → crossfire |
-| angeling | Angeling | Sagrado | 20 | por etapa | 91 | 120–195 | 0 / 70 | 1.07 / 0.24 / 0.25 | — | holy → angels → halo → wall → judgment |
-| king | King Poring | Agua | 35 | por etapa | 78 | 189–243 | 20 / 20 | 1.63 / 0.35 / 0.3 | — | jellyFan → bounce → court → coins → royalSlam → rebound → sticky → pincer → royalWave |
-| poison_spore | Poison Spore | Veneno | 19 | por etapa | 64 | 89–101 | 0 / 0 | 1.67 / 0.29 / 0.38 | Poison Attack | mist → poison → puff → sporeTrail |
-| elder_wilow | Elder Willow | Fuego | 20 | por etapa | 56 | 58–70 | 10 / 30 | 1.37 / 0.34 / 0.33 | — | bolt → roots → embers → fireRain |
-| bigfoot | Bigfoot | Tierra | 25 | por etapa | 80 | 198–220 | 10 / 0 | 1.26 / 0.38 / 0.28 | Earth Attack | hammer → sweep → fissure → aftershock → tremor |
-| eddga | Eddga | Fuego | 65 | por etapa | 109 | 1215–1565 | 15 / 15 | 1.34 / 0.21 / 0.28 | Bleeding | claw → bottle → hunt → fireball → backhand → hammer → magnumWave → wildfire |
+| ID | Nombre | Propiedad | Nv. | HP | Vel. | HIT / FLEE | ATK | DEF / MDEF | Intervalo / preparación / recuperación | Contacto | Hechizo o ciclo |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| picky | Picky | Fuego | 3 | 12 | 97 | 13 / 6 | 9–12 | 0 / 0 | 1.46 / 0.14 / 0.22 | Fire Attack | — |
+| desert_wolf_b | Baby Desert Wolf | Fuego | 9 | 17 | 124 | 30 / 18 | 30–36 | 0 / 0 | 1.21 / 0.12 / 0.21 | Lick | — |
+| muka | Muka | Tierra | 17 | 24 | 56 | 37 / 32 | 40–49 | 5 / 5 | 1.83 / 0.35 / 0.35 | Earth Attack | — |
+| scorpion | Scorpion | Fuego | 24 | 23 | 105 | 56 / 48 | 80–91 | 12 / 5 | 1.17 / 0.16 / 0.25 | Poison Attack | id poison, cast 1.12, chance 0.18, range 155, cooldown 7 |
+| pecopeco | Peco Peco | Fuego | 19 | 29 | 123 | 46 / 32 | 50–64 | 0 / 0 | 1.32 / 0.18 / 0.25 | Piercing Attack | charge → spray → bash |
+| hode | Hode | Tierra | 26 | 30 | 65 | 75 / 52 | 86–104 | 0 / 30 | 1.76 / 0.26 / 0.33 | Earth Attack | — |
+| sand_man | Sandman | Tierra | 34 | 35 | 75 | 72 / 68 | 103–126 | 10 / 15 | 1.67 / 0.29 / 0.34 | Sleep Attack | id earth, cast 1.22, chance 0.21, range 180, cooldown 6 |
+| golem | Golem | Neutral | 25 | por etapa | 60 | 40 / 40 | 175–187 | 35 / 0 | 2.28 / 0.52 / 0.43 | — | stun → wall → earth |
+| phreeoni | Phreeoni | Neutral | 69 | por etapa | 98 | 134 / 104 | 880–1030 | 10 / 20 | 1.11 / 0.24 / 0.25 | — | hodes → heavensDrive → leap → stun → lick |
+| desert_wolf | Desert Wolf | Fuego | 27 | 270 | 151 | 83 / 54 | 112–134 | 0 / 10 | 1.02 / 0.12 / 0.18 | Fire Attack | pierce → flame → charge |
+| orc_baby | Orc Baby | Tierra | 21 | 16 | 105 | 45 / 33 | 31–37 | 5 / 5 | 1.38 / 0.14 / 0.21 | — | — |
+| kobold_1 | Kobold | Viento | 27 | 20 | 112 | 67 / 53 | 57–81 | 10 / 5 | 1.27 / 0.16 / 0.21 | Wind Attack | — |
+| ork_warrior | Orc Warrior | Tierra | 24 | 26 | 94 | 58 / 48 | 68–82 | 10 / 5 | 1.63 / 0.29 / 0.31 | Earth Attack | — |
+| orc_lady | Orc Lady | Tierra | 31 | 25 | 117 | 80 / 59 | 85–105 | 10 / 10 | 1.05 / 0.15 / 0.2 | Piercing Attack | bash → arrows → charge |
+| orc_archer | Orc Archer | Tierra | 39 | 18 | 78 | 104 / 70 | 90–118 | 5 / 5 | 1.94 / 0.35 / 0.31 | — | id arrows, cast 1.05, chance 1, range 255, cooldown 5 |
+| orc_zombie | Orc Zombie | Muerto viviente | 24 | 36 | 42 | 48 / 36 | 90–110 | 5 / 10 | 2.42 / 0.55 / 0.44 | Dark Attack | — |
+| high_orc | High Orc | Fuego | 52 | 35 | 104 | 110 / 98 | 134–166 | 15 / 5 | 1.13 / 0.21 / 0.24 | Fire Attack | id flame, cast 1.18, chance 0.18, range 180, cooldown 6 |
+| ork_hero | Orc Hero | Tierra | 77 | por etapa | 112 | 157 / 127 | 810–1110 | 25 / 20 | 1.08 / 0.21 / 0.22 | Earth Attack | charge → stun → crossfire → bash |
+| orc_lord | Orc Lord | Tierra | 74 | por etapa | 118 | 149 / 129 | 930–1250 | 20 / 25 | 1.01 / 0.18 / 0.23 | Piercing Attack | quake → charge → bolt → orcs → magnum |
+| kobold_leader | Kobold Leader | Viento | 45 | 285 | 128 | 110 / 88 | 160–190 | 15 / 10 | 1.02 / 0.14 / 0.23 | — | arrows → bash → spray |
+| rocker | Rocker | Tierra | 9 | 21 | 63 | 23 / 18 | 24–29 | 5 / 10 | 1.86 / 0.34 / 0.3 | Earth Attack | id earth, cast 1.25, chance 0.16, range 165, cooldown 6 |
+| roda_frog | Roda Frog | Agua | 5 | 19 | 49 | 15 / 10 | 11–14 | 0 / 5 | 2.02 / 0.33 / 0.4 | Water Attack | id water, cast 1.45, chance 0.12, range 154, cooldown 8 |
+| creamy | Creamy | Viento | 16 | 15 | 143 | 32 / 56 | 53–64 | 0 / 30 | 1.14 / 0.13 / 0.18 | Wind Attack | — |
+| vocal | Vocal | Tierra | 18 | 168 | 82 | 71 / 46 | 71–82 | 10 / 30 | 1.08 / 0.22 / 0.23 | Earth Attack | earth → spray → roots |
+| smokie | Smokie | Tierra | 18 | 23 | 75 | 44 / 36 | 61–72 | 0 / 10 | 1.58 / 0.23 / 0.27 | Lick | — |
+| yoyo | Yoyo | Tierra | 21 | 26 | 92 | 53 / 45 | 71–82 | 0 / 0 | 1.05 / 0.13 / 0.22 | Piercing Attack | id bash, cast 0.9, chance 0.1, range 140, cooldown 7 |
+| zombie | Zombie | Muerto viviente | 15 | 36 | 33 | 30 / 23 | 67–79 | 0 / 10 | 2.61 / 0.58 / 0.6 | Dark Attack | — |
+| vagabond_wolf | Vagabond Wolf | Tierra | 24 | 245 | 142 | 74 / 69 | 135–159 | 10 / 0 | 1.05 / 0.16 / 0.2 | Piercing Attack | charge → pierce → bash |
+| mimic | Mimic | Neutral | 51 | 85 | 118 | 126 / 126 | 150–200 | 10 / 20 | 1.1 / 0.17 / 0.25 | — | id pierce, cast 0.75, chance 0.32, range 150, cooldown 4 |
+| poring | Poring | Agua | 1 | 12 | 53 | 7 / 2 | 7–10 | 0 / 5 | 1.87 / 0.31 / 0.37 | Water Attack | — |
+| fabre | Fabre | Tierra | 2 | 18 | 36 | 9 / 4 | 8–11 | 0 / 0 | 1.67 / 0.39 / 0.32 | Earth Attack | — |
+| lunatic | Lunatic | Neutral | 3 | 10 | 101 | 11 / 6 | 9–12 | 0 / 20 | 1.46 / 0.13 / 0.19 | — | — |
+| spore | Spore | Agua | 16 | 14 | 47 | 35 / 28 | 24–48 | 0 / 5 | 1.87 / 0.35 / 0.4 | Sleep Attack | — |
+| wilow | Willow | Tierra | 4 | 15 | 66 | 13 / 8 | 9–12 | 5 / 15 | 1.67 / 0.28 / 0.31 | Earth Attack | id ghost, cast 1.14, chance 0.47, range 252, cooldown 6 |
+| poporing | Poporing | Veneno | 14 | 13 | 77 | 33 / 28 | 59–72 | 0 / 10 | 1.67 / 0.22 / 0.29 | Poison Attack | id poison, cast 1.18, chance 0.2, range 145, cooldown 5 |
+| hornet | Hornet | Viento | 8 | 18 | 139 | 25 / 28 | 22–27 | 5 / 5 | 1.29 / 0.1 / 0.14 | Piercing Attack | id pierce, cast 0.68, chance 0.11, range 125, cooldown 6 |
+| wolf | Wolf | Tierra | 25 | 24 | 126 | 57 / 45 | 37–46 | 0 / 0 | 1.05 / 0.15 / 0.16 | Provocation | id earth, cast 0.82, chance 0.09, range 108, cooldown 6 |
+| toad | Toad | Agua | 10 | por etapa | 68 | 26 / 18 | 24–32 | 3 / 10 | 1.35 / 0.32 / 0.36 | — | splash → tongue → water → ripples |
+| dragon_fly | Dragon Fly | Viento | 12 | por etapa | 120 | 40 / 44 | 32–44 | 0 / 20 | 1.22 / 0.18 / 0.29 | — | gust → dive → buzz → gale |
+| deviling | Deviling | Sombra | 22 | por etapa | 88 | 74 / 56 | 115–170 | 8 / 45 | 1.23 / 0.27 / 0.31 | — | hex → shadowBolt → crossfire → eclipseRing |
+| choco | Choco | Fuego | 19 | por etapa | 103 | 51 / 43 | 67–96 | 0 / 10 | 1.34 / 0.22 / 0.31 | — | stone → snare → barrage |
+| savage | Savage | Tierra | 22 | por etapa | 93 | 47 / 37 | 110–145 | 14 / 4 | 1.48 / 0.33 / 0.36 | — | rush → tusk → stomp → returnRush → tremor |
+| cat_o_nine_tail | Cat o' Nine Tails | Fuego | 27 | por etapa | 115 | 69 / 59 | 145–190 | 6 / 18 | 1.17 / 0.21 / 0.28 | — | ambush → fanSlash → mirage → blink |
+| mastering | Mastering | Agua | 2 | por etapa | 73 | 19 / 4 | 18–24 | 0 / 10 | 1.07 / 0.32 / 0.37 | — | bounce → porings → water → rebound → ripples |
+| eclipse | Eclipse | Neutral | 6 | por etapa | 125 | 17 / 42 | 20–26 | 0 / 40 | 1.46 / 0.13 / 0.2 | Lick | blink → rabbits → nip → crossfire |
+| angeling | Angeling | Sagrado | 20 | por etapa | 91 | 88 / 70 | 120–195 | 0 / 70 | 1.07 / 0.24 / 0.25 | — | holy → angels → halo → wall → judgment |
+| king | King Poring | Agua | 35 | por etapa | 78 | 85 / 85 | 189–243 | 20 / 20 | 1.63 / 0.35 / 0.3 | — | jellyFan → bounce → court → coins → royalSlam → rebound → sticky → pincer → royalWave |
+| poison_spore | Poison Spore | Veneno | 19 | por etapa | 64 | 43 / 38 | 89–101 | 0 / 0 | 1.67 / 0.29 / 0.38 | Poison Attack | mist → poison → puff → sporeTrail |
+| elder_wilow | Elder Willow | Fuego | 20 | por etapa | 56 | 58 / 40 | 58–70 | 10 / 30 | 1.37 / 0.34 / 0.33 | — | bolt → roots → embers → fireRain |
+| bigfoot | Bigfoot | Tierra | 25 | por etapa | 80 | 45 / 50 | 198–220 | 10 / 0 | 1.26 / 0.38 / 0.28 | Earth Attack | hammer → sweep → fissure → aftershock → tremor |
+| eddga | Eddga | Fuego | 65 | por etapa | 109 | 155 / 135 | 1215–1565 | 15 / 15 | 1.34 / 0.21 / 0.28 | Bleeding | claw → bottle → hunt → fireball → backhand → hammer → magnumWave → wildfire |
 
 | ID | Base / Job | Material | Exclusivo | Recuperación | Equipo | Carta +0 | Posición | Mejora | Efectos |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -513,6 +513,67 @@ Valores previos a spawn. Tiempos en segundos. Las recompensas son candidatas. La
 | elder_wilow | 150 / 101 | root | — | — | mail, grimoire, survivalrod, staff, arcwand | INT +2 | Arma o Armadura | +1 % por nivel | stats {"int":2} |
 | bigfoot | 240 / 155 | claw | — | honey | blade, lance, boots, tidal, mirror | −30 % de daño de insectos | Escudo | +1 % por nivel | — |
 | eddga | 650 / 350 | claw | — | honey | rod, excalibur, orcbow, survivalrod, lance, elvenbow, shoes | Endure permanente · inmune a ralentización · HP −20 % | Calzado | +1 HP cada 10 niveles | — |
+
+
+## Fichas de referencia de RO
+
+Cada ID enlaza a RateMyServer Pre-Renewal salvo King Poring (Renewal). Los valores jugables están en [Enemigos](#enemigos). Las habilidades y el botín son ejemplos de referencia. Un asterisco marca un objeto sin icono vinculado en este catálogo.
+
+Afinidades originales en % contra Neutral, Agua, Tierra, Fuego, Viento, Veneno, Sagrado, Sombra, Fantasma y Muerto viviente, en ese orden. El combate adapta los grados altos y mantiene Agua para King Poring.
+
+| ID RO | Especie | Nv. | HP | STR AGI VIT INT DEX LUK | ATQ | DEF / MDEF | Alcance | Raza / tamaño | Propiedad | Afinidades | Habilidades | Botín |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [1049](https://ratemyserver.net/index.php?mob_id=1049&page=mob_db) | Picky | 3 | 80 | 1 3 3 5 10 30 | 9–12 | 0 / 0 | 1 | Brute / Small | Fuego 1 | 100 150 50 25 100 125 100 100 100 100 | Fire Attribute Attack | Red Herb&#42;, Milk&#42;, Yellow Gemstone&#42; |
+| [1107](https://ratemyserver.net/index.php?mob_id=1107&page=mob_db) | Baby Desert Wolf | 9 | 164 | 1 9 9 5 21 40 | 30–36 | 0 / 0 | 1 | Brute / Small | Fuego 1 | 100 150 50 25 100 125 100 100 100 100 | Fire Attribute Attack | Meat&#42;, Orange&#42;, Animal Skin (hide) |
+| [1055](https://ratemyserver.net/index.php?mob_id=1055&page=mob_db) | Muka | 17 | 610 | 15 15 30 5 20 10 | 40–49 | 5 / 5 | 1 | Plant / Large | Tierra 1 | 100 100 100 150 50 125 100 100 100 100 | Earth Attribute Attack, Piercing Attack, Splash attack | Red Herb&#42;, Green Herb&#42;, Empty Bottle&#42; |
+| [1001](https://ratemyserver.net/index.php?mob_id=1001&page=mob_db) | Scorpion | 24 | 1109 | 1 24 24 5 52 5 | 80–135 | 30 / 0 | 1 | Insect / Small | Fuego 1 | 100 150 50 25 100 125 100 100 100 100 | Fire Attribute Attack, Poison Attack | Yellow Herb&#42;, Rusty Iron&#42;, Rough Elunium&#42; |
+| [1019](https://ratemyserver.net/index.php?mob_id=1019&page=mob_db) | Peco Peco | 19 | 531 | 1 13 13 25 27 9 | 50–64 | 0 / 0 | 1 | Brute / Large | Fuego 1 | 100 150 50 25 100 125 100 100 100 100 | Fire Attribute Attack, Provocation, Sonic Blow | Red Herb&#42;, Yellow Herb&#42;, Orange&#42; |
+| [1127](https://ratemyserver.net/index.php?mob_id=1127&page=mob_db) | Hode | 26 | 2282 | 1 26 42 5 49 40 | 146–177 | 0 / 30 | 1 | Brute / Medium | Tierra 2 | 100 100 50 175 25 125 100 100 75 75 | Cloaking, Earth Attribute Attack | Fatty Chubby Earthworm&#42;, Rough Elunium&#42;, Sticky Mucus (mucus) |
+| [1165](https://ratemyserver.net/index.php?mob_id=1165&page=mob_db) | Sandman | 34 | 3413 | 24 34 58 38 60 5 | 180–205 | 10 / 25 | 1 | Formless / Medium | Tierra 3 | 100 100 0 200 0 100 100 100 50 50 | Cloaking, Earth Attribute Attack, Sprinkle Sand | Rough Elunium&#42;, Great Nature&#42;, Star Dust&#42; |
+| [1040](https://ratemyserver.net/index.php?mob_id=1040&page=mob_db) | Golem | 25 | 3900 | 1 15 25 0 15 0 | 175–187 | 40 / 0 | 1 | Formless / Large | Neutral 3 | 100 100 100 100 100 100 100 100 0 100 | Auto Guard, Stun Attack | Yellow Gemstone&#42;, Rough Elunium&#42;, Zargon&#42; |
+| [1159](https://ratemyserver.net/index.php?mob_id=1159&page=mob_db) | Phreeoni | 69 | 188000 | 1 85 78 35 130 60 | 880–1530 | 10 / 20 | 1 | Brute / Large | Neutral 3 | 100 100 100 100 100 100 100 100 0 100 | Break helm, Guided Attack, Heal | Elunium (elunium), Ant Jaw&#42;, Tongue&#42; |
+| [1106](https://ratemyserver.net/index.php?mob_id=1106&page=mob_db) | Desert Wolf | 27 | 1716 | 56 27 45 15 56 10 | 169–208 | 0 / 10 | 1 | Brute / Medium | Fuego 1 | 100 150 50 25 100 125 100 100 100 100 | Fire Attribute Attack, Sprinkle Sand | Meat&#42;, Rough Oridecon&#42;, Wolf Claw (claw) |
+| [1686](https://ratemyserver.net/index.php?mob_id=1686&page=mob_db) | Orc Baby | 21 | 912 | 30 15 10 18 35 2 | 135–270 | 10 / 10 | 1 | Demi-Human / Small | Tierra 1 | 100 100 100 150 50 125 100 100 100 100 | Bash | Milk&#42;, Orc Helm (orchelm), Large Jellopy (largejelly) |
+| [1133](https://ratemyserver.net/index.php?mob_id=1133&page=mob_db) | Kobold | 36 | 3893 | 1 90 36 30 52 20 | 265–318 | 15 / 10 | 1 | Demi-Human / Medium | Viento 2 | 100 25 175 100 0 125 100 100 75 75 | Wind Attribute Attack | Rough Elunium&#42;, Zargon&#42;, Steel&#42; |
+| [1023](https://ratemyserver.net/index.php?mob_id=1023&page=mob_db) | Orc Warrior | 24 | 1400 | 1 24 48 25 34 10 | 104–126 | 10 / 5 | 1 | Demi-Human / Medium | Tierra 1 | 100 100 100 150 50 125 100 100 100 100 | Earth Attribute Attack, Smoking | Rough Oridecon&#42;, Orcish Voucher (orcMark), Iron (iron) |
+| [1273](https://ratemyserver.net/index.php?mob_id=1273&page=mob_db) | Orc Lady | 31 | 2000 | 35 42 25 15 69 55 | 135–170 | 10 / 10 | 1 | Demi-Human / Medium | Tierra 2 | 100 100 50 175 25 125 100 100 75 75 | Earth Attribute Attack, Increase Agility | Iron (iron), Wedding Veil&#42;, Wedding Dress&#42; |
+| [1189](https://ratemyserver.net/index.php?mob_id=1189&page=mob_db) | Orc Archer | 49 | 7440 | 1 44 25 20 125 20 | 310–390 | 10 / 5 | 9 | Demi-Human / Medium | Tierra 1 | 100 100 100 150 50 125 100 100 100 100 | Ankle Snare, Arrow Shower, Earth Attribute Attack | Red Herb&#42;, White Herb&#42;, Fang&#42; |
+| [1153](https://ratemyserver.net/index.php?mob_id=1153&page=mob_db) | Orc Zombie | 24 | 1568 | 1 12 24 0 24 5 | 151–184 | 5 / 10 | 1 | Undead / Medium | Muerto viviente 1 | 100 100 100 125 100 -25 150 -25 100 0 | Defense disregard attack, Undead Element Attack | Emperium&#42;, Sticky Mucus (mucus), Orc Claw (orcNail) |
+| [1213](https://ratemyserver.net/index.php?mob_id=1213&page=mob_db) | High Orc | 52 | 6890 | 55 46 55 35 82 40 | 428–533 | 15 / 5 | 1 | Demi-Human / Large | Fuego 2 | 100 175 25 0 100 125 100 100 75 75 | Fire Attribute Attack, Shield Charge, Smoking | Yellow Herb&#42;, Rough Oridecon&#42;, Zargon&#42; |
+| [1087](https://ratemyserver.net/index.php?mob_id=1087&page=mob_db) | Orc Hero | 77 | 585700 | 1 91 30 70 105 90 | 2257–2542 | 40 / 45 | 1 | Demi-Human / Large | Tierra 2 | 100 100 50 175 25 125 100 100 75 75 | Break armor, Decrease Agility, Earth Attribute Attack | Heroic Emblem&#42;, Elunium (elunium), Orcish Sword&#42; |
+| [1190](https://ratemyserver.net/index.php?mob_id=1190&page=mob_db) | Orc Lord | 74 | 783000 | 85 82 30 70 110 85 | 3700–4150 | 40 / 5 | 1 | Demi-Human / Large | Tierra 4 | 100 100 -25 200 0 75 75 75 25 25 | Break shield, Cold Bolt, Earth Attribute Attack | Old Purple Box&#42;, Elunium (elunium), Bloody Axe&#42; |
+| [1296](https://ratemyserver.net/index.php?mob_id=1296&page=mob_db) | Kobold Leader | 65 | 18313 | 5 90 36 30 77 59 | 649–958 | 37 / 37 | 1 | Demi-Human / Medium | Viento 2 | 100 25 175 100 0 125 100 100 75 75 | Adrenaline Rush, Shield Charge, Teleportation | Panacea&#42;, Royal Jelly&#42;, Zargon&#42; |
+| [1052](https://ratemyserver.net/index.php?mob_id=1052&page=mob_db) | Rocker | 9 | 198 | 1 9 18 10 14 15 | 24–29 | 5 / 10 | 1 | Insect / Medium | Tierra 1 | 100 100 100 150 50 125 100 100 100 100 | Earth Attribute Attack | Hinalle Leaflet&#42;, Hinalle&#42;, Rocker Doll&#42; |
+| [1012](https://ratemyserver.net/index.php?mob_id=1012&page=mob_db) | Roda Frog | 5 | 133 | 1 5 5 5 10 5 | 11–14 | 0 / 5 | 1 | Fish / Medium | Agua 1 | 100 25 100 50 175 100 100 100 100 100 | Water Attribute Attack | Green Herb&#42;, Empty Bottle&#42;, Emerald&#42; |
+| [1018](https://ratemyserver.net/index.php?mob_id=1018&page=mob_db) | Creamy | 16 | 595 | 1 40 16 15 16 55 | 53–64 | 0 / 30 | 1 | Insect / Small | Viento 1 | 100 50 150 100 25 125 100 100 100 100 | Sleep attack, Teleportation, Wind Attribute Attack | Honey&#42;, Butterfly Wing&#42;, Level 3 Lightening Bolt&#42; |
+| [1088](https://ratemyserver.net/index.php?mob_id=1088&page=mob_db) | Vocal | 18 | 3016 | 77 28 26 30 53 40 | 71–82 | 10 / 30 | 1 | Insect / Medium | Tierra 1 | 100 100 100 150 50 125 100 100 100 100 | Earth Attribute Attack, Multi-stage Attack, Silence Attack | Concentration Potion&#42;, Emerald&#42;, Rocker Doll&#42; |
+| [1056](https://ratemyserver.net/index.php?mob_id=1056&page=mob_db) | Smokie | 18 | 641 | 1 18 36 25 26 35 | 61–72 | 0 / 10 | 1 | Brute / Small | Tierra 1 | 100 100 100 150 50 125 100 100 100 100 | Earth Attribute Attack, Heal, Hiding | Potato&#42;, Zircon&#42;, Raccoon Doll&#42; |
+| [1057](https://ratemyserver.net/index.php?mob_id=1057&page=mob_db) | Yoyo | 21 | 879 | 1 24 30 35 32 55 | 71–82 | 0 / 0 | 1 | Brute / Small | Tierra 1 | 100 100 100 150 50 125 100 100 100 100 | Potion Pitcher, Earth Attribute Attack, Provocation | Yellow Herb&#42;, Banana&#42;, Strawberry&#42; |
+| [1015](https://ratemyserver.net/index.php?mob_id=1015&page=mob_db) | Zombie | 15 | 534 | 1 8 7 0 15 0 | 67–79 | 0 / 10 | 1 | Undead / Medium | Muerto viviente 1 | 100 100 100 125 100 -25 150 -25 100 0 | Poison Attack, Undead Element Attack | Cursed Ruby&#42;, Opal&#42;, Sticky Mucus (mucus) |
+| [1092](https://ratemyserver.net/index.php?mob_id=1092&page=mob_db) | Vagabond Wolf | 24 | 12240 | 57 45 48 20 50 65 | 135–159 | 10 / 0 | 1 | Brute / Medium | Tierra 1 | 100 100 100 150 50 125 100 100 100 100 | Earth Attribute Attack, Multi-stage Attack, Teleportation | Monster Juice&#42;, Sardonyx&#42;, Topaz&#42; |
+| [1191](https://ratemyserver.net/index.php?mob_id=1191&page=mob_db) | Mimic | 51 | 6120 | 44 121 1 60 75 110 | 150–900 | 10 / 40 | 1 | Formless / Medium | Neutral 3 | 100 100 100 100 100 100 100 100 0 100 | Auto Guard, Sucking Blood | Old Blue Box&#42;, Magnifier&#42;, Old Purple Box&#42; |
+| [1002](https://ratemyserver.net/index.php?mob_id=1002&page=mob_db) | Poring | 1 | 50 | 1 1 1 0 6 30 | 7–10 | 0 / 5 | 1 | Plant / Medium | Agua 1 | 100 25 100 50 175 100 100 100 100 100 | Water Attribute Attack | Apple&#42;, Apple&#42;, Unripe Apple&#42; |
+| [1007](https://ratemyserver.net/index.php?mob_id=1007&page=mob_db) | Fabre | 2 | 63 | 1 2 4 0 7 5 | 8–11 | 0 / 0 | 1 | Insect / Small | Tierra 1 | 100 100 100 150 50 125 100 100 100 100 | Earth Attribute Attack, Metamorphosis | Green Herb&#42;, Clover (clover), Emerald&#42; |
+| [1063](https://ratemyserver.net/index.php?mob_id=1063&page=mob_db) | Lunatic | 3 | 60 | 1 3 3 10 8 60 | 9–12 | 0 / 20 | 1 | Brute / Small | Neutral 3 | 100 100 100 100 100 100 100 100 0 100 | — | Red Herb&#42;, Apple&#42;, Carrot&#42; |
+| [1014](https://ratemyserver.net/index.php?mob_id=1014&page=mob_db) | Spore | 16 | 510 | 1 12 12 5 19 8 | 24–48 | 0 / 5 | 1 | Plant / Medium | Agua 1 | 100 25 100 50 175 100 100 100 100 100 | Provocation, Sleep attack, Water Attribute Attack | Red Herb&#42;, Blue Herb&#42;, Strawberry&#42; |
+| [1010](https://ratemyserver.net/index.php?mob_id=1010&page=mob_db) | Willow | 4 | 95 | 1 4 8 30 9 10 | 9–12 | 5 / 15 | 1 | Plant / Medium | Tierra 1 | 100 100 100 150 50 125 100 100 100 100 | Earth Attribute Attack, Ghost Attribute Attack | Potato&#42;, Tree Root (root), Resin&#42; |
+| [1031](https://ratemyserver.net/index.php?mob_id=1031&page=mob_db) | Poporing | 14 | 344 | 1 14 14 0 19 15 | 59–72 | 0 / 10 | 1 | Plant / Medium | Veneno 1 | 100 100 100 100 100 0 100 50 100 50 | Poison Attack, Poison Attribute Attack | Green Herb&#42;, Apple&#42;, Apple&#42; |
+| [1004](https://ratemyserver.net/index.php?mob_id=1004&page=mob_db) | Hornet | 8 | 169 | 6 20 8 10 17 5 | 22–27 | 5 / 5 | 1 | Insect / Small | Viento 1 | 100 50 150 100 25 125 100 100 100 100 | Piercing Attack, Wind Attribute Attack | Green Herb&#42;, Honey&#42;, Jellopy (jelly) |
+| [1013](https://ratemyserver.net/index.php?mob_id=1013&page=mob_db) | Wolf | 25 | 919 | 1 20 28 15 32 20 | 37–46 | 0 / 0 | 1 | Brute / Medium | Tierra 1 | 100 100 100 150 50 125 100 100 100 100 | Earth Attribute Attack, Provocation | Meat&#42;, Monster's Feed&#42;, Strawberry&#42; |
+| [1089](https://ratemyserver.net/index.php?mob_id=1089&page=mob_db) | Toad | 10 | 5065 | 1 5 10 10 10 25 | 26–32 | 0 / 0 | 1 | Fish / Medium | Agua 1 | 100 25 100 50 175 100 100 100 100 100 | Teleportation, Water Attribute Attack | Honey&#42;, Zircon&#42;, Glass Bead&#42; |
+| [1091](https://ratemyserver.net/index.php?mob_id=1091&page=mob_db) | Dragon Fly | 8 | 2400 | 1 20 8 15 17 5 | 22–27 | 40 / 0 | 1 | Insect / Small | Viento 1 | 100 50 150 100 25 125 100 100 100 100 | Silence Attack, Teleportation, Wind Attribute Attack | Red Herb&#42;, Grape Juice&#42;, Rusty Iron&#42; |
+| [1582](https://ratemyserver.net/index.php?mob_id=1582&page=mob_db) | Deviling | 31 | 64500 | 30 50 20 75 77 200 | 135–270 | 5 / 70 | 1 | Demon / Medium | Sombra 4 | 100 25 25 25 25 -25 200 -100 0 0 | Decrease Agility, Shadow Attribute Attack, Soul Strike of Darkness | Apple&#42;, Level 3 Soul Strike&#42;, Zargon&#42; |
+| [1214](https://ratemyserver.net/index.php?mob_id=1214&page=mob_db) | Choco | 43 | 4278 | 65 68 55 45 65 25 | 315–402 | 5 / 5 | 1 | Brute / Small | Fuego 1 | 100 150 50 25 100 125 100 100 100 100 | Potion Pitcher, Fire Attribute Attack, Provoke | Banana&#42;, Banana Juice&#42;, Yggdrasil Berry&#42; |
+| [1166](https://ratemyserver.net/index.php?mob_id=1166&page=mob_db) | Savage | 26 | 2092 | 1 26 54 10 37 15 | 120–150 | 10 / 5 | 1 | Brute / Large | Tierra 2 | 100 100 50 175 25 125 100 100 75 75 | Earth Attribute Attack, Increase Agility | Grape&#42;, Royal Jelly&#42;, Anodyne&#42; |
+| [1307](https://ratemyserver.net/index.php?mob_id=1307&page=mob_db) | Cat o' Nine Tails | 76 | 64512 | 55 75 55 82 86 120 | 1112–1275 | 61 / 55 | 1 | Demon / Medium | Fuego 3 | 100 200 0 -25 100 100 100 100 50 50 | Guided Attack, Mammonite, Teleportation | Old Purple Box&#42;, Silver Knife of Chastity&#42;, Gold&#42; |
+| [1090](https://ratemyserver.net/index.php?mob_id=1090&page=mob_db) | Mastering | 2 | 2415 | 1 2 2 0 17 60 | 18–24 | 0 / 10 | 1 | Plant / Medium | Agua 1 | 100 25 100 50 175 100 100 100 100 100 | Teleportation, Water Attribute Attack | Apple&#42;, Apple&#42;, Apple Juice&#42; |
+| [1093](https://ratemyserver.net/index.php?mob_id=1093&page=mob_db) | Eclipse | 6 | 1800 | 1 36 6 0 11 80 | 20–26 | 0 / 40 | 1 | Brute / Medium | Neutral 3 | 100 100 100 100 100 100 100 100 0 100 | Lick, Teleportation | Red Herb&#42;, Rainbow Carrot&#42;, Four Leaf Clover&#42; |
+| [1096](https://ratemyserver.net/index.php?mob_id=1096&page=mob_db) | Angeling | 20 | 55000 | 1 50 20 75 68 200 | 120–195 | 0 / 70 | 1 | Angel / Medium | Sagrado 4 | 100 0 0 0 0 0 -100 200 0 175 | Reverse Orcish, Heal, Holy Attribute Attack | White Herb&#42;, Apple&#42;, Yggdrasil Leaf&#42; |
+| [3810](https://ratemyserver.net/index.php?mob_id=3810&page=re_mob_db) | King Poring | 35 | 140000 | 50 50 50 50 50 50 | 189–243 | 20 / 20 | 2 | Formless / Large | Neutral 2 | 100 100 100 100 100 100 100 100 70 100 | Bash, Decrease Agility, Double Strafe | Yellow Herb&#42;, White Herb&#42;, Blue Herb&#42; |
+| [1077](https://ratemyserver.net/index.php?mob_id=1077&page=mob_db) | Poison Spore | 19 | 665 | 1 19 25 0 24 0 | 89–101 | 0 / 0 | 1 | Plant / Medium | Veneno 1 | 100 100 100 100 100 0 100 50 100 50 | Poison Attack, Poison Attribute Attack | Blue Herb&#42;, Green Herb&#42;, Zargon&#42; |
+| [1033](https://ratemyserver.net/index.php?mob_id=1033&page=mob_db) | Elder Willow | 20 | 693 | 1 20 25 35 38 30 | 58–70 | 10 / 30 | 1 | Plant / Medium | Fuego 2 | 100 175 25 0 100 125 100 100 75 75 | Fire Attribute Attack, Fire Bolt | Dead Branch&#42;, Level 3 Fire Bolt&#42;, Rough Elunium&#42; |
+| [1060](https://ratemyserver.net/index.php?mob_id=1060&page=mob_db) | Bigfoot | 25 | 1619 | 1 25 55 15 20 25 | 198–220 | 10 / 0 | 1 | Brute / Large | Tierra 1 | 100 100 100 150 50 125 100 100 100 100 | Earth Attribute Attack, Endure, Stun Attack | Potato&#42;, Honey&#42;, Puppet&#42; |
+| [1115](https://ratemyserver.net/index.php?mob_id=1115&page=mob_db) | Eddga | 65 | 152000 | 78 70 85 66 90 85 | 1215–1565 | 15 / 15 | 1 | Brute / Large | Fuego 1 | 100 150 50 25 100 125 100 100 100 100 | Bleeding, Demonstration, Endure | Honey&#42;, Elunium (elunium), Tiger's Footskin&#42; |
 
 
 ## Jefes del piloto
@@ -915,81 +976,85 @@ ID literales en index.html. Las coincidencias de cadenas en JS son pistas, puede
 
 | ID | Etiqueta | Coincidencias JS |
 | --- | --- | --- |
-| [game](../index.html#L57) | main | [town.js:49](../town.js#L49), [music.js:146](../music.js#L146), [game.js:80](../game.js#L80) |
-| [scene](../index.html#L58) | canvas | [game.js:4](../game.js#L4) |
-| [status](../index.html#L60) | section | [cards.js:158](../cards.js#L158), [inventory.js:328](../inventory.js#L328), [inventory.js:346](../inventory.js#L346), [inventory.js:628](../inventory.js#L628), [town.js:201](../town.js#L201), [accounts.js:341](../accounts.js#L341), [accounts.js:353](../accounts.js#L353) |
-| [portrait](../index.html#L61) | div | — |
-| [face](../index.html#L61) | canvas | [game.js:705](../game.js#L705) |
-| [job](../index.html#L63) | b | [progression.js:150](../progression.js#L150), [progression.js:181](../progression.js#L181), [game.js:702](../game.js#L702), [game.js:704](../game.js#L704) |
-| [level](../index.html#L63) | span | [skills.js:1059](../skills.js#L1059), [skills.js:1115](../skills.js#L1115), [skills.js:1138](../skills.js#L1138), [menus.js:358](../menus.js#L358), [progression.js:243](../progression.js#L243), [game.js:235](../game.js#L235), [game.js:303](../game.js#L303), [game.js:306](../game.js#L306), [game.js:703](../game.js#L703), [game.js:977](../game.js#L977) |
-| [hp](../index.html#L64) | i | [equipment.js:234](../equipment.js#L234), [equipment.js:237](../equipment.js#L237), [cards.js:101](../cards.js#L101), [game.js:737](../game.js#L737) |
-| [hpText](../index.html#L64) | strong | [game.js:737](../game.js#L737) |
-| [sp](../index.html#L65) | i | [equipment.js:234](../equipment.js#L234), [equipment.js:237](../equipment.js#L237), [cards.js:101](../cards.js#L101), [game.js:738](../game.js#L738) |
-| [spText](../index.html#L65) | strong | [game.js:738](../game.js#L738) |
-| [baseLabel](../index.html#L66) | label | [game.js:735](../game.js#L735) |
-| [xp](../index.html#L66) | i | [game.js:739](../game.js#L739) |
-| [xpText](../index.html#L66) | strong | [game.js:739](../game.js#L739) |
-| [jobLabel](../index.html#L67) | label | [game.js:736](../game.js#L736) |
-| [jobXp](../index.html#L67) | i | [game.js:740](../game.js#L740) |
-| [jobText](../index.html#L67) | strong | [game.js:740](../game.js#L740) |
-| [location](../index.html#L70) | div | — |
-| [cityName](../index.html#L71) | span | [game.js:87](../game.js#L87) |
-| [district](../index.html#L72) | div | [game.js:593](../game.js#L593), [game.js:745](../game.js#L745) |
-| [clock](../index.html#L74) | div | — |
-| [time](../index.html#L75) | time | [game.js:746](../game.js#L746) |
-| [mobIcon](../index.html#L75) | canvas | [game.js:1109](../game.js#L1109) |
-| [kills](../index.html#L75) | b | [game.js:749](../game.js#L749) |
-| [goal](../index.html#L76) | div | [game.js:748](../game.js#L748), [game.js:754](../game.js#L754) |
-| [bossBar](../index.html#L77) | div | [game.js:113](../game.js#L113), [game.js:760](../game.js#L760), [game.js:762](../game.js#L762) |
-| [bossReserve](../index.html#L77) | i | [game.js:766](../game.js#L766) |
-| [ailments](../index.html#L78) | div | [bosses.js:167](../bosses.js#L167), [bosses.js:168](../bosses.js#L168) |
-| [boostTimers](../index.html#L79) | div | [skills.js:1189](../skills.js#L1189) |
-| [deck](../index.html#L81) | section | [music.js:49](../music.js#L49) |
-| [areaName](../index.html#L82) | div | — |
-| [regionName](../index.html#L82) | span | [game.js:756](../game.js#L756) |
-| [sectorName](../index.html#L82) | b | [game.js:757](../game.js#L757) |
-| [sectorStep](../index.html#L82) | span | [game.js:758](../game.js#L758) |
-| [chestCount](../index.html#L82) | span | [game.js:759](../game.js#L759) |
-| [options](../index.html#L83) | button | [music.js:46](../music.js#L46), [music.js:173](../music.js#L173) |
-| [position](../index.html#L85) | span | [music.js:65](../music.js#L65) |
-| [song](../index.html#L85) | span | [music.js:33](../music.js#L33), [music.js:40](../music.js#L40), [music.js:43](../music.js#L43), [music.js:171](../music.js#L171) |
-| [prevSong](../index.html#L87) | button | [music.js:175](../music.js#L175) |
-| [playSong](../index.html#L88) | button | [music.js:47](../music.js#L47), [music.js:48](../music.js#L48), [music.js:177](../music.js#L177) |
-| [nextSong](../index.html#L89) | button | [music.js:176](../music.js#L176) |
-| [music](../index.html#L93) | button | [menus.js:337](../menus.js#L337), [menus.js:357](../menus.js#L357), [music.js:50](../music.js#L50), [music.js:67](../music.js#L67), [music.js:174](../music.js#L174), [music.js:192](../music.js#L192), [game.js:283](../game.js#L283), [game.js:284](../game.js#L284) |
-| [sound](../index.html#L94) | button | [game.js:205](../game.js#L205), [game.js:206](../game.js#L206), [game.js:207](../game.js#L207), [game.js:261](../game.js#L261) |
-| [pause](../index.html#L95) | button | [menus.js:276](../menus.js#L276), [menus.js:290](../menus.js#L290), [menus.js:370](../menus.js#L370), [music.js:190](../music.js#L190), [music.js:191](../music.js#L191), [game.js:262](../game.js#L262), [game.js:285](../game.js#L285), [game.js:293](../game.js#L293) |
-| [map](../index.html#L97) | canvas | [music.js:151](../music.js#L151), [game.js:6](../game.js#L6) |
-| [shortcuts](../index.html#L99) | nav | — |
-| [warp](../index.html#L100) | button | [progression.js:180](../progression.js#L180), [game.js:257](../game.js#L257), [game.js:747](../game.js#L747) |
-| [statsButton](../index.html#L101) | button | [game.js:263](../game.js#L263) |
-| [statPoints](../index.html#L101) | b | [game.js:712](../game.js#L712), [game.js:713](../game.js#L713) |
-| [skillsButton](../index.html#L102) | button | [game.js:264](../game.js#L264) |
-| [bagButton](../index.html#L103) | button | [game.js:265](../game.js#L265) |
-| [bestiaryButton](../index.html#L104) | button | [game.js:260](../game.js#L260) |
-| [rosterButton](../index.html#L105) | button | [game.js:258](../game.js#L258) |
-| [accountButton](../index.html#L106) | button | [accounts.js:46](../accounts.js#L46), [accounts.js:47](../accounts.js#L47), [game.js:255](../game.js#L255) |
-| [onlineStatus](../index.html#L106) | b | [accounts.js:43](../accounts.js#L43) |
-| [departure](../index.html#L108) | div | — |
-| [saveWarning](../index.html#L109) | span | [game.js:39](../game.js#L39), [game.js:57](../game.js#L57), [game.js:1106](../game.js#L1106) |
-| [talk](../index.html#L110) | button | [town.js:50](../town.js#L50), [town.js:54](../town.js#L54), [game.js:256](../game.js#L256) |
-| [townHint](../index.html#L111) | span | [town.js:53](../town.js#L53), [town.js:57](../town.js#L57) |
-| [skillDock](../index.html#L115) | div | [bars.js:47](../bars.js#L47), [bars.js:48](../bars.js#L48), [bars.js:74](../bars.js#L74), [bars.js:77](../bars.js#L77) |
-| [skills](../index.html#L117) | section | [skills.js:656](../skills.js#L656), [skills.js:1067](../skills.js#L1067), [skills.js:1096](../skills.js#L1096), [skills.js:1158](../skills.js#L1158), [skills.js:1166](../skills.js#L1166), [skills.js:1204](../skills.js#L1204), [menus.js:359](../menus.js#L359), [menus.js:409](../menus.js#L409), [cities.js:37](../cities.js#L37), [bars.js:5](../bars.js#L5), [bars.js:32](../bars.js#L32), [bars.js:74](../bars.js#L74), [bars.js:88](../bars.js#L88), [game.js:304](../game.js#L304), [game.js:711](../game.js#L711) |
-| [loot](../index.html#L119) | div | — |
-| [lootScope](../index.html#L120) | span | [game.js:742](../game.js#L742) |
-| [zenyCount](../index.html#L121) | b | [game.js:592](../game.js#L592), [game.js:744](../game.js#L744) |
-| [soulCount](../index.html#L122) | b | [game.js:591](../game.js#L591), [game.js:743](../game.js#L743) |
-| [menuTip](../index.html#L124) | div | [menus.js:5](../menus.js#L5), [game.js:231](../game.js#L231) |
-| [toast](../index.html#L125) | span | [menus.js:306](../menus.js#L306), [game.js:112](../game.js#L112), [game.js:218](../game.js#L218), [game.js:219](../game.js#L219), [game.js:588](../game.js#L588) |
-| [overlay](../index.html#L126) | div | [game.js:241](../game.js#L241), [game.js:249](../game.js#L249) |
-| [dialog](../index.html#L127) | section | [cards.js:165](../cards.js#L165), [skills.js:1167](../skills.js#L1167), [skills.js:1170](../skills.js#L1170), [skills.js:1171](../skills.js#L1171), [menus.js:106](../menus.js#L106), [menus.js:151](../menus.js#L151), [menus.js:169](../menus.js#L169), [menus.js:172](../menus.js#L172), [menus.js:195](../menus.js#L195), [menus.js:199](../menus.js#L199), [menus.js:212](../menus.js#L212), [menus.js:286](../menus.js#L286), [menus.js:320](../menus.js#L320), [menus.js:352](../menus.js#L352), [menus.js:357](../menus.js#L357), [inventory.js:274](../inventory.js#L274), [inventory.js:339](../inventory.js#L339), [inventory.js:363](../inventory.js#L363), [inventory.js:610](../inventory.js#L610), [inventory.js:663](../inventory.js#L663), [progression.js:46](../progression.js#L46), [progression.js:54](../progression.js#L54), [progression.js:55](../progression.js#L55), [progression.js:194](../progression.js#L194), [progression.js:195](../progression.js#L195), [progression.js:224](../progression.js#L224), [progression.js:271](../progression.js#L271), [stylist.js:49](../stylist.js#L49), [town.js:211](../town.js#L211), [music.js:230](../music.js#L230), [accounts.js:240](../accounts.js#L240), [accounts.js:310](../accounts.js#L310), [game.js:234](../game.js#L234), [game.js:236](../game.js#L236), [game.js:242](../game.js#L242), [game.js:243](../game.js#L243), [game.js:250](../game.js#L250), [game.js:266](../game.js#L266), [game.js:307](../game.js#L307) |
-| [loading](../index.html#L129) | div | [game.js:1110](../game.js#L1110), [game.js:1116](../game.js#L1116) |
+| [game](../index.html#L58) | main | [town.js:49](../town.js#L49), [music.js:146](../music.js#L146), [game.js:80](../game.js#L80) |
+| [scene](../index.html#L59) | canvas | [game.js:4](../game.js#L4) |
+| [status](../index.html#L61) | section | [cards.js:158](../cards.js#L158), [inventory.js:328](../inventory.js#L328), [inventory.js:346](../inventory.js#L346), [inventory.js:628](../inventory.js#L628), [town.js:201](../town.js#L201), [accounts.js:341](../accounts.js#L341), [accounts.js:353](../accounts.js#L353) |
+| [portrait](../index.html#L62) | div | — |
+| [face](../index.html#L62) | canvas | [game.js:713](../game.js#L713) |
+| [job](../index.html#L64) | b | [progression.js:150](../progression.js#L150), [progression.js:181](../progression.js#L181), [game.js:710](../game.js#L710), [game.js:712](../game.js#L712) |
+| [level](../index.html#L64) | span | [mob-data.js:5](../mob-data.js#L5), [mob-data.js:6](../mob-data.js#L6), [mob-data.js:7](../mob-data.js#L7), [mob-data.js:8](../mob-data.js#L8), [mob-data.js:9](../mob-data.js#L9), [mob-data.js:10](../mob-data.js#L10), [mob-data.js:11](../mob-data.js#L11), [mob-data.js:12](../mob-data.js#L12), [mob-data.js:13](../mob-data.js#L13), [mob-data.js:14](../mob-data.js#L14), [mob-data.js:15](../mob-data.js#L15), [mob-data.js:16](../mob-data.js#L16), [mob-data.js:17](../mob-data.js#L17), [mob-data.js:18](../mob-data.js#L18), [mob-data.js:19](../mob-data.js#L19), [mob-data.js:20](../mob-data.js#L20), [mob-data.js:21](../mob-data.js#L21), [mob-data.js:22](../mob-data.js#L22), [mob-data.js:23](../mob-data.js#L23), [mob-data.js:24](../mob-data.js#L24), [mob-data.js:25](../mob-data.js#L25), [mob-data.js:26](../mob-data.js#L26), [mob-data.js:27](../mob-data.js#L27), [mob-data.js:28](../mob-data.js#L28), [mob-data.js:29](../mob-data.js#L29), [mob-data.js:30](../mob-data.js#L30), [mob-data.js:31](../mob-data.js#L31), [mob-data.js:32](../mob-data.js#L32), [mob-data.js:33](../mob-data.js#L33), [mob-data.js:34](../mob-data.js#L34), [mob-data.js:35](../mob-data.js#L35), [mob-data.js:36](../mob-data.js#L36), [mob-data.js:37](../mob-data.js#L37), [mob-data.js:38](../mob-data.js#L38), [mob-data.js:39](../mob-data.js#L39), [mob-data.js:40](../mob-data.js#L40), [mob-data.js:41](../mob-data.js#L41), [mob-data.js:42](../mob-data.js#L42), [mob-data.js:43](../mob-data.js#L43), [mob-data.js:44](../mob-data.js#L44), [mob-data.js:45](../mob-data.js#L45), [mob-data.js:46](../mob-data.js#L46), [mob-data.js:47](../mob-data.js#L47), [mob-data.js:48](../mob-data.js#L48), [mob-data.js:49](../mob-data.js#L49), [mob-data.js:50](../mob-data.js#L50), [mob-data.js:51](../mob-data.js#L51), [mob-data.js:52](../mob-data.js#L52), [mob-data.js:53](../mob-data.js#L53), [mob-data.js:54](../mob-data.js#L54), [mob-data.js:55](../mob-data.js#L55), [skills.js:1059](../skills.js#L1059), [skills.js:1115](../skills.js#L1115), [skills.js:1138](../skills.js#L1138), [menus.js:369](../menus.js#L369), [progression.js:243](../progression.js#L243), [game.js:235](../game.js#L235), [game.js:303](../game.js#L303), [game.js:306](../game.js#L306), [game.js:711](../game.js#L711), [game.js:985](../game.js#L985) |
+| [hp](../index.html#L65) | i | [mob-data.js:5](../mob-data.js#L5), [mob-data.js:6](../mob-data.js#L6), [mob-data.js:7](../mob-data.js#L7), [mob-data.js:8](../mob-data.js#L8), [mob-data.js:9](../mob-data.js#L9), [mob-data.js:10](../mob-data.js#L10), [mob-data.js:11](../mob-data.js#L11), [mob-data.js:12](../mob-data.js#L12), [mob-data.js:13](../mob-data.js#L13), [mob-data.js:14](../mob-data.js#L14), [mob-data.js:15](../mob-data.js#L15), [mob-data.js:16](../mob-data.js#L16), [mob-data.js:17](../mob-data.js#L17), [mob-data.js:18](../mob-data.js#L18), [mob-data.js:19](../mob-data.js#L19), [mob-data.js:20](../mob-data.js#L20), [mob-data.js:21](../mob-data.js#L21), [mob-data.js:22](../mob-data.js#L22), [mob-data.js:23](../mob-data.js#L23), [mob-data.js:24](../mob-data.js#L24), [mob-data.js:25](../mob-data.js#L25), [mob-data.js:26](../mob-data.js#L26), [mob-data.js:27](../mob-data.js#L27), [mob-data.js:28](../mob-data.js#L28), [mob-data.js:29](../mob-data.js#L29), [mob-data.js:30](../mob-data.js#L30), [mob-data.js:31](../mob-data.js#L31), [mob-data.js:32](../mob-data.js#L32), [mob-data.js:33](../mob-data.js#L33), [mob-data.js:34](../mob-data.js#L34), [mob-data.js:35](../mob-data.js#L35), [mob-data.js:36](../mob-data.js#L36), [mob-data.js:37](../mob-data.js#L37), [mob-data.js:38](../mob-data.js#L38), [mob-data.js:39](../mob-data.js#L39), [mob-data.js:40](../mob-data.js#L40), [mob-data.js:41](../mob-data.js#L41), [mob-data.js:42](../mob-data.js#L42), [mob-data.js:43](../mob-data.js#L43), [mob-data.js:44](../mob-data.js#L44), [mob-data.js:45](../mob-data.js#L45), [mob-data.js:46](../mob-data.js#L46), [mob-data.js:47](../mob-data.js#L47), [mob-data.js:48](../mob-data.js#L48), [mob-data.js:49](../mob-data.js#L49), [mob-data.js:50](../mob-data.js#L50), [mob-data.js:51](../mob-data.js#L51), [mob-data.js:52](../mob-data.js#L52), [mob-data.js:53](../mob-data.js#L53), [mob-data.js:54](../mob-data.js#L54), [mob-data.js:55](../mob-data.js#L55), [equipment.js:234](../equipment.js#L234), [equipment.js:237](../equipment.js#L237), [cards.js:101](../cards.js#L101), [game.js:745](../game.js#L745) |
+| [hpText](../index.html#L65) | strong | [game.js:745](../game.js#L745) |
+| [sp](../index.html#L66) | i | [equipment.js:234](../equipment.js#L234), [equipment.js:237](../equipment.js#L237), [cards.js:101](../cards.js#L101), [game.js:746](../game.js#L746) |
+| [spText](../index.html#L66) | strong | [game.js:746](../game.js#L746) |
+| [baseLabel](../index.html#L67) | label | [game.js:743](../game.js#L743) |
+| [xp](../index.html#L67) | i | [game.js:747](../game.js#L747) |
+| [xpText](../index.html#L67) | strong | [game.js:747](../game.js#L747) |
+| [jobLabel](../index.html#L68) | label | [game.js:744](../game.js#L744) |
+| [jobXp](../index.html#L68) | i | [game.js:748](../game.js#L748) |
+| [jobText](../index.html#L68) | strong | [game.js:748](../game.js#L748) |
+| [location](../index.html#L71) | div | — |
+| [cityName](../index.html#L72) | span | [game.js:87](../game.js#L87) |
+| [district](../index.html#L73) | div | [game.js:601](../game.js#L601), [game.js:753](../game.js#L753) |
+| [clock](../index.html#L75) | div | — |
+| [time](../index.html#L76) | time | [game.js:754](../game.js#L754) |
+| [mobIcon](../index.html#L76) | canvas | [game.js:1117](../game.js#L1117) |
+| [kills](../index.html#L76) | b | [game.js:757](../game.js#L757) |
+| [goal](../index.html#L77) | div | [game.js:756](../game.js#L756), [game.js:762](../game.js#L762) |
+| [bossBar](../index.html#L78) | div | [game.js:113](../game.js#L113), [game.js:768](../game.js#L768), [game.js:770](../game.js#L770) |
+| [bossReserve](../index.html#L78) | i | [game.js:774](../game.js#L774) |
+| [ailments](../index.html#L79) | div | [bosses.js:169](../bosses.js#L169), [bosses.js:170](../bosses.js#L170) |
+| [boostTimers](../index.html#L80) | div | [skills.js:1189](../skills.js#L1189) |
+| [deck](../index.html#L82) | section | [music.js:49](../music.js#L49) |
+| [areaName](../index.html#L83) | div | — |
+| [regionName](../index.html#L83) | span | [game.js:764](../game.js#L764) |
+| [sectorName](../index.html#L83) | b | [game.js:765](../game.js#L765) |
+| [sectorStep](../index.html#L83) | span | [game.js:766](../game.js#L766) |
+| [chestCount](../index.html#L83) | span | [game.js:767](../game.js#L767) |
+| [options](../index.html#L84) | button | [music.js:46](../music.js#L46), [music.js:173](../music.js#L173) |
+| [position](../index.html#L86) | span | [music.js:65](../music.js#L65) |
+| [song](../index.html#L86) | span | [music.js:33](../music.js#L33), [music.js:40](../music.js#L40), [music.js:43](../music.js#L43), [music.js:171](../music.js#L171) |
+| [prevSong](../index.html#L88) | button | [music.js:175](../music.js#L175) |
+| [playSong](../index.html#L89) | button | [music.js:47](../music.js#L47), [music.js:48](../music.js#L48), [music.js:177](../music.js#L177) |
+| [nextSong](../index.html#L90) | button | [music.js:176](../music.js#L176) |
+| [music](../index.html#L94) | button | [menus.js:348](../menus.js#L348), [menus.js:368](../menus.js#L368), [music.js:50](../music.js#L50), [music.js:67](../music.js#L67), [music.js:174](../music.js#L174), [music.js:192](../music.js#L192), [game.js:283](../game.js#L283), [game.js:284](../game.js#L284) |
+| [sound](../index.html#L95) | button | [game.js:205](../game.js#L205), [game.js:206](../game.js#L206), [game.js:207](../game.js#L207), [game.js:261](../game.js#L261) |
+| [pause](../index.html#L96) | button | [menus.js:287](../menus.js#L287), [menus.js:301](../menus.js#L301), [menus.js:381](../menus.js#L381), [music.js:190](../music.js#L190), [music.js:191](../music.js#L191), [game.js:262](../game.js#L262), [game.js:285](../game.js#L285), [game.js:293](../game.js#L293) |
+| [map](../index.html#L98) | canvas | [music.js:151](../music.js#L151), [game.js:6](../game.js#L6) |
+| [shortcuts](../index.html#L100) | nav | — |
+| [warp](../index.html#L101) | button | [progression.js:180](../progression.js#L180), [game.js:257](../game.js#L257), [game.js:755](../game.js#L755) |
+| [statsButton](../index.html#L102) | button | [game.js:263](../game.js#L263) |
+| [statPoints](../index.html#L102) | b | [game.js:720](../game.js#L720), [game.js:721](../game.js#L721) |
+| [skillsButton](../index.html#L103) | button | [game.js:264](../game.js#L264) |
+| [bagButton](../index.html#L104) | button | [game.js:265](../game.js#L265) |
+| [bestiaryButton](../index.html#L105) | button | [game.js:260](../game.js#L260) |
+| [rosterButton](../index.html#L106) | button | [game.js:258](../game.js#L258) |
+| [accountButton](../index.html#L107) | button | [accounts.js:46](../accounts.js#L46), [accounts.js:47](../accounts.js#L47), [game.js:255](../game.js#L255) |
+| [onlineStatus](../index.html#L107) | b | [accounts.js:43](../accounts.js#L43) |
+| [departure](../index.html#L109) | div | — |
+| [saveWarning](../index.html#L110) | span | [game.js:39](../game.js#L39), [game.js:57](../game.js#L57), [game.js:1114](../game.js#L1114) |
+| [talk](../index.html#L111) | button | [town.js:50](../town.js#L50), [town.js:54](../town.js#L54), [game.js:256](../game.js#L256) |
+| [townHint](../index.html#L112) | span | [town.js:53](../town.js#L53), [town.js:57](../town.js#L57) |
+| [skillDock](../index.html#L116) | div | [bars.js:47](../bars.js#L47), [bars.js:48](../bars.js#L48), [bars.js:74](../bars.js#L74), [bars.js:77](../bars.js#L77) |
+| [skills](../index.html#L118) | section | [mob-data.js:5](../mob-data.js#L5), [mob-data.js:6](../mob-data.js#L6), [mob-data.js:7](../mob-data.js#L7), [mob-data.js:8](../mob-data.js#L8), [mob-data.js:9](../mob-data.js#L9), [mob-data.js:10](../mob-data.js#L10), [mob-data.js:11](../mob-data.js#L11), [mob-data.js:12](../mob-data.js#L12), [mob-data.js:13](../mob-data.js#L13), [mob-data.js:14](../mob-data.js#L14), [mob-data.js:15](../mob-data.js#L15), [mob-data.js:16](../mob-data.js#L16), [mob-data.js:17](../mob-data.js#L17), [mob-data.js:18](../mob-data.js#L18), [mob-data.js:19](../mob-data.js#L19), [mob-data.js:20](../mob-data.js#L20), [mob-data.js:21](../mob-data.js#L21), [mob-data.js:22](../mob-data.js#L22), [mob-data.js:23](../mob-data.js#L23), [mob-data.js:24](../mob-data.js#L24), [mob-data.js:25](../mob-data.js#L25), [mob-data.js:26](../mob-data.js#L26), [mob-data.js:27](../mob-data.js#L27), [mob-data.js:28](../mob-data.js#L28), [mob-data.js:29](../mob-data.js#L29), [mob-data.js:30](../mob-data.js#L30), [mob-data.js:31](../mob-data.js#L31), [mob-data.js:32](../mob-data.js#L32), [mob-data.js:33](../mob-data.js#L33), [mob-data.js:34](../mob-data.js#L34), [mob-data.js:35](../mob-data.js#L35), [mob-data.js:36](../mob-data.js#L36), [mob-data.js:37](../mob-data.js#L37), [mob-data.js:38](../mob-data.js#L38), [mob-data.js:39](../mob-data.js#L39), [mob-data.js:40](../mob-data.js#L40), [mob-data.js:41](../mob-data.js#L41), [mob-data.js:42](../mob-data.js#L42), [mob-data.js:43](../mob-data.js#L43), [mob-data.js:44](../mob-data.js#L44), [mob-data.js:45](../mob-data.js#L45), [mob-data.js:46](../mob-data.js#L46), [mob-data.js:47](../mob-data.js#L47), [mob-data.js:48](../mob-data.js#L48), [mob-data.js:49](../mob-data.js#L49), [mob-data.js:50](../mob-data.js#L50), [mob-data.js:51](../mob-data.js#L51), [mob-data.js:52](../mob-data.js#L52), [mob-data.js:53](../mob-data.js#L53), [mob-data.js:54](../mob-data.js#L54), [mob-data.js:55](../mob-data.js#L55), [skills.js:656](../skills.js#L656), [skills.js:1067](../skills.js#L1067), [skills.js:1096](../skills.js#L1096), [skills.js:1158](../skills.js#L1158), [skills.js:1166](../skills.js#L1166), [skills.js:1204](../skills.js#L1204), [menus.js:370](../menus.js#L370), [menus.js:420](../menus.js#L420), [cities.js:37](../cities.js#L37), [bars.js:5](../bars.js#L5), [bars.js:32](../bars.js#L32), [bars.js:74](../bars.js#L74), [bars.js:88](../bars.js#L88), [game.js:304](../game.js#L304), [game.js:719](../game.js#L719) |
+| [loot](../index.html#L120) | div | — |
+| [lootScope](../index.html#L121) | span | [game.js:750](../game.js#L750) |
+| [zenyCount](../index.html#L122) | b | [game.js:600](../game.js#L600), [game.js:752](../game.js#L752) |
+| [soulCount](../index.html#L123) | b | [game.js:599](../game.js#L599), [game.js:751](../game.js#L751) |
+| [menuTip](../index.html#L125) | div | [menus.js:5](../menus.js#L5), [game.js:231](../game.js#L231) |
+| [toast](../index.html#L126) | span | [menus.js:317](../menus.js#L317), [game.js:112](../game.js#L112), [game.js:218](../game.js#L218), [game.js:219](../game.js#L219), [game.js:596](../game.js#L596) |
+| [overlay](../index.html#L127) | div | [game.js:241](../game.js#L241), [game.js:249](../game.js#L249) |
+| [dialog](../index.html#L128) | section | [cards.js:165](../cards.js#L165), [skills.js:1167](../skills.js#L1167), [skills.js:1170](../skills.js#L1170), [skills.js:1171](../skills.js#L1171), [menus.js:108](../menus.js#L108), [menus.js:153](../menus.js#L153), [menus.js:171](../menus.js#L171), [menus.js:174](../menus.js#L174), [menus.js:197](../menus.js#L197), [menus.js:201](../menus.js#L201), [menus.js:214](../menus.js#L214), [menus.js:297](../menus.js#L297), [menus.js:331](../menus.js#L331), [menus.js:363](../menus.js#L363), [menus.js:368](../menus.js#L368), [inventory.js:274](../inventory.js#L274), [inventory.js:339](../inventory.js#L339), [inventory.js:363](../inventory.js#L363), [inventory.js:610](../inventory.js#L610), [inventory.js:663](../inventory.js#L663), [progression.js:46](../progression.js#L46), [progression.js:54](../progression.js#L54), [progression.js:55](../progression.js#L55), [progression.js:194](../progression.js#L194), [progression.js:195](../progression.js#L195), [progression.js:224](../progression.js#L224), [progression.js:271](../progression.js#L271), [stylist.js:49](../stylist.js#L49), [town.js:211](../town.js#L211), [music.js:230](../music.js#L230), [accounts.js:240](../accounts.js#L240), [accounts.js:310](../accounts.js#L310), [game.js:234](../game.js#L234), [game.js:236](../game.js#L236), [game.js:242](../game.js#L242), [game.js:243](../game.js#L243), [game.js:250](../game.js#L250), [game.js:266](../game.js#L266), [game.js:307](../game.js#L307) |
+| [loading](../index.html#L130) | div | [game.js:1118](../game.js#L1118), [game.js:1124](../game.js#L1124) |
 
 
 ## Funciones
 
 En orden de carga y declaración. Funciones con nombre, constantes y variables de primer nivel, incluidas las constantes de las clausuras de skills y music. Buscar los manejadores anónimos por evento o ID de DOM.
+
+### [mob-data.js](../mob-data.js)
+
+[roMonsters 4](../mob-data.js#L4)
 
 ### [catalog.js](../catalog.js)
 
@@ -997,7 +1062,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [elements.js](../elements.js)
 
-[elements 5](../elements.js#L5) · [elementChart 9](../elements.js#L9) · [elementIndex 21](../elements.js#L21) · [elementRate 22](../elements.js#L22) · [mobElements 25](../elements.js#L25) · [skillElements 38](../elements.js#L38) · [enemyElements 47](../elements.js#L47) · [weaponCards 55](../elements.js#L55) · [armorCards 56](../elements.js#L56) · [pieceElement 57](../elements.js#L57) · [elementSummary 64](../elements.js#L64)
+[elements 5](../elements.js#L5) · [elementChart 9](../elements.js#L9) · [elementIndex 21](../elements.js#L21) · [elementRate 22](../elements.js#L22) · [mobElements 25](../elements.js#L25) · [skillElements 38](../elements.js#L38) · [enemyElements 47](../elements.js#L47) · [weaponCards 55](../elements.js#L55) · [armorCards 56](../elements.js#L56) · [pieceElement 57](../elements.js#L57) · [mobAffinity 65](../elements.js#L65) · [elementSummary 70](../elements.js#L70)
 
 ### [rivers.js](../rivers.js)
 
@@ -1033,15 +1098,15 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [bosses.js](../bosses.js)
 
-[bossStyles 5](../bosses.js#L5) · [bossArts 39](../bosses.js#L39) · [prepareBoss 90](../bosses.js#L90) · [secondBar 104](../bosses.js#L104) · [bossAilments 122](../bosses.js#L122) · [inflictAilment 126](../bosses.js#L126) · [afflicted 149](../bosses.js#L149) · [updateAilments 152](../bosses.js#L152) · [showAilments 162](../bosses.js#L162) · [steerBoss 172](../bosses.js#L172) · [chooseBossSkill 196](../bosses.js#L196) · [markBossArt 217](../bosses.js#L217) · [releaseBossArt 280](../bosses.js#L280)
+[bossStyles 5](../bosses.js#L5) · [bossArts 39](../bosses.js#L39) · [prepareBoss 90](../bosses.js#L90) · [secondBar 104](../bosses.js#L104) · [bossAilments 122](../bosses.js#L122) · [inflictAilment 126](../bosses.js#L126) · [afflicted 151](../bosses.js#L151) · [updateAilments 154](../bosses.js#L154) · [showAilments 164](../bosses.js#L164) · [steerBoss 174](../bosses.js#L174) · [chooseBossSkill 198](../bosses.js#L198) · [markBossArt 219](../bosses.js#L219) · [releaseBossArt 282](../bosses.js#L282)
 
 ### [enemies.js](../enemies.js)
 
-[initEnemies 3](../enemies.js#L3) · [spawn 12](../enemies.js#L12) · [enemyFormation 61](../enemies.js#L61) · [enemyHitChance 81](../enemies.js#L81) · [enemyDamage 84](../enemies.js#L84) · [enemyHit 93](../enemies.js#L93) · [meleeProcs 111](../enemies.js#L111) · [meleeImpact 124](../enemies.js#L124) · [enemyCycles 135](../enemies.js#L135) · [enemySpells 144](../enemies.js#L144) · [markGround 184](../enemies.js#L184) · [releaseSpell 286](../enemies.js#L286) · [insideThreat 336](../enemies.js#L336) · [updateMarks 347](../enemies.js#L347) · [fieldSpells 388](../enemies.js#L388) · [pickEnemySkill 402](../enemies.js#L402) · [freezeMob 426](../enemies.js#L426) · [breakIce 433](../enemies.js#L433) · [shiftEnemy 438](../enemies.js#L438) · [neighborOffsets 444](../enemies.js#L444) · [moveEnemies 445](../enemies.js#L445) · [drawThreats 557](../enemies.js#L557) · [packFrames 636](../enemies.js#L636) · [prepareFalls 650](../enemies.js#L650) · [tintedFrames 677](../enemies.js#L677) · [drawMobFrame 713](../enemies.js#L713) · [drawEnemy 735](../enemies.js#L735)
+[initEnemies 3](../enemies.js#L3) · [spawn 13](../enemies.js#L13) · [enemyFormation 68](../enemies.js#L68) · [enemyHitChance 89](../enemies.js#L89) · [enemyDamage 93](../enemies.js#L93) · [enemyHit 105](../enemies.js#L105) · [meleeProcs 123](../enemies.js#L123) · [meleeImpact 136](../enemies.js#L136) · [enemyCycles 147](../enemies.js#L147) · [enemySpells 156](../enemies.js#L156) · [markGround 196](../enemies.js#L196) · [releaseSpell 298](../enemies.js#L298) · [insideThreat 348](../enemies.js#L348) · [updateMarks 359](../enemies.js#L359) · [fieldSpells 400](../enemies.js#L400) · [pickEnemySkill 414](../enemies.js#L414) · [freezeMob 438](../enemies.js#L438) · [breakIce 445](../enemies.js#L445) · [shiftEnemy 450](../enemies.js#L450) · [neighborOffsets 456](../enemies.js#L456) · [moveEnemies 457](../enemies.js#L457) · [drawThreats 578](../enemies.js#L578) · [packFrames 657](../enemies.js#L657) · [prepareFalls 671](../enemies.js#L671) · [tintedFrames 698](../enemies.js#L698) · [drawMobFrame 734](../enemies.js#L734) · [drawEnemy 756](../enemies.js#L756)
 
 ### [menus.js](../menus.js)
 
-[mountMenuTips 4](../menus.js#L4) · [hide 7](../menus.js#L7) · [show 12](../menus.js#L12) · [icon 52](../menus.js#L52) · [action 55](../menus.js#L55) · [heading 58](../menus.js#L58) · [bag 61](../menus.js#L61) · [routePreviews 71](../menus.js#L71) · [routePreview 72](../menus.js#L72) · [expedition 80](../menus.js#L80) · [kafraMenu 115](../menus.js#L115) · [guide 132](../menus.js#L132) · [showStats 148](../menus.js#L148) · [editStats 197](../menus.js#L197) · [applyStats 214](../menus.js#L214) · [drawPortrait 227](../menus.js#L227) · [habitats 234](../menus.js#L234) · [albumFrom 252](../menus.js#L252) · [album 253](../menus.js#L253) · [pause 288](../menus.js#L288) · [finish 298](../menus.js#L298) · [showSummary 322](../menus.js#L322) · [confirmReset 336](../menus.js#L336) · [back 345](../menus.js#L345) · [onMenuClick 376](../menus.js#L376)
+[mountMenuTips 4](../menus.js#L4) · [hide 7](../menus.js#L7) · [show 12](../menus.js#L12) · [icon 52](../menus.js#L52) · [action 55](../menus.js#L55) · [heading 58](../menus.js#L58) · [bag 61](../menus.js#L61) · [routePreviews 71](../menus.js#L71) · [routePreview 72](../menus.js#L72) · [expedition 80](../menus.js#L80) · [kafraMenu 117](../menus.js#L117) · [guide 134](../menus.js#L134) · [showStats 150](../menus.js#L150) · [editStats 199](../menus.js#L199) · [applyStats 216](../menus.js#L216) · [drawPortrait 229](../menus.js#L229) · [habitats 236](../menus.js#L236) · [monsterDetails 255](../menus.js#L255) · [albumFrom 263](../menus.js#L263) · [album 264](../menus.js#L264) · [pause 299](../menus.js#L299) · [finish 309](../menus.js#L309) · [showSummary 333](../menus.js#L333) · [confirmReset 347](../menus.js#L347) · [back 356](../menus.js#L356) · [onMenuClick 387](../menus.js#L387)
 
 ### [inventory.js](../inventory.js)
 
@@ -1069,7 +1134,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [world.js](../world.js)
 
-[itinerary 2](../world.js#L2) · [currentSector 6](../world.js#L6) · [arenaScale 12](../world.js#L12) · [arena 13](../world.js#L13) · [arenaPoint 14](../world.js#L14) · [arrival 15](../world.js#L15) · [fieldX 16](../world.js#L16) · [fieldY 17](../world.js#L17) · [clearOfTrees 18](../world.js#L18) · [clearSite 19](../world.js#L19) · [fallbackLandSeed 20](../world.js#L20) · [loadSector 21](../world.js#L21) · [fieldImage 45](../world.js#L45) · [sectorLength 47](../world.js#L47) · [sectorTime 48](../world.js#L48) · [routeTime 49](../world.js#L49) · [useWarp 50](../world.js#L50) · [openPortal 55](../world.js#L55) · [drawPortal 71](../world.js#L71) · [mapProgress 91](../world.js#L91) · [pressureLevel 92](../world.js#L92) · [pressureAt 96](../world.js#L96) · [mobLimit 100](../world.js#L100) · [waveRate 101](../world.js#L101) · [patrolSight 102](../world.js#L102) · [treasureSites 103](../world.js#L103) · [seedField 105](../world.js#L105) · [seedHunt 121](../world.js#L121) · [scatterPatrols 149](../world.js#L149) · [reinforcementPoint 168](../world.js#L168) · [fieldWaves 192](../world.js#L192) · [crossMap 211](../world.js#L211) · [addChest 243](../world.js#L243) · [randomMaterials 255](../world.js#L255) · [giveMaterials 259](../world.js#L259) · [checkTreasure 266](../world.js#L266) · [drawChests 292](../world.js#L292) · [chestInRange 303](../world.js#L303) · [drawRadar 304](../world.js#L304)
+[miniPool 2](../world.js#L2) · [itinerary 5](../world.js#L5) · [branchLeaders 10](../world.js#L10) · [currentSector 11](../world.js#L11) · [arenaScale 17](../world.js#L17) · [arena 18](../world.js#L18) · [arenaPoint 19](../world.js#L19) · [arrival 20](../world.js#L20) · [fieldX 21](../world.js#L21) · [fieldY 22](../world.js#L22) · [clearOfTrees 23](../world.js#L23) · [clearSite 24](../world.js#L24) · [fallbackLandSeed 25](../world.js#L25) · [loadSector 26](../world.js#L26) · [fieldImage 47](../world.js#L47) · [sectorLength 49](../world.js#L49) · [sectorTime 50](../world.js#L50) · [routeTime 51](../world.js#L51) · [useWarp 52](../world.js#L52) · [openPortal 57](../world.js#L57) · [drawPortal 73](../world.js#L73) · [mapProgress 93](../world.js#L93) · [threatSteps 95](../world.js#L95) · [threatLevel 96](../world.js#L96) · [threatRoster 101](../world.js#L101) · [reinforceMob 108](../world.js#L108) · [refreshThreat 118](../world.js#L118) · [pressureLevel 128](../world.js#L128) · [pressureAt 132](../world.js#L132) · [mobLimit 136](../world.js#L136) · [waveRate 137](../world.js#L137) · [patrolSight 138](../world.js#L138) · [treasureSites 139](../world.js#L139) · [seedField 141](../world.js#L141) · [seedHunt 160](../world.js#L160) · [scatterPatrols 191](../world.js#L191) · [reinforcementPoint 210](../world.js#L210) · [fieldWaves 234](../world.js#L234) · [crossMap 258](../world.js#L258) · [addChest 291](../world.js#L291) · [randomMaterials 303](../world.js#L303) · [giveMaterials 307](../world.js#L307) · [checkTreasure 314](../world.js#L314) · [drawChests 340](../world.js#L340) · [chestInRange 351](../world.js#L351) · [drawRadar 352](../world.js#L352)
 
 ### [bars.js](../bars.js)
 
@@ -1105,15 +1170,15 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [game.js](../game.js)
 
-[scene 4](../game.js#L4) · [ctx 5](../game.js#L5) · [map 6](../game.js#L6) · [TAU 7](../game.js#L7) · [clamp 8](../game.js#L8) · [dist 9](../game.js#L9) · [direction 10](../game.js#L10) · [formatTime 11](../game.js#L11) · [images 12](../game.js#L12) · [keys 13](../game.js#L13) · [view 14](../game.js#L14) · [mapId 15](../game.js#L15) · [enemies 17](../game.js#L17) · [muted 18](../game.js#L18) · [profile 19](../game.js#L19) · [saveKey 20](../game.js#L20) · [unsavedLoot 29](../game.js#L29) · [saveInventory 31](../game.js#L31) · [resetProgress 43](../game.js#L43) · [recalculate 63](../game.js#L63) · [start 73](../game.js#L73) · [baseWaveFactor 126](../game.js#L126) · [earnExperience 134](../game.js#L134) · [progress 148](../game.js#L148) · [sounds 184](../game.js#L184) · [playTeleport 185](../game.js#L185) · [play 189](../game.js#L189) · [updateSound 202](../game.js#L202) · [toggleSound 209](../game.js#L209) · [notify 217](../game.js#L217) · [resetInput 223](../game.js#L223) · [showDialog 229](../game.js#L229) · [closeDialog 245](../game.js#L245) · [moveHero 350](../game.js#L350) · [pushFrom 390](../game.js#L390) · [floatText 398](../game.js#L398) · [ring 403](../game.js#L403) · [hurt 406](../game.js#L406) · [basicFactor 428](../game.js#L428) · [damageRange 431](../game.js#L431) · [damageMob 436](../game.js#L436) · [nearestMonster 496](../game.js#L496) · [arrow 509](../game.js#L509) · [meleeArc 512](../game.js#L512) · [drawWindup 518](../game.js#L518) · [basicStrike 530](../game.js#L530) · [swing 560](../game.js#L560) · [autoAttack 565](../game.js#L565) · [update 583](../game.js#L583) · [spriteSource 638](../game.js#L638) · [spriteAtlas 641](../game.js#L641) · [drawCloak 646](../game.js#L646) · [sprite 652](../game.js#L652) · [updateCharacter 700](../game.js#L700) · [setText 717](../game.js#L717) · [gauge 721](../game.js#L721) · [setHidden 730](../game.js#L730) · [updateHUD 734](../game.js#L734) · [resize 772](../game.js#L772) · [follow 784](../game.js#L784) · [ellipse 795](../game.js#L795) · [shadow 801](../game.js#L801) · [label 805](../game.js#L805) · [spark 815](../game.js#L815) · [drawFountain 827](../game.js#L827) · [drawTown 853](../game.js#L853) · [drawHero 866](../game.js#L866) · [drawEffect 912](../game.js#L912) · [drawField 983](../game.js#L983) · [miniMap 1025](../game.js#L1025) · [draw 1046](../game.js#L1046) · [lastFrame 1065](../game.js#L1065) · [animate 1066](../game.js#L1066) · [init 1078](../game.js#L1078) · [loadImages 1083](../game.js#L1083)
+[scene 4](../game.js#L4) · [ctx 5](../game.js#L5) · [map 6](../game.js#L6) · [TAU 7](../game.js#L7) · [clamp 8](../game.js#L8) · [dist 9](../game.js#L9) · [direction 10](../game.js#L10) · [formatTime 11](../game.js#L11) · [images 12](../game.js#L12) · [keys 13](../game.js#L13) · [view 14](../game.js#L14) · [mapId 15](../game.js#L15) · [enemies 17](../game.js#L17) · [muted 18](../game.js#L18) · [profile 19](../game.js#L19) · [saveKey 20](../game.js#L20) · [unsavedLoot 29](../game.js#L29) · [saveInventory 31](../game.js#L31) · [resetProgress 43](../game.js#L43) · [recalculate 63](../game.js#L63) · [start 73](../game.js#L73) · [baseWaveFactor 126](../game.js#L126) · [earnExperience 134](../game.js#L134) · [progress 148](../game.js#L148) · [sounds 184](../game.js#L184) · [playTeleport 185](../game.js#L185) · [play 189](../game.js#L189) · [updateSound 202](../game.js#L202) · [toggleSound 209](../game.js#L209) · [notify 217](../game.js#L217) · [resetInput 223](../game.js#L223) · [showDialog 229](../game.js#L229) · [closeDialog 245](../game.js#L245) · [moveHero 350](../game.js#L350) · [pushFrom 390](../game.js#L390) · [floatText 398](../game.js#L398) · [ring 403](../game.js#L403) · [physicalChance 406](../game.js#L406) · [rollAttack 409](../game.js#L409) · [defenseFactor 412](../game.js#L412) · [hurt 415](../game.js#L415) · [basicFactor 436](../game.js#L436) · [damageRange 439](../game.js#L439) · [damageMob 444](../game.js#L444) · [nearestMonster 504](../game.js#L504) · [arrow 517](../game.js#L517) · [meleeArc 520](../game.js#L520) · [drawWindup 526](../game.js#L526) · [basicStrike 538](../game.js#L538) · [swing 568](../game.js#L568) · [autoAttack 573](../game.js#L573) · [update 591](../game.js#L591) · [spriteSource 646](../game.js#L646) · [spriteAtlas 649](../game.js#L649) · [drawCloak 654](../game.js#L654) · [sprite 660](../game.js#L660) · [updateCharacter 708](../game.js#L708) · [setText 725](../game.js#L725) · [gauge 729](../game.js#L729) · [setHidden 738](../game.js#L738) · [updateHUD 742](../game.js#L742) · [resize 780](../game.js#L780) · [follow 792](../game.js#L792) · [ellipse 803](../game.js#L803) · [shadow 809](../game.js#L809) · [label 813](../game.js#L813) · [spark 823](../game.js#L823) · [drawFountain 835](../game.js#L835) · [drawTown 861](../game.js#L861) · [drawHero 874](../game.js#L874) · [drawEffect 920](../game.js#L920) · [drawField 991](../game.js#L991) · [miniMap 1033](../game.js#L1033) · [draw 1054](../game.js#L1054) · [lastFrame 1073](../game.js#L1073) · [animate 1074](../game.js#L1074) · [init 1086](../game.js#L1086) · [loadImages 1091](../game.js#L1091)
 
 ### [tests.cjs](../tests.cjs)
 
-[assert 4](../tests.cjs#L4) · [fs 5](../tests.cjs#L5) · [path 6](../tests.cjs#L6) · [vm 7](../tests.cjs#L7) · [read 8](../tests.cjs#L8) · [noop 9](../tests.cjs#L9) · [canvas 10](../tests.cjs#L10) · [node 13](../tests.cjs#L13) · [env 16](../tests.cjs#L16) · [checks 26](../tests.cjs#L26) · [visitNpc 28](../tests.cjs#L28) · [professionChecks 914](../tests.cjs#L914) · [spend 933](../tests.cjs#L933) · [walkChecks 1008](../tests.cjs#L1008) · [easyChecks 1030](../tests.cjs#L1030) · [pilotChecks 1050](../tests.cjs#L1050)
+[assert 4](../tests.cjs#L4) · [fs 5](../tests.cjs#L5) · [path 6](../tests.cjs#L6) · [vm 7](../tests.cjs#L7) · [read 8](../tests.cjs#L8) · [noop 9](../tests.cjs#L9) · [canvas 10](../tests.cjs#L10) · [node 13](../tests.cjs#L13) · [env 16](../tests.cjs#L16) · [checks 26](../tests.cjs#L26) · [visitNpc 28](../tests.cjs#L28) · [professionChecks 915](../tests.cjs#L915) · [spend 934](../tests.cjs#L934) · [walkChecks 1009](../tests.cjs#L1009) · [easyChecks 1031](../tests.cjs#L1031) · [threatChecks 1051](../tests.cjs#L1051) · [pilotChecks 1141](../tests.cjs#L1141)
 
 ### [geografia.cjs](../geografia.cjs)
 
-[vm 4](../geografia.cjs#L4) · [env 5](../geografia.cjs#L5) · [checkGeography 7](../geografia.cjs#L7) · [checkRiver 53](../geografia.cjs#L53) · [trace 142](../geografia.cjs#L142)
+[vm 4](../geografia.cjs#L4) · [env 5](../geografia.cjs#L5) · [checkGeography 7](../geografia.cjs#L7) · [checkRiver 53](../geografia.cjs#L53) · [trace 145](../geografia.cjs#L145)
 
 ### [balance.cjs](../balance.cjs)
 

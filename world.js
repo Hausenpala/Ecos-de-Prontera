@@ -1,8 +1,13 @@
 'use strict';
-function itinerary(id,seed) {
-  const pick=seed==null?null:landscapeRandom(seed^0x51f713);
-  return regions[id].sectors.map(s=>s.alternate&&pick&&pick()<.5?s.alternate:s.boss);
+function miniPool(region){
+  return region.sectors.flatMap(s=>s.alternate?[s.boss,s.alternate]:[]);
 }
+function itinerary(id,seed){
+  const region=regions[id],pool=miniPool(region);
+  const pick=landscapeRandom(seed^0x51f713);
+  return region.sectors.map(s=>s.alternate&&seed!=null?pool.splice(Math.floor(pick()*pool.length),1)[0]:s.boss);
+}
+const branchLeaders=Object.values(regions).map(r=>r.hunt.leader);
 function currentSector(){
   const template=regions[run.route].sectors[run.sector];
   if(run.encounter?.code===template.code)return run.encounter;
@@ -21,17 +26,14 @@ let fallbackLandSeed=2177;
 function loadSector(){
   if(run.fallAtlas?.route!==run.route)run.fallAtlas=prepareFalls(run.route);
   const template=regions[run.route].sectors[run.sector];
-  if(run.sector===0&&template.alternate){
-    run.landSeed??=globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??fallbackLandSeed++>>>0;
+  run.landSeed??=globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??fallbackLandSeed++>>>0;
+  if(template.alternate&&(run.sector===0||!run.bosses)){
     run.bosses=itinerary(run.route,run.landSeed);
   }
   if(template.river){
-    // La VM sin crypto usa una serie reproducible sin consumir tiradas de combate.
-    run.landSeed??=globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??fallbackLandSeed++>>>0;
     if(run.landscape?.code!==template.code)run.landscape=buildLandscape(template,run.landSeed);
   }else run.landscape=null;
-  run.encounter=template.alternate && run.bosses?.[run.sector]===template.alternate?
-    {...(run.landscape||template),boss:template.alternate}:null;
+  run.encounter=template.alternate?{...(run.landscape||template),boss:run.bosses[run.sector]}:null;
   const area=currentSector();
   run.trees=sectorObstacles(area).map(arenaPoint);
   run.navigation=createNavigation(area,run.trees);
@@ -89,6 +91,40 @@ function drawPortal(){
   }
 }
 const mapProgress=()=>routeTime()/run.duration;
+// El reloj de ruta se detiene durante el jefe y el Warp, también en Rush.
+const threatSteps=[0,.10,.25,.40,.60,.80];
+function threatLevel(){
+  const p=mapProgress();
+  for(let i=threatSteps.length-1;i>0;i--)if(p>=threatSteps[i])return i+1;
+  return 1;
+}
+function threatRoster(route,seed){
+  const pick=landscapeRandom(seed^0x63b17);
+  const rest=[...regions[route].mobs].sort((a,b)=>enemyBook[a].level-enemyBook[b].level);
+  const order=rest.splice(0,2);
+  while(rest.length)order.push(...rest.splice(Math.floor(pick()*Math.min(2,rest.length)),1));
+  return order;
+}
+function reinforceMob(mob,tier){
+  const steps=tier-mob.tier;
+  if(!steps||!mob.tier)return;
+  const hp=Math.round(mob.initialHp*(1+.03*(tier-mob.unlock)));
+  mob.hp=Math.round(mob.hp*hp/mob.maxHp);
+  mob.maxHp=hp;
+  mob.hitRate+=steps;
+  mob.flee+=steps;
+  mob.tier=tier;
+}
+function refreshThreat(){
+  const tier=threatLevel();
+  if(run.threat?.tier===tier&&run.threat.sector===run.sector)return;
+  const order=run.roster??=threatRoster(run.route,run.landSeed);
+  const active=order.slice(0,tier+1);
+  const pool=active.concat(currentSector().featured.filter(k=>active.includes(k)));
+  const next=run.threat&&tier>run.threat.tier?active.at(-1):null;
+  run.threat={tier,sector:run.sector,active,pool,next};
+  for(const mob of enemies)if(mob.hp>0&&mob.tier)reinforceMob(mob,tier);
+}
 function pressureLevel(){
   const [from,to]=pressure.stages[run.sector];
   return from+(to-from)*sectorTime()/sectorLength();
@@ -103,13 +139,16 @@ const patrolSight=()=>pressureAt(pressure.sight);
 const treasureSites=[[410,445],[1350,410],[2320,465],[2760,896],[495,1260],
   [910,1970],[1620,2100],[2490,1980],[1900,1050],[1020,1030],[2130,1540],[640,1660]];
 function seedField() {
+  refreshThreat();
   run.chests=[];
   run.sites=(currentSector().sites||treasureSites).map(arenaPoint).filter(([x,y])=>clearSite(x,y,100));
-  run.supplyAt=run.time+run.duration/12;
+  run.supplyAt=run.time+sectorLength()*(.11+.08*Math.random());
+  run.quarry=null;
+  run.huntAt=run.time;
+  run.leaders=[...branchLeaders];
   run.stockAt=run.time+36;
   run.nextFormation=run.time+(run.sector===0?55:26);
   run.spawn=1.8;
-  for (let n=0;n<4;n++) addChest(n===0?'draw':n===1?'mimic':n===2?'supply':'random');
   seedHunt();
   // Unos pocos exploradores se acercan. Las patrullas empiezan fuera de su radio de alerta.
   const angle=Math.random()*TAU;
@@ -119,14 +158,17 @@ function seedField() {
 }
 // La cacería es independiente del reloj, los portales y run.boss.
 function seedHunt(){
-  const {leader,guard}=regions[run.route].hunt;
+  if(!run.sites.length||run.leaders.length<=1||enemies.length+5>mobLimit())return;
+  const {guard}=regions[run.route].hunt;
+  const [leader]=run.leaders.splice(Math.floor(Math.random()*run.leaders.length),1);
   const far=run.sites.filter(([x,y])=>Math.hypot(x-hero.x,y-hero.y)>770);
   const clear=far.filter(([x,y])=>clearSite(x,y,155));
   const choices=clear.length?clear:far.length?far:run.sites;
   const site=choices[Math.floor(Math.random()*choices.length)];
   run.sites.splice(run.sites.indexOf(site),1);
   const [x,y]=site;
-  const hunt={awake:false};
+  const hunt={awake:false,leader};
+  run.huntAt=Infinity;
   for(let i=0;i<=4;i++){
     const m=spawn(0,0,300,i?guard:leader);
     const a=i*Math.PI/2+.5;
@@ -191,13 +233,18 @@ function reinforcementPoint(angle){
 }
 function fieldWaves(dt) {
   if(run.portal||run.boss)return;
+  refreshThreat();
   const p=mapProgress();
+  if(run.time>=run.huntAt&&sectorTime()<sectorLength()&&run.leaders.length>1&&run.sites.length){
+    if(enemies.length+5<=mobLimit())seedHunt();
+    else run.spawn=Math.max(.3,run.spawn);
+  }
   if(run.time>=run.stockAt) {
     run.stockAt=run.time+18-9*p;
     if(enemies.length<mobLimit()-9)scatterPatrols(2+Math.floor(4*p),1150);
   }
   if(run.time>=run.supplyAt && sectorTime()<sectorLength()) {
-    run.supplyAt+=run.duration/12;
+    run.supplyAt=run.time+sectorLength()*(.15+.065*Math.random());
     if(run.chests.length<5) addChest('random');
   }
   run.spawn-=dt;
@@ -231,6 +278,7 @@ function crossMap() {
   hero.strikes=[];
   hero.wall=null;
   hero.ailments={};
+  hero.staggerGuard=0;
   hero.invincible=Math.max(2,hero.invincible);
   run.marks=[];
   effects=[];numbers=[];
@@ -242,7 +290,7 @@ function crossMap() {
 }
 function addChest(kind) {
   if(!run.sites.length) return;
-  const choices=run.sites.filter(([x,y])=>Math.hypot(x-hero.x,y-hero.y)>450);
+  const choices=run.sites.filter(([x,y])=>Math.hypot(x-hero.x,y-hero.y)>450&&!enemies.some(m=>m.hp>0&&(m.x-x)**2+(m.y-y)**2<80**2));
   if (!choices.length) return;
   const site=choices[Math.floor(Math.random()*choices.length)];
   run.sites.splice(run.sites.indexOf(site),1);

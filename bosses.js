@@ -55,7 +55,7 @@ const bossArts={
   eclipseRing:{name:'Penumbra',shape:'ring',cast:1.4,power:1.12,r:236,inner:100,status:'blind',element:'shadow',magic:true},
   court:     {name:'Corte real',shape:'summon',cast:1.24,count:5},
   pincer:    {name:'Dos flancos',shape:'summon',cast:1.24,count:6},
-  royalSlam: {name:'Aplastamiento real',shape:'jump',cast:1.62,power:1.85,r:88},
+  royalSlam: {name:'Aplastamiento real',shape:'jump',cast:1.62,power:1.85,r:88,status:'stagger'},
   royalWave: {name:'Marea real',shape:'wave',cast:1.14,power:1.55,r:270,width:32,element:'water',magic:true},
   sticky:    {name:'Gelatina pegajosa',shape:'trail',cast:1.25,power:.74,r:42,life:3,status:'slow',element:'water'},
   puff:      {name:'Esporas',shape:'disc',cast:1.12,power:.88,r:56,status:'poison',element:'poison',magic:true},
@@ -69,7 +69,7 @@ const bossArts={
   returnRush:{name:'Contracarga',shape:'rush',cast:.94,power:1.2,length:306,width:52},
   tusk:      {name:'Colmillos',shape:'arc',cast:1.02,power:1.23,r:131,degrees:104,status:'bleed'},
   stomp:     {name:'Pisotón',shape:'disc',cast:1.14,power:1.42,r:58,element:'earth',status:'stagger'},
-  hammer:    {name:'Golpe al suelo',shape:'disc',cast:1.48,power:1.83,r:79,element:'earth'},
+  hammer:    {name:'Golpe al suelo',shape:'disc',cast:1.48,power:1.83,r:79,element:'earth',status:'stagger'},
   aftershock:{name:'Réplica',shape:'disc',cast:1.02,power:1.24,r:47,element:'earth'},
   sweep:     {name:'Barrido',shape:'arc',cast:1.31,power:1.44,r:153,degrees:116},
   fissure:   {name:'Fisura',shape:'lane',cast:1.27,power:1.51,length:355,width:84,element:'earth'},
@@ -133,6 +133,7 @@ function inflictAilment(id){
     hero.poison=Math.max(hero.poison,5);
     return;
   }
+  if(id==='stagger'&&hero.staggerGuard>run.time)return;
   const [name,duration,stat]=bossAilments[id];
   hero.ailments??={};
   const time=duration*(1-Math.min(.55,hero.stats.stats[stat]*.006));
@@ -141,6 +142,7 @@ function inflictAilment(id){
   if(id==='bleed')hero.bleedTick=run.time+.85;
   if(id==='silence'||id==='stagger')hero.cast=null;
   if(id==='stagger'){
+    hero.staggerGuard=run.time+time+2;
     hero.attack=null;
     hero.cooldown=Math.max(hero.cooldown,time);
   }
@@ -200,7 +202,7 @@ function chooseBossSkill(mob,distance){
   const art=bossArts[key];
   const range=art?.shape==='arc'?art.r-12:art?.shape==='ring'?art.r-12:
     art?.shape==='wave'?art.r-18:art?.length?art.length-14:
-    mob.kind==='king'?445:mob.style.move==='rooted'?305:250;
+    mob.kind==='king'?490:mob.stage===4?305:mob.style.move==='rooted'?305:250;
   if(distance>range){
     // Si el jugador salió del alcance durante un combo se evita perseguirlo con el golpe pendiente.
     if(mob.chain.length){mob.chain=[];mob.nextSkill=run.time+.65}

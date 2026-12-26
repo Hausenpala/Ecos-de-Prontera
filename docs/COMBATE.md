@@ -78,7 +78,7 @@ La duración se multiplica por 0,67 en élites y por 0,18 en minijefes. El MVP d
 
 ### Propiedades elementales
 
-[elements.js](../elements.js) usa los diez tipos de la [tabla clásica de RateMyServer](https://ratemyserver.net/index.php?page=misc_table_attr) con defensa de nivel 1. La fila es el ataque y la columna es el objetivo. Los porcentajes negativos se convierten en inmunidad. La afinidad multiplica el daño saliente antes de redondear y el entrante tras DEF/MDEF y defensa blanda. Un cero impide el daño. Los números verdes indican ventaja y los grises resistencia.
+[elements.js](../elements.js) usa los diez tipos de la [tabla clásica de RateMyServer](https://ratemyserver.net/index.php?page=misc_table_attr) con defensa de nivel 1 como base y ajuste por grado en mobAffinity. La fila es el ataque y la columna es el objetivo. Los porcentajes negativos se convierten en inmunidad. La afinidad multiplica el daño saliente antes de redondear y el entrante tras DEF/MDEF y defensa blanda. Un cero impide el daño. Los números verdes indican ventaja y los grises resistencia.
 
 - mobElements indexa todas las especies. enemyElements cubre acciones activas y golpes especiales. Los contactos comunes son neutrales.
 - weaponCards y armorCards controlan qué cartas cambian la propiedad de una pieza. Una carta activa en una pieza con ranura sustituye la propiedad del modelo. Enchant Poison sustituye temporalmente la del arma. Los críticos conservan las afinidades.
@@ -135,9 +135,13 @@ cooldownFor aplica al lanzar la reducción de ataques físicos de physicalAttack
 
 [spawn](../enemies.js) copia las estadísticas de enemyBook. enemyStats deriva flee = nivel + AGI y hitRate = nivel + DEX. La especie proporciona dimensiones y HP ordinario. Cada enemigo conserva en route la región en que nació. El primer 7 % del tiempo usa las tres primeras especies para el sorteo corriente. Las apariciones forzadas y jefes siguen otras reglas.
 
+### Referencia y combate
+
+Las [51 fichas originales](REFERENCIA.md#fichas-de-referencia-de-ro) provienen de mob-data.js. enemyBook conserva los niveles y valores adaptados. Personajes y monstruos usan rollAttack, physicalChance y defenseFactor con límites propios. mobAffinity mantiene el grado 1 como base y promedia con la afinidad del grado superior cuando coincide la propiedad, limitando absorciones a cero antes de promediar. King Poring conserva Agua. El bestiario muestra la afinidad efectiva. Los ejemplos de botín original se mantienen separados de rewards.
+
 ### Cacerías opcionales
 
-seedHunt elige un lugar alejado entre los sitios de tesoro libres en cada tramo. run.quarry apunta al objetivo. Vocal, Vagabond Wolf, Desert Wolf y Kobold Leader aparecen con cuatro escoltas de su región. Comparten hunt.awake y se activan al entrar a 255 unidades de cualquier miembro o dañarlo. La estrella violeta del radar marca al líder hasta su muerte. huntLeader habilita enemyCycles y premios propios. No modifica run.boss, run.stage, run.cleared ni abre portales. crossMap renueva el encuentro.
+seedHunt elige un lugar alejado entre los sitios de tesoro libres en cada tramo. run.quarry apunta al objetivo. Dead Branch sortea sin repetir hasta tres líderes entre Vocal, Vagabond Wolf, Desert Wolf y Kobold Leader. Llegan con cuatro escoltas de la región visitada. El primero aparece al entrar. El siguiente requiere que haya transcurrido un 15 % del tramo desde la baja anterior, sitio libre y cinco plazas de población. Comparten hunt.awake y se activan al entrar a 255 unidades de cualquier miembro o dañarlo. La estrella violeta del radar marca al líder hasta su muerte. huntLeader habilita enemyCycles y premios propios. No modifica run.boss, run.stage, run.cleared ni abre portales. crossMap renueva el encuentro.
 
 ### Escalado y densidad
 
@@ -150,11 +154,13 @@ La dificultad **Fácil** se ajusta en [difficultyPresets.easy](../catalog.js). C
 | 3 | ×1,22 | ×1,30 | ×1,06 | +3 puntos |
 | 4 | ×1,28 | ×1,35 | ×1,08 | +5 puntos |
 
-Sea t = max(0, 2p−1). HP ordinario antes de factores = HP de especie + 46 × p^1,34 + 35 × t². Un jefe usa 410, 805, 1630 o 3600 según etapa. Multiplicar por el factor territorial y por variante, luego redondear. Estos valores se fijan al nacer.
+Sea t = max(0, 2p−1). HP ordinario antes de factores = HP de especie + 46 × p^1,34 + 35 × t². Un jefe usa 410, 805, 1630 o 4140 según etapa. Multiplicar por el factor territorial y por variante, luego redondear. Esta base se fija al nacer. El MVP tiene 12 % más de velocidad base y suma 16 unidades al alcance de contacto. Se amplía el inicio de sus técnicas a distancia sin extender los arcos fuera del aviso.
 
-Prontera usa 1 + 0,045 × run.sector. Payon usa 1,34, Morroc 1,51 y Geffen 1,68. Ver [multiplicadores regionales](REFERENCIA.md#regiones). El grupo de aparición combina mobs de la región con featured de cada tramo, lo que añade peso a las especies destacadas.
+Prontera usa 1 + 0,045 × run.sector. Payon usa 1,34, Morroc 1,51 y Geffen 1,68. Ver [multiplicadores regionales](REFERENCIA.md#regiones). La amenaza ☠ avanza al 0, 10, 25, 40, 60 y 80 % de routeTime/duration, con independencia de la presión continua. threatRoster ordena por nivel de juego y activa las dos primeras especies. Por cada umbral posterior elige una entre las dos pendientes de menor nivel con una serie derivada de landSeed. Las especies activas de featured tienen peso doble. Las formaciones usan la lista activa. Escoltas e invocaciones pueden anticipar una especie.
 
-Cada orden de aparición múltiplo de 19 después de 12 puede ser élite si la aparición es normal y sin especie forzada. HP élite × (2,4 + 0,6t). Para ordinarios tras los primeros ocho, una tirada bajo 0,08 + 0,08p produce sturdy, con HP × (1,55 + 0,45t). Si no, bajo 0,15 + 0,12p produce swift. La velocidad de base de los comunes se multiplica por 0,92 + 0,27p y luego por 1,09 para élite o 1,24 para swift. Los jefes reciben persecución adicional de hasta 100 unidades/s al rezagarse.
+Cada nivel de amenaza posterior al desbloqueo suma 3 % de la vida inicial y 1 a HIT y FLEE de la especie. refreshThreat ajusta también los enemigos vivos manteniendo su proporción de vida. Jefes, Mimic y líderes de ★ quedan fuera. La primera aparición común sin especie forzada introduce a la recién desbloqueada. El HUD anuncia el nivel activo con ☠.
+
+Cada orden de aparición múltiplo de 19 después de 12 puede ser élite si la aparición es normal y sin especie forzada. HP élite × (2,4 + 0,6t). Para ordinarios tras los primeros ocho, una tirada bajo 0,08 + 0,08p produce sturdy, con HP × (1,55 + 0,45t). Si no, bajo 0,15 + 0,12p produce swift. La velocidad de base de los comunes se multiplica por 0,92 × (0,92 + 0,27p) y luego por 1,09 para élite o 1,24 para swift. Los jefes reciben persecución adicional de hasta 100 unidades/s al rezagarse.
 
 [seedField y fieldWaves](../world.js) interpolan la tabla pressure de catalog.js con el reloj local. Los tramos recorren 1→3, 2→4, 4→5 y 5→6 en ambos modos. El multiplicador density de la región se aplica a la tasa. La vida y el daño conservan el progreso global de la ruta.
 
@@ -164,26 +170,26 @@ Cada orden de aparición múltiplo de 19 después de 12 puede ser élite si la a
 | 2 | 1 | 80 | 640 |
 | 3 | 1,6 | 120 | 690 |
 | 4 | 2,4 | 175 | 750 |
-| 5 | 3,6 | 240 | 810 |
-| 6 | 5 | 320 | 870 |
+| 5 | 3,6 | 270 | 810 |
+| 6 | 5 | 400 | 870 |
 
 scatterPatrols separa las patrullas al menos 145, 135, 125 o 115 unidades según el tramo. Evita cofres y árboles. Tres exploradores se acercan al entrar. Las patrullas arrancan 60 unidades más allá de la distancia de detección y marchan al 13 % hasta acercarse, sufrir daño o alcanzar wake. Hay reposición lejana desde el segundo 36, cada 18 − 9p s. Las oleadas ordinarias prueban doce ángulos fuera de cámara. Si ninguno sirve, reinforcementPoint busca en el perímetro exterior con la misma distancia mínima y separación de obstáculos y enemigos. La cacería opcional conserva su propia detección.
 
-enemyFormation intenta anillo abierto, cuña y flancos alternos desde el segundo 55 del primer tramo o 26 del resto, cada 34 − 16p s. Omite el intento si hay jefe o poco espacio. Toma índices 0, 2 y 3 de la lista regional. Un líder puede tener apertura especial.
+enemyFormation intenta anillo abierto, cuña y flancos alternos desde el segundo 55 del primer tramo o 26 del resto, cada 34 − 16p s. Omite el intento si hay jefe o poco espacio. Toma índices 0, 2 y 3 módulo la longitud de la lista activa. Un líder puede tener apertura especial.
 
 ### Movimiento, impacto y zonas
 
-moveEnemies opera con posiciones y radios continuos. Separa vecinos mediante celdas de 128 con paso de fila 32 y las ocho adyacentes. El rango espacial depende de esas constantes. Los límites son X 150…3020, Y 148…2288. El aturdimiento cancela attack y cast salvo la salva real. El alcance inicial es radio + 22, o radio + 43 para King Poring. La ralentización aplica factor 0,45. Un golpe cuerpo a cuerpo comprueba alcance al iniciar y de nuevo en windup con margen 13. Solo impacta una vez. recovery completa la animación y delay programa el siguiente ataque desde su inicio. meleeImpact resuelve los ataques de contacto.
+moveEnemies opera con posiciones y radios continuos. Separa vecinos mediante celdas de 128 con paso de fila 32 y las ocho adyacentes. El rango espacial depende de esas constantes. Los límites son X 150…3020, Y 148…2288. El aturdimiento cancela attack y cast salvo la salva real. El alcance inicial es radio + 22, o radio + 43 para King Poring. La ralentización aplica factor 0,45. Un golpe cuerpo a cuerpo comprueba alcance al iniciar y de nuevo en windup con margen 13. Élites, líderes ★ y jefes avisan con ×2 cada cinco segundos como máximo. El segundo golpe vuelve a comprobar alcance y precisión 190 ms después con factor 0,55. Pisotón, Golpe al suelo, Aplastamiento real y stun pueden interrumpir durante hasta 0,4 s. La VIT reduce ese tiempo y quedan 2 s de protección frente a otro stagger. recovery completa la animación y delay programa el siguiente ataque desde su inicio. meleeImpact resuelve los ataques de contacto.
 
 pickEnemySkill usa fieldSpells, distancia, probabilidad y recarga para comunes. run.nextCaster separa inicios comunes por al menos 3,4 s. En el piloto usa chooseBossSkill. Los demás jefes y líderes de cacería siguen enemyCycles. [Tablas por especie](REFERENCIA.md#enemigos).
 
 `markGround` convierte enemySpells[key] en una marca con zonas, multiplicador y age negativo. Los comunes multiplican el cast base por fieldSpells[kind].cast. La marca queda vinculada a mob.cast. updateMarks la descarta si el lanzador muere o el cast se interrumpe antes de liberar. Al cruzar cero llama una vez a releaseSpell. Después actualiza proyectiles o anillos y comprueba arming, linger y nextCheck. insideThreat evalúa geometría. Las marcas breves comprueban una vez, oil, mist y venom pueden repetir al segundo. Mantener drawThreats y la colisión coordinados.
 
-`enemyDamage` sortea ATK entre min y max. Para comunes usa 4,2 + 0,73 × raíz(ATK) + 2,85p. Para jefe usa (10 + 3 × etapa) × 2 ATK / (min + max). Aplica multiplicador de técnica, región (regions[mob.route].attack), élite (1,5), segunda fase del piloto (1,12) o furia de Phreeoni y Orc Lord (1,32). hurt ignora daño durante invencibilidad. Un físico evitable pasa esquiva perfecta y una tirada de acierto de 80 + HIT − FLEE con piso de 15 %, más el bono del tramo y techo de 98 %. Tras cartas, aplica DEF o MDEF porcentual sin resta fija. Cada 10 VIT dan 1 punto de DEF, cada 10 INT dan 1 de MDEF o 2 en Mage. Los topes con equipo son 55 y 50 %. La recuperación pasiva usa piso(VIT/7). skillGuard resuelve pared, contraataque, Endure, evasión y modificadores. Un bloqueo puede dar 0,16 s de invencibilidad. Un daño efectivo da 0,24 s. enemyHit aplica estados y drenaje solo si el HP bajó.
+`enemyDamage` sortea ATK entre min y max. Para comunes usa 4,2 + 0,73 × raíz(ATK) + 2,85p. Para jefe usa (10 + 3 × etapa) × 2 ATK / (min + max). Multiplicar por 1 + 0,1 × log₂(ATK medio / referencia), limitado al intervalo 0,87–1,14. Las referencias son 50, 90, 160 y 800 por etapa. Aplica multiplicador de técnica, región (regions[mob.route].attack), élite (1,5), segunda fase del piloto (1,12) o furia de Phreeoni y Orc Lord (1,32). hurt ignora daño durante invencibilidad. Un físico evitable pasa esquiva perfecta y una tirada de acierto de 80 + HIT − FLEE con piso de 15 %, más el bono del tramo y techo de 98 %. Tras cartas, aplica DEF o MDEF porcentual sin resta fija. Cada 10 VIT dan 1 punto de DEF, cada 10 INT dan 1 de MDEF o 2 en Mage. Los topes con equipo son 55 y 50 %. La recuperación pasiva usa piso(VIT/7). skillGuard resuelve pared, contraataque, Endure, evasión y modificadores. Un bloqueo puede dar 0,16 s de invencibilidad. Un daño efectivo da 0,16 s. enemyHit aplica estados y drenaje solo si el HP bajó.
 
 ### Piloto de Prontera y Payon
 
-[El itinerario](../world.js) usa una secuencia independiente derivada de la semilla de la aventura. Cada uno de los tres primeros tramos elige entre dos minijefes y el cuarto conserva su MVP. Son ocho combinaciones por región. El HUD, las apariciones y el registro de la aventura deben consultar la selección de esa partida. Ver [perfiles y técnicas](REFERENCIA.md#jefes-del-piloto).
+[El itinerario](../world.js) usa una secuencia independiente derivada de la semilla de la aventura. Se extraen tres minijefes sin reposición de los seis definidos por boss y alternate. El cuarto tramo conserva su MVP. Son 120 órdenes posibles por región piloto. El HUD, las apariciones y el registro de la aventura deben consultar la selección de esa partida. Ver [perfiles y técnicas](REFERENCIA.md#jefes-del-piloto).
 
 [prepareBoss](../bosses.js) separa el radio de contacto de la escala del sprite. La primera barra recibe el 55 % redondeado de la vida del encuentro y la segunda recibe el resto. El golpe que rompe la primera se limita a la vida restante. secondBar cancela el ataque y sus marcas, limpia el control, cambia el patrón y protege al jefe durante 0,85 s. Solo al agotar la segunda barra se resuelven la baja, el botín y el avance.
 
@@ -208,6 +214,6 @@ Cada jefe aparece tras 5 min de tramo en Clásico o 2 min 30 s en Rush. run.stag
 
 Ver [tramos, poblaciones y jefes](REFERENCIA.md#regiones). itinerary lee regions[id].sectors. run.sector inicia en cero. update permite la aparición si run.stage coincide con run.sector y se alcanzó el tiempo. El golpe letal abre openPortal para los tres primeros jefes. El portal se acepta con R o el botón Warp listo. Si pasan 30 s de simulación, update llama a useWarp automáticamente. sectorTime resta sectorStart a run.time y se limita a sectorLength. routeTime suma los tramos terminados y rige dificultad y progresión. run.time sigue avanzando para estados y tiempo total. Las oleadas se detienen al aparecer el jefe. Sus invocaciones no dan EXP ni botín. Mientras el portal está listo no se generan enemigos y los cofres de Mimic dan suministros.
 
-crossMap consume el portal una sola vez, recupera el botín especial, conserva Mimics vivos, limpia ataques, casteos, campos, impactos pendientes y amenazas. Centra al héroe con dos segundos de protección, actualiza el lienzo con paintSector y genera patrullas y cofres. Se conservan habilidades y estadísticas.
+crossMap consume el portal una sola vez, recupera el botín especial, conserva Mimics vivos, limpia ataques, casteos, campos, impactos pendientes y amenazas. Centra al héroe con dos segundos de protección, actualiza el lienzo con paintSector y genera patrullas, una ★ y sitios de tesoro. Se conservan habilidades y estadísticas.
 
-Cada siembra inicia cuatro cofres y una lista de ubicaciones. Se intenta reponer uno cada duración/12 antes del final, con menos de cinco presentes y ubicaciones disponibles. checkTreasure usa distancia menor de 48. Un Mimic aparece junto al jugador, un sorteo gratuito abre la recompensa, y las provisiones dan materiales, 18 % de HP salvo Berserk y 12 SP. El radar y el HUD consultan los cofres del tramo actual.
+Cada tramo empieza sin cofres. Primer intento entre el 11 y el 19 % del tramo, siguientes cada 15–21,5 %. Se conservan hasta cinco a la vez sin caducar durante el tramo. El lugar necesita más de 450 unidades de separación del jugador y al menos 80 de los enemigos. checkTreasure usa distancia menor de 48. Un Mimic aparece junto al jugador, un sorteo gratuito abre la recompensa, y las provisiones dan materiales, 18 % de HP salvo Berserk y 12 SP. El radar y el HUD consultan los cofres del tramo actual.
