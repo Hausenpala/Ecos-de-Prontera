@@ -143,6 +143,8 @@ function gainCharacterXP(amount){
 const pickups = {
   potion:{name:'Poción roja',hpPercent:5},
   honey:{name:'Miel',hpPercent:5,spPercent:12},
+  greenHerb:{name:'Hierba verde'},
+  flywing:{name:'Ala de mosca'},
   badge:{name:'Medallón de autoridad',duration:20,bonus:'Movimiento +10–25 %'},
   concentration:{name:'Poción de concentración',duration:30,bonus:'Intervalo de ataque −5–12 %'}
 };
@@ -243,6 +245,8 @@ function rollLoot(mob,random=Math.random,third=false) {
   if(mob.huntLeader||random()<r.boost*scale)earned.items.push('badge');
   if(mob.huntLeader||random()<r.boost*scale)earned.items.push('concentration');
   if(pool.food==='honey'&&random()<r.honey*scale)earned.items.push('honey');
+  if(random()<r.greenHerb*scale)earned.items.push('greenHerb');
+  if(random()<r.flywing*scale)earned.items.push('flywing');
   earned.zeny=mob.king?120*mob.stage:(mob.elite?10:1)+Math.ceil(pool.base/5);
   if(healDrop(mob,pool.food,third,random))earned.items.push('potion');
   return earned;

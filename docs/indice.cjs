@@ -75,8 +75,8 @@ table(['Ruta','Tramo','Postal de Ur','Mapa','Jefe','Población','Mayor frecuenci
   relief(s).reduce((n,[,a,b])=>n+b-a,0),s.river?({wood:'Madera',stone:'Piedra'}[s.river.model]||'Variable'):'—'
 ])));
 write('Prontera y Payon sortean tres sin repetir. Dead Branch elige entre '+branchLeaders.join(', ')+'. La vida de jefes se calcula por etapa en spawn.');
-const {routes,professionRegion,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,provisions,fieldOdds,fieldItem}=
-  get('({routes,professionRegion,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,provisions,fieldOdds,fieldItem})');
+const {routes,professionRegion,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem}=
+  get('({routes,professionRegion,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem})');
 title('Los caminos de Midgard');
 table(['Destino','Profesiones habilitadas','OCA del MVP','Místico del MVP'],routes.map(id=>[
   regions[id].origin,keys(jobs).filter(k=>routes[professionRegion[k]]===id).map(k=>jobs[k].name).join(', '),
@@ -96,7 +96,11 @@ table(['Grado','Curación','Intervalo','Movimiento'],[1,2,3,4].map(n=>[n,...['po
   const it=fieldItem(k,n);
   return icon(it.icon)+' '+it.name+' · '+it.bonus;
 })]));
-table(['Provisión','Precio','Uso','Automático'],entries(provisions).map(([id,v])=>[icon(id+'Pot')+' '+v.name,v.cost,v.description,v.when]));
+table(['Suelo','Al recoger','Cofre de provisiones'],[
+  [icon('honey')+' Miel','5 % HP y 12 % SP','Una'],
+  [icon('greenHerb')+' Hierba verde','Solo cura veneno',chestOdds.greenHerb*100+' %'],
+  [icon('flywing')+' Ala de mosca','Acumula una carga de F durante esta aventura',chestOdds.flywing*100+' %']
+]);
 title('Misiones y comercio');
 const {draws,drawGear,workshopFrames,hatHunts}=get('({draws,drawGear,workshopFrames,hatHunts})');
 table(['Caja','Zeny','Normal','Raro','Clase','Old Card Album','Cantidades de Zeny'],[

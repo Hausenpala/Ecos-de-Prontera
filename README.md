@@ -4,7 +4,7 @@
 
 **La primera carga reinicia solo el acceso regional.** Conservas personajes, objetos, mejoras, misiones y récords. Vence al MVP de cada región para abrir el siguiente destino con todo el perfil.
 
-Con Ur puedes preparar dos provisiones del mismo tipo. Usa **Q** para la habilidad manual, **F** para el ala, **E** para la provisión y **R** para el Warp. En **Mochila → Cartas** se abren los álbumes. [Reglas de viaje](DISENO.md#los-caminos-de-midgard) · [Tablas](docs/REFERENCIA.md#los-caminos-de-midgard) · [Pruebas del jugador](BACKLOG.md#sprint-18--regiones-clases-y-valor-del-botín).
+Los consumibles se recogen en el mapa y duran solo esa aventura. Usa **Q** para la habilidad manual, **F** para gastar un ala recogida y **R** para el Warp. En **Mochila → Cartas** se abren los álbumes. [Reglas de viaje](DISENO.md#los-caminos-de-midgard) · [Tablas](docs/REFERENCIA.md#los-caminos-de-midgard) · [Pruebas del jugador](BACKLOG.md#sprint-18--regiones-clases-y-valor-del-botín).
 
 ## Sprint 17 · El diario del aventurero en `arenas`
 
@@ -122,7 +122,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [progression.js](progression.js) | initRoster, mejoras permanentes, gacha, selección y ascensos de profesión. |
 | [stylist.js](stylist.js) y [assets/salon.js](assets/salon.js) | Estilista, normalización del aspecto y atlas por sexo. El cuerpo, la cabeza y el arma se combinan en sprite de game.js. |
 | [cities.js](cities.js) | Prontera, límites y obstáculos, distritos, habitantes y radar. [Cómo añadir otra ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad). |
-| [midgard.js](midgard.js), [relics.js](relics.js), [provisions.js](provisions.js), [travel.css](travel.css) | Pasaporte y álbumes, calidad y afijos, provisiones y controles. Validar con `node viajes.cjs`. |
+| [midgard.js](midgard.js), [relics.js](relics.js), [provisions.js](provisions.js), [travel.css](travel.css) | Pasaporte y álbumes, calidad y afijos, consumibles del campo y controles. Validar con `node viajes.cjs`. |
 | [journal.js](journal.js), [journal.css](journal.css) | Encargos, premios, renovación, descubrimientos y presentación del diario. |
 | [town.js](town.js), [streets.js](streets.js), [square.css](square.css) | Servicios, vecinos, recorridos, interfaz de la plaza, misiones y registro de Job. |
 | [terrain.js](terrain.js), [assets/terrain.js](assets/terrain.js) | Fondo por sector a partir de [terrenos.cjs](recursos/terrenos.cjs) y terrain.png. |

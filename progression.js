@@ -157,22 +157,26 @@ function drawTable(p,free=false) {
   }
   return weights;
 }
-function awardDraw(p,free=false,random=Math.random,route='campo') {
-  if (!free && p.soul<draws.price) return null;
+function rollDraw(p,free,random=Math.random,route='campo') {
   const pick=list=>list[Math.floor(random()*list.length)];
   let roll=Math.floor(random()*10000);
   const pool=possibleJobs(p);
   // Los límites enteros en centésimas de porcentaje evitan errores en los premios raros.
   const table=drawTable(p,free);
   const kind=Object.keys(table).find(key=>(roll-=Math.round(table[key]*100))<0);
-  if (!free) p.soul-=draws.price;
+  if(kind==='zeny')return {kind,zeny:pick(free?draws.fieldCoins:draws.coins),icon:'zenybag'};
+  if(kind==='job')return {kind,id:pick(pool),icon:'kafraCoin'};
+  if(kind==='card')return {kind,icon:'oca'};
+  const id=pick(drawGear[kind]);
+  return {kind,id,icon:gearIcon({id}),quality:free?rollQuality(route,run?.sector??0,'chest',random):1};
+}
+function grantDraw(p,prize,origin){
+  const {kind,id,zeny}=prize;
   if(kind==='zeny'){
-    const zeny=pick(free?draws.fieldCoins:draws.coins);
     p.zeny+=zeny;
     return {kind,zeny,icon:'zenybag',label:zenyLabel(zeny),tag:'Zeny añadido a tu saldo'};
   }
   if (kind==='job') {
-    const id=pick(pool);
     p.unlocked.push(id);
     ensureEquipment(p);
     return {kind,id,label:jobs[id].name,tag:'Clase base desbloqueada'};
@@ -181,29 +185,29 @@ function awardDraw(p,free=false,random=Math.random,route='campo') {
     p.passport.oca++;
     return {kind,icon:'oca',label:albumNames.oca,tag:'Ábrelo en Mochila → Cartas'};
   }
-  const id=pick(drawGear[kind]);
-  const uid=storeEquipment(p,id,free?route:'kafra',free?{quality:rollQuality(route,run?.sector??0,'chest',random)}:undefined);
+  const uid=storeEquipment(p,id,origin,{quality:prize.quality});
   const model=equipment[id];
   return {kind,id,uid,icon:gearIcon(p.gear[uid]),label:model.name,
     tag:(model.rare?'Equipo raro':'Equipo normal')+' · CL '+model.min+' · '+gearJobs(id)+
       '<br>Calidad '+qualities[p.gear[uid].quality]+' · '+gearBonuses(pieceStats(p.gear[uid]))};
 }
-function revealDraw(free=false) {
-  if (free ? zone!=='field' : !atService('kafra')||!['gacha','draw'].includes(dialog)) return;
-  const reward=awardDraw(profile,free,Math.random,run.route);
-  if (!reward) return;
+function awardDraw(p,free=false,random=Math.random,route='campo'){
+  if(!free&&p.soul<draws.price)return null;
+  const prize=rollDraw(p,free,random,route);
+  if(!free)p.soul-=draws.price;
+  return grantDraw(p,prize,free?route:'kafra');
+}
+function revealDraw() {
+  if(!atService('kafra')||!['gacha','draw'].includes(dialog))return;
+  const reward=awardDraw(profile);
+  if(!reward)return;
   saveInventory();
-  if (free) {
-    if (reward.zeny) run.loot.zeny+=reward.zeny;
-    if (reward.kind==='card') run.loot.books.push('oca');
-    if (reward.uid) run.loot.gear.push(profile.gear[reward.uid]);
-  }
   updateCharacter();
   play('warp',.14);
   const character=reward.kind==='job';
   const info=character?'Ya puedes elegir esta clase en Prontera.':'';
   showDialog('draw',`
-    ${heading(free?'Tesoro encontrado':'Kafra · Gacha','Caja de Kafra')}
+    ${heading('Kafra · Gacha','Caja de Kafra')}
     <div class="reveal ${reward.kind}">
       <div class="burst"></div>
       <div class="lid">${icon('kafraCoin')}</div>
@@ -211,7 +215,7 @@ function revealDraw(free=false) {
     </div>
     <div class="prizeText"><b>${reward.label}</b><p>${reward.tag}<br>${info}</p></div>
     <div class="results">Saldo · ${zenyLabel(profile.zeny)} · ${profile.soul} fichas de Kafra</div>
-    <div class="actions">${free ? action('close','Continuar',true) : action('gacha','Volver al gacha')+
+    <div class="actions">${action('gacha','Volver al gacha')+
       (profile.soul>=draws.price?action('summon','Otra caja · '+draws.price,true):'')}</div>`);
   if (character) sprite($('dialog').querySelector('canvas').getContext('2d'),reward.id,'idle7',0,56,105,1.06);
   const panel=$('dialog').querySelector('.prize');

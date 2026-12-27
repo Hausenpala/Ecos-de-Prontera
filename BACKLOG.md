@@ -65,9 +65,9 @@ Sprints 14 a 18 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 - [x] Sellos por región, ingredientes alcanzables y Novice por victoria en Prontera. Boya reconoce lo conseguido anteriormente.
 - [x] Cuatro calidades, doce afijos, marcas de destreza y elección persistente de una de dos piezas al vencer en Geffen.
 - [x] Old Card Album y Mystical Card Album en Mochila → Cartas. Comisión única en Boya y exclusión de cartas a +100.
-- [x] Preparación con Ur, provisiones, ala, controles táctiles e informe de victoria.
+- [x] Consumibles exclusivos del campo, cofres con botín en el suelo, alas acumulables durante la aventura, controles táctiles e informe de victoria.
 - [ ] **Jugador** · Probar ritmo y dificultad con Knight, reintentar, abrir Payon y cambiar de modo. Revisar los sellos en Boya y el valor del equipo de las últimas regiones.
-- [ ] **Jugador** · Probar en PC y móvil los atajos, la esquiva, el ala y las provisiones. Con la misma versión de `arenas` en ambos, comprobar que la elección pendiente de Geffen se recupera al sincronizar y se cobra una sola vez.
+- [ ] **Jugador** · Probar en PC y móvil los atajos, la esquiva y la recogida de cofres. Revisar la frecuencia de alas y si al aterrizar se mantiene la presión sin recibir un golpe inevitable. Con la misma versión de `arenas` en ambos, comprobar que la elección pendiente de Geffen se recupera al sincronizar y se cobra una sola vez.
 
 ### Sprint 19 · Acolyte
 

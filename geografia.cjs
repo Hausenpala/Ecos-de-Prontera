@@ -20,6 +20,19 @@ function checkGeography(){
     const places=(area.sites||treasureSites).map(arenaPoint).filter(([x,y])=>clearSite(x,y,100));
     assert(places.length>=5,area.code+' cofres y cacería');
     for(const [x,y] of places)assert(nav.reachable(x,y));
+    // Solo coordenadas, sin iniciar una aventura. Forzar el cofre con cinco objetos.
+    hero={...entry,fields:[]};enemies=[];
+    Object.assign(run,{time:0,marks:[],chests:[],drops:[]});
+    Object.assign(view,{w:1100,h:660});
+    let s=2177;
+    const landing=wingLanding(()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296));
+    assert(landing&&nav.reachable(landing.x,landing.y)&&nav.dry(landing.x,landing.y,12));
+    for(const [x,y] of places){
+      run.drops=[];
+      scatterChest({kind:'supply',x,y},()=>0);
+      assert.equal(run.drops.length,5);
+      for(const d of run.drops)assert(nav.walkable(d.x,d.y)&&nav.reachable(d.x,d.y),area.code+' botín inaccesible');
+    }
     if(sector<3)assert(clearSite(...arrival,109),area.code+' portal de reserva');
     if(reliefSpans(area).length)cliffs++;
     for(const [row,a,b] of reliefSpans(area))for(const dir of [-1,1]){

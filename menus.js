@@ -102,7 +102,6 @@ function expedition(message='') {
     <div class="destinations">${maps}</div>
     <p class="mapAdvice"><b>${region.name} · ${region.sectors.length} tramos</b><br>${region.description}</p>
     <div class="milestones">${milestones}</div>
-    ${preparationButton()}
     <div class="actions modeChoice">${buttons}</div>
     <p class="record">${formatTime(modes[modeId].seconds/4)} por tramo · EXP Base y Job ×${modes[modeId].xp}${record?' · Récord de '+record+' bajas':''}</p>
     <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>`,true);
@@ -135,8 +134,8 @@ function guide() {
     ${heading('Prontera · Kafra','Antes de salir')}
     <div class="guideBody">${icon('kafra')}<div>
       <p><b>Tu primera aventura.</b> Habla con ${resident('expedition').name} para elegir Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Viaja con R o Warp listo, o espera 30 s. El tiempo de combate con el jefe no se descuenta del tramo siguiente.</p>
-      <p><b>Elige cómo crecer.</b> Cada nivel Base ganado da puntos para Atributos (C). Cada nivel ganado de Job da un punto. Novice asciende en 10. Los demás pueden ascender en 15 o seguir hasta 20 para ganar cinco puntos más. La última etapa llega a 30. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con Q o su icono. F usa el ala de mosca y E la provisión.</p>
-      <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Las pociones de color restauran HP. La miel recupera HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
+      <p><b>Elige cómo crecer.</b> Cada nivel Base ganado da puntos para Atributos (C). Cada nivel ganado de Job da un punto. Novice asciende en 10. Los demás pueden ascender en 15 o seguir hasta 20 para ganar cinco puntos más. La última etapa llega a 30. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con Q o su icono. F usa un ala de mosca recogida durante la aventura.</p>
+      <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Pasa sobre el botín que cae al suelo. La ★ violeta marca una cacería opcional. Las pociones de color restauran HP. La miel recupera HP y SP. La hierba verde cura el veneno. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
       <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
       <p><b>De vuelta en Prontera.</b> Habla con ${resident('guild').name} en Job Changer para aceptar búsquedas, cambiar de personaje y reclamar clases o sellos. Selecciona tu clase en Personajes (P) y cambia su aspecto gratis con ${resident('stylist').name}. En Kafra con ${resident('kafra').name} puedes gastar fichas de Kafra en mejoras permanentes o en el gacha. En Mochila (I) abre el catálogo para ver dónde encontrar equipo. Haz encargos en la Sombrerería de ${resident('hats').name} y busca las alas en el gacha de Kafra.</p>
@@ -318,13 +317,14 @@ function pause() {
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel} · ${formatTime(run.time)}</p>
     <p class="record">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
     ${run.dexMark?'<p>✓ Próxima pieza compatible con afijo</p>':''}
-    ${packStatus()}
+    <p>F · Ala de mosca ×${run.wings} · Q · Habilidad · R · Warp</p>
     ${bag(run.loot)}
     <div class="actions">${action('close','Continuar',true)}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat','Volver a Prontera')}</div>`);
 }
 function finish(won) {
   if(run.finished)return;
   run.finished=true;
+  run.wings=0;
   won=victoryEligible(run,won);
   cashMarks();
   if(won){
@@ -410,7 +410,6 @@ function confirmReset(){
 }
 function back() {
   if(dialog==='book')return cardDesk(cardPlace);
-  if(dialog==='prepare')return expedition();
   if(dialog==='prize')return;
   if(dialog==='account'){
     if(!accounts.busy)closeDialog();
@@ -463,7 +462,6 @@ function onMenuClick(event) {
   if(data.openBook)return bookMenu(data.openBook,true);
   if(dialog==='prize'&&data.selectPrize!==undefined)return showGeffenChoice(Number(data.selectPrize));
   if(data.prize!==undefined)return chooseGeffenPrize(Number(data.prize));
-  if(data.pack||data.buyPack)return prepareMenu(data);
   if(data.guildTab||data.order)return handleBoard(data);
   if(data.quest)return completeQuest(data.quest);
   if (handleSkillMenu(data)) return;
@@ -478,7 +476,6 @@ function onMenuClick(event) {
   if (data.mode) { modeId=data.mode; return expedition(); }
   switch (data.action) {
     case 'archive':return handleArchive();
-    case 'prepare':return prepareMenu();
     case 'skipBook':return $('dialog').querySelector('.bookReveal')?.classList.add('instant');
     case 'summary':showSummary();break;
     case 'deposit': if(dialog==='kafra')openBag();break;

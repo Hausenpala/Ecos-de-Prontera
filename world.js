@@ -333,16 +333,9 @@ function addChest(kind) {
   }
   run.chests.push({x:site[0],y:site[1],kind});
 }
-function randomMaterials() {
-  const pool=Math.random()<.55?drawPools.material:drawPools.refine;
-  return pool[Math.floor(Math.random()*pool.length)];
-}
-function giveMaterials() {
-  const [id,n]=randomMaterials();
-  const stored=n-receive(profile,id,n);
-  recordMaterial(id,n,stored);
-  saveInventory();
-  notify('Tesoro · '+supplies[id].name+' ×'+n+(stored?' · Excedente en Kafra':''),3);
+function randomMaterials(random=Math.random) {
+  const pool=random()<.55?drawPools.material:drawPools.refine;
+  return pool[Math.floor(random()*pool.length)];
 }
 function checkTreasure() {
   const index=run.chests.findIndex(c=>dist(hero,c)<48);
@@ -360,15 +353,10 @@ function checkTreasure() {
     mob.nextSkill=run.time+1;
     notify('¡Mimic! Derrótalo para recuperar el tesoro.');
     play('king_poring_die',.14);
-  } else if(chest.kind==='draw') {
-    hero.invincible=Math.max(1,hero.invincible);
-    revealDraw(true);
   } else {
     play('levelup',.13);
-    if(chest.kind==='supply')creditOrder(profile,'supply');
-    giveMaterials();
-    if(!berserk())hero.hp=Math.min(hero.maxHp,hero.hp+Math.round(hero.maxHp*.18));
-    hero.sp=Math.min(hero.maxSp,hero.sp+12);
+    if(chest.kind==='supply'&&creditOrder(profile,'supply'))saveInventory();
+    scatterChest(chest);
   }
 }
 function drawChests(){
@@ -406,7 +394,7 @@ function drawRadar(source,size) {
   }
   // Un icono por zona del radar. El equipo y las cartas tienen prioridad.
   const lootCells=new Set();
-  for(const kind of ['card','gear','supply'])for(const d of run.drops){
+  for(const kind of ['card','gear','treasure','supply'])for(const d of run.drops){
     if(d.kind!==kind)continue;
     const dx=d.x-hero.x,dy=d.y-hero.y,distance=Math.hypot(dx,dy);
     if(kind==='supply'&&distance>radius)continue;

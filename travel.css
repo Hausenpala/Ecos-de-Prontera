@@ -5,11 +5,7 @@
 /* El estado cerrado conserva la vista de la región. */
 #dialog .destination.locked .landscape{filter:grayscale(.88) brightness(.8)}
 #dialog .destinations .destination .difficulty{max-width:94%;white-space:normal;text-align:left}
-#dialog .prepareButton{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;margin:9px auto;font-size:13px}
-#dialog :is(.prepareButton,.archiveCard,.albumButtons,.packRow,.bookCover,.bookReveal) img{width:26px;height:26px;vertical-align:middle;image-rendering:pixelated}
-#dialog .packRow{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px auto}
-#dialog .packRow small{display:block;font-size:12px;line-height:1.4}
-#dialog .packRow button:first-child{text-align:left}
+#dialog :is(.archiveCard,.albumButtons,.bookCover,.bookReveal) img{width:26px;height:26px;vertical-align:middle;image-rendering:pixelated}
 #dialog .archiveCard{padding:12px;border-radius:8px;border:1px solid #9983bf;background:#8c7fca13;margin:12px auto;text-align:center}
 #dialog .qualityLine{color:#504298;font-size:13px;line-height:1.45}
 #game[data-night] .qualityLine{color:#dfd1ff}
@@ -44,7 +40,6 @@
   #dialog .destination .landscape{height:68px}
   #dialog .destinations .destination{padding-bottom:4px}
   #dialog .destinations .difficulty{margin:2px 5px;line-height:1.25;font-size:11px}
-  #dialog .prepareButton{font-size:12px;padding:4px}
   #dialog:has(.destinations) .modeChoice{gap:4px;display:grid;grid-template-columns:1fr 1fr}
   #dialog .modeChoice button{font-size:12px;padding-inline:3px;white-space:normal}
   #dialog .stampedRoute .inkStamp{font-size:12px;padding:3px 6px}

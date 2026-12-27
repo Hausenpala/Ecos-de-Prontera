@@ -16,7 +16,7 @@ El cliente prepara en memoria los recortes de `falls.png` que corresponden a la 
 
 ## Sprint 18 · Recursos de viaje
 
-`node recursos/profesiones.cjs --viaje --verificar` compara diez PNG con los BMP de la carpeta local de objetos de la interfaz. Sin `--verificar` regenera exclusivamente esos iconos. Incluyen `flywing`, `oca`, `mystic`, `orangePot`, `yellowPot`, `whitePot`, `bluePot`, `greenPot`, `awakening` y `fury`. El álbum místico usa la variante oscura y un sello violeta. Los medallones usan el ala de `badge` y una a cuatro marcas. Furia superior comparte `fury` y se distingue por el grado.
+`node recursos/profesiones.cjs --viaje --verificar` compara nueve PNG con los BMP de la carpeta local de objetos de la interfaz. Sin `--verificar` regenera exclusivamente esos iconos. Incluyen `flywing`, `oca`, `mystic`, `orangePot`, `yellowPot`, `whitePot`, `greenHerb`, `awakening` y `fury`. El álbum místico usa la variante oscura y un sello violeta. Los medallones usan el ala de `badge` y una a cuatro marcas. Furia superior comparte `fury` y se distingue por el grado.
 
 ## Sprint 4 · Prontera
 

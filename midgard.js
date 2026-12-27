@@ -24,7 +24,14 @@ function initPassport(p){
     choice:wins===4&&Array.isArray(old.choice)&&old.choice.length===2&&old.choice[0]?.id!==old.choice[1]?.id&&
       old.choice.every(it=>it&&Object.hasOwn(equipment,it.id)&&it.quality===4)?
       old.choice.map(it=>normalizeLoot(it)):[]};
-  initProvisions(p);
+  // El prototipo regalaba la primera unidad de cada tipo. Reintegrar solo compras comprobables.
+  if(p.provisions){
+    for(const [id,cost] of Object.entries({white:40,blue:50,green:25})){
+      const n=p.provisions[id];
+      if(Number.isSafeInteger(n)&&n>1&&n<=999)p.zeny+=(n-1)*cost;
+    }
+    delete p.provisions;
+  }
 }
 function weighted(list,weight,random=Math.random){
   if(!list.length)return;

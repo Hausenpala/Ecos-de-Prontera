@@ -116,7 +116,7 @@ function start(zoneName) {
   if(!town)grantSignature();
   initEnemies();
   if(!town){
-    run.pack=prepareRun(profile);
+    run.wings=0;
     run.journalStart=journalSnapshot(profile);
     loadSector();[hero.x,hero.y]=arrival;seedField();
   }
@@ -290,7 +290,6 @@ $('travelKeys').addEventListener('click',event=>{
   const use=event.target.closest('button')?.dataset.use;
   if(use==='fly')flyWing();
   if(use==='skill')manualSkill();
-  if(use==='item')usePack();
 });
 
 
@@ -340,7 +339,6 @@ window.addEventListener('keydown', event => {
   if (code==='KeyR' && !event.repeat && zone==='field')return useWarp();
   if(code==='KeyQ')return manualSkill();
   if(code==='KeyF')return flyWing();
-  if(code==='KeyE')return usePack();
   if (code === 'KeyC') return showStats();
   if (code === 'KeyK') return showSkills();
   if (code === 'KeyU' && zone === 'town') return accounts.open();
@@ -688,7 +686,6 @@ function update(dt) {
   autoAttack(dt);
   enemies = enemies.filter(mob=>mob.hp>0);
   if (run.cleared===run.bosses.length) return finish(true);
-  if(run.pack.auto)usePack(true);
   soundscape.score(dt);
   progress();
 }
@@ -802,7 +799,7 @@ function updateHUD() {
   setText('zenyCount',money.zeny);
   if(town)return setText('district',districtAt(townMap,hero.x,hero.y));
   setText('time',formatTime(Math.floor(sectorTime()+1e-7)));
-  packHUD();
+  travelHUD();
   setHidden('warp',!run.portal);
   $('goal').classList.toggle('warpReady',!!run.portal);
   setText('kills',run.kills);
@@ -1138,7 +1135,7 @@ function animate(now) {
 }
 async function init() {
   const files = ['falls.png','freeze.png','ico_location.png','ico_destination.png','icon_list_npc.png','terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','salon.png','field.png','icicle.png','ice.png','bolt.png'];
-  const icons=['card','oca','mystic','flywing','bluePot','greenPot',...Object.values(fieldItems).flatMap(g=>g.icons),...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
+  const icons=['card','oca','mystic','zenybag','kafraCoin',...Object.values(fieldItems).flatMap(g=>g.icons),...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
   files.push(...icons.map(id=>id+'.png'));
   const pending=[...new Set(files)];
   async function loadImages(){

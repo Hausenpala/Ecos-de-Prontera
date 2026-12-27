@@ -29,6 +29,17 @@ function potionHeal(max,percent,rank){
 }
 function takeFieldItem(d,quiet){
   const id=d.id,item=fieldItem(id,d.grade);
+  if(id==='flywing'){
+    run.wings++;
+    if(!quiet)floatText('Ala de mosca ×'+run.wings+' · F',d.x,d.y-30,'#a2ebff',15);
+    return true;
+  }
+  if(id==='greenHerb'){
+    if(!(hero.poison>0))return false;
+    hero.poison=0;
+    if(!quiet)floatText('Hierba verde · Veneno curado',d.x,d.y-30,'#aaffac',15);
+    return true;
+  }
   if(item.duration){
     if(hero.buffs[id]>run.time&&hero.boosts[id]?.grade>item.grade)return false;
     hero.boosts[id]=item;
@@ -58,108 +69,65 @@ function fieldModifiers(unit,a){
   return {speed:1+Math.min(25,strength('badge')+active('hare'))/100,
     base:1-watch/100,interval:1-Math.min(15,strength('concentration')+watch)/100};
 }
-const provisions={
-  white:{name:'Poción blanca',cost:40,description:'+15 % HP',when:'HP ≤30 %'},
-  blue:{name:'Poción azul',cost:50,description:'+30 % SP',when:'SP ≤15 % con enemigos cerca'},
-  green:{name:'Poción verde',cost:25,description:'Limpia veneno y silencio',when:'Si persisten tras la respuesta de clase'}
-};
-function initProvisions(p){
-  const old=p.provisions;
-  const selected=Object.hasOwn(provisions,old?.selected)?old.selected:'white';
-  p.provisions={selected,auto:old?.auto===true};
-  for(const id in provisions)p.provisions[id]=!old?1:Number.isSafeInteger(old[id])?clamp(old[id],0,999):0;
-}
-function prepareRun(p){
-  const stock=p.provisions,id=stock.selected;
-  return {id,auto:stock.auto,left:Math.min(2,stock[id]),ready:0,wing:1};
-}
-function preparationButton(){
-  const pack=prepareRun(profile);
-  return `<button class="secondary prepareButton" data-action="prepare">${icon('flywing')} Ala ×1 · ${icon(pack.id+'Pot')} ${provisions[pack.id].name} ×${pack.left} · ${pack.auto?'Auto':'Manual'} · Preparar</button>`;
-}
-function prepareMenu(data={}){
-  if(!atService('expedition')||!['prepare','expedition'].includes(dialog))return;
-  const stock=profile.provisions,key=data.buyPack;
-  if(dialog==='prepare'){
-    if(Object.hasOwn(provisions,key)){
-      if(profile.zeny<provisions[key].cost||stock[key]>=999)return;
-      profile.zeny-=provisions[key].cost;stock[key]++;stock.selected=key;
-    }else if(data.pack==='auto')stock.auto=!stock.auto;
-    else if(Object.hasOwn(provisions,data.pack))stock.selected=data.pack;
-    saveInventory();
-  }
-  const cards=Object.entries(provisions).map(([id,item])=>`
-    <div class="packRow"><button data-pack="${id}" aria-pressed="${stock.selected===id}">${icon(id+'Pot')} ${stock.selected===id?'✓ ':''}${item.name} ×${stock[id]}
-      <small>${item.description} · Auto · ${item.when}</small></button>
-      <button data-buy-pack="${id}" ${profile.zeny<item.cost||stock[id]>=999?'disabled':''}>Comprar<br>${item.cost} Zeny</button></div>`).join('');
-  showDialog('prepare',`${heading('Ur · '+zenyLabel(profile.zeny),'Provisión de viaje')}
-    <p>Elige un tipo. Llevas hasta dos unidades para los cuatro tramos. Solo gastas lo que uses. Espera de 30 s entre usos.</p>
-    ${cards}<button class="secondary" data-pack="auto">Activación · ${stock.auto?'Automática':'Manual (E)'}</button>
-    <p>${icon('flywing')} F · Ala de mosca ×1 por aventura. Q · Habilidad manual. R · Warp.</p>
-    <div class="actions">${action('close','Listo',true)}</div>`);
-}
-function usePack(auto=false){
-  const pack=run.pack;
-  if(zone!=='field'||dialog||!pack||!pack.left||pack.ready>run.time||hero.hp<=0)return;
-  const id=pack.id;
-  if(!profile.provisions[id])return;
-  if(id==='white'){
-    if(berserk()||hero.hp>=hero.maxHp||auto&&hero.hp>hero.maxHp*.30)return;
-    hero.hp=Math.min(hero.maxHp,hero.hp+Math.round(hero.maxHp*.15));
-  }else if(id==='blue'){
-    if(hero.sp>=hero.maxSp||auto&&(hero.sp>hero.maxSp*.15||!enemies.some(m=>m.hp>0&&dist(m,hero)<320)))return;
-    hero.sp=Math.min(hero.maxSp,hero.sp+Math.round(hero.maxSp*.30));
-  }else{
-    if(!(hero.poison>0||afflicted('silence'))){pack.since=null;return}
-    if(auto){
-      pack.since??=run.time;
-      if(run.time-pack.since<.5)return;
-    }
-    hero.poison=0;
-    if(hero.ailments)delete hero.ailments.silence;
-    pack.since=null;
-  }
-  pack.left--;profile.provisions[id]--;pack.ready=run.time+30;
-  saveInventory();floatText(provisions[id].name,hero.x,hero.y-80,'#d1ffb7',14);
-}
 function canLand(x,y){
   if(Math.hypot(x-hero.x,y-hero.y)<Math.max(view.w,view.h)/2)return false;
   if(!run.navigation?.walkable(x,y,12)||!run.navigation.dry(x,y,12))return false;
   const safe=run.navigation.safePoint(x,y,true);
   if(safe.x!==x||safe.y!==y)return false;
-  if(enemies.some(m=>m.hp>0&&Math.hypot(m.x-x,m.y-y)<m.radius+18))return false;
+  if(enemies.some(m=>m.hp>0&&Math.hypot(m.x-x,m.y-y)<m.radius+90))return false;
   return !run.marks.some(m=>m.mob.hp>0&&m.zones.some(z=>insideThreat(z,x,y)));
 }
 function flyWing(){
-  if(zone!=='field'||dialog||!run.pack?.wing||hero.hp<=0||hero.deadUntil>run.time||afflicted('stagger')||
+  if(zone!=='field'||dialog||!run.wings||hero.hp<=0||hero.deadUntil>run.time||afflicted('stagger')||
     run.finished||run.portal&&run.time>=run.portal.deadline)return;
-  const left=fieldX(0),top=fieldY(0);
+  const point=wingLanding();
+  if(!point)return notify('Sin destino transitable · Conservas el ala');
+  run.wings--;
+  hero.x=run.lastFieldX=point.x;hero.y=run.lastFieldY=point.y;hero.vx=hero.vy=0;
+  hero.cast=hero.attack=hero.skillPose=null;
+  for(const mark of run.marks)mark.walkedOut=false;
+  hero.invincible=Math.max(hero.invincible,.4);
+  follow(10);playTeleport();ring(point.x,point.y,52,'#a2ebff');
+}
+// Elegir entre zonas con enemigos actuales. Solo desplazar patrullas comunes si faltan rivales.
+function wingLanding(random=Math.random){
+  const left=fieldX(0),top=fieldY(0),width=fieldX(arena.width)-left,height=fieldY(arena.height)-top;
+  const goal=Math.min(18,Math.ceil(enemies.length*.06)+2);
+  const radius=420;
+  let best=null,near=-1;
   for(let i=0;i<96;i++){
-    const px=left+Math.random()*(fieldX(arena.width)-left),py=top+Math.random()*(fieldY(arena.height)-top);
-    if(!canLand(px,py))continue;
-    run.pack.wing=0;
-    hero.x=px;hero.y=py;hero.vx=hero.vy=0;
-    hero.cast=hero.attack=hero.skillPose=null;
-    for(const mark of run.marks)mark.walkedOut=false;
-    hero.invincible=Math.max(hero.invincible,.4);
-    follow(10);playTeleport();ring(px,py,52,'#a2ebff');return;
+    const x=left+random()*width,y=top+random()*height;
+    if(!canLand(x,y))continue;
+    let count=0;
+    for(const m of enemies)if(m.hp>0&&(m.x-x)**2+(m.y-y)**2<radius**2&&run.navigation.straight({x,y},m))count++;
+    if(count>near){best={x,y};near=count}
+    if(near>=goal)break;
   }
-  notify('Sin destino transitable · Conservas el ala');
+  if(!best)return null;
+  let attempts=0;
+  for(const m of enemies){
+    if(near>=goal||attempts>=80)break;
+    if(m.hp<=0||dist(m,best)<720||!distantCommon(m))continue;
+    for(let j=0;j<8;j++){
+      const a=attempts++*2.4,r=190+random()*205;
+      const x=best.x+r*Math.cos(a),y=best.y+r*Math.sin(a);
+      if(fieldX(x)!==x||fieldY(y)!==y||!clearSite(x,y,m.radius+10)||!run.navigation.walkable(x,y,m.radius)||!run.navigation.straight(best,{x,y}))continue;
+      if(enemies.some(o=>o.hp>0&&(o.x-x)**2+(o.y-y)**2<70**2)||
+         run.chests.some(c=>(c.x-x)**2+(c.y-y)**2<85**2)||
+         hero.fields.some(f=>(f.x-x)**2+(f.y-y)**2<(f.r+m.radius+48)**2))continue;
+      m.x=x;m.y=y;m.patrol=false;m.farDt=0;
+      near++;
+      break;
+    }
+  }
+  return best;
 }
-function packStatus(){
-  const pack=run.pack;
-  return `<p>F · Ala ×${pack.wing} · E · ${provisions[pack.id].name} ×${pack.left} · ${pack.auto?'Auto':'Manual'} · Q · Habilidad · R · Warp</p>`;
-}
-function packHUD(){
-  const pack=run.pack;
-  if(!pack)return;
-  const left=Math.max(0,Math.ceil(pack.ready-run.time));
+function travelHUD(){
   const manual=hero.autoSkills.find(id=>id==='nv_trickdead'||id==='lk_berserk');
-  const key=[pack.wing,pack.id,pack.left,left,manual].join('|');
+  const key=[run.wings,manual].join('|');
   const bar=$('travelKeys');
   if(bar.dataset.pack===key)return;
   bar.dataset.pack=key;
   bar.innerHTML=`${manual?`<button data-use="skill" title="${manual==='lk_berserk'?'Berserk':'Play Dead'} (Q)">${icon(manual)} Q</button>`:''}
-    <button data-use="fly" title="Ala de mosca (F)" ${pack.wing?'':'disabled'}>${icon('flywing')} F · ${pack.wing}</button>
-    <button data-use="item" title="${provisions[pack.id].name} (E)" ${!pack.left||left?'disabled':''}>${icon(pack.id+'Pot')} E · ${left&&pack.left?left+'s':pack.left}</button>`;
+    <button data-use="fly" title="Ala de mosca (F)" ${run.wings?'':'disabled'}>${icon('flywing')} F · ${run.wings}</button>`;
 }

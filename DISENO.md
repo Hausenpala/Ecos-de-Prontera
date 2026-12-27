@@ -24,8 +24,7 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 | V | Bestiario y botín por especie. |
 | R | Viajar al siguiente tramo tras vencer al minijefe. |
 | WASD, flechas o arrastre | Moverse en ocho direcciones, sin dash. El ataque básico es automático y gratuito. Mantiene su ritmo al usar habilidades y durante el casteo. Sigue las flechas doradas del radar hasta los rombos de los cofres. |
-| F | Ala de mosca, una carga por aventura. |
-| E | Provisión preparada con Ur. Alt+E abre la mochila. |
+| F | Gasta un ala de mosca recogida en esta aventura. |
 | Q o icono con Q | Usar Play Dead o Berserk si lo aprendiste. La acción interrumpe el lanzamiento actual. |
 | Esc | Pausa o volver. Desde el árbol, vuelve a la misma oferta si hay una elección pendiente. |
 | U | Cuenta y progreso en la plaza. |
@@ -120,7 +119,9 @@ Abrir la región habilita la misión. Boya reconoce el mejor Job y los ingredien
 
 **Álbumes.** En Mochila → Cartas, el Old Card Album entrega una carta común global. El Mystical Card Album elige entre minijefe (90 %) y MVP (10 %). Se excluyen las cartas a +100. Si todas alcanzaron el máximo, conservas el álbum. Recibir una carta no descubre su especie. Completar Geffen por primera vez da el título Viajero de Midgard y un OCA. Para obtener el místico garantizado, acepta El archivo de Boya y vuelve a vencer a los cuatro MVP y a seis líderes ★ en cualquier orden.
 
-**Preparación.** Antes de partir, elige con Ur hasta dos unidades del mismo tipo para los cuatro tramos. Conservas lo que no gastes. La espera entre usos es de 30 s. Puedes activar el uso automático. Recibes una muestra de cada tipo una vez por perfil. Ur entrega un ala por aventura. Interrumpe el casteo y te desplaza dentro del tramo con 0,4 s de protección.
+**Consumibles de campo.** Se obtienen de monstruos y cofres durante la aventura. Las pociones roja, naranja, amarilla y blanca curan 5, 8, 11 y 15 % del HP máximo al recogerlas. La miel recupera 5 % de HP y 12 % de SP. La hierba verde solo cura veneno. Si la curación o el antídoto no sirven todavía, quedan en el suelo hasta cambiar de tramo. Los consumibles no pasan a la mochila ni a la siguiente aventura.
+
+**Ala de mosca.** Empiezas con cero y conservas las recogidas entre tramos. F gasta una, interrumpe el lanzamiento y concede 0,4 s de protección. El destino se busca dentro del mismo tramo, cerca de enemigos y fuera de ataques anunciados. Si falta presión, se reubican enemigos comunes alejados conservando su estado. Sin destino válido conservas la carga.
 
 ## Invocaciones y economía
 
@@ -308,7 +309,7 @@ La dificultad interna **Fácil** usa la misma [tabla por tramo](docs/COMBATE.md#
 
 La resistencia conserva la progresión de la ruta. Con p igual a la fracción de tiempo transcurrida, la vida común antes de multiplicadores es `HP de especie + 46 × p^1,34 + 35 × t²`, donde `t = máx(0, 2p − 1)`. En Prontera el factor parte en 1 y sube 0,045 por tramo. En Payon es 1,34, en Morroc 1,51 y en Geffen 1,68. Las variantes resistentes multiplican por `1,55 + 0,45 × t` y los élites por `2,4 + 0,6 × t`. Los jefes parten de 410, 805, 1630 y 3600 HP antes de los factores del mapa.
 
-Cada tramo arranca con cuatro cofres repartidos entre una invocación gratis, suministros, un Mimic y uno aleatorio. Se intenta reponer uno cada doceava parte de la duración hasta cinco simultáneos. Los aleatorios tienen 73 % de suministros, 9 % de invocación y 18 % de Mimic. Los suministros recuperan 18 % de HP y 12 SP. El Mimic entrega su tesoro al morir.
+Los cofres aparecen durante la exploración. Puede haber hasta cinco. El 73 % ofrece suministros, el 9 % un sorteo gratuito y el 18 % un Mimic. Los suministros dejan materiales, una miel y una poción de grado variable, con posibilidades independientes de hierba verde (20 %) y ala (4 %). También el premio del sorteo cae al suelo. Camina sobre él para recibirlo antes de dejar el tramo. El Mimic suelta su tesoro al morir.
 
 Las amenazas combinan ataques cercanos, habilidades rápidas, lanzamientos anunciados y patrones de área. Se busca que el jugador pueda reconocer el peligro y dejarse una ruta de escape. Fichas consultadas de [Elder Willow](https://ratemyserver.net/index.php?m_id=1033&m_name=Elder+Willow&page=mob_skill_analysis), [Eddga](https://ratemyserver.net/index.php?m_id=1115&m_name=Eddga&page=mob_skill_analysis) y [King Poring](https://ratemyserver.net/index.php?m_id=3810&m_name=King+Poring&page=re_mob_skill_analysis).
 

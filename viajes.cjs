@@ -152,10 +152,12 @@ function gearChecks(){
 }
 function itemChecks(){
   const p=initRoster(emptyProfile());
-  assert.deepEqual(p.provisions,{white:1,blue:1,green:1,auto:false,selected:'white'});
-  p.provisions.white=5;p.provisions.green=0;
-  assert.equal(prepareRun(p).left,2);
-  assert.equal(restoreProfile(JSON.parse(JSON.stringify(p))).provisions.green,0);
+  assert(!('provisions' in p));
+  const old={...p,provisions:{white:3,green:0,blue:1}};
+  const clean=restoreProfile(JSON.parse(JSON.stringify(old)));
+  assert(!('provisions' in clean));
+  assert.equal(clean.zeny,p.zeny+80);
+  assert.equal(restoreProfile(JSON.parse(JSON.stringify(clean))).zeny,clean.zeny);
   assert.equal(potionHeal(200,5,5),13);
   assert.equal(potionHeal(200,15,5),38);
   assert(!healDrop({king:true},'potion',true,()=>0));
@@ -166,14 +168,14 @@ function itemChecks(){
   }
   assert.equal(rollGrade({sector:3},'potion',()=>.999,true),1);
   assert.equal(rollGrade({sector:0,huntLeader:true},'badge',()=>0),2);
-  for(const id of ['flywing','oca','mystic','bluePot','greenPot',...Object.values(fieldItems).flatMap(f=>f.icons)])assert(exists(id));
+  for(const id of ['flywing','oca','mystic','greenHerb','honey','zenybag','kafraCoin',...Object.values(fieldItems).flatMap(f=>f.icons)])assert(exists(id));
   console.log('OK · provisiones, curación, grados e iconos');
 }
 function componentChecks(){
   // Objetos mínimos. No se ejecuta el bucle, no se generan enemigos ni se abre un navegador.
   persistent=false;
   profile=initRoster(emptyProfile());
-  run={time:8,sector:0,marks:[],loot:{zeny:0},cleanDodges:0,pack:prepareRun(profile)};
+  run={time:8,sector:0,marks:[],loot:{zeny:0},cleanDodges:0,wings:0};
   hero={x:120,y:0,job:'sword',buffs:{},boosts:{},traits:{},ailments:{},skills:{},autoSkills:[],
     hp:100,maxHp:100,sp:50,maxSp:50,stats:{affixes:{}}};
   const hit={shown:true,zones:[{x:0,y:0,r:100,inner:0}],mob:{hp:1},age:-.1,arming:0,max:1};
@@ -219,12 +221,17 @@ function componentChecks(){
   assert.equal(fieldModifiers(hero,a).speed,1);
   assert.equal(fieldModifiers(hero,a).interval,1);
   zone='field';dialog='';
-  usePack();assert.equal(run.pack.left,1);
-  hero.hp=30;hero.buffs.lk_berserk=12;usePack();assert.equal(hero.hp,30);
-  run.time=13;usePack(true);assert.equal(hero.hp,45);assert.equal(profile.provisions.white,0);
-  assert.equal(run.pack.ready,43);
-  packHUD();assert($('travelKeys').innerHTML.includes('data-use="fly"'));
-  hero.ailments.stagger=15;flyWing();assert.equal(run.pack.wing,1);
+  hero.hp=30;hero.buffs.lk_berserk=12;
+  assert(!takeFieldItem({id:'potion',grade:4},true));
+  run.time=13;takeFieldItem({id:'potion',grade:4},true);assert.equal(hero.hp,45);
+  hero.ailments.silence=22;
+  assert(!takeFieldItem({id:'greenHerb'},true));
+  hero.poison=4;assert(takeFieldItem({id:'greenHerb'},true));
+  assert.equal(hero.poison,0);assert.equal(hero.ailments.silence,22);
+  travelHUD();assert($('travelKeys').innerHTML.includes('data-use="fly"'));
+  assert(!$('travelKeys').innerHTML.includes('data-use="item"'));
+  for(let i=0;i<2;i++)takeFieldItem({id:'flywing'},true);
+  hero.ailments.stagger=15;flyWing();assert.equal(run.wings,2);
   run.victory={first:true,next:'payon'};run.route='campo';
   assert(travelReport().includes('newRoute'));
   assert(!archiveReport(profile.passport));
@@ -232,4 +239,61 @@ function componentChecks(){
   assert(albumButtons().includes('Old Card Album'));
   console.log('OK · condiciones de esquiva, marcas, límites y controles aislados');
 }
-for(const fn of [passChecks,albumChecks,gearChecks,itemChecks,componentChecks])vm.runInContext('('+fn.toString()+')()',env,{filename:fn.name});
+function floorChecks(){
+  profile=initRoster(emptyProfile());
+  zone='field';dialog='';
+  hero={x:600,y:600,job:'sword',fields:[],skills:{},stats:{pickup:63},hp:50,maxHp:100,sp:0,maxSp:50,
+    buffs:{},ailments:{},invincible:0,autoSkills:[]};
+  run={route:'campo',time:12,marks:[],chests:[],wings:0,trees:[],sector:1,drops:[],
+    loot:{gear:[],books:[],zeny:0,materials:{},stored:0,items:0}};
+  const chest={kind:'supply',x:600,y:600};
+  const before=JSON.stringify(profile);
+  scatterChest(chest,()=>0);
+  assert.equal(run.drops.length,5);
+  assert(run.drops.every(d=>dist(d,hero)>63));
+  assert.equal(JSON.stringify(profile),before);
+  assert.equal(hero.hp,50);assert.equal(hero.sp,0);
+  const wing=run.drops.find(d=>d.id==='flywing');
+  hero.x=wing.x;hero.y=wing.y;updateDrops();assert.equal(run.wings,0);
+  run.time++;updateDrops();updateDrops();assert.equal(run.wings,1);
+  assert(!run.drops.includes(wing));
+  recoverDrops();assert.equal(run.drops.length,0);
+  const draw={...chest,kind:'draw'};
+  for(const [roll,kind] of [[0,'zeny'],[.61,'normal'],[.98,'rare'],[.9999,'card'],[.9993,'job']]){
+    const prev=JSON.stringify(profile);
+    scatterChest(draw,()=>roll);
+    const d=run.drops[0];
+    assert.equal(d.prize.kind,kind);
+    assert.equal(JSON.stringify(profile),prev);
+    hero.x=d.x;hero.y=d.y;run.time++;
+    updateDrops();assert.notEqual(JSON.stringify(profile),prev);
+    assert.equal(run.drops.length,0);
+    const after=JSON.stringify(profile);updateDrops();assert.equal(JSON.stringify(profile),after);
+  }
+  const funds=profile.zeny;
+  scatterChest(draw,()=>0);recoverDrops();assert.equal(profile.zeny,funds);
+  console.log('OK · cofres al suelo, cinco premios distintos, sin cobro remoto ni doble');
+  view.w=900;view.h=600;
+  run.navigation={walkable:()=>false,dry:()=>true,safePoint:(x,y)=>({x,y}),straight:()=>true};
+  hero.x=hero.y=420;run.wings=2;
+  const unit={x:640,y:580,radius:15,hp:7,stunUntil:0,slowUntil:0,nextHit:0};
+  const locked=[{king:true},{hunt:{}},{elite:true},{summoned:true},{kind:'mimic'},{cast:{}},{hit:1}].map(p=>({...unit,...p}));
+  const movable=Array.from({length:10},()=>({...unit}));
+  enemies=[...locked,...movable];
+  flyWing();assert.equal(run.wings,2);
+  run.navigation.walkable=()=>true;
+  for(const route of routes){
+    run.route=route;
+    for(const m of movable)Object.assign(m,unit);
+    const spot=wingLanding(()=>.65);
+    assert(spot&&movable.filter(m=>dist(spot,m)<420).length>=3);
+    assert(locked.every(m=>m.x===640&&m.y===580));
+    assert(enemies.every(m=>m.hp===7&&dist(spot,m)>150));
+    assert.equal(enemies.length,17);
+  }
+  flyWing();assert.equal(run.wings,1);
+  assert.equal(hero.invincible,.4);
+  assert(!('wings' in profile));
+  console.log('OK · ala sin destino, consumo unitario y presión en cuatro regiones con datos ficticios');
+}
+for(const fn of [passChecks,albumChecks,gearChecks,itemChecks,componentChecks,floorChecks])vm.runInContext('('+fn.toString()+')()',env,{filename:fn.name});

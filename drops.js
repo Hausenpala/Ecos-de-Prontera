@@ -37,6 +37,56 @@ function collectLoot(mob,loot=rollLoot(mob,Math.random,run.paidKills===3)){
   }
   if(loot.card)drop('card',loot.card);
 }
+// El cofre sortea al abrirse. Su contenido se acredita solo al recogerlo.
+const chestOdds={flywing:.04,greenHerb:.20};
+function scatterChest(chest,random=Math.random){
+  const loot=[];
+  if(chest.kind==='draw'){
+    const prize=rollDraw(profile,true,random,run.route);
+    const name=prize.kind==='zeny'?zenyLabel(prize.zeny):prize.kind==='card'?albumNames.oca:
+      prize.kind==='job'?jobs[prize.id].name:equipment[prize.id].name;
+    loot.push({kind:'treasure',prize,icon:prize.icon,name,n:1,color:'#ffdc68'});
+  }else{
+    const add=(id,n=1,grade=1)=>{
+      const item=fieldItem(id,grade)||supplies[id];
+      loot.push({kind:'supply',id,n,grade,icon:item.icon||id,name:item.name,
+        color:id==='potion'?'#ff9992':id==='honey'?'#ffcf59':id==='greenHerb'?'#aaffac':'#c4fcff'});
+    };
+    add(...randomMaterials(random));
+    add('honey');
+    add('potion',1,rollGrade({sector:run.sector},'potion',random));
+    if(random()<chestOdds.greenHerb)add('greenHerb');
+    if(random()<chestOdds.flywing)add('flywing');
+  }
+  const start=Math.atan2(chest.y-hero.y,chest.x-hero.x);
+  for(const [i,d] of loot.entries()){
+    let point;
+    for(let j=0;j<18;j++){
+      const a=start+i*TAU/loot.length+j*2.4,r=j<12?96:56;
+      const pos={x:fieldX(chest.x+r*Math.cos(a)),y:fieldY(chest.y+r*Math.sin(a))};
+      if(run.navigation&&(!run.navigation.walkable(pos.x,pos.y,8)||!run.navigation.dry(pos.x,pos.y,8)||!run.navigation.straight(chest,pos)))continue;
+      if((j<12&&dist(pos,hero)<80)||loot.some(other=>other.x!=null&&dist(pos,other)<42))continue;
+      point=pos;break;
+    }
+    const {x,y}=point||run.navigation?.safePoint(chest.x,chest.y)||chest;
+    Object.assign(d,{x,y,at:run.time,chest,route:run.route});
+    run.drops.push(d);
+  }
+}
+function takeTreasure(d){
+  let prize=d.prize;
+  // Otra caja puede haber desbloqueado la misma profesión mientras esta seguía en el suelo.
+  if(prize.kind==='job'&&profile.unlocked.includes(prize.id)){
+    const id=drawGear.rare[Math.floor(Math.random()*drawGear.rare.length)];
+    prize={kind:'rare',id,quality:rollQuality(d.route,run.sector,'chest')};
+  }
+  const reward=grantDraw(profile,prize,d.route);
+  if(reward.zeny)run.loot.zeny+=reward.zeny;
+  if(reward.kind==='card')run.loot.books.push('oca');
+  if(reward.uid)run.loot.gear.push(profile.gear[reward.uid]);
+  floatText((reward.kind==='job'?'Clase desbloqueada · ':'+')+reward.label,d.x,d.y-30,d.color,15);
+  play('warp',.14);
+}
 function recordMaterial(id,n,stored){
   run.loot.materials[id]=(run.loot.materials[id]||0)+n;
   run.loot.items+=n;
@@ -44,6 +94,7 @@ function recordMaterial(id,n,stored){
 }
 function takeDrop(d,quiet=false){
   const {id,n,kind}=d;
+  if(kind==='treasure')return takeTreasure(d);
   if(kind==='supply'&&pickups[id])return takeFieldItem(d,quiet);
   if(kind==='gear'){
     const uid=storeEquipment(profile,id,d.route,d.piece);
@@ -65,18 +116,17 @@ function takeDrop(d,quiet=false){
 function updateDrops(){
   if(!run.drops.length)return;
   const radius=hero.stats.pickup+24*(hero.skills.tf_pickstone||0);
-  let kept=0;
+  let kept=0,changed=false;
   for(const d of run.drops){
-    if(run.time-d.at<.28||dist(hero,d)>radius||takeDrop(d)===false)run.drops[kept++]=d;
+    if(run.time-d.at<(d.chest ? .55 : .28)||dist(hero,d)>radius||takeDrop(d)===false)run.drops[kept++]=d;
+    else if(d.kind!=='supply'||!pickups[d.id])changed=true;
   }
-  if(kept!==run.drops.length){
-    run.drops.length=kept;
-    saveInventory();
-  }
+  run.drops.length=kept;
+  if(changed)saveInventory();
 }
 // La transición y la victoria son automáticas y pueden cortar el camino al premio.
 function recoverDrops(){
-  for(const d of run.drops)if(d.kind!=='supply'||(d.boss&&!pickups[d.id]))takeDrop(d,true);
+  for(const d of run.drops)if(!d.chest&&(d.kind!=='supply'||(d.boss&&!pickups[d.id])))takeDrop(d,true);
   run.drops=[];
   saveInventory();
 }
@@ -106,10 +156,13 @@ function drawDrops(){
     if(d.x<view.x-50||d.x>view.x+view.w+50||d.y<view.y-40||d.y>view.y+view.h+80)continue;
     const age=run.time-d.at,rare=d.kind!=='supply'||!!pickups[d.id]?.duration;
     const size=Math.round((rare?24:20)*unit),bob=Math.sin(age*4+d.x)*1.6;
-    const y=d.y-16*unit-(age<.28?Math.sin(Math.PI*age/.28)*24:bob);
-    shadow(d.x,d.y,14*unit);
-    lootIcon(ctx,d,d.x,y,size);
-    if(rare)spark(d.x+size*.42,y-size*.42,(4+bob*.55)*unit,d.color);
+    const t=Math.min(1,age/(d.chest ? .42 : .28)),k=d.chest?(1-t)**2:0;
+    const x=d.x+((d.chest?.x??d.x)-d.x)*k,base=d.y+((d.chest?.y??d.y)-d.y)*k;
+    const y=base-16*unit-(t<1?Math.sin(Math.PI*t)*(d.chest?42:24):bob);
+    shadow(x,base,14*unit);
+    lootIcon(ctx,d,x,y,size);
+    if(t<1)continue;
+    if(rare)spark(x+size*.42,y-size*.42,(4+bob*.55)*unit,d.color);
     if(dist(hero,d)<(rare?195:116)){
       const value=d.name+(d.n>1?' ×'+d.n:'');
       const width=value.length*4+6;

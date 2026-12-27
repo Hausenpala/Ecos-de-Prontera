@@ -177,5 +177,5 @@ function createNavigation(area,obstacles){
   function reachable(x,y){
     return goal>=0 && walkable(x,y) && accessible(x,y) && next[nearest(x,y)]>=0;
   }
-  return {dry,walkable,move,safePoint,routeTo,aim,reachable};
+  return {dry,walkable,move,safePoint,routeTo,aim,reachable,straight};
 }
