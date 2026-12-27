@@ -232,7 +232,7 @@ function habitats(id,includeSummons=true){
   for(const [key,r] of Object.entries(regions)){
     const clues=[];
     if(id==='mimic')clues.push('Dentro de cofres');
-    if(r.mobs.includes(id))clues.push('Según amenaza');
+    if(r.mobs.includes(id))clues.push('Nv. base '+enemyBook[id].level);
     if(miniPool(r).includes(id))clues.push('Minijefe · tramos 1–3');
     if(branchLeaders.includes(id))clues.push('★ Dead Branch');
     if(id===r.hunt.guard)clues.push('★ Escolta');
