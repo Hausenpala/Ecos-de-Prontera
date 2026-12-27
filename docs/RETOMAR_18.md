@@ -1,6 +1,6 @@
 # Sprint 18 · Los caminos de Midgard
 
-Implementación en `arenas`, desde `01187aa` y el avance `51d2874`. Queda la [prueba del jugador](../BACKLOG.md#sprint-18--regiones-clases-y-valor-del-botín). Mantener `main` sin cambios hasta su aprobación. Antes de Acolyte se prioriza el [rediseño de monstruos y jefes](PLAN_COMBATE.md), con 18.1 extendido a las oleadas de los 16 tramos. 18.2 implementado en Prontera, pendientes la prueba del jugador y el ajuste de dificultad. Ver [guardianes y tres fases de King Poring](PLAN_COMBATE.md#182--prontera-completa). Sigue 18.3, Dead Branch.
+Implementación en `arenas`, desde `01187aa` y el avance `51d2874`. Queda la [prueba del jugador](../BACKLOG.md#sprint-18--regiones-clases-y-valor-del-botín). Mantener `main` sin cambios hasta su aprobación. Antes de Acolyte se prioriza el [rediseño de monstruos y jefes](PLAN_COMBATE.md), con 18.1 extendido a las oleadas de los 16 tramos. 18.2 implementado en Prontera, pendientes la prueba del jugador y el ajuste de dificultad. Ver [guardianes y tres fases de King Poring](PLAN_COMBATE.md#182--prontera-completa). 18.3 integrado en `arenas`. Probar los cinco eventos y los avisos suavizados. Sigue 18.4 con especies y guardianes regionales.
 
 ## Dónde continuar
 

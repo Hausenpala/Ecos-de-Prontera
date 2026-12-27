@@ -36,7 +36,8 @@ function passChecks(){
       assert(['iron','ore'].includes(key)||materialSources(key).some(k=>sources.includes(k)),id+' · '+key);
     }
   }
-  assert.deepEqual(huntDeck(p),Array(3).fill(regions.campo.hunt.leader));
+  assert.deepEqual(branchWindow(300),[45,200,250]);
+  assert.deepEqual(branchWindow(150),[22.5,85,125]);
   for(const [i,route] of routes.entries()){
     const state={route,sector:3,cleared:4,bosses:itinerary(route)};
     assert(!victoryEligible(state,false));

@@ -74,12 +74,13 @@ Pendiente de la prueba del jugador en Clásico y Rush. Mantener los tiempos de r
 
 ## 18.3 · Dead Branch y objetivos
 
-Una ★ por tramo. Acercarse durante 1 s confirma la activación. Mostrar objetivo y progreso. El reloj continúa. En Clásico, activar entre 45 y 200 s y cerrar al segundo 250. En Rush, cada tramo dura 150 s. Se propone activar entre 22,5 y 85 s y cerrar al 125 para reservar hasta 40 s de evento y 25 s libres antes del guardián. Mantener tiempos de aviso y movimiento.
+Implementado en [ramas.js](../ramas.js). Una ★ por tramo. Acercarse durante 1 s confirma la activación. Mostrar objetivo y progreso. El reloj continúa. En Clásico, activar entre 45 y 200 s y cerrar al segundo 250. En Rush, cada tramo dura 150 s. Activar entre 22,5 y 85 s y cerrar al 125 para reservar hasta 40 s de evento y 25 s libres antes del guardián. Mantener tiempos de aviso y movimiento.
 
 - Pesos iniciales de élite, horda, doble, portales y tesoro: 35, 25, 15, 15 y 8. Normalizar sobre 98 mientras Bloody Branch esté pendiente. Excluir al guardián sorteado y cualquier combinación incompatible. Si no queda variante válida, redistribuir su peso.
 - La horda usa tres oleadas. Doble alterna ataques mayores. Cada portal admite seis invocaciones vivas como máximo. Tesoro da 25 s para perseguir. Limitar escoltas e invocaciones dentro del presupuesto de población. Evitar recompensas repetidas de invocaciones, créditos por desaparición y pagos dobles al resolver.
 - Un premio principal por éxito, con 35 % equipo, 25 % refinamiento, 20 % material de misión local, 10 % álbum y 10 % EXP o consumibles. Preservar el botín físico de [drops.js](../drops.js). Una rama nunca abre destinos. Al terminar o abandonar, retirar unidades, peligros y objetivos del evento sin borrar lo ya ganado.
-- Antes de habilitar portales, conectar básicos, ataques de área y selección de objetivo en [skills.js](../skills.js). Diferenciar cercano, concentración de enemigos, propio, prioritario y dirección. Respetar Spiral Pierce, Falcon Assault, Arrow Vulcan y Spell Breaker. Revalidar vida, alcance y posibilidad de atacar al terminar el casteo. Probar también contra la absorción de King Poring. El jugador cuerpo a cuerpo debe poder alcanzar el objetivo.
+- Los portales usan el recurso de casteo y son objetivos de básicos, áreas y habilidades. Los ataques de prioridad conservan sus excepciones. El tesoro emplea un Poring con cambio de tono en Prontera y Mimic en otras regiones. Suelta monedas al huir. Los materiales se eligen entre los pedidos de oficio y los recursos de la región. El último 10 % entrega consumibles.
+- Adaptaciones temporales hasta 18.4. Morroc usa escorpiones para la horda y Desert Wolf para la élite. Geffen usa Orc Archer en la dupla. Doble concede un único crédito tras ambas bajas. Los cinco tipos se cierran a los 40 s como máximo, el tesoro a los 25 s. Los miembros de la rama no entregan botín ordinario.
 
 ## 18.4 · Regiones y recursos
 

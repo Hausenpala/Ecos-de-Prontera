@@ -513,6 +513,13 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   if(mob.intent)endRoleAttack(mob,true);
   if(mob.combat?.poolChance)leavePool(mob);
   if(mob.phase===1)return secondBar(mob);
+  if(mob.hunt){
+    branchDeath(mob);
+    if(mob.branchRole==='gate')return;
+    const poses=falls.deaths[mob.kind]?.[mob.face]||falls.deaths[mob.kind]?.[0];
+    if(poses?.length)effects.push({type:'defeat',x:mob.x,y:mob.y,scale:mob.scale,poses,life:.21,max:.21});
+    return;
+  }
   profile.bestiary[mob.kind]=true;
   run.kills++;
   run.tally[mob.kind]=(run.tally[mob.kind]||0)+1;
@@ -534,16 +541,14 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
     play('king_poring_die',.23);
     notify(monsters[mob.kind].name+' derrotado'+(run.portal?' · Warp listo (R)':'')+(heal?' · +'+heal+' HP':''),4);
     run.boss = enemies.find(enemy=>enemy.king && enemy.hp>0) || null;
-  } else if(mob.huntLeader){
-    run.huntAt=run.time+.15*sectorLength();
-    notify(monsters[mob.kind].name+' derrotado · Recoge el botín de la ★.',4);
-    play('st_job_level_up',.18);
   } else if (mob.kind === 'poring' || mob.kind === 'poporing') play('poring_die',.1);
   const poses=falls.deaths[mob.kind]?.[mob.face]||falls.deaths[mob.kind]?.[0];
   const life=mob.king ? .32 : .21;
   if(poses?.length)effects.push({type:'defeat',eclipse:mob.kind==='eclipse',x:mob.x,y:mob.y,scale:mob.scale,poses,life,max:life});
 }
 function nearestMonster() {
+  const gate=branchTarget(hero.stats.range);
+  if(gate)return gate;
   const feast=run.boss?.cast;
   if(feast?.art?.shape==='feast'){
     let selected=null,near=Infinity;
@@ -693,6 +698,7 @@ function update(dt) {
   }
   checkTreasure();
   if(dialog) return;
+  branchTick(dt);
   fieldWaves(dt);
   moveEnemies(dt);
   updateMarks(dt);
@@ -822,7 +828,7 @@ function updateHUD() {
   const upcoming = run.bosses[run.stage];
   const title = run.portal ? 'Viaje automático en '+Math.ceil(Math.max(0,run.portal.deadline-run.time))+' s' : run.boss ? monsters[run.boss.kind].name+' · '+elements[mobElements[run.boss.kind]] :
     monsters[upcoming]?.name+' en '+formatTime(Math.max(0,Math.ceil(next-sectorTime())));
-  setText('goal',title+(run.boss?.style?.phases?' · '+run.boss.style.phases[run.boss.phase-1]:run.boss?.phase===1?' · I / II':run.boss?.phase===2?' · II / II':''));
+  setText('goal',run.branch?.awake?branchTitle(run.branch):title+(run.boss?.style?.phases?' · '+run.boss.style.phases[run.boss.phase-1]:run.boss?.phase===1?' · I / II':run.boss?.phase===2?' · II / II':''));
   showAilments();
   setText('regionName',regions[run.route].origin);
   setText('sectorName',currentSector().name);
@@ -1054,6 +1060,7 @@ function drawEffect(e) {
 }
 function drawField() {
   drawChests();
+  drawBranch();
   drawPortal();
   drawThreats();
   drawSkillEffects();

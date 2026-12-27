@@ -283,6 +283,18 @@ function drawRoleMark(mark,outline){
   ctx.arc(z.x,z.y,z.r,a,a+span);
   if(z.half)ctx.lineTo(z.x,z.y);
   ctx.closePath();
+  if(support||pool||p.shape==='cloud'){
+    const pulse=.5+.5*Math.sin((mark.age+mark.max)*5);
+    if(outline){
+      ctx.globalAlpha*=.12+.09*pulse;
+      ctx.strokeStyle=tint;ctx.lineWidth=1;ctx.stroke();mark.shown=true;
+    }else{
+      ctx.globalAlpha*=.055+.065*pulse;
+      ctx.fillStyle=tint;ctx.fill();
+      ellipse(z.x,z.y,z.r*(.65+.35*pulse)*amount,z.r*(.65+.35*pulse)*amount,tint);
+    }
+    ctx.restore();return;
+  }
   if(outline){
     if(jump)ctx.globalAlpha*=.73;
     ctx.lineWidth=3;ctx.strokeStyle='#451521a0';ctx.stroke();

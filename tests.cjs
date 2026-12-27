@@ -806,7 +806,7 @@ function checks() {
     start('field');
     assert(regions[route].mobs.length>=7);
     for(let sector=0;sector<4;sector++){
-      const m=run.quarry;
+      const branch=run.branch;
       const startX=hero.x,startY=hero.y;
       const patrols=enemies.filter(e=>e.patrol);
       assert(patrols.length>=35);
@@ -834,30 +834,18 @@ function checks() {
         assert(Math.hypot(hero.x-x,hero.y-y)>=45*arenaScale-.01,currentSector().code+' obstáculo sin colisión');
       }
       hero.x=startX;hero.y=startY;
-      if(sector===3){assert.equal(m,null);continue}
-      assert(branchLeaders.includes(m.kind));
+      assert(branch&&!branch.awake&&!run.quarry);
+      startBranch(branch,'elite');
+      const m=branch.targets[0];
       assert(!m.king&&!run.boss&&m.huntLeader);
-      assert.equal(enemies.filter(e=>e.hunt===m.hunt&&dist(e,m)<90).length,5);
-      // En Payon el primer lobo visible usaba idleN aunque solo tenía idle.
-      hero.x=m.x+(m.x<arrival[0]?470:-470);hero.y=m.y;
-      follow(1);
-      for(const guard of enemies.filter(e=>e.hunt===m.hunt)){
-        for(let face=0;face<8;face++){
-          guard.face=face;
-          drawEnemy(guard);
-        }
+      for(const guard of branch.units)for(let face=0;face<8;face++){
+        guard.face=face;drawEnemy(guard);
       }
-      const x=m.x,y=m.y;
-      moveEnemies(.05);
-      assert.equal(m.x,x);assert.equal(m.y,y);
-      hero.x=x+175;hero.y=y;moveEnemies(.05);
-      assert(m.hunt.awake);
-      m.nextSkill=0;pickEnemySkill(m,dist(m,hero));assert(m.cast);
       damageMob(m,1e6,0,true);
-      assert.equal(run.cleared,0);assert(!run.boss&&!run.portal);
-      if(!run.drops.some(d=>d.kind==='gear'))collectLoot(m,rollLoot(m,()=>0));
-      const piece=run.drops.find(d=>d.kind==='gear');
-      assert.equal(piece.route,route);
+      assert.equal(run.cleared,0);assert(!run.boss&&!run.portal&&!run.branch);
+      assert.equal(run.drops.length,1);
+      const piece={...branchPrize(route,()=>.1),route,x:m.x,y:m.y};
+      run.drops=[piece];
       const before=new Set(Object.keys(profile.gear));
       takeDrop(piece,true);
       run.drops.splice(run.drops.indexOf(piece),1);
@@ -865,7 +853,7 @@ function checks() {
       assert.equal(profile.gear[uid].origin,route);
       assert(qualityOdds[route][2][profile.gear[uid].quality-1]>0);
       if(route!=='campo')assert(itemLabel(uid).includes(regions[route].origin));
-      assert(run.drops.some(d=>d.id==='badge')&&run.drops.some(d=>d.id==='concentration'));
+      assert(piece.piece.quality>=2);
       if(sector<3){openPortal(sector+1);crossMap()}
     }
     const speed=hero.stats.speed,delay=hero.stats.interval;
@@ -1291,25 +1279,18 @@ function threatChecks(){
   }
   start('town');mapId='campo';start('field');
   enemies=[];
-  const first=run.quarry;
-  const leaders=new Set([first.kind]);
+  assert(run.branch&&!run.quarry);
   assert.equal(run.chests.length,0);
   run.time=run.supplyAt;
   fieldWaves(.01);
   const chest=run.chests[0];
   assert(chest&&dist(chest,hero)>450);
-  for(let i=0;i<3;i++){
-    const current=run.quarry;
-    damageMob(current,1e6,0,true);
-    run.time=run.huntAt-.01;fieldWaves(.01);
-    assert.equal(run.quarry,current);
-    run.time+=.02;fieldWaves(.01);
-    assert(run.chests.includes(chest));
-    assert(!run.portal&&!run.boss&&!run.cleared);
-    leaders.add(run.quarry.kind);
-  }
-  assert.equal(leaders.size,3);
-  assert(run.quarry.hp<=0);
+  const b=run.branch;
+  run.time=b.start;hero.x=b.x;hero.y=b.y;
+  branchTick(.9);assert(!b.awake);
+  branchTick(.11);assert(b.awake);
+  endBranch(b,false);
+  assert(!run.quarry&&!run.branch&&run.chests.includes(chest));
   openPortal(1);crossMap();
   assert.equal(run.chests.length,0);
   assert.equal(run.quarry,null);

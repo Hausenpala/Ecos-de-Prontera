@@ -185,11 +185,13 @@ Cada orden de aparición múltiplo de 19 después de 12 puede ser élite si la a
 | 5 | 3,6 | 270 | 810 |
 | 6 | 5 | 400 | 870 |
 
-scatterPatrols separa las patrullas al menos 145, 135, 125 o 115 unidades según el tramo. Evita cofres y árboles. Tres exploradores se acercan al entrar. Las patrullas arrancan 60 unidades más allá de la distancia de detección y marchan al 13 % hasta acercarse, sufrir daño o alcanzar wake. Hay reposición lejana desde el segundo 36, cada 18 − 9p s. Las oleadas ordinarias prueban doce ángulos fuera de cámara. Si ninguno sirve, reinforcementPoint busca en el perímetro exterior con la misma distancia mínima y separación de obstáculos y enemigos. La cacería opcional conserva su propia detección.
+scatterPatrols separa las patrullas al menos 145, 135, 125 o 115 unidades según el tramo. Evita cofres y árboles. Tres exploradores se acercan al entrar. Las patrullas arrancan 60 unidades más allá de la distancia de detección y marchan al 13 % hasta acercarse, sufrir daño o alcanzar wake. Hay reposición lejana desde el segundo 36, cada 18 − 9p s. Las oleadas ordinarias prueban doce ángulos fuera de cámara. Si ninguno sirve, reinforcementPoint busca en el perímetro exterior con la misma distancia mínima y separación de obstáculos y enemigos. [Dead Branch](../ramas.js) reserva un sitio por tramo. El tiempo de sector controla aparición y cierre. El reloj de aventura controla las oleadas y la persecución. `endBranch` retira las unidades y sus marcas, acredita una única victoria con líder si corresponde y deja un premio físico. Ver [reglas](PLAN_COMBATE.md#183--dead-branch-y-objetivos).
 
 enemyFormation intenta anillo abierto, cuña y flancos alternos desde el segundo 55 del primer tramo o 26 del resto, cada 34 − 16p s. Omite el intento si hay jefe o poco espacio. Toma índices 0, 2 y 3 módulo la longitud de la lista activa. Un líder puede tener apertura especial.
 
 ### Movimiento, impacto y zonas
+
+El aro sobre el tirador precede al proyectil. La flecha tenue señala el sentido de una carga y su ancho visual es menor que el área real. El pulso de campo es visual, independiente del intervalo de daño. Los básicos se leen solo en la animación.
 
 **Oleadas desde 18.1.** [roles.js](../roles.js) define perfiles, avisos e impactos de las 28 especies comunes. [patrones.js](../patrones.js) dirige los flancos, líneas, apoyos, teletransportes y charcos. `stepRole` inicia el ataque y `tickRoleAttack` ejecuta la marca de `mob.intent`. Los especiales también ocupan `mob.cast`. Solo el charco de muerte avanza por `updateMarks` de forma independiente. Jefes, escoltas e invocaciones conservan patrones clásicos. [Criterios del motor](PLAN_COMBATE.md#181--primer-tramo-de-prontera).
 

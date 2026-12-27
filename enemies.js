@@ -423,8 +423,15 @@ function pickEnemySkill(mob,distance) {
   if(mob.style)return chooseBossSkill(mob,distance);
   if(distance>(mob.king||mob.huntLeader?mob.radius+(mob.stage===4?210:166):260))return;
   if(mob.king||mob.huntLeader){
-    const list=enemyCycles[mob.kind];
+    const b=mob.hunt;
+    if(b?.type==='double'&&b.targets.every(t=>t.hp>0)&&b.targets[b.turn]!==mob)return;
+    const list=b?(branchLeaders.includes(mob.kind)?enemyCycles[mob.kind]:
+      mob.kind==='orc_archer'?['arrows']:mob.kind==='golem'?['earth','bash']:['bash','pierce']):enemyCycles[mob.kind];
     if(!mob.king&&!classicPermit(list[mob.cycle%list.length]))return;
+    if(b?.type==='double'){
+      if(b.targets.some(m=>m!==mob&&m.hp>0&&m.cast))return;
+      b.turn=1-b.turn;
+    }
     markGround(mob,list[mob.cycle++%list.length]);
     mob.nextSkill=run.time+(mob.enraged?2.25:5-mob.stage*.46)+Math.random()*.75;
     return;
@@ -532,11 +539,8 @@ function moveEnemies(dt) {
       if(mob.frozenUntil<=run.time||mob.endureUntil>run.time)breakIce(mob);
       else mob.patrol=false;
     }
-    if(mob.hunt&&!mob.hunt.awake){
-      if(distance>255 && mob.hp===mob.maxHp)continue;
-      mob.hunt.awake=true;
-      notify('Cacería · '+monsters[mob.hunt.leader].name+' y su escolta',2.5);
-    }
+    if(mob.branchRole==='gate')continue;
+    if(mob.branchRole==='runner'){moveRunner(mob,dt);continue}
     const quick=!mob.king&&!mob.huntLeader;
     const reach=mob.radius+(mob.combat?.basic.range??(quick?36:mob.kind==='king'?43:22))+(mob.stage===4?16:0);
     const target=run.navigation&&(mob.patrol||distance>reach-5||mob.combat&&!run.navigation.straight(mob,hero,0))?run.navigation.aim(mob,hero):hero;
@@ -662,27 +666,23 @@ function drawThreats() {
     const color = key==='jellyFan'?'#f448a6':poison ? '#b22ddd' : key==='water' ? '#118edd' : '#f53328';
     ctx.save();
     if (armed && mark.linger<.5) ctx.globalAlpha = 1-age/mark.linger;
-    for (const z of zones) {
-      if (key==='fire' && !armed) continue;
+    const shot=key==='fire'||key==='spray'||key==='jellyFan'||mark.art?.shape==='fan';
+    if(shot&&!armed){shooterCue(mark.mob,progress,edge);ctx.restore();continue}
+    if(key==='arrows'){
+      if(!armed)shooterCue(mark.mob,progress,edge);
+      for(const z of zones){
+        const d=z.w*(progress-.5);
+        ellipse(z.x+d*Math.cos(z.a),z.y+d*Math.sin(z.a),6,6,'#ffde9b');
+      }
+      ctx.restore();continue;
+    }
+    const field=mark.art?.life||['oil','mist','venom'].includes(key);
+    if(field)ctx.globalAlpha*=.17+.075*Math.sin((age+mark.max)*5);
+    for(const z of zones){
+      if(!z.r&&(mark.destination||mark.art?.shape==='formation')){rushCue(z);continue}
       ctx.save();
       ctx.translate(z.x,z.y);
-      if((key==='jellyFan'||mark.art?.shape==='fan')&&!armed){
-        ctx.beginPath();
-        ctx.moveTo(0,0);
-        if(z.spin){
-          for(let j=1;j<=12;j++){
-            const p=spiralPoint(z,j*.085);
-            ctx.lineTo(p.x-z.x,p.y-z.y);
-          }
-        }else ctx.lineTo(z.vx*.84,z.vy*.84);
-        ctx.strokeStyle='#ffebfa';
-        ctx.lineWidth=4;
-        ctx.stroke();
-        ctx.strokeStyle='#bb296a';
-        ctx.lineWidth=2;
-        ctx.stroke();
-      }
-      if (!z.r) ctx.rotate(z.a);
+      if (!z.r){ctx.rotate(z.a);ctx.globalAlpha*=.48}
       ctx.beginPath();
       if (z.r) {
         if(z.half){
@@ -702,10 +702,10 @@ function drawThreats() {
         ctx.rect(-z.w/2,-z.h/2,z.w,z.h);
       }
       ctx.strokeStyle = '#441126be';
-      ctx.lineWidth = 5;
+      ctx.lineWidth = field?1:shot?2:5;
       ctx.stroke();
       ctx.strokeStyle = edge;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = field?1:2;
       ctx.stroke();
       ctx.fillStyle = color+(armed ? 'ae' : '58');
       ctx.fill();
@@ -724,9 +724,6 @@ function drawThreats() {
         ellipse(0,0,7,7,'#fff');
       } else if (key==='oil') {
         for (let i=0;i<14;i++) spark(-145+22*i,10*Math.sin(i+age*9),12,'#ffdb7c');
-      } else if (!z.r) {
-        ctx.fillStyle = '#fff4bd';
-        ctx.fillRect(-z.w/2,-2,z.w,4);
       }
       ctx.restore();
     }
@@ -858,8 +855,9 @@ function drawMobFrame(mob,atlas,frames,tick){
   const [sx,sy,w,h,extra]=atlas.boxes[id];
   const {elite,variant,scale}=mob;
   let source=atlas.sheet||spriteSource(extra),left=sx,top=sy,filtered=false;
-  if(elite||variant){
-    const hue=elite?52:variant==='swift'?129:263;
+  const golden=mob.branchRole==='runner'&&mob.kind==='poring';
+  if(elite||variant||golden){
+    const hue=golden?67:elite?52:variant==='swift'?129:263;
     const entry=tintedFrames(mob.kind,atlas,hue);
     if(entry){
       source=entry.sheets[hue];
@@ -876,6 +874,12 @@ function drawMobFrame(mob,atlas,frames,tick){
 }
 
 function drawEnemy(mob) {
+  if(mob.branchRole==='gate'){
+    ctx.save();ctx.translate(mob.x,mob.y-26);ctx.rotate(elapsed);
+    ctx.drawImage(images.cast,-35,-35,70,70);ctx.restore();
+    label('◆ '+Math.ceil(100*mob.hp/mob.maxHp)+' %',mob.x,mob.y-66,15,'#edcdff');
+    return;
+  }
   const {x,y,king,cast,attack,elite,variant} = mob;
   shadow(x,y,mob.radius+4);
   if (cast && cast.max&&!cast.pattern) {

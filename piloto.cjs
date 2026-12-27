@@ -291,4 +291,49 @@ function guardianChecks(){
   assert(!escortGroup(boss).length&&!run.marks.length);
   console.log('OK · ocho itinerarios, seis guardianes, escoltas, absorción y transiciones al 65 y 30 %');
 }
-for(const fn of [roleChecks,timerChecks,paletteChecks,guardianChecks])vm.runInContext('('+fn.toString()+')()',env,{filename:fn.name});
+function branchChecks(){
+  const credit=creditBaseQuests,save=saveInventory;
+  let credits=0;
+  try{
+    creditBaseQuests=()=>credits++;
+    saveInventory=()=>{};
+    for(const route of routes)for(const type of Object.keys(branchNames)){
+      run={route,sector:0,marks:[],time:46,order:0,kills:0,cleared:0,duration:1200,sectorStart:0,
+        bosses:itinerary(route),sites:[[900,900]],trees:[],drops:[],director:attackDirector(route),
+        navigation:{safePoint:(x,y)=>({x,y}),dry:()=>true}};
+      hero={x:900,y:900,fields:[],stats:{range:200}};
+      effects=[];enemies=[];
+      seedBranch();
+      const b=run.branch;
+      startBranch(b,type);
+      assert.equal(run.branch,b);
+      assert(b.units.every(m=>Number.isFinite(m.hp+m.radius+m.speed)&&m.summoned&&!m.king));
+      const before=credits;
+      if(type==='horde'){
+        for(const t of [0,7,14]){run.time=46+t;branchTick(.02)}
+        assert.equal(b.round,3);
+        for(const m of b.targets)m.hp=0;
+        run.time=66;branchTick(.01);
+      }else{
+        if(type==='gates'){
+          assert.equal(branchTarget(200).branchRole,'gate');
+          for(const t of [5,10,15,20]){run.time=46+t;branchTick(.01)}
+          for(const gate of b.targets)assert.equal(b.units.filter(m=>m.gate===gate).length,6);
+        }
+        for(const m of b.targets){
+          assert(!run.drops.length);
+          m.hp=0;branchDeath(m);
+        }
+      }
+      endBranch(b,true);
+      assert(!run.branch&&!run.portal&&!run.cleared&&b.units.every(m=>m.hp===0));
+      assert.equal(run.drops.length,1);
+      assert.equal(credits-before,Number(['elite','double'].includes(type)));
+      for(const r of [.1,.45,.73,.84,.94])assert(branchPrize(route,()=>r).name);
+      const rolls=[.81,.97];
+      assert.equal(branchPrize(route,()=>rolls.shift()).id,'mystic');
+    }
+    console.log('OK · cinco eventos en cuatro regiones, portales, crédito por líderes y premio único');
+  }finally{creditBaseQuests=credit;saveInventory=save}
+}
+for(const fn of [roleChecks,timerChecks,paletteChecks,guardianChecks,branchChecks])vm.runInContext('('+fn.toString()+')()',env,{filename:fn.name});

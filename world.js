@@ -146,13 +146,6 @@ const waveRate=()=>pressureAt(pressure.rate)*regions[run.route].density;
 const patrolSight=()=>pressureAt(pressure.sight);
 const treasureSites=[[410,445],[1350,410],[2320,465],[2760,896],[495,1260],
   [910,1970],[1620,2100],[2490,1980],[1900,1050],[1020,1030],[2130,1540],[640,1660]];
-function huntDeck(p,random=Math.random){
-  const pool=branchLeaders.filter((_,i)=>routeOpen(p,routes[i]));
-  const deck=[];
-  while(deck.length<3)deck.push(...pool);
-  while(deck.length>3)deck.splice(Math.floor(random()*deck.length),1);
-  return deck;
-}
 function seedField() {
   run.director=attackDirector(run.route);
   hero.mildSlow=0;
@@ -163,15 +156,11 @@ function seedField() {
   run.chests=[];
   run.sites=(currentSector().sites||treasureSites).map(arenaPoint).filter(([x,y])=>clearSite(x,y,100));
   run.supplyAt=run.time+sectorLength()*(.11+.08*Math.random());
-  run.quarry=null;
-  run.huntAt=run.time;
-  // Tres oportunidades por expedición. Repetir solo al agotar las rutas abiertas.
-  run.leaders??=huntDeck(profile);
   run.cleanDodges=0;run.markEarned=false;
   run.stockAt=run.time+36;
   run.nextFormation=run.time+(run.sector===0?55:26);
   run.spawn=1.8;
-  seedHunt();
+  seedBranch();
   // Unos pocos exploradores se acercan. Las patrullas empiezan fuera de su radio de alerta.
   const angle=Math.random()*TAU;
   for(let i=0;i<3;i++){
@@ -180,37 +169,6 @@ function seedField() {
   }
   const target=Math.round(mobLimit()*(.91-.05*run.sector));
   scatterPatrols(target-enemies.length,patrolSight()+60);
-}
-// La cacería es independiente del reloj, los portales y run.boss.
-function seedHunt(){
-  if(!run.sites.length||!run.leaders.length||enemies.length+5>mobLimit())return;
-  const {guard}=regions[run.route].hunt;
-  const [leader]=run.leaders.splice(Math.floor(Math.random()*run.leaders.length),1);
-  const far=run.sites.filter(([x,y])=>Math.hypot(x-hero.x,y-hero.y)>770);
-  const clear=far.filter(([x,y])=>clearSite(x,y,155));
-  const choices=clear.length?clear:far.length?far:run.sites;
-  const site=choices[Math.floor(Math.random()*choices.length)];
-  run.sites.splice(run.sites.indexOf(site),1);
-  const [x,y]=site;
-  const hunt={awake:false,leader};
-  run.huntAt=Infinity;
-  for(let i=0;i<=4;i++){
-    const m=spawn(0,0,300,i?guard:leader,null,'hunt');
-    const a=i*Math.PI/2+.5;
-    m.x=x+(i?Math.cos(a)*82:0);
-    m.y=y+(i?Math.sin(a)*82:0);
-    if(run.navigation)Object.assign(m,run.navigation.safePoint(m.x,m.y,true));
-    m.hunt=hunt;
-    m.face=direction(hero.x-m.x,hero.y-m.y);
-    if(!i){
-      m.huntLeader=true;
-      m.variant='';
-      m.hp=m.maxHp=Math.round(m.maxHp*(1+run.sector*.8));
-      m.scale=monsters[leader].size;
-      m.radius=monsters[leader].radius;
-      run.quarry=m;
-    }
-  }
 }
 // Muestreo con separación mínima. Algunas parejas comparten zona sin formar filas.
 function scatterPatrols(count,clearance){
@@ -262,10 +220,6 @@ function fieldWaves(dt) {
   if(run.portal||run.boss)return;
   refreshThreat();
   const p=mapProgress();
-  if(run.time>=run.huntAt&&sectorTime()<sectorLength()&&run.leaders.length>0&&run.sites.length){
-    if(enemies.length+5<=mobLimit())seedHunt();
-    else run.spawn=Math.max(.3,run.spawn);
-  }
   if(run.time>=run.stockAt) {
     run.stockAt=run.time+18-9*p;
     if(enemies.length<mobLimit()-9)scatterPatrols(2+Math.floor(4*p),1150);

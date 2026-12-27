@@ -94,7 +94,18 @@ function recordMaterial(id,n,stored){
 }
 function takeDrop(d,quiet=false){
   const {id,n,kind}=d;
+  if(d.taken)return;
   if(kind==='treasure')return takeTreasure(d);
+  if(kind==='album'){
+    d.taken=true;profile.passport[id]++;run.loot.books.push(id);
+    if(!quiet)notify('+'+d.name,2);
+    return;
+  }
+  if(kind==='coin'){
+    d.taken=true;profile.zeny+=n;run.loot.zeny+=n;
+    if(!quiet)floatText('+'+n+' z',d.x,d.y-24,d.color,14);
+    return;
+  }
   if(kind==='supply'&&pickups[id])return takeFieldItem(d,quiet);
   if(kind==='gear'){
     const uid=storeEquipment(profile,id,d.route,d.piece);

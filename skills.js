@@ -790,6 +790,8 @@ const {
       if(priority)return priority;
     }
     if(skill.id==='sa_spellbreaker')return enemies.find(m=>!m.king&&m.cast&&inside(m,hero,skill.range));
+    const gate=branchTarget(skill.range||hero.stats.range);
+    if(gate)return gate;
     const spell=skill.id.startsWith('mg_')||skill.id.startsWith('wz_');
     let nearest=skill.range||(spell?204:hero.stats.range), target=null;
     for(const mob of enemies) {
@@ -893,7 +895,9 @@ const {
       if(cast.left<=0) {
         hero.cast=null;
         hero.completingCast=true;
-        release(cast.skill,cast.target.hp>0?cast.target:targetFor(cast.skill));
+        const target=cast.target;
+        const valid=target.hp>0&&(!target.hunt||target.hunt===run.branch&&inside(target,hero,cast.skill.range||hero.stats.range));
+        release(cast.skill,valid?target:targetFor(cast.skill));
         hero.completingCast=false;
       }
       return true;
