@@ -165,7 +165,14 @@ function seedField() {
   run.supplyAt=run.time+sectorLength()*(.11+.08*Math.random());
   run.quarry=null;
   run.huntAt=run.time;
-  run.leaders=[...branchLeaders];
+  // Tres oportunidades por expedición. Repetir solo al agotar las rutas abiertas.
+  if(!run.leaders){
+    const pool=branchLeaders.filter((_,i)=>routeOpen(profile,routes[i]));
+    run.leaders=[];
+    while(run.leaders.length<3)run.leaders.push(...pool);
+    while(run.leaders.length>3)run.leaders.splice(Math.floor(Math.random()*run.leaders.length),1);
+  }
+  run.cleanDodges=0;run.markEarned=false;
   run.stockAt=run.time+36;
   run.nextFormation=run.time+(run.sector===0?55:26);
   run.spawn=1.8;
@@ -178,7 +185,7 @@ function seedField() {
 }
 // La cacería es independiente del reloj, los portales y run.boss.
 function seedHunt(){
-  if(!run.sites.length||run.leaders.length<=1||enemies.length+5>mobLimit())return;
+  if(!run.sites.length||!run.leaders.length||enemies.length+5>mobLimit())return;
   const {guard}=regions[run.route].hunt;
   const [leader]=run.leaders.splice(Math.floor(Math.random()*run.leaders.length),1);
   const far=run.sites.filter(([x,y])=>Math.hypot(x-hero.x,y-hero.y)>770);
@@ -257,7 +264,7 @@ function fieldWaves(dt) {
   if(run.portal||run.boss)return;
   refreshThreat();
   const p=mapProgress();
-  if(run.time>=run.huntAt&&sectorTime()<sectorLength()&&run.leaders.length>1&&run.sites.length){
+  if(run.time>=run.huntAt&&sectorTime()<sectorLength()&&run.leaders.length>0&&run.sites.length){
     if(enemies.length+5<=mobLimit())seedHunt();
     else run.spawn=Math.max(.3,run.spawn);
   }

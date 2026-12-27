@@ -59,8 +59,10 @@ Sprints 14 a 17 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 
 ### Sprint 18 · Regiones, clases y valor del botín
 
+**En curso · [Retomar desde este punto](docs/RETOMAR_18.md).** El diseño definitivo del jugador incorpora álbumes, afijos, esquiva limpia y provisiones. La implementación y sus verificaciones siguen pendientes de cierre.
+
 - [ ] Prontera abierta desde el inicio. Derrotar al MVP de Prontera abre Payon, el de Payon abre Morroc y el de Morroc abre Geffen. Propuesta de progreso compartido por perfil en ambos modos. Una ★, un minijefe o llegar al cuarto tramo no cuentan como victoria.
-- [ ] Guardar la victoria en [finish](menus.js) y validar el acceso tanto en la selección como al entrar. Los récords de bajas se guardan incluso al perder. Definir una transición para perfiles anteriores que conserve los accesos ya utilizados sin atribuir victorias falsas. Verificar guardado local, importación y Supabase.
+- [ ] Guardar la victoria en [finish](menus.js) y validar el acceso tanto en la selección como al entrar. Los récords de bajas se guardan incluso al perder. Reiniciar una sola vez el acceso de todos los perfiles desde Prontera. Conservar pertenencias, misiones, personajes y récords. Verificar guardado local, importación y Supabase.
 - [ ] Cruzar cada clase, sello, arma y material con la primera región donde se puede obtener. Mantener Warrior y Knight desde el inicio, Archer y Thief alcanzables en Prontera y Mage como ejemplo de apertura en Payon. Revisar Novice y sus futuras ramas. Cada MVP debe poder vencerse con opciones de las regiones ya abiertas.
 - [ ] Hoy [storeEquipment](equipment.js) asigna grado 0 a Prontera y 1 a las otras tres regiones. Probar una progresión diferenciada por región, tramo y dificultad del encuentro. Reservar las mejores piezas para avances profundos y victorias. Revisar cofres, ★, gacha y forja para que repetir el primer minuto no sustituya completar la región. Conservar equipo y refines existentes.
 

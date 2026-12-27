@@ -10,7 +10,6 @@ function collectLoot(mob,loot=rollLoot(mob)){
   unsavedLoot=true;
   if(run.kills%10===0)saveInventory();
   const items=[...loot.items];
-  if(run.kills===3&&!items.includes('potion'))items.push('potion');
   if(hero.skills.tf_steal && Math.random()<.004*hero.skills.tf_steal*lootFactor(mob))items.push(rewards[mob.kind].misc);
   if(loot.iron)items.push('iron');
   if(loot.ore)items.push('ore');
@@ -21,13 +20,21 @@ function collectLoot(mob,loot=rollLoot(mob)){
     let y=fieldY(mob.y+Math.sin(angle)*r,175,228);
     if(run.navigation)({x,y}=run.navigation.safePoint(x,y));
     const color=kind==='card'?'#ffaaff':kind==='gear'?(equipment[id].rare?'#deb0ff':'#ffdc68'):id==='potion'?'#ff9992':id==='honey'?'#ffcf59':pickups[id]?.duration?'#b8ff83':'#c4fcff';
-    const name=kind==='card'?'Carta de '+monsters[id].name:kind==='gear'?(equipment[id].rare?'★ ':'')+equipment[id].name:(pickups[id]||supplies[id]).name;
-    const icon=kind==='card'?'card':kind==='gear'?gearIcon({id}):id;
-    run.drops.push({kind,id,n,x,y,icon,name,color,route:mob.route,boss:mob.king,at:run.time});
+    const grade=fieldItems[id]?rollGrade(mob,id):1;
+    const field=fieldItem(id,grade);
+    const name=kind==='card'?'Carta de '+monsters[id].name:kind==='gear'?(equipment[id].rare?'★ ':'')+equipment[id].name:(field||supplies[id]).name;
+    const icon=kind==='card'?'card':kind==='gear'?gearIcon({id}):field?.icon||id;
+    run.drops.push({kind,id,n,x,y,grade,icon,name,color,route:mob.route,boss:mob.king,at:run.time});
   }
   for(const key of items)drop('supply',key);
   if(mob.kind==='mimic'||hero.stats.treasure&&Math.random()<hero.stats.treasure*lootFactor(mob))drop('supply',...randomMaterials());
-  if(loot.gear)drop('gear',loot.gear);
+  if(loot.gear){
+    if(mob.stage===4&&run.route==='geffen')run.prizeOptions=geffenOptions(loot.gear,mob);
+    else{
+      drop('gear',loot.gear);
+      run.drops.at(-1).piece=makePrize(loot.gear,mob,run);
+    }
+  }
   if(loot.card)drop('card',loot.card);
 }
 function recordMaterial(id,n,stored){
@@ -37,29 +44,9 @@ function recordMaterial(id,n,stored){
 }
 function takeDrop(d,quiet=false){
   const {id,n,kind}=d;
-  if(kind==='supply' && pickups[id]){
-    const item=pickups[id];
-    if(item.duration){
-      hero.buffs[id]=run.time+item.duration;
-      recalculate();
-      ring(hero.x,hero.y,55,'#b8ff83');
-      floatText(item.bonus+' · '+item.duration+' s',hero.x,hero.y-60,'#b8ff83',16);
-      play('levelup',.08);
-      return;
-    }
-    const heal=item.hp??Math.ceil(hero.maxHp*(item.hpPercent+3*(hero.skills.tf_pickstone||0))/100);
-    const hp=berserk()?0:Math.min(hero.maxHp-hero.hp,heal);
-    const sp=Math.min(hero.maxSp-hero.sp,item.sp||0);
-    hero.hp+=hp;
-    hero.sp+=sp;
-    if(!quiet && (hp||sp)){
-      play('_heal_effect',.16);
-      floatText([hp?'+'+hp+' HP':'',sp?'+'+sp+' SP':''].filter(Boolean).join(' · '),d.x,d.y-30,'#aaffac',15);
-    }
-    return;
-  }
+  if(kind==='supply'&&pickups[id])return takeFieldItem(d,quiet);
   if(kind==='gear'){
-    storeEquipment(profile,id,d.route);
+    storeEquipment(profile,id,d.route,d.piece);
     run.loot.gear.push(id);
     if(!quiet)notify(d.name+' · '+gearJobs(id),3);
   }else if(kind==='card'){
@@ -79,8 +66,7 @@ function updateDrops(){
   const radius=hero.stats.pickup+24*(hero.skills.tf_pickstone||0);
   let kept=0;
   for(const d of run.drops){
-    if(run.time-d.at>=.28&&dist(hero,d)<=radius)takeDrop(d);
-    else run.drops[kept++]=d;
+    if(run.time-d.at<.28||dist(hero,d)>radius||takeDrop(d)===false)run.drops[kept++]=d;
   }
   if(kept!==run.drops.length){
     run.drops.length=kept;
@@ -103,6 +89,14 @@ function lootIcon(g,d,x,y,size){
   const image=images[d.icon];
   if(image)g.drawImage(image,Math.round(x-size/2),Math.round(y-size/2),size,size);
   else {g.fillStyle=d.color;g.fillRect(x-2,y-2,4,4)}
+  if(d.id==='badge'||d.id==='concentration'){
+    g.save();
+    g.font='bold '+Math.max(12,Math.round(size*.56))+'px sans-serif';
+    g.textAlign='center';g.lineWidth=3;g.strokeStyle='#101c31';g.fillStyle='#fff6b0';
+    const tag=d.id==='badge'?'◆'.repeat(d.grade):'⚔ '+d.grade;
+    g.strokeText(tag,x,y+size*.73);g.fillText(tag,x,y+size*.73);
+    g.restore();
+  }
 }
 function drawDrops(){
   const labels=[],unit=clamp(1/(view.scale||1),.7,1.5);

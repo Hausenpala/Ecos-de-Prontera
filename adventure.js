@@ -68,7 +68,9 @@ function statsFor(hero, profile) {
   // El aprendizaje se completa en Base 15 o al cambiar de oficio.
   const learning = hero.job==='novice' ? Math.max(0,(15-hero.level)/14) : 0;
   const delay = (job.delay+.23*learning) * ({spear:1.13,twoHandSword:1.09,dagger:.87,katar:.95}[weaponType] || 1);
-  const interval = Math.max(.2,delay*(1-.004*agi)*(bonus.interval ?? 1)/(1+soulBonus(profile,'haste',hero.job)));
+  const buffs=fieldModifiers(hero,gear.affixes);
+  const rawDelay=delay*(1-.004*agi)*(bonus.interval??1)/(1+soulBonus(profile,'haste',hero.job));
+  const interval=Math.max(.2,rawDelay*buffs.interval),beforePotion=Math.max(.2,rawDelay*buffs.base);
   // El componente de nivel de combate se comprime para BL 99.
   const growth = Math.min(24,(hero.level-1)*.30);
   const hp = Math.floor(((job.hp-12*learning+growth*(job.family==='sword'?4.25:3.8))*(1+vit/100)+gear.hp)*(bonus.hp ?? 1)*(gear.cards.has('eddga')?.8:1));
@@ -84,20 +86,20 @@ function statsFor(hero, profile) {
     physicalCDR,magicCDR,reachBonus,angle,atkStep,spDiscount:bonus.spDiscount,auraGuard:bonus.auraGuard,
     weaponElement:hero.buffs?.as_enchantpoison>run?.time?'poison':gear.weaponElement,
     armorElement:gear.armorElement,
-    stats,cards:gear.cards,magicGuard:gear.magicGuard,insectGuard:gear.insectGuard,
-    bossDamage:gear.bossDamage,treasure:gear.treasure,weaponType,hp,sp,power,powerLow,magic,magicLow,interval,mastery,
+    stats,affixes:gear.affixes,cards:gear.cards,magicGuard:gear.magicGuard,insectGuard:gear.insectGuard,
+    bossDamage:gear.bossDamage,treasure:gear.treasure,weaponType,hp,sp,power,powerLow,magic,magicLow,interval,beforePotion,mastery,
     dodge:Math.min(.2,(gear.dodge+tens(luck))/100),
     perfectCrit:Math.min(.08,Math.floor(luck/12)/100),
     strikeBonus:1+soulBonus(profile,'force',hero.job)+.004*mastery,
     criticalFactor:1.4*(1+soulBonus(profile,'critical',hero.job)),ward:soulBonus(profile,'ward',hero.job),
-    pickup:(63+gear.pickup)*(1+soulBonus(profile,'reach',hero.job)),
+    pickup:(gear.affixes.walk||0)+(63+gear.pickup)*(1+soulBonus(profile,'reach',hero.job)),
     aspd:Math.floor(200-50*interval),hit:1+Math.floor(growth)+Math.floor(mastery/3)+dex+(bonus.hit||0)+soulBonus(profile,'hit',hero.job),flee:1+Math.floor(growth)+agi+gear.flee+(bonus.flee||0),
     range:reachBonus+(ranged||rod ? job.range+(bonus.range||0)-(ranged?24*learning:0) :
       weaponType==='whip'?84+Math.floor((bonus.range||0)/5):
       weaponType==='fist'?40:twoHanded({type:weaponType})?(weaponType==='spear'?82:70)+(bonus.range||0):weaponType==='dagger'?47:55),
     crit:Math.min(.75,((1+gear.crit+Math.floor(luck*.3))/100+(bonus.crit||0))*(weaponType==='katar'?2:1)),
     ...defenseFor(job.family,gear,bonus,vit,int),
-    speed:123*(bonus.speed ?? 1)*(1+soulBonus(profile,'stride',hero.job)), cast:Math.max(.2,(1-dex/150)*(1-bonus.bragi)),
+    speed:123*buffs.speed*(bonus.speed ?? 1)*(1+soulBonus(profile,'stride',hero.job)), cast:Math.max(.2,(1-dex/150)*(1-bonus.bragi)),
     regen:(rod?3.4:job.family==='archer'?2.65:2.15)+Math.floor(int/6)*.42+sp/100+(bonus.regen||0),
     recovery:Math.max(1,1+Math.floor(hp/100)+Math.floor(vit/7)-Math.round(2*learning))+Math.ceil(hp*bonus.idun)
   };
@@ -139,10 +141,10 @@ function gainCharacterXP(amount){
 }
 
 const pickups = {
-  potion:{name:'Poción roja',hpPercent:20},
-  honey:{name:'Miel',hp:25,sp:16},
-  badge:{name:'Medallón de autoridad',duration:20,bonus:'Movimiento +25 %'},
-  concentration:{name:'Poción de concentración',duration:30,bonus:'Intervalo de ataque −10 %'}
+  potion:{name:'Poción roja',hpPercent:5},
+  honey:{name:'Miel',hpPercent:5,spPercent:12},
+  badge:{name:'Medallón de autoridad',duration:20,bonus:'Movimiento +10–25 %'},
+  concentration:{name:'Poción de concentración',duration:30,bonus:'Intervalo de ataque −5–12 %'}
 };
 const supplies = {
   largejelly:{name:'Jellopy grande',price:20},
@@ -240,8 +242,8 @@ function rollLoot(mob,random=Math.random) {
   if(pool.special && random()<(mob.king?r.bossSpecial:scale*(mob.elite?.09:r.special)))earned.items.push(pool.special);
   if(mob.huntLeader||random()<r.boost*scale)earned.items.push('badge');
   if(mob.huntLeader||random()<r.boost*scale)earned.items.push('concentration');
-  if(pool.food&&random()<(pool.food==='potion'?.016:r.honey*scale))earned.items.push(pool.food);
+  if(pool.food==='honey'&&random()<r.honey*scale)earned.items.push('honey');
   earned.zeny=mob.king?120*mob.stage:(mob.elite?10:1)+Math.ceil(pool.base/5);
-  if(random()<(mob.elite?.10:r.potion)||mob.king)earned.items.push('potion');
+  if(healDrop(mob,pool.food,run?.paidKills===3,random))earned.items.push('potion');
   return earned;
 }

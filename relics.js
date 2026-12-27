@@ -1,0 +1,193 @@
+'use strict';
+
+// Por región, probabilidades de las calidades I..IV en inicio, profundidad, encuentro especial y MVP.
+const qualityOdds={
+  campo:[[100],[80,20],[50,50],[0,100]],
+  payon:[[50,50],[0,80,20],[0,60,40],[0,0,100]],
+  morroc:[[0,50,50],[0,0,90,10],[0,0,70,30],[0,0,0,100]],
+  geffen:[[0,0,100],[0,0,65,35],[0,0,40,60],[0,0,0,100]]
+};
+const qualities=['','común','escogida','superior','magistral'];
+const tierOdds=[[100],[65,35],[25,55,20],[0,40,50,10]];
+function rollBand(odds,random){
+  let roll=random()*100;
+  return odds.findIndex(n=>(roll-=n)<0)+1;
+}
+function rollQuality(route,sector,source,random=Math.random){
+  const band=source==='mvp'?3:source==='special'?2:Number(sector>=2);
+  return rollBand(qualityOdds[route][band],random);
+}
+// Separar los efectos que ya existen en guardados de la oferta de nuevas piezas.
+const effectText={
+  walk:'radio de recogida',
+  learn:'SP cada 15 bajas · espera 5 s',
+  hare:'% movimiento al esquivar · 2 s · espera 6 s',
+  fox:'FLEE al esquivar · 3 s · espera 6 s',
+  willow:'SP al completar un casteo · espera 6 s',
+  hawk:'HIT tras 3 s sin recibir golpes',
+  sting:'% daño a envenenados',
+  caravan:'% daño del siguiente básico al esquivar · 3 s · espera 5 s',
+  mirage:'puntos de crítico del siguiente básico al esquivar · 3 s · espera 5 s',
+  guard:'% resistencia a élites y jefes',
+  duel:'% daño de una habilidad tras 3 básicos al mismo blanco · 4 s · espera 6 s',
+  watch:'% menos intervalo al esquivar · 3 s · espera 8 s'
+};
+// ID, nombre, origen, posiciones, peso, efecto, valores de T4 a T1.
+const affixCatalog=[
+  ['walker','Del Caminante','campo','*',3,'walk',[6,9,12,15]],
+  ['student','Del Aprendiz','campo','cloak ring',2,'learn',[1,2,3,4]],
+  ['hare','De la Liebre','campo','feet',2,'hare',[4,6,8,10]],
+  ['fox','Del Zorro','payon','*',3,'fox',[3,5,7,9]],
+  ['willow','Del Sauce','payon','cloak ring',2,'willow',[1,2,3,4]],
+  ['falcon','Del Halcón','payon','feet ring',2,'hawk',[2,4,6,8]],
+  ['scorpion','Del Escorpión','morroc','*',3,'sting',[3,5,7,9]],
+  ['caravan','De la Caravana','morroc','feet cloak',2,'caravan',[8,12,16,20]],
+  ['mirage','Del Espejismo','morroc','ring',2,'mirage',[3,5,7,9]],
+  ['sentinel','Del Centinela','geffen','*',3,'guard',[2,3,4,5]],
+  ['duelist','Del Duelista','geffen','cloak ring',2,'duel',[3,5,7,9]],
+  ['watch','Del Vigía','geffen','feet',2,'watch',[2,3,4,5]]
+].map(([id,name,route,slots,weight,effect,values])=>({id,name,route,slots:slots.split(' '),weight,effect,values}));
+const affixable=place=>['ring','feet','cloak'].includes(place);
+function optionsFor(route,place){
+  return affixCatalog.filter(a=>a.weight>0&&a.route===route&&affixable(place)&&(a.slots.includes('*')||a.slots.includes(place)));
+}
+// El perfil solo admite identificadores ASCII. Conservar el nombre original incluso si se retira su fila.
+function normalizeLoot(it){
+  const quality=Number.isInteger(it.quality)?clamp(it.quality,1,4):1;
+  const result={id:it.id,quality};
+  const a=it.affix;
+  if(a&&Object.hasOwn(effectText,a.effect)&&affixable(equipment[it.id].place)&&
+    Number.isInteger(a.tier)&&a.tier>=1&&a.tier<=4&&Number.isInteger(a.value)&&a.value>0&&a.value<=25&&
+    Array.isArray(a.label)&&a.label.length<=48&&a.label.every(n=>Number.isInteger(n)&&n>=32&&n<256)){
+    result.affix={effect:a.effect,tier:a.tier,value:a.value,label:a.label};
+  }
+  return result;
+}
+function makePrize(id,mob,state,random=Math.random){
+  const route=mob.route||state.route,sector=mob.sector??state.sector;
+  const source=mob.stage===4?'mvp':mob.king||mob.huntLeader?'special':mob.elite?'elite':'normal';
+  const quality=rollQuality(route,sector,source,random);
+  const piece={id,quality};
+  const candidates=optionsFor(route,equipment[id].place);
+  if(!candidates.length)return piece;
+  const odds=source==='mvp'?1:source==='special'?.30:(sector>=2?.1:0)+(mob.elite?.1:0);
+  if(!state.dexMark&&random()>=odds)return piece;
+  const a=weighted(candidates,k=>k.weight,random);
+  const tier=5-rollBand(tierOdds[quality-1],random);
+  piece.affix={effect:a.effect,tier,value:a.values[4-tier],label:Array.from(a.name,c=>c.charCodeAt(0))};
+  if(source!=='mvp')state.dexMark=false;
+  return piece;
+}
+function affixLabel(item){
+  const a=item?.affix;
+  if(!a)return '';
+  const name=String.fromCharCode(...a.label).replace(/[^a-zA-ZÀ-ÿ -]/g,'');
+  return name+' · T'+a.tier+' · '+['','máximo','excepcional','mejorado','inicial'][a.tier]+' · +'+a.value+' '+effectText[a.effect];
+}
+function equipmentComparison(item,place){
+  const set=activeGear(profile,hero.job);
+  const old=profile.gear[set[place]];
+  const list=['Calidad '+qualities[item.quality],affixLabel(item)];
+  if(old&&item!==old){
+    if(old.affix)list.push('Sustituye '+affixLabel(old));
+    if(!item.slot&&activeCard(profile,hero.job,place,set))list.push('La carta quedará inactiva.');
+  }
+  if(twoHanded(equipment[item.id])&&activeCard(profile,hero.job,'shield',set))list.push('Se desactiva la carta del escudo.');
+  return '<p class="qualityLine">'+list.filter(Boolean).join('<br>')+'</p>';
+}
+function geffenOptions(id,mob,random=Math.random){
+  const pool=gearSources(mob.kind).filter(k=>k!==id);
+  const family=jobs[hero.job].family;
+  const usable=k=>!equipment[k].job||jobs[equipment[k].job].family===family||fitsJob(equipment[k],hero.job);
+  let choices=pool.filter(k=>usable(id)||usable(k));
+  if(!choices.length)choices=Object.keys(equipment).filter(k=>k!==id&&usable(k)&&equipment[k].place==='feet');
+  return [id,choices[Math.floor(random()*choices.length)]].map(k=>makePrize(k,mob,run,random));
+}
+function showGeffenChoice(){
+  const options=profile.passport.choice.map((item,i)=>{
+    const info=equipment[item.id];
+    return `<article class="archiveCard">${icon(gearIcon(item))}<h2>${info.name}</h2>CL ${info.min} · ${gearJobs(item.id)}
+      <p>${gearBonuses(pieceStats({...item,plus:0}))}</p>${equipmentComparison(item,info.place)}
+      <button data-prize="${i}" class="primary">Elegir ${info.name}</button></article>`;
+  });
+  showDialog('prize',heading('Geffen · Victoria','Elige una pieza')+'<div class="prizeGrid">'+options.join('')+'</div>',true);
+}
+function chooseGeffenPrize(i){
+  const choice=profile.passport.choice,item=choice[i];
+  if(dialog!=='prize'||!item)return;
+  storeEquipment(profile,item.id,'geffen',item);
+  profile.passport.choice=[];
+  saveInventory();
+  if(zone==='town')return expedition('Recibiste '+equipment[item.id].name);
+  run.loot.gear.push(item.id);
+  dialog='tally';showSummary();
+}
+
+function earnMark(){
+  if(run.sector>=3||run.markEarned)return;
+  run.markEarned=true;
+  if(run.dexMark)run.spareMarks=(run.spareMarks||0)+1;
+  run.dexMark=true;
+  notify('Destreza · Próxima pieza compatible con afijo',2);
+}
+function cashMarks(){
+  const coins=40*((run.spareMarks||0)+Number(!!run.dexMark));
+  profile.zeny+=coins;run.loot.zeny+=coins;
+  run.markCoins=coins;run.dexMark=false;run.spareMarks=0;
+}
+// Un ataque entero comparte una observación. Solo un cruce hecho en moveHero puede activarla.
+function trackSteps(x,y){
+  for(const mark of run.marks){
+    if(mark.resolved||mark.age>=mark.arming||!mark.max||mark.mob.hp<=0||hero.deadUntil>run.time)continue;
+    if(['summon','fan','wave'].includes(mark.art?.shape)||['fire','spray','magnum','jellyFan'].includes(mark.key))continue;
+    if(mark.zones.some(z=>insideThreat(z,x,y))&&!mark.zones.some(z=>insideThreat(z)))mark.walkedOut=true;
+  }
+}
+function resolveStep(mark,inside){
+  if(mark.resolved)return;
+  mark.resolved=true;
+  if(inside||!mark.walkedOut||hero.deadUntil>run.time)return;
+  if(++run.cleanDodges>=2)earnMark();
+  ring(hero.x,hero.y,24,'#a2ffee',.24);
+  for(const [id,time,delay] of [['hare',2,6],['fox',3,6],['caravan',3,5],['mirage',3,5],['watch',3,8]]){
+    if(activateTrait(id,delay))hero.traits[id]=run.time+time;
+  }
+  recalculate();
+}
+function activateTrait(id,delay){
+  if(!hero.stats.affixes[id]||hero.traits[id+'Ready']>run.time)return false;
+  hero.traits[id+'Ready']=run.time+delay;
+  return true;
+}
+function recoverTrait(id,delay){
+  if(activateTrait(id,delay))hero.sp=Math.min(hero.maxSp,hero.sp+hero.stats.affixes[id]);
+}
+function basicTraits(target){
+  const t=hero.traits;
+  t.basic=t.caravan>run.time?hero.stats.affixes.caravan||0:0;
+  t.critical=t.mirage>run.time?hero.stats.affixes.mirage||0:0;
+  t.caravan=t.mirage=0;
+  t.hitTarget=null;t.target=target;
+}
+function afterBasic(){
+  const t=hero.traits;
+  t.basic=t.critical=0;
+  if(!hero.stats.affixes.duel||!t.hitTarget){t.chain=0;return}
+  t.chain=t.previous===t.hitTarget?t.chain+1:1;t.previous=t.hitTarget;
+  if(t.chain>=3&&activateTrait('duel',6)){
+    t.duel=run.time+4;t.duelTarget=t.hitTarget;t.chain=0;
+  }
+}
+function traitDamage(mob,skill){
+  const t=hero.traits,a=hero.stats.affixes;
+  let amount=mob.poisonedUntil>run.time?a.sting||0:0;
+  if(skill){
+    if(t.duel>run.time&&t.duelTarget===mob){
+      t.duel=0;amount+=a.duel||0;
+    }
+  }else{
+    if(mob===t.target)t.hitTarget=mob;
+    amount+=t.basic||0;
+  }
+  return 1+Math.min(skill?12:25,amount)/100;
+}

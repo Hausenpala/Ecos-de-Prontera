@@ -46,7 +46,7 @@ function sortItems(slots,p,job,order,query=''){
     }else if(slot.kind==='card')priority=3;
     else priority=uses[slot.id]?4:['iron','ore','elunium','phracon','emveretarcon'].includes(slot.id)?5:6;
     return {slot,name,group,priority,qty:item?1:slot.count,rare:Number(!!info?.rare),
-      grade:item?.grade||0,plus:item?.plus||0,socket:Number(!!item?.slot),
+      grade:item?.quality||0,plus:item?.plus||0,socket:Number(!!item?.slot),
       tags:info?gearSlots[info.place]+' '+(jobs[info.job]?.name||''):(uses[slot.id]||[]).join(' ')};
   }).filter(row=>!needle||bagText(row.name+' '+row.tags).includes(needle));
   return rows.sort((a,b)=>{
@@ -189,7 +189,8 @@ function pieceDetails(uid,selling) {
     if (zone==='town'&&owners.length) note += ' En uso por '+owners.join(', ')+'.';
   }
   return `<p>${info.rare?'<strong class="rareLabel">★ Raro</strong> · ':''}${pieceType(info)}${['weapon','body'].includes(info.place)?' · '+elements[pieceElement(item,card)]:''} · CL ${info.min} · ${gearJobs(item.id)}</p>
-    <p class="gearBonus">${gearBonuses(pieceStats(item))}</p><p>${socket}</p>
+    <p class="gearBonus">${gearBonuses(pieceStats(item))}</p>
+    ${equipmentComparison(item,place||placeFor(uid))}<p>${socket}</p>
     ${note?`<p class="gearNote">${note}</p>`:''}<div class="itemActions">${controls.join('')}</div>`;
 }
 function slotDetails(slot,selling=false) {
@@ -372,8 +373,8 @@ function moveKafraBatch(p,op,tab='storage') {
     const spare = [];
     for (const [uid,item] of Object.entries(p.gear)) {
       if (!item || item.stored) continue;
-      const key = item.id+':'+item.grade;
-      if (item.owner || item.plus || item.slot || !gearPrice(p,uid)) seen.add(key);
+      const key = item.id+':'+item.quality;
+      if (item.affix || item.owner || item.plus || item.slot || !gearPrice(p,uid)) seen.add(key);
       else spare.push([key,item]);
     }
     for (const [key,item] of spare) {
@@ -472,6 +473,10 @@ function modifyEquipment(uid,place,remove=false) {
     const current = Object.keys(set).find(k=>set[k]===uid);
     if (!current) return;
     delete set[current];
+    if(current==='weapon'&&!jobs[job].from&&uid!==starterWeapon(job)){
+      const fallback=starterWeapon(job);
+      if(!profile.gear[fallback]?.owner)set.weapon=fallback;
+    }
     refreshOwners(profile);
   } else {
     const blocked = equipBlock(uid);
@@ -528,7 +533,7 @@ function forgeDetails(uid) {
   const rule=refineRules[info.weapon||0];
   return `<div class="forgeTarget" data-drop="anvil">${icon(gearIcon(item))}
     <b>${itemLabel(uid)}</b><small>${pieceType(info)} · Para equipar desde CL ${info.min}</small>
-    <small>${gearBonuses(pieceStats(item))}</small></div>
+    <small>${gearBonuses(pieceStats(item))}</small><small>Calidad ${qualities[item.quality]} · ${affixLabel(item)}</small></div>
     ${cost?`<div class="quote">
       <b>Refinar a +${item.plus+1} · Éxito ${chance} %</b>
       <p>${gearBonuses(pieceStats({...item,plus:item.plus+1}))}</p>
@@ -566,7 +571,7 @@ function catalogMenu(filter='all'){
       gacha.has(id)&&'Gacha',Object.values(guildQuests).some(q=>q.weapon===id)&&'Job Changer',...(sources[id]||[])].filter(Boolean);
     return `<article class="${m.rare?'rarePiece':''}">
       ${icon(gearIcon({id}))}<div><b>${m.rare?'★ ':''}${m.name}</b>
-      <small>${pieceType(m)} · CL ${m.min} · ${m.job?jobs[m.job].name+' y evoluciones':'Todos'}</small>
+      <small>${pieceType(m)} · CL ${m.min} · ${gearJobs(id)}</small>
       <small>${gearBonuses(pieceStats(newGear(id)))}</small>
       <small class="catalogSource">${where.join(' · ')||'???'}</small></div>
       ${owned.has(id)?'<strong title="En tu colección" aria-label="En tu colección">✓</strong>':''}</article>`;

@@ -72,9 +72,11 @@ function recalculate() {
 
 function start(zoneName) {
   if (!ready) return;
+  if(zoneName==='field'&&(!routeOpen(profile,mapId)||profile.passport.choice.length))return;
   const returning=zone==='field'&&zoneName==='town';
   const square=zone==='town'&&hero ? [hero.x,hero.y] : townMap.spawn;
   if(zone==='field') mapId=run.route;
+  if(!routeOpen(profile,mapId))mapId='campo';
   closeDialog();
   zone = zoneName;
   $('game').className = zone;
@@ -90,14 +92,14 @@ function start(zoneName) {
   hero = {
     x:town ? square[0] : arrival[0], y:town ? square[1] : arrival[1], vx:0, vy:0, face:0, step:0,
     hp:100,maxHp:100,sp:42,maxSp:42,level:1,xp:0,job,jobLevel:1,jobXp:0,
-    poison:0,poisonTick:0,powers,points:remainingPoints(powers,1),cooldown:0,attack:null,cast:null,invincible:0
+    poison:0,poisonTick:0,boosts:{},traits:{},powers,points:remainingPoints(powers,1),cooldown:0,attack:null,cast:null,invincible:0
   };
   enemies = [];
   effects = [];
   numbers = [];
   run = {
-    route:mapId,sector:0,sectorStart:0,tally:{},portal:null,background:null,opened:0,bosses:itinerary(mapId),time:0,kills:0,spawn:.8,boss:null,regen:5,toast:0,shake:0,order:0,
-    drops:[],stage:0,cleared:0,marks:[],loot:{zeny:0,materials:{},soul:0,stored:0,items:0,gear:[],cards:[]},duration:modes[modeId].seconds
+    route:mapId,sector:0,sectorStart:0,tally:{},portal:null,background:null,opened:0,bosses:itinerary(mapId),time:0,kills:0,paidKills:0,spawn:.8,boss:null,regen:5,toast:0,shake:0,order:0,
+    drops:[],stage:0,cleared:0,marks:[],loot:{zeny:0,materials:{},soul:0,stored:0,items:0,gear:[],cards:[],books:[]},duration:modes[modeId].seconds
   };
   run.startCL=run.clLevel=characterLevel(profile,job);
   run.clEarned=0;
@@ -108,6 +110,7 @@ function start(zoneName) {
   if(!town)grantSignature();
   initEnemies();
   if(!town){
+    run.pack=prepareRun(profile);
     run.journalStart=journalSnapshot(profile);
     loadSector();[hero.x,hero.y]=arrival;seedField();
   }
@@ -277,6 +280,12 @@ $('statsButton').onclick = () => showStats();
 $('skillsButton').onclick = () => showSkills();
 $('bagButton').onclick = () => openBag();
 $('dialog').addEventListener('click', onMenuClick);
+$('travelKeys').addEventListener('click',event=>{
+  const use=event.target.closest('button')?.dataset.use;
+  if(use==='fly')flyWing();
+  if(use==='skill')manualSkill();
+  if(use==='item')usePack();
+});
 
 
 window.addEventListener('keydown', event => {
@@ -323,7 +332,9 @@ window.addEventListener('keydown', event => {
   }
   if (code === 'Escape' && zone === 'field') return pause();
   if (code==='KeyR' && !event.repeat && zone==='field')return useWarp();
-  if (code === 'KeyF')return manualSkill();
+  if(code==='KeyQ')return manualSkill();
+  if(code==='KeyF')return flyWing();
+  if(code==='KeyE')return usePack();
   if (code === 'KeyC') return showStats();
   if (code === 'KeyK') return showSkills();
   if (code === 'KeyU' && zone === 'town') return accounts.open();
@@ -397,7 +408,10 @@ function moveHero(dt) {
   const distance = Math.hypot(oldX - hero.x,oldY - hero.y);
   // Un último subpaso de pocas décimas de ms sigue siendo parte de la caminata.
   hero.moving = distance > 3.6 * dt;
-  if (hero.moving) hero.step += distance / 12;
+  if(hero.moving){
+    hero.step+=distance/12;
+    if(zone==='field'&&run.marks.length)trackSteps(oldX,oldY);
+  }
 }
 
 function pushFrom(unit,x,y,radius) {
@@ -428,7 +442,7 @@ function defenseFactor(target,magic){
 function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   if (hero.invincible>0 || hero.hp<=0) return;
   const s = hero.stats;
-  if (!magic && !guaranteed && (Math.random()<s.dodge || Math.random()*100>=enemyHitChance(mob,s.flee))) {
+  if (!magic && !guaranteed && (Math.random()<s.dodge || Math.random()*100>=enemyHitChance(mob,s.flee+(hero.traits.fox>run.time?s.affixes.fox||0:0)))) {
     floatText('MISS',hero.x,hero.y-76,'#bceaff',16);
     return;
   }
@@ -437,8 +451,11 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   if(magic && s.magicGuard)damage*=1-s.magicGuard/100;
   if (s.insectGuard && ['dragon_fly','hornet','fabre','rocker','creamy','vocal','scorpion'].includes(mob.kind))damage*=1-s.insectGuard/100;
   if(element!=='neutral')damage*=1-s.ward;
+  if(mob.king||mob.elite||mob.huntLeader)damage*=1-(s.affixes.guard||0)/100;
   damage = skillGuard(Math.max(1,damage*defenseFactor(s,magic)*affinity));
   if (!damage) return;
+  hero.traits.lastHit=run.time;
+  if(run.boss)run.boss.hitPlayer=true;
   hero.hp = Math.max(0,hero.hp-damage);
   hero.invincible = .16;
   run.shake = .12;
@@ -458,8 +475,8 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   if (mob.hp<=0||mob.guardUntil>run.time) return;
   const s = hero.stats;
   const perfect=!skill&&!magic&&Math.random()<s.perfectCrit;
-  const crit=perfect||((!skill||allowCrit)&&!magic&&Math.random()<s.crit);
-  const accuracy = physicalChance(s.hit,mob.flee,(skill?10:0)-(afflicted('blind')?18:afflicted('confuse')?10:0),mob.king?58:52,100);
+  const crit=perfect||((!skill||allowCrit)&&!magic&&Math.random()<Math.min(.75,s.crit+(!skill?hero.traits.critical||0:0)/100));
+  const accuracy = physicalChance(s.hit+(run.time-(hero.traits.lastHit||0)>=3?s.affixes.hawk||0:0),mob.flee,(skill?10:0)-(afflicted('blind')?18:afflicted('confuse')?10:0),mob.king?58:52,100);
   if (!crit && !magic && Math.random()*100>=accuracy) {
     floatText('MISS',mob.x,mob.y-56,'#e6e5d8',15);
     return;
@@ -470,9 +487,10 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const high=mixed?base.high:base;
   const low=mixed?base.low:high*(magic?s.magicLow/s.magic:s.powerLow/s.power);
   const rolled=rollAttack(low,high,crit);
-  const amount = Math.max(1,Math.round(rolled*(skill?1:basicFactor())*s.strikeBonus*(afflicted('curse')?.8:1)*affinity*(crit?1:defenseFactor(mob,magic))*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
+  const amount = Math.max(1,Math.round(rolled*traitDamage(mob,skill)*(skill?1:basicFactor())*s.strikeBonus*(afflicted('curse')?.8:1)*affinity*(crit?1:defenseFactor(mob,magic))*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
   if(mob.frozenUntil>run.time)breakIce(mob);
   const dealt=mob.phase===1?Math.min(mob.hp,amount):amount;
+  if(element==='poison')mob.poisonedUntil=run.time+2;
   mob.hp -= dealt;
   mob.hit = .14;
   const impulse = mob.king || mob.endureUntil>run.time ? 0 : force/(dist(hero,mob)||1);
@@ -492,6 +510,8 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   run.tally[mob.kind]=(run.tally[mob.kind]||0)+1;
   if(!mob.summoned){
     creditBaseQuests(profile,{route:run.route,mob});
+    if(mob.king&&mob.stage<4&&!mob.hitPlayer)earnMark();
+    if(++run.paidKills%15===0)recoverTrait('learn',5);
     earnExperience(mob);
     collectLoot(mob);
   }
@@ -549,6 +569,10 @@ function drawWindup(){
   ctx.fill();ctx.stroke();ctx.restore();
 }
 function basicStrike(target,arc=meleeArc(target)) {
+  basicTraits(target);
+  try{return resolveBasic(target,arc)}finally{afterBasic()}
+}
+function resolveBasic(target,arc){
   const {power,weaponType} = hero.stats;
   if (weaponType==='bow') {
     arrow(target,0);
@@ -655,6 +679,7 @@ function update(dt) {
   updateMarks(dt);
   if (hero.hp <= 0) return finish(false);
   autoAttack(dt);
+  if(run.pack.auto)usePack(true);
   enemies = enemies.filter(mob=>mob.hp>0);
   if (run.cleared===run.bosses.length) return finish(true);
   soundscape.score(dt);
@@ -737,7 +762,7 @@ function updateCharacter() {
   $('skills').innerHTML = skillHUD();
   $('statPoints').hidden = hero.points<2;
   setText('statPoints',hero.points);
-  if(zone==='town')guildReady=missionIds.some(id=>questState(profile,id).ready)||activeOrders(profile).some(o=>o.ready);
+  if(zone==='town')guildReady=archiveReady(profile.passport.archive)||missionIds.some(id=>questState(profile,id).ready)||activeOrders(profile).some(o=>o.ready);
 }
 
 function setText(id,value) {
@@ -770,6 +795,7 @@ function updateHUD() {
   setText('zenyCount',money.zeny);
   if(town)return setText('district',districtAt(townMap,hero.x,hero.y));
   setText('time',formatTime(Math.floor(sectorTime()+1e-7)));
+  packHUD();
   setHidden('warp',!run.portal);
   $('goal').classList.toggle('warpReady',!!run.portal);
   setText('kills',run.kills);
@@ -1105,7 +1131,7 @@ function animate(now) {
 }
 async function init() {
   const files = ['falls.png','freeze.png','ico_location.png','ico_destination.png','icon_list_npc.png','terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','salon.png','field.png','icicle.png','ice.png','bolt.png'];
-  const icons=['card',...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
+  const icons=['card','oca','mystic','flywing','bluePot','greenPot',...Object.values(fieldItems).flatMap(g=>g.icons),...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
   files.push(...icons.map(id=>id+'.png'));
   const pending=[...new Set(files)];
   async function loadImages(){

@@ -151,7 +151,7 @@ function cardDesk(place,message=''){
     ${bagTitle('card','Cartas de '+jobs[hero.job].name)}
     <nav>${tabs}<b>${Object.keys(profile.cards).length} / ${Object.keys(cardTable).length} especies</b></nav>
     <div class="cardPanes">
-      <section><h2>Posiciones · ${jobs[family].name}</h2>
+      <section>${albumButtons()}<h2>Posiciones · ${jobs[family].name}</h2>
         <div class="cardBody"><canvas width="120" height="178"></canvas>${positions}</div>
       </section>
       <section><h2>${gearSlots[cardPlace]} · ${item?itemLabel(set[cardPlace]):'Sin equipo'}</h2>

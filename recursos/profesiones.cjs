@@ -38,6 +38,13 @@ function exportBitmap(id,p){
   }
   png(id,w,h,pixels);
 }
+if(process.argv.includes('--viaje')){
+  const items={flywing:'파리의날개',oca:'낡은카드첩',mystic:'낡은카드첩_까망',
+    orangePot:'주홍포션',yellowPot:'노란포션',whitePot:'하얀포션',bluePot:'파란포션',greenPot:'초록포션',
+    awakening:'각성포션',fury:'버서크포션'};
+  for(const [id,name] of Object.entries(items))icon(id,name);
+  process.exit(0);
+}
 if(process.argv.includes('--piel')){
   const folder=path.join(itemsDir,'..','basic_interface');
   fs.mkdirSync(path.join(out,'basic'),{recursive:true});

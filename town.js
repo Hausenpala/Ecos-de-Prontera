@@ -103,6 +103,8 @@ const baseMissionIds=Object.keys(baseQuests);
 const missionIds=[...baseMissionIds,...Object.keys(guildQuests)];
 function creditBaseQuests(p,event){
   if(event.mob?.summoned)return;
+  const archive=p.passport.archive;
+  if(event.mob?.huntLeader&&archive.state===1)archive.leaders=Math.min(6,archive.leaders+1);
   const kind=event.mob?.kind;
   if(kind&&!event.mob.king&&!event.mob.huntLeader)creditOrder(p,'kill',kind);
   if(huntGoals[kind])p.hatKills[kind]=Math.min(huntGoals[kind],(p.hatKills[kind]||0)+1);
@@ -115,7 +117,7 @@ function questState(p,id) {
   const owned=p.unlocked.includes(id);
   if(Object.hasOwn(baseQuests,id)){
     const count=p.baseProgress[id],goal=baseQuests[id].goal;
-    return {owned,count,goal,ready:!owned&&count>=goal,needs:[]};
+    return {owned,count,goal,ready:!owned&&professionOpen(p,id)&&count>=goal,needs:[]};
   }
   const {job,items}=guildQuests[id],from=jobs[id].from;
   const allowed=p.unlocked.includes(from);
@@ -124,7 +126,7 @@ function questState(p,id) {
     const {bag,stored,total}=materialBalance(p,key);
     return {key,n,bag,stored,have:total,missing:Math.max(0,n-total)};
   });
-  return {owned,allowed,from,peak,needs,ready:!owned&&allowed&&peak>=job&&needs.every(t=>t.have>=t.n)};
+  return {owned,allowed,from,peak,needs,ready:!owned&&professionOpen(p,id)&&allowed&&peak>=job&&needs.every(t=>t.have>=t.n)};
 }
 function completeQuest(id) {
   if(!atService('guild')||dialog!=='guild'||!missionIds.includes(id))return;
@@ -176,7 +178,7 @@ function orderCard(slot){
 function boardContent(){
   const accepted=activeOrders(profile).length;
   return `<p class="record">Aceptadas ${accepted}/${Object.keys(orderSlots).length} · Sin vencimiento · Cada puesto se renueva ${orderDelay/60000} min después del cobro.</p>
-    <div class="orderBoard">${Object.keys(orderSlots).map(orderCard).join('')}</div>`;
+    ${archiveCard(profile.passport)}<div class="orderBoard">${Object.keys(orderSlots).map(orderCard).join('')}</div>`;
 }
 function tickBoard(){
   const second=Math.floor(Date.now()/1000);
@@ -227,7 +229,7 @@ function guildMenu(message='',keep=false){
       <canvas data-job="${id}" width="50" height="68"></canvas>
       <span><b>${jobs[id].name}</b> · CL ${characterLevel(profile,id)}<small>${id===profile.selected?'En uso':'Elegir'}</small></span>
     </button>`).join('');
-  const ready=activeOrders(profile).filter(o=>o.ready).length;
+  const ready=activeOrders(profile).filter(o=>o.ready).length+Number(archiveReady(profile.passport.archive));
   const claims=missionIds.filter(id=>questState(profile,id).ready).length;
   const tab=(key,label,n)=>`<button class="secondary" data-guild-tab="${key}" aria-pressed="${guildTab===key}">${label}${n?' · ✓ '+n:''}</button>`;
   showDialog('guild',`
@@ -253,9 +255,9 @@ function missionContent(){
     return `<article class="quest ${owned?'finished':ready?'ready':''}">
       <div class="questTitle"><canvas data-job="${id}" width="50" height="68"></canvas>
         <div><b>${jobs[id].name}</b><small>${q.title}</small>
-        ${owned?'<strong>Clase disponible</strong>':`<strong>${count} / ${goal}</strong>`}</div></div>
+        ${owned?'<strong>Clase disponible</strong>':`<strong>${count} / ${goal}</strong><small>${regionNeed(profile,id)}</small>`}</div></div>
       ${q.objective}
-      ${owned?'':`<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Desbloquear '+jobs[id].name:missingLabel(goal-count)}</button>`}
+      ${owned?'':`<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Desbloquear '+jobs[id].name:!professionOpen(profile,id)?'Ruta cerrada':missingLabel(goal-count)}</button>`}
     </article>`;
   }).join('');
   const ids=Object.keys(guildQuests).sort((a,b)=>priority(a)-priority(b));
@@ -272,6 +274,7 @@ function missionContent(){
         ${owned?'<strong>Sello obtenido</strong>':
         allowed?`<span class="${peak>=q.job?'met':''}">${jobs[from].name} · Mejor Job ${peak}/${q.job}${peak<q.job?' · '+missingLabel(q.job-peak):' ✓'}</span>`:
         `<span>Primero consigue ${jobs[from].name}</span>`}</div></div>
+      ${owned?'':`<strong>${missionAccess(profile,id,needs.every(t=>!t.missing))}</strong>`}
       <small>Ascenso en aventura · ${jobs[from].name} Job ${gates[id].job}</small>
       ${owned?'':`${items}<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Entregar y obtener sello':'Faltan requisitos'}</button>`}
     </article>`;

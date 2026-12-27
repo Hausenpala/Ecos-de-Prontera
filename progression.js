@@ -75,7 +75,7 @@ function gachaMenu(){
   const pool=possibleJobs(profile);
   const paid=drawTable(profile),field=drawTable(profile,true);
   const percent=n=>n.toLocaleString('es-CL',{maximumFractionDigits:2})+' %';
-  const labels={zeny:'Zeny',normal:'Equipo normal',rare:'Equipo raro',job:'Clase base',card:'Carta'};
+  const labels={zeny:'Zeny',normal:'Equipo normal',rare:'Equipo raro',job:'Clase base',card:'Old Card Album'};
   showDialog('gacha',`
     ${heading('Kafra · Gacha','Caja de Kafra')}
     <p>Cada caja contiene un premio. Las piezas se guardan en la mochila y pueden repetirse.</p>
@@ -86,11 +86,11 @@ function gachaMenu(){
       ${Object.entries(labels).map(([k,label])=>
         '<tr><td>'+label+'</td><td>'+percent(paid[k])+'</td><td>'+percent(field[k])+'</td></tr>').join('')}
     </tbody></table>
-    <p class="record">${pool.length?'Clases posibles · '+pool.map(id=>jobs[id].name).join(', ')+'. Cada caja es independiente.':'Ya tienes todas las clases o puedes reclamarlas con Job Changer. Su probabilidad pasa al equipo raro.'}</p>
+    <p class="record">${pool.length?'Clases posibles · '+pool.map(id=>jobs[id].name).join(', ')+'. Cada caja es independiente.':'Sin personajes elegibles en las rutas abiertas. Su probabilidad pasa al equipo raro.'}</p>
     <details class="poolInfo"><summary>Ver todos los premios</summary>
       <p>Zeny en Kafra · ${draws.coins.map(zenyLabel).join(' / ')}<br>Zeny en campo · ${draws.fieldCoins.map(zenyLabel).join(' / ')}</p>
       ${Object.entries(drawGear).map(([k,list])=>'<p><b>'+labels[k]+'</b> · '+list.map(id=>equipment[id].name).join(' · ')+'</p>').join('')}
-      <p>Puede salir la carta de cualquier especie. Dentro de cada categoría todos los premios son igual de probables.</p>
+      <p>Novice requiere su misión. El álbum contiene una carta común global y se abre en Mochila → Cartas.</p>
     </details>
     <div class="actions">${action('close','Volver a Kafra')}</div>`);
 }
@@ -141,12 +141,13 @@ function initRoster(p) {
   ensureEquipment(p);
   initCards(p);
   initJournal(p);
+  initPassport(p);
   p.version=2;
   return p;
 }
 function possibleJobs(p) {
   // Una clase lista para reclamar en el Gremio ya está ganada.
-  return baseMissionIds.filter(id=>!p.unlocked.includes(id)&&(p.baseProgress?.[id]||0)<baseQuests[id].goal);
+  return baseMissionIds.filter(id=>id!=='novice'&&professionOpen(p,id)&&!p.unlocked.includes(id)&&(p.baseProgress?.[id]||0)<baseQuests[id].goal);
 }
 function drawTable(p,free=false) {
   const weights = {...(free?draws.field:draws.weights)};
@@ -177,12 +178,11 @@ function awardDraw(p,free=false,random=Math.random,route='campo') {
     return {kind,id,label:jobs[id].name,tag:'Clase base desbloqueada'};
   }
   if (kind==='card') {
-    const id=pick(Object.keys(monsters));
-    const rank=collectCard(p,id);
-    return {kind,id,icon:'card',label:'Carta de '+monsters[id].name+(rank?' · +'+rank:' · Nueva'),tag:cardEffect(id,p)};
+    p.passport.oca++;
+    return {kind,icon:'oca',label:albumNames.oca,tag:'Ábrelo en Mochila → Cartas'};
   }
   const id=pick(drawGear[kind]);
-  const uid=storeEquipment(p,id,free?route:'kafra');
+  const uid=storeEquipment(p,id,free?route:'kafra',free?{quality:rollQuality(route,run.sector,'chest',random)}:undefined);
   const model=equipment[id];
   return {kind,id,uid,icon:gearIcon(p.gear[uid]),label:model.name,
     tag:(model.rare?'Equipo raro':'Equipo normal')+' · CL '+model.min+' · '+gearJobs(id)+
@@ -193,10 +193,9 @@ function revealDraw(free=false) {
   const reward=awardDraw(profile,free,Math.random,run.route);
   if (!reward) return;
   saveInventory();
-  if(reward.kind==='card'&&hero.stats.cards.has(reward.id))recalculate();
   if (free) {
     if (reward.zeny) run.loot.zeny+=reward.zeny;
-    if (reward.kind==='card') run.loot.cards.push(reward.id);
+    if (reward.kind==='card') run.loot.books.push('oca');
     if (reward.uid) run.loot.gear.push(reward.id);
   }
   updateCharacter();

@@ -345,8 +345,8 @@ function releaseSpell(mark) {
   }
 }
 
-function insideThreat(zone) {
-  const dx = hero.x-zone.x, dy = hero.y-zone.y;
+function insideThreat(zone,x=hero.x,y=hero.y) {
+  const dx=x-zone.x,dy=y-zone.y;
   if (zone.r) {
     const d = Math.hypot(dx,dy);
     if(d>zone.r||d<zone.inner)return false;
@@ -384,7 +384,9 @@ function updateMarks(dt) {
     if(art?.shape==='summon')return false;
     const magic = art?.magic||['jellyFan','quake','heavensDrive','fire','flame','bolt','ghost','holy','oil','decrease','mist'].includes(key);
     const slow = key==='decrease'?3:key==='stun'||key==='roots'?1.6:0;
-    if (zones.some(insideThreat)) {
+    const inside=zones.some(z=>insideThreat(z));
+    resolveStep(mark,inside);
+    if (inside) {
       enemyHit(mob,mark.power,magic,slow,art?.drain,art?.element||enemyElements[key],art?.status||(key==='stun'?'stagger':undefined));
       mark.nextCheck = art?.life||['oil','mist','venom'].includes(key) ? mark.age+1 : Infinity;
     }

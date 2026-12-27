@@ -62,7 +62,7 @@ function bag(items){
   const rows=Object.entries(items.materials||{}).map(([id,n])=>icon(id)+supplies[id].name+' ×'+n);
   const gear=items.gear.map(id=>icon(gearIcon({id}))+equipment[id].name);
   const cards=items.cards.map(id=>icon('card')+'Carta de '+monsters[id].name);
-  const all=[...rows,...gear,...cards];
+  const all=[...rows,...gear,...cards,...(items.books||[]).map(k=>icon(k)+albumNames[k])];
   return `<div class="materials"><span>${icon('zenybag')}${zenyLabel(items.zeny)}</span>
     <span>${icon('kafraCoin')}${items.soul} fichas de Kafra</span></div>
     ${all.length?'<details class="lootList"><summary>Botín recogido · Materiales ×'+items.items+' · Equipo ×'+gear.length+' · Cartas ×'+cards.length+'</summary><div>'+all.map(s=>'<span>'+s+'</span>').join('')+'</div></details>':''}`;
@@ -79,14 +79,15 @@ function routePreview(id,region){
   }
   return routePreviews.get(id);
 }
-function expedition() {
+function expedition(message='') {
   if(!atService('expedition'))return;
   radio.environment('menu');
+  if(profile.passport.choice.length)return showGeffenChoice();
   const maps = Object.entries(regions).map(([id,region])=>`
-    <button data-map="${id}" aria-pressed="${mapId===id}" class="destination">
+    <button data-map="${id}" aria-pressed="${mapId===id}" class="destination ${routeOpen(profile,id)?'':'locked'}">
       <canvas class="landscape" width="400" height="260" aria-hidden="true"></canvas>
       <b>${region.name}</b>
-      <small class="difficulty">${region.difficulty}</small>
+      <small class="difficulty">${!routeOpen(profile,id)?'Cerrada · '+region.description:routes.indexOf(id)<profile.passport.wins?'✓ Completada':region.difficulty}</small>
     </button>`).join('');
   const buttons = Object.entries(modes).map(([id,mode])=>`
     <button class="secondary" data-mode="${id}" aria-pressed="${modeId===id}">${mode.name} · ${mode.seconds/60} min</button>`).join('');
@@ -96,9 +97,12 @@ function expedition() {
   const record = profile.records[mapId+'-'+modeId];
   showDialog('expedition',`
     ${heading(townMap.name+' · '+jobs[hero.job].name,'Elige tu aventura')}
+    ${message?`<p class="townNotice">${message}</p>`:journeyNotice()}
+    ${profile.passport.wins===4?'<b class="inkStamp">✦ Viajero de Midgard</b>':''}
     <div class="destinations">${maps}</div>
     <p class="mapAdvice"><b>${region.name} · ${region.sectors.length} tramos</b><br>${region.description}</p>
     <div class="milestones">${milestones}</div>
+    ${preparationButton()}
     <div class="actions">${buttons}</div>
     <p class="record">${formatTime(modes[modeId].seconds/4)} por tramo · EXP Base y Job ×${modes[modeId].xp}${record?' · Récord de '+record+' bajas':''}</p>
     <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>`,true);
@@ -124,6 +128,8 @@ function kafraMenu(){
       </div>
     </div>
     <div class="actions">${action('close','Volver a Prontera')}</div>`);
+  const next=run.victory?.next;
+  if(next)$('newRoute').getContext('2d').drawImage(routePreview(next,regions[next]),0,0,200,130);
 }
 function guide() {
   if(!atService('kafra'))return;
@@ -131,7 +137,7 @@ function guide() {
     ${heading('Prontera · Kafra','Antes de salir')}
     <div class="guideBody">${icon('kafra')}<div>
       <p><b>Tu primera aventura.</b> Habla con ${resident('expedition').name} para elegir Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Viaja con R o Warp listo, o espera 30 s. El tiempo de combate con el jefe no se descuenta del tramo siguiente.</p>
-      <p><b>Elige cómo crecer.</b> Cada nivel Base ganado da puntos para Atributos (C). Cada nivel ganado de Job da un punto. Novice asciende en 10. Los demás pueden ascender en 15 o seguir hasta 20 para ganar cinco puntos más. La última etapa llega a 30. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con F o su icono si las aprendiste.</p>
+      <p><b>Elige cómo crecer.</b> Cada nivel Base ganado da puntos para Atributos (C). Cada nivel ganado de Job da un punto. Novice asciende en 10. Los demás pueden ascender en 15 o seguir hasta 20 para ganar cinco puntos más. La última etapa llega a 30. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con Q o su icono. F usa el ala de mosca y E la provisión.</p>
       <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
       <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
@@ -159,7 +165,7 @@ function showStats(keep=false) {
   }).join('');
   const range = (a,b)=>Math.round(a)===Math.round(b)?Math.round(a):Math.round(a)+'–'+Math.round(b);
   const metrics = {ATQ:range(stats.powerLow,stats.power),MATK:range(stats.magicLow,stats.magic),
-    ASPD:stats.aspd,'Golpe':stats.interval.toFixed(2)+' s',HIT:Number(stats.hit.toFixed(2)),FLEE:Number(stats.flee.toFixed(2)),
+    ASPD:stats.aspd,'Golpe':(hero.buffs.concentration>run.time?stats.beforePotion.toFixed(2)+' → ':'')+stats.interval.toFixed(2)+' s',HIT:Number(stats.hit.toFixed(2)),FLEE:Number(stats.flee.toFixed(2)),
     DEF:stats.def+' %',MDEF:stats.mdef+' %',HP:stats.hp,SP:stats.sp,
     CRIT:Math.round(stats.crit*100)+' %','SP/s':stats.regen.toFixed(1)};
   const expanded=keep&&$('dialog').querySelector('.bookInfo')?.open;
@@ -312,11 +318,20 @@ function pause() {
     ${run.landSeed!=null?'<p>'+currentSector().name+' · Semilla '+run.landSeed+'</p>':''}
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel} · ${formatTime(run.time)}</p>
     <p class="record">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
+    ${run.dexMark?'<p>✓ Próxima pieza compatible con afijo</p>':''}
+    ${packStatus()}
     ${bag(run.loot)}
     <div class="actions">${action('close','Continuar',true)}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat','Volver a Prontera')}</div>`);
 }
 function finish(won) {
+  if(run.finished)return;
+  run.finished=true;
+  won=won&&run.cleared===4&&run.sector===3&&run.bosses[3]===regions[run.route].sectors[3].boss;
+  cashMarks();
   if(won){
+    if(run.prizeOptions)profile.passport.choice=run.prizeOptions;
+    run.victory=recordVictory(profile,run.route);
+    if(run.victory?.book)run.loot.books.push(run.victory.book);
     creditBaseQuests(profile,{route:run.route,won:true});
     recoverDrops();
   }
@@ -367,11 +382,14 @@ function journalSummary(p,initial){
 }
 function showSummary(){
   if(dialog!=='tally')return;
+  if(profile.passport.choice.length)return showGeffenChoice();
   const won=run.won,record=run.route+'-'+modeId;
   showDialog('end',`
     ${heading(regions[mapId].name+' · '+modes[modeId].name,won?'¡Aventura completada!':'Fin de la aventura')}
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel}</p>
     <p class="careerGain">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
+    ${travelReport()}
+    ${run.markCoins?`<p>Destreza · +${run.markCoins} Zeny</p>`:''}
     ${journalSummary(profile,run.journalStart)}
     <div class="results"><span>${formatTime(run.time)}</span><span>${run.kills} bajas</span><span>${run.cleared} / ${run.bosses.length} jefes</span></div>
     ${bag(run.loot)}<p>Cofres abiertos · ${run.opened}</p>
@@ -388,6 +406,9 @@ function confirmReset(){
     <div class="actions">${action('close','Cancelar',true)}${action('reset','Sí, borrar progreso')}</div>`);
 }
 function back() {
+  if(dialog==='book')return cardDesk(cardPlace);
+  if(dialog==='prepare')return expedition();
+  if(dialog==='prize')return;
   if(dialog==='account'){
     if(!accounts.busy)closeDialog();
     return;
@@ -435,6 +456,10 @@ function onMenuClick(event) {
   if(dialog==='catalog'&&data.catalog)return catalogMenu(data.catalog);
   if(dialog==='hats'&&data.workshop)return hatMenu(data.workshop);
   if(data.talent)return buyTalent(data.talent);
+  if(data.book)return bookMenu(data.book);
+  if(data.openBook)return bookMenu(data.openBook,true);
+  if(data.prize!==undefined)return chooseGeffenPrize(Number(data.prize));
+  if(data.pack||data.buyPack)return prepareMenu(data);
   if(data.guildTab||data.order)return handleBoard(data);
   if(data.quest)return completeQuest(data.quest);
   if (handleSkillMenu(data)) return;
@@ -442,9 +467,15 @@ function onMenuClick(event) {
   if (data.character) return selectCharacter(data.character);
   if (data.stat) return editStats(data.stat,Number(data.add));
   if(dialog==='album'&&data.region)return album(data.region);
-  if (data.map) { mapId=data.map; return expedition(); }
+  if(data.map&&Object.hasOwn(regions,data.map)){
+    if(!routeOpen(profile,data.map))return expedition('Completa '+regions[routes[routes.indexOf(data.map)-1]].name+' para abrir esta ruta.');
+    mapId=data.map;return expedition();
+  }
   if (data.mode) { modeId=data.mode; return expedition(); }
   switch (data.action) {
+    case 'archive':return handleArchive();
+    case 'prepare':return prepareMenu();
+    case 'skipBook':return $('dialog').querySelector('.bookReveal')?.classList.add('instant');
     case 'summary':showSummary();break;
     case 'deposit': if(dialog==='kafra')openBag();break;
     case 'settings': radio.open();break;
