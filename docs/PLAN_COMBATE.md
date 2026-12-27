@@ -1,6 +1,6 @@
 # Monstruos, amenazas y jefes
 
-Piloto 18.1 en `arenas` sobre la base `5c72978`. Las entregas 18.2 a 18.5 quedan pendientes. La fuente de los parámetros, composiciones y combos es el manual v2 del jugador `Ragnarok_Survivor_Manual_Roles_Revamp(1).md`. Este plan registra decisiones y criterios de prueba. Las cifras del manual son puntos de partida.
+Piloto 18.1 aprobado en Puerta sur y extendido a las oleadas de los 16 tramos en `arenas`. Se adelantaron las composiciones de 18.2. Los guardianes y finales conservan sus ataques actuales. La fuente de los parámetros, composiciones y combos es el manual v2 del jugador `Ragnarok_Survivor_Manual_Roles_Revamp(1).md`. Este plan registra decisiones y criterios de prueba. Las cifras del manual son puntos de partida.
 
 ## Decisiones del jugador
 
@@ -14,20 +14,24 @@ Piloto 18.1 en `arenas` sobre la base `5c72978`. Las entregas 18.2 a 18.5 quedan
 
 ### Implementación para probar
 
-Solo las oleadas de Puerta sur, incluidas las élites, usan [estos perfiles](../roles.js). Hay un explorador inicial de cada especie. El primer Lunatic puede saltar y después uno de cada dos recibe esa capacidad al aparecer. Las formaciones conservan sus figuras. Los porcentajes corresponden a los sorteos individuales.
+Las 28 especies comunes usan [perfiles de combate](../roles.js), incluidas las élites de oleada. Los guardianes, escoltas, invocaciones y Mimic conservan sus propios patrones. Puerta sur abre con un explorador de cada especie. El primer Lunatic puede saltar y después uno de cada dos recibe esa capacidad. Los porcentajes corresponden a la mezcla inicial.
 
 | Especie | Frecuencia | Ataque | Aviso | Recuperación | Intervalo mínimo entre inicios |
 |---|---:|---|---:|---:|---:|
 | Poring | 55 % | Contacto ×1 | 0,25 s | 0,35 s | 1,4 s |
-| Fabre | 25 % | Frente fijo de 120° ×1,2 | 0,40 s | 0,65 s | 2 s |
+| Fabre | 25 % | Rodeo y frente fijo de 120° ×1,2 | 0,28 s | 0,55 s | 1,8 s |
 | Lunatic | 20 % | Contacto ×1 | 0,30 s | 0,60 s | 1,8 s |
-| Lunatic con salto | Dentro del 20 % | Caída ×1,4 | 0,75 s y 0,35 s de vuelo | 0,90 s | 5 s |
+| Lunatic con salto | Dentro del 20 % | Caída ×1,4 | 0,71 s y 0,28 s de vuelo | 0,90 s | 5 s |
 
 Los saltitos de locomoción son inofensivos. La cruz fija una caída que anticipa hasta 0,4 s de movimiento. El círculo incluye 12 px de margen para los pies. Se comprueban el trayecto y una salida caminable antes del aviso. El salto reserva 2 de 3 unidades y el contacto es individual. Durante el jefe se suspenden nuevos saltos. La esquiva de Destreza cuenta al salir caminando del salto anunciado. El cambio de color de Eclipse en Senda del trébol es visual y mantiene su sorteo.
 
+Fabre elige un costado, anticipa la carrera y cierra la curva cerca del jugador. Ante un obstáculo sigue la ruta transitable. Lunatic conserva el área de impacto con menos relleno y sin destello final. Poring conserva su golpe.
+
+En [patrones.js](../patrones.js), las cargas y los disparos barren el segmento de cada cuadro. Los apoyos verdes aceleran ataques o curan a un aliado común. La ralentización leve del 15 % cede ante la fuerte. Un 30 % de Poporings intenta dejar veneno al morir si hay permiso y salida. Los charcos comparten un intervalo de 0,87 s. Los especiales de oleada respetan el presupuesto de 3/4/5/6 y ceden el turno al jefe.
+
 - `node piloto.cjs` comprueba perfiles, tiempos, alcance, impactos, interrupciones, permisos y recortes sobre datos aislados. `node geografia.cjs` verifica la navegación y los obstáculos en mapas generados.
 - La prueba de juego queda a cargo del jugador. Comprobar que cruzar por detrás de Fabre evita el golpe, que el aviso de salto se lee bajo efectos y que hay escapatoria junto al río. Comparar ritmo de Job y fluidez.
-- Opcionalmente, pegar [medir-roles.js](../recursos/medir-roles.js) en la consola durante Puerta sur. Tras 30 s activos o al salir se informa de inicios, saltos, cancelaciones, intentos bloqueados, impactos potenciales, repeticiones, coste máximo al iniciar ataques del piloto, intervalos de cuadro y memoria JS si está disponible. La página no carga el medidor. Aún no hay mediciones de partida.
+- Opcionalmente, pegar [medir-roles.js](../recursos/medir-roles.js) en la consola durante cualquier tramo. Tras 30 s activos o al salir se informa de inicios, saltos, cancelaciones, intentos bloqueados, impactos potenciales, repeticiones, coste máximo al iniciar ataques de oleada, intervalos de cuadro y memoria JS si está disponible. La página no carga el medidor. Aún no hay mediciones de partida.
 
 ### Criterios para ampliar el motor
 
@@ -41,7 +45,7 @@ Desde el primer piloto, contar permisos, impactos por ejecución, ataques descar
 
 ## 18.2 · Prontera completa
 
-[world.js](../world.js) habilita hoy como máximo siete especies por región. Cambiar la selección por listas de tramo ponderadas. La amenaza y el reloj siguen regulando la progresión. Rotar composiciones cada 30 s aplicándolas a nuevas apariciones, sin borrar enemigos vivos. Desde el segundo tramo, 80 % de peso local y 20 % de refuerzos de tramos anteriores de la misma región. Repartir los pesos agrupados y normalizar solo entre candidatos válidos. Comprobar que cada especie tenga tiempo real de aparecer.
+Las listas de [oleadas.js](../oleadas.js) ya cubren los ocho comunes de Prontera y los disponibles en las demás regiones. Las ventanas de 30 s alternan énfasis sin sustituir enemigos vivos. Desde el tramo II se sortea un 80 % local y un 20 % de las tablas previas de la región. Al integrar especies en 18.4, actualizar esos pesos provisionales sin alterar las cartas ni los botines de guardián.
 
 | Región | I | II | III | IV |
 | --- | --- | --- | --- | --- |
@@ -50,7 +54,7 @@ Desde el primer piloto, contar permisos, impactos por ejecución, ataques descar
 | Morroc | Desert Wolf élite | Maya | Ancient Mummy / Scorpion King | Phreeoni |
 | Geffen | Kobold Leader | High Orc élite | Orc Hero | Orc Lord |
 
-Completar los ocho perfiles de Prontera. Roda Frog dispara una burbuja, Rocker acelera aliados, Creamy se reposiciona, Hornet continúa de largo al fallar y Poporing puede dejar veneno. Cada tramo enseña a responder a una combinación distinta. Usar los combos de la sección 9 con una pausa atacable al final.
+Los ocho perfiles de Prontera ya funcionan en oleadas. Roda Frog dispara una burbuja, Rocker acelera aliados, Creamy se reposiciona, Hornet continúa de largo al fallar y Poporing puede dejar veneno. Cada tramo enseña a responder a una combinación distinta. Usar los combos de la sección 9 con una pausa atacable al final.
 
 Los finales pasan de la lógica de dos barras a una vida total con cambios de repertorio al 65 % y 30 %, y transición visible de 0,5 s. En King Poring se aprende a esquivar rebotes, impedir la absorción de Porings y castigar el final de los tres saltos. Separar la transición de una muerte real. Solo la derrota final paga, abre Warp o registra victoria. Mantener la recogida de botín y las marcas de destreza.
 

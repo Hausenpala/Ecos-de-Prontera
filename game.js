@@ -391,7 +391,7 @@ function moveHero(dt) {
   }
   const length = Math.hypot(dx,dy);
   const castingSpeed=hero.cast ? .78+.22*(hero.skills.sa_freecast||0)/3 : 1;
-  const speed = zone === 'town' ? 155 : hero.stats.speed * castingSpeed * (hero.slow>0 ? .72 : 1);
+  const speed = zone === 'town' ? 155 : hero.stats.speed * castingSpeed * (hero.slow>0 ? .72 : hero.mildSlow>0 ? .85 : 1);
   const weight = 1 - Math.exp(-dt * (length ? 21 : 29));
   if (length) hero.face = direction(dx,dy);
   hero.vx += (speed * dx / (length || 1) - hero.vx) * weight;
@@ -509,6 +509,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   note.life=.53;
   if (mob.hp > 0) return;
   if(mob.intent)endRoleAttack(mob,true);
+  if(mob.combat?.poolChance)leavePool(mob);
   if(mob.phase===1)return secondBar(mob);
   profile.bestiary[mob.kind]=true;
   run.kills++;

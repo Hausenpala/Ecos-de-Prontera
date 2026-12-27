@@ -27,10 +27,8 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
   const progress = mapProgress();
   const region=regions[run.route],king=stage>0;
   if(!run.threat)refreshThreat();
-  const {pool,next}=run.threat;
-  const pilot=!king&&encounter==='wave'&&pilotTramo(run);
-  const kind=forcedKind||(king?run.bosses[stage-1]:pilot?pilotSpeciesAt(Math.random()):next||pool[Math.floor(Math.random()*pool.length)]);
-  if(next&&!king&&!forcedKind)run.threat.next=null;
+  const wave=!king&&encounter==='wave';
+  const kind=forcedKind||(king?run.bosses[stage-1]:waveSpecies(run.threat,Math.random()));
   const info = monsters[kind], stats = enemyBook[kind];
   const elite = !king && !forcedKind && run.order>12 && run.order%19===0;
   const roll = !king && !elite && !branchLeaders.includes(kind) && run.order>7 ? Math.random() : 1;
@@ -49,9 +47,9 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
     scale:king ? (info.bossSize||info.size)*.83 : info.size*.77*factor,radius:king ? 34+stage*6 : info.radius*.77*factor,
     nextHit:0,procReady:0,attack:null,cast:null,cycle:0,nextSkill:run.time+(king ? 1.4 : 1+Math.random()*3)
   };
-  if(pilot&&fieldRoles[kind])setupRole(mob,run.time);
-  if(!king&&run.threat.active.includes(kind)){
-    mob.tier=mob.unlock=mob.combat?1:Math.max(1,run.roster.indexOf(kind));
+  if(wave&&fieldRoles[kind])setupRole(mob,run.time);
+  if(wave&&run.threat.active.includes(kind)){
+    mob.tier=mob.unlock=Math.min(fieldUnlock(run.route,kind),run.threat.tier);
     mob.initialHp=hp;
     reinforceMob(mob,run.threat.tier);
   }
@@ -73,18 +71,12 @@ function enemyFormation() {
   if (run.boss || enemies.length>mobLimit()-10) return;
   const angle = Math.random()*TAU, pattern = run.formation++%3;
   const count = 6+Math.floor(4*progress);
-  const pool=run.threat.active;
-  const kind=pool[(pattern===0?0:pattern+1)%pool.length];
+  const kind=waveSpecies(run.threat,Math.random());
   for (let i=0;i<count;i++) {
     const offset = i-(count-1)/2;
     const bearing = [angle+offset*TAU/(count+2),angle+offset*.115,angle+offset*.064+(i%2)*Math.PI][pattern];
     const distance = [345,350+44*Math.abs(offset),423][pattern];
-    const unit = spawn(0,bearing,distance,kind);
-    // El piloto usa el patrón propio de cada especie, incluso en formación.
-    if (!unit.combat&&i===Math.floor(count/2)) {
-      unit.opening = {poring:'water',spore:'water',poporing:'poison',wolf:'earth',hornet:'pierce',picky:'flame',desert_wolf_b:'pierce',scorpion:'poison',orc_baby:'earth',ork_warrior:'bash',orc_archer:'arrows'}[kind];
-      unit.nextSkill = run.time+1;
-    }
+    spawn(0,bearing,distance,kind);
   }
 }
 
@@ -113,7 +105,7 @@ function enemyHit(mob,power,magic=false,slow=0,drain=0,element='neutral',status)
     hero.slow = Math.max(hero.slow,slow);
     floatText('Lento',hero.x,hero.y-116,'#b2ddff',16);
   }
-  if (!status && (mob.kind==='scorpion'&&element==='poison'||mob.kind==='poison_spore'||mob.kind==='poporing'||mob.kind==='king'&&slow)) hero.poison=4;
+  if (!status && (mob.kind==='scorpion'&&element==='poison'||mob.kind==='poison_spore'||mob.kind==='poporing'&&(!mob.combat||element==='poison')||mob.kind==='king'&&slow)) hero.poison=4;
   if (drain) {
     const lost = Math.min(Math.floor(hero.sp),drain);
     hero.sp -= lost;
@@ -364,7 +356,7 @@ function updateMarks(dt) {
   const pending=run.marks;
   const active=pending.filter(mark=>{
     // Los perfiles actualizan su aviso al mover al atacante, una vez por paso.
-    if(mark.pattern)return roleLive(mark);
+    if(mark.pattern)return mark.detached?poolTick(mark,dt):roleLive(mark);
     const {mob,key,zones,art} = mark;
     if (mob.hp<=0 || mob.guardUntil>run.time || (!mark.released && mob.cast!==mark)) return false;
     mark.age += dt;
@@ -491,6 +483,7 @@ function returnToField(mob,dx,dy,distance){
 const neighborOffsets=[-65,-64,-63,-1,0,1,63,64,65];
 function moveEnemies(dt) {
   hero.slow = Math.max(0,hero.slow-dt);
+  hero.mildSlow = Math.max(0,(hero.mildSlow||0)-dt);
   run.navigation?.routeTo(hero);
   const travelX=hero.x-run.lastFieldX,travelY=hero.y-run.lastFieldY;
   run.lastFieldX=hero.x;run.lastFieldY=hero.y;
@@ -595,7 +588,7 @@ function moveEnemies(dt) {
       }
     }
     const walking = !stunned && !resting && !mob.cast && !mob.attack &&
-      (!mob.combat||mob.phaseAI==='position') && (distance>reach-5||mob.combat&&target!==hero);
+      (!mob.combat||mob.phaseAI==='position') && (distance>reach-5||mob.stepUntil>run.time||mob.combat&&target!==hero);
     // El jefe recupera distancia al quedar rezagado. En contacto conserva su velocidad propia.
     const pursuit = mob.king ? clamp((distance-mob.radius-45)/100,0,1)*100 : 0;
     let speed = walking ? (mob.speed+pursuit)*(mob.slowUntil>run.time ? .45 : 1) : 0;
@@ -605,6 +598,8 @@ function moveEnemies(dt) {
     }
     if(walking&&mob.style&&target===hero){
       speed=steerBoss(mob,distance,ux,uy,speed,dt);
+    }else if(walking&&mob.combat&&target===hero&&mob.combat.movement!=='pursuit'&&mob.combat.movement!=='intercept'){
+      steerField(mob,distance,reach,ux,uy,speed,elapsedStep);
     }else if(!mob.intent?.pattern.threatCost){
       shiftEnemy(mob,(ux*speed+mob.kx)*elapsedStep,(uy*speed+mob.ky)*elapsedStep);
       if(mob.intent&&Math.hypot(mob.x-mob.intent.fromX,mob.y-mob.intent.fromY)>footRadius)endRoleAttack(mob,true);
@@ -646,8 +641,8 @@ function moveEnemies(dt) {
 
 function drawThreats() {
   for (const mark of run.marks) {
-    if (mark.mob.hp<=0) continue;
     if(mark.pattern){drawRoleMark(mark,false);continue}
+    if (mark.mob.hp<=0) continue;
     const {age,key,zones} = mark;
     const armed = age>=mark.arming;
     if(!armed)mark.shown=true;
@@ -779,6 +774,7 @@ function prepareEclipse(){
 function prepareFalls(route){
   const region=regions[route];
   const kinds=new Set([...region.mobs,...branchLeaders,region.hunt.guard,'mimic']);
+  for(const mix of fieldWavesByRoute[route])for(const kind in mix)kinds.add(kind);
   for(const sector of region.sectors){
     kinds.add(sector.boss);
     if(sector.alternate)kinds.add(sector.alternate);
@@ -882,7 +878,7 @@ function drawEnemy(mob) {
   if (variant) ellipse(x,y,mob.radius+4,8,variant==='swift' ? '#89ff8785' : '#c578ff94');
   const motion=cast?.art?.shape;
   const lifting=motion==='jump'&&cast.age>-.4;
-  const fading=motion==='blink'&&cast.age>-.42;
+  const fading=motion==='blink'&&cast.age>-.42||cast?.pattern?.teleport&&!cast.moved;
   const jumping=cast?.pattern?.shape==='jump'&&mob.phaseAI==='execute';
   const raised=jumping||lifting||fading||mob.hopHeight||mob.guardUntil>run.time;
   if(raised){

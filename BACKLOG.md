@@ -15,7 +15,7 @@ Sprints 14 a 18 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 | 16 | Job 20 de Knight hacia la mitad de Prontera IV y mejoras de Kafra más graduales | Ritmo sin bono y con +10 % y +20 % |
 | 17 | Misiones y mapas que dejan espacio para descubrir | Objetivos claros sin revelar el botín ni los jefes |
 | 18 | Regiones desbloqueables y mejores recompensas por avanzar | Ruta inicial viable, sin bloqueos de clases ni atajos de equipo |
-| 18.1–18.5 · Combate | [Rediseño de monstruos, amenazas, ramas y jefes](docs/PLAN_COMBATE.md) antes de añadir oficios | Probar Puerta sur y revisar salidas, presión, ritmo de Job y rendimiento |
+| 18.1–18.5 · Combate | [Rediseño de monstruos, amenazas, ramas y jefes](docs/PLAN_COMBATE.md) antes de añadir oficios | Probar los 16 tramos y revisar salidas, presión, ritmo de Job y rendimiento |
 | 19 | Acolyte | Supervivencia y daño en solitario |
 | 20 | Merchant | Combate y economía sin depender del saldo permanente |
 | 21 | Gunslinger y Ninja como alternativas de Novice | Tres caminos viables al llegar a Job 10 |
@@ -73,11 +73,11 @@ Sprints 14 a 18 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 
 ### Próxima prioridad · Monstruos y jefes
 
-Piloto en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge las cinco entregas y las decisiones del jugador.
+Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge las cinco entregas y las decisiones del jugador.
 
-- [x] **18.1 · Ataques y amenazas.** Piloto en Puerta sur con Poring, Fabre y Lunatic. Avisos, salidas, interrupciones y límite de especiales. Eclipse celeste en el bestiario, el combate y la caída.
-- [ ] **Jugador** · Esquivar el salto al cambiar de dirección, probar el cono de Fabre por detrás y comprobar el paso del puente. Revisar presión, ritmo de Job y fluidez antes de ampliar el piloto. Comprobar el tono de Eclipse en Senda del trébol si aparece.
-- [ ] **18.2 · Prontera completa.** Oleadas, ocho especies, guardianes por tramo y King Poring en tres fases. Probar con personajes de cuerpo a cuerpo y a distancia.
+- [x] **18.1 · Ataques y amenazas.** Piloto aprobado y extendido a los 16 tramos. 28 perfiles de oleada, rotación de grupos, refuerzos y límites de ataques especiales. Ajustados Fabre y Lunatic. Eclipse celeste.
+- [ ] **Jugador** · Revisar rodeo de Fabre, legibilidad del salto y cargas en puentes. Comparar presión, fluidez y Job entre regiones en Clásico y Rush.
+- [ ] **18.2 · Prontera completa.** Ocho perfiles y mezclas ya integrados. Faltan los combos de guardianes por tramo y King Poring en tres fases. Probar con personajes de cuerpo a cuerpo y a distancia.
 - [ ] **18.3 · Dead Branch.** Cinco eventos, objetivos atacables y un premio al suelo. Solo cuentan para Thief y Boya los eventos con líder derrotado. En el 10 % de álbumes, 95 % Old Card Album y 5 % Mystical Card Album.
 - [ ] **18.4 · Payon, Morroc y Geffen.** Habilitar y revisar una región a la vez. Integrar las especies nuevas, sus recursos, perfiles, cartas, materiales y encuentros.
 - [ ] **18.5 · Balance y rendimiento.** Ajustar tiempos de combate, selección de objetivos, daño, EXP y premios en ambos modos. Revisar las partidas del jugador antes de dar el ciclo por aprobado.

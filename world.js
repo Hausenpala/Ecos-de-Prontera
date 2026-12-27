@@ -115,13 +115,6 @@ function threatLevel(){
   for(let i=threatSteps.length-1;i>0;i--)if(p>=threatSteps[i])return i+1;
   return 1;
 }
-function threatRoster(route,seed){
-  const pick=landscapeRandom(seed^0x63b17);
-  const rest=[...regions[route].mobs].sort((a,b)=>enemyBook[a].level-enemyBook[b].level);
-  const order=rest.splice(0,2);
-  while(rest.length)order.push(...rest.splice(Math.floor(pick()*Math.min(2,rest.length)),1));
-  return order;
-}
 function reinforceMob(mob,tier){
   const steps=tier-mob.tier;
   if(!steps||!mob.tier)return;
@@ -133,14 +126,10 @@ function reinforceMob(mob,tier){
   mob.tier=tier;
 }
 function refreshThreat(){
-  const tier=threatLevel();
-  if(run.threat?.tier===tier&&run.threat.sector===run.sector)return;
-  const order=run.roster??=threatRoster(run.route,run.landSeed);
-  const pilot=pilotTramo(run);
-  const active=pilot?pilotSpecies:order.slice(0,tier+1);
-  const pool=pilot?active:active.concat(currentSector().featured.filter(k=>active.includes(k)));
-  const next=!pilot&&run.threat&&tier>run.threat.tier?active.at(-1):null;
-  run.threat={tier,sector:run.sector,active,pool,next};
+  const tier=threatLevel(),cycle=Math.floor(sectorTime()/30),prev=run.threat;
+  if(prev?.tier===tier&&prev.sector===run.sector&&prev.cycle===cycle)return;
+  run.threat={...fieldComposition(run.route,run.sector,cycle),tier};
+  if(prev?.tier===tier)return;
   for(const mob of enemies)if(mob.hp>0&&mob.tier)reinforceMob(mob,tier);
 }
 function pressureLevel(){
@@ -164,7 +153,8 @@ function huntDeck(p,random=Math.random){
   return deck;
 }
 function seedField() {
-  run.director=pilotTramo(run)?attackDirector(run.route):null;
+  run.director=attackDirector(run.route);
+  hero.mildSlow=0;
   if(creditOrder(profile,'area',currentSector().code))saveInventory();
   run.lastFieldX=hero.x;run.lastFieldY=hero.y;
   run.relayAt=run.time+.25;
@@ -184,8 +174,8 @@ function seedField() {
   // Unos pocos exploradores se acercan. Las patrullas empiezan fuera de su radio de alerta.
   const angle=Math.random()*TAU;
   for(let i=0;i<3;i++){
-    const scout=spawn(0,angle+i*TAU/3+Math.random()*.5,300+i*92,run.director?pilotSpecies[i]:null);
-    if(scout.combat?.special)scout.canLeap=true;
+    const scout=spawn(0,angle+i*TAU/3+Math.random()*.5,300+i*92,run.threat.local[i]);
+    if(scout.kind==='lunatic')scout.canLeap=true;
   }
   const target=Math.round(mobLimit()*(.91-.05*run.sector));
   scatterPatrols(target-enemies.length,patrolSight()+60);

@@ -163,7 +163,7 @@ function updateAilments(){
 }
 function showAilments(){
   let text=hero.poison>0?'Veneno '+Math.ceil(hero.poison):'';
-  if(hero.slow>0)text+=(text?' · ':'')+'Lento '+Math.ceil(hero.slow);
+  if(hero.slow>0||hero.mildSlow>0)text+=(text?' · ':'')+'Lento '+Math.ceil(Math.max(hero.slow||0,hero.mildSlow||0));
   for(const id in hero.ailments)if(afflicted(id))
     text+=(text?' · ':'')+bossAilments[id][0]+' '+Math.ceil(hero.ailments[id]-run.time);
   setHidden('ailments',!text);

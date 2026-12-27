@@ -1,5 +1,5 @@
 // Uso local y opcional desde las herramientas de desarrollo. No se incluye en index.html.
-// Pegar durante Prontera I. El informe se entrega tras 30 s activos o al salir del tramo.
+// Pegar en cualquier tramo. El informe se entrega tras 30 s activos o al salir del tramo.
 (()=>{
   const director=run?.director;
   if(zone!=='field'||!director||director.audit)return;
@@ -10,12 +10,12 @@
     if(event==='cancel')data.cancelled++;
     if(event==='start'){
       data.starts++;
-      if(mark.pattern.threatCost)data.jumps++;
+      if(mark.pattern.shape==='jump')data.jumps++;
       data.peakCost=Math.max(data.peakCost,threatLoad(run.marks));
     }
     if(event==='impact'){
       data.impacts++;
-      if(seen.has(mark))data.repeated++;
+      if(seen.has(mark)&&mark.hits>mark.pattern.maxHits)data.repeated++;
       seen.add(mark);
     }
   };

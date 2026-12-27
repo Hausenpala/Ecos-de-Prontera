@@ -434,8 +434,8 @@ const {
     (m,r)=>field(m,128,'#b1d884',3+r,1,f=>pulse(f,128,0,true,f.color,0,1.15)));
 
   active('detox','Detoxify',1,()=> 'Limpia veneno y lentitud.',4,6,0,
-    ()=>{hero.slow=hero.poison=0;ring(hero.x,hero.y,56,'#81ffb2');},
-    {icon:'tf_detoxify',ready:()=>hero.slow>0||hero.poison>0});
+    ()=>{hero.mildSlow=hero.slow=hero.poison=0;ring(hero.x,hero.y,56,'#81ffb2');},
+    {icon:'tf_detoxify',ready:()=>hero.slow>0||hero.mildSlow>0||hero.poison>0});
   passive('kn_spearmastery','Spear Mastery',4,r=>'Daño de lanza +'+8*r+' %.',{kn_pierce:1});
   offensive('kn_spearboomerang','Spear Boomerang',4,r=>'Arma arrojadiza, '+(185+50*r)+' % de ATQ. Golpea en línea.',9,3,.2,
     r=>spear(1.85+.5*r),

@@ -32,8 +32,7 @@ function study(){
       for(let n=0;n<count;n++){
         run.time=run.sectorStart+sectorLength()*(n+.5)/count;
         refreshThreat();
-        const pool=run.threat.pool;
-        kill(pool[Math.floor(random()*pool.length)],n%19===18?1:0);
+        kill(waveSpecies(run.threat,random()),n%19===18?1:0);
         if(stars&&i%2===0&&n===Math.floor(count/2))kill(branchLeaders[Math.floor(random()*4)],2);
       }
       run.time=(i+1)*sectorLength();

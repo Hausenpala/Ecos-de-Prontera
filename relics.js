@@ -154,7 +154,7 @@ function cashMarks(){
 // Un ataque entero comparte una observación. Solo un cruce hecho en moveHero puede activarla.
 function trackSteps(x,y){
   for(const mark of run.marks){
-    if(mark.pattern&&(!mark.pattern.threatCost||!roleLive(mark)))continue;
+    if(mark.pattern&&(!mark.pattern.threatCost||mark.pattern.support||mark.detached||!roleLive(mark)))continue;
     if(!mark.shown||mark.resolved||mark.age>=mark.arming||!mark.max||mark.mob.hp<=0||hero.deadUntil>run.time)continue;
     if(['summon','fan','wave'].includes(mark.art?.shape)||['fire','spray','magnum','jellyFan'].includes(mark.key))continue;
     if(mark.zones.some(z=>insideThreat(z)))mark.walkedOut=false;

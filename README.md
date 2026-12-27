@@ -1,8 +1,8 @@
 # Ecos de Prontera · Manual de ingeniería
 
-## Sprint 18.1 · Piloto en Puerta sur
+## Sprint 18.1 · Oleadas en las cuatro regiones
 
-En Prontera I, Poring persigue, Fabre bloquea de frente y algunos Lunatic saltan al punto marcado. Prueba a cambiar de dirección al ver la cruz. En Prontera II, Eclipse se distingue por su pelaje celeste cuando le toca aparecer. [Diseño y comprobaciones](docs/PLAN_COMBATE.md#181--primer-tramo-de-prontera).
+Los 16 tramos usan perfiles para las 28 especies comunes. Fabre rodea y ataca de frente. El salto de Lunatic es más rápido y deja una señal más tenue. Las nuevas apariciones cambian de proporción cada 30 s. [Diseño y comprobaciones](docs/PLAN_COMBATE.md#181--primer-tramo-de-prontera).
 
 ## Sprint 18 · Los caminos de Midgard en `arenas`
 

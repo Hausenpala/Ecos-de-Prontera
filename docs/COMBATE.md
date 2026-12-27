@@ -168,9 +168,9 @@ La dificultad **Fácil** se ajusta en [difficultyPresets.easy](../catalog.js). C
 
 Sea t = max(0, 2p−1). HP ordinario antes de factores = HP de especie + 46 × p^1,34 + 35 × t². Un jefe usa 410, 805, 1630 o 4140 según etapa. Multiplicar por el factor territorial y por variante, luego redondear. Esta base se fija al nacer. El MVP tiene 12 % más de velocidad base y suma 16 unidades al alcance de contacto. Se amplía el inicio de sus técnicas a distancia sin extender los arcos fuera del aviso.
 
-Prontera usa 1 + 0,045 × run.sector. Payon usa 1,34, Morroc 1,51 y Geffen 1,68. Ver [multiplicadores regionales](REFERENCIA.md#regiones). La amenaza ☠ avanza al 0, 10, 25, 40, 60 y 80 % de routeTime/duration, con independencia de la presión continua. threatRoster ordena por nivel de juego y activa las dos primeras especies. Por cada umbral posterior elige una entre las dos pendientes de menor nivel con una serie derivada de landSeed. Las especies activas de featured tienen peso doble. Las formaciones usan la lista activa. Escoltas e invocaciones pueden anticipar una especie.
+Prontera usa 1 + 0,045 × run.sector. Payon usa 1,34, Morroc 1,51 y Geffen 1,68. Ver [multiplicadores regionales](REFERENCIA.md#regiones). La amenaza ☠ avanza al 0, 10, 25, 40, 60 y 80 % de routeTime/duration, con independencia de la presión continua. [oleadas.js](../oleadas.js) define la mezcla por tramo. Cada 30 s rota el énfasis local. Desde el segundo tramo se reserva un 20 % de refuerzos de los anteriores de esa región. Las formaciones usan el mismo sorteo. Los primeros tres exploradores muestran especies locales.
 
-Cada nivel de amenaza posterior al desbloqueo suma 3 % de la vida inicial y 1 a HIT y FLEE de la especie. refreshThreat ajusta también los enemigos vivos manteniendo su proporción de vida. Jefes, Mimic y líderes de ★ quedan fuera. La primera aparición común sin especie forzada introduce a la recién desbloqueada. El HUD anuncia el nivel activo con ☠.
+Cada nivel de amenaza posterior al desbloqueo suma 3 % de la vida inicial y 1 a HIT y FLEE de la especie. refreshThreat ajusta también los enemigos vivos manteniendo su proporción de vida. Jefes, Mimic y líderes de ★ quedan fuera. El primer tramo de cada especie determina el nivel de referencia (1, 3, 4 o 5). El HUD anuncia el nivel activo con ☠.
 
 Cada orden de aparición múltiplo de 19 después de 12 puede ser élite si la aparición es normal y sin especie forzada. HP élite × (2,4 + 0,6t). Para ordinarios tras los primeros ocho, una tirada bajo 0,08 + 0,08p produce sturdy, con HP × (1,55 + 0,45t). Si no, bajo 0,15 + 0,12p produce swift. La velocidad de base de los comunes se multiplica por 0,92 × (0,92 + 0,27p) y luego por 1,09 para élite o 1,24 para swift. Los jefes reciben persecución adicional de hasta 100 unidades/s al rezagarse.
 
@@ -191,7 +191,7 @@ enemyFormation intenta anillo abierto, cuña y flancos alternos desde el segundo
 
 ### Movimiento, impacto y zonas
 
-**Excepción en Puerta sur desde 18.1.** Las oleadas de Poring, Fabre y Lunatic usan [roles.js](../roles.js). `stepRole` reemplaza el cuerpo a cuerpo y la elección clásica de técnicas. `tickRoleAttack` avanza el aviso y resuelve su impacto. `updateMarks` solo retira estas marcas al perder vigencia. La referencia de cada ataque es `mob.intent`, también `mob.cast` durante un salto. Los demás encuentros conservan sus patrones. Ver [tiempos y límites](PLAN_COMBATE.md#181--primer-tramo-de-prontera).
+**Oleadas desde 18.1.** [roles.js](../roles.js) define perfiles, avisos e impactos de las 28 especies comunes. [patrones.js](../patrones.js) dirige los flancos, líneas, apoyos, teletransportes y charcos. `stepRole` inicia el ataque y `tickRoleAttack` ejecuta la marca de `mob.intent`. Los especiales también ocupan `mob.cast`. Solo el charco de muerte avanza por `updateMarks` de forma independiente. Jefes, escoltas e invocaciones conservan patrones clásicos. [Criterios del motor](PLAN_COMBATE.md#181--primer-tramo-de-prontera).
 
 **Reglas clásicas**
 

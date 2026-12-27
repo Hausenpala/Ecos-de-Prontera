@@ -25,8 +25,8 @@ function checkGeography(){
     Object.assign(run,{time:0,marks:[],chests:[],drops:[]});
     Object.assign(view,{w:1100,h:660});
     let s=2177;
-    if(pilotTramo(run)){
-      // Puerta sur. Comprobar la salida con el radio y aviso del salto real.
+    {
+      // Comprobar una salida al llegar, con el radio y aviso del salto real.
       const p=fieldRoles.lunatic.special;
       const zone={...entry,r:p.radius+footRadius,inner:0};
       assert(jumpExit(entry,zone,nav,[],tellTime(p)));

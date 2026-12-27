@@ -24,13 +24,24 @@ function paletteChecks(){
 
 function roleChecks(){
   const counts={poring:0,fabre:0,lunatic:0};
-  for(let i=0;i<100;i++)counts[pilotSpeciesAt((i+.5)/100)]++;
+  for(let i=0;i<100;i++)counts[waveSpecies(fieldComposition('campo',0,0),(i+.5)/100)]++;
   assert.deepEqual(counts,{poring:55,fabre:25,lunatic:20});
   for(const route of routes)for(let sector=0;sector<4;sector++){
-    assert.equal(pilotTramo({route,sector}),route==='campo'&&sector===0);
+    const mix=fieldComposition(route,sector,0);
+    assert(Math.abs(mix.total-100)<1e-6);
+    assert(mix.local.length>=3);
+    for(let cycle=0;cycle<10;cycle++){
+      const w=fieldComposition(route,sector,cycle);
+      assert(Math.abs(w.total-100)<1e-6);
+      for(const kind of w.pool){
+        assert(fieldRoles[kind]&&monsters[kind].hp&&falls.deaths[kind]&&rewards[kind]);
+        assert(fieldWavesByRoute[route].slice(0,sector+1).some(g=>kind in g));
+      }
+    }
+    if(sector===3)for(const kind of regions[route].mobs)assert(mix.pool.includes(kind));
   }
   assert.deepEqual(routes.map(route=>attackDirector(route).budget),[3,4,5,6]);
-  for(const kind of pilotSpecies){
+  for(const kind of Object.keys(fieldRoles)){
     const clips=spriteAtlas(kind).clips[kind];
     for(let i=0;i<8;i++)assert(clips['walk'+i]?.length&&clips['attack'+i]?.length);
     const mob={kind};
@@ -46,7 +57,7 @@ function roleChecks(){
     assert.equal(mob.combat.basic.threatCost,0);
   }
   const jump=fieldRoles.lunatic.special;
-  assert.equal(tellTime(jump),.75);
+  assert.equal(tellTime(jump),.71);
   assert(tellTime({...jump,radius:fieldPace})>1.25);
   const from={x:510,y:600},unit={x:600,y:600,vx:0,vy:100};
   assert.deepEqual(leapTarget(from,unit,jump),{x:600,y:640});
@@ -59,7 +70,7 @@ function roleChecks(){
   const full=[{mob:{hp:1},zones:[{x:600,y:600,r:110,inner:0}]}];
   assert(!jumpExit(unit,zone,clear,full,.75));
   assert(jumpExit(unit,zone,{...clear,walkable:(x,y)=>x<548},[],.75));
-  console.log('OK · tres perfiles, cuatro regiones, clips, predicción, límites y salidas');
+  console.log('OK · 28 perfiles, 16 tramos, clips, predicción, límites y salidas');
 }
 function timerChecks(){
   const clear={walkable:()=>true,straight:()=>true};
@@ -68,11 +79,11 @@ function timerChecks(){
   const fresh=()=>{
     run={route:'campo',sector:0,duration:1200,bosses:Array(4),sectorStart:0,time:1,
       marks:[],navigation:clear,director:attackDirector('campo'),cleanDodges:0};
-    hero={x:600,y:600,vx:0,vy:0,traits:{},stats:{affixes:{}}};
+    hero={x:600,y:600,hp:100,vx:0,vy:0,traits:{},stats:{cards:new Set(),affixes:{}}};
     effects=[];
   };
   const saved=enemyHit,impacts=[];
-  enemyHit=(m,power)=>impacts.push(power);
+  enemyHit=(m,power)=>{hero.hp--;impacts.push(power)};
   try{
     for(const kind of ['poring','fabre','lunatic']){
       fresh();
@@ -108,7 +119,7 @@ function timerChecks(){
       for(let i=0;i<Math.ceil(1.2/dt);i++){
         run.time+=dt;
         if(mob.intent)tickRoleAttack(mob,dt);
-        if(i*dt<.75-dt)assert.equal(mob.x,510);
+        if(i*dt<jump.windup-dt)assert.equal(mob.x,510);
       }
       assert.equal(mob.x,600);
       assert.equal(impacts.length,before+1);
@@ -143,6 +154,65 @@ function timerChecks(){
       assert.equal(threatLoad(run.marks),0);
       assert(!mob.intent);
     }
+    // Ataques individuales con blancos fijos y sin bucle de partida.
+    Object.assign(view,{x:200,y:300,w:800,h:600});
+    for(const [kind,role] of Object.entries(fieldRoles)){
+      for(const p of [role.special,role.alternate]){
+        if(!p||p.shape==='jump')continue;
+        fresh();
+        const mob=dummy(kind,470),ally=dummy('poring',510);
+        ally.hp=5;ally.maxHp=10;
+        enemies=[mob,ally];
+        mob.alternate=p===role.alternate;
+        stepRole(mob,130,52,0);
+        const m=mob.intent;
+        assert(m,kind+' '+p.shape);
+        assert.equal(m.pattern,p);
+        const z=m.zones[0],target={x:z.x,y:z.y};
+        assert.equal(threatLoad(run.marks),p.threatCost);
+        const before=impacts.length;
+        tickRoleAttack(mob,tellTime(p)-.02);
+        assert.equal(impacts.length,before);
+        tickRoleAttack(mob,.02);
+        if(p.shape==='aura')assert(inAura(ally));
+        if(p.active)tickRoleAttack(mob,p.active);
+        assert.equal(m.hits,p.maxHits,kind);
+        assert.equal(impacts.length,before+p.maxHits);
+        assert.equal(threatLoad(run.marks),0);
+        assert.equal(mob.phaseAI,'recovery');
+        assert.equal(z.x,target.x);
+        if(p.shape==='heal')assert.equal(ally.hp,7);
+        if(p.shape==='aura')assert(!inAura(ally));
+        if(p.shape==='dash')assert(mob.x>hero.x);
+        if(p.teleport)assert(m.moved);
+      }
+    }
+    fresh();
+    const charger=dummy('hornet',470);
+    stepRole(charger,130,52,0);
+    const rush=charger.intent;
+    hero.y+=100;
+    tickRoleAttack(charger,2);
+    assert.equal(rush.hits,0);
+    assert(charger.x>hero.x&&charger.y===600);
+    fresh();
+    const f=dummy('fabre',420);
+    f.kx=f.ky=0;
+    run.navigation={...clear,move:(mob,x,y)=>{mob.x+=x;mob.y+=y}};
+    steerField(f,180,52,1,0,f.speed,.1);
+    assert(f.x>420&&f.y<600);
+    const floor=()=>({mob:{hp:0,kind:'poporing'},pattern:venomPool,detached:true,
+      age:-.83,hits:0,zones:[{x:600,y:600,r:57}]});
+    const a=floor(),b=floor();
+    const first=impacts.length;
+    poolTick(a,.8);
+    assert.equal(impacts.length,first);
+    poolTick(a,.04);poolTick(b,.84);
+    assert.equal(impacts.length,first+1);
+    assert.equal(threatLoad([a,b]),2);
+    assert(!poolTick(a,3));
+    assert.equal(threatLoad([a,b]),1);
+    console.log('OK · rodeo, cargas, teletransporte, áreas, disparos, auras, curación y veneno compartido');
     fresh();
     run.boss={};
     assert(!planLeap(dummy('lunatic'),jump));
