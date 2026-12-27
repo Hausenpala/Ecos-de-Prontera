@@ -155,6 +155,13 @@ const waveRate=()=>pressureAt(pressure.rate)*regions[run.route].density;
 const patrolSight=()=>pressureAt(pressure.sight);
 const treasureSites=[[410,445],[1350,410],[2320,465],[2760,896],[495,1260],
   [910,1970],[1620,2100],[2490,1980],[1900,1050],[1020,1030],[2130,1540],[640,1660]];
+function huntDeck(p,random=Math.random){
+  const pool=branchLeaders.filter((_,i)=>routeOpen(p,routes[i]));
+  const deck=[];
+  while(deck.length<3)deck.push(...pool);
+  while(deck.length>3)deck.splice(Math.floor(random()*deck.length),1);
+  return deck;
+}
 function seedField() {
   if(creditOrder(profile,'area',currentSector().code))saveInventory();
   run.lastFieldX=hero.x;run.lastFieldY=hero.y;
@@ -166,12 +173,7 @@ function seedField() {
   run.quarry=null;
   run.huntAt=run.time;
   // Tres oportunidades por expedición. Repetir solo al agotar las rutas abiertas.
-  if(!run.leaders){
-    const pool=branchLeaders.filter((_,i)=>routeOpen(profile,routes[i]));
-    run.leaders=[];
-    while(run.leaders.length<3)run.leaders.push(...pool);
-    while(run.leaders.length>3)run.leaders.splice(Math.floor(Math.random()*run.leaders.length),1);
-  }
+  run.leaders??=huntDeck(profile);
   run.cleanDodges=0;run.markEarned=false;
   run.stockAt=run.time+36;
   run.nextFormation=run.time+(run.sector===0?55:26);
@@ -308,6 +310,8 @@ function crossMap() {
   hero.wall=null;
   hero.ailments={};
   hero.staggerGuard=0;
+  hero.traits.chain=0;
+  hero.traits.previous=hero.traits.duelTarget=hero.traits.target=hero.traits.hitTarget=null;
   hero.invincible=Math.max(2,hero.invincible);
   run.marks=[];
   effects=[];numbers=[];

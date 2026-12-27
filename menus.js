@@ -60,7 +60,7 @@ function heading(tag,title) {
 }
 function bag(items){
   const rows=Object.entries(items.materials||{}).map(([id,n])=>icon(id)+supplies[id].name+' ×'+n);
-  const gear=items.gear.map(id=>icon(gearIcon({id}))+equipment[id].name);
+  const gear=items.gear.map(item=>icon(gearIcon(item))+equipment[item.id].name+' · '+pieceLabel(item));
   const cards=items.cards.map(id=>icon('card')+'Carta de '+monsters[id].name);
   const all=[...rows,...gear,...cards,...(items.books||[]).map(k=>icon(k)+albumNames[k])];
   return `<div class="materials"><span>${icon('zenybag')}${zenyLabel(items.zeny)}</span>
@@ -84,10 +84,10 @@ function expedition(message='') {
   radio.environment('menu');
   if(profile.passport.choice.length)return showGeffenChoice();
   const maps = Object.entries(regions).map(([id,region])=>`
-    <button data-map="${id}" aria-pressed="${mapId===id}" class="destination ${routeOpen(profile,id)?'':'locked'}">
+    <button data-map="${id}" title="${region.description}" aria-pressed="${mapId===id}" class="destination ${routeOpen(profile,id)?'':'locked'}">
       <canvas class="landscape" width="400" height="260" aria-hidden="true"></canvas>
       <b>${region.name}</b>
-      <small class="difficulty">${!routeOpen(profile,id)?'Cerrada · '+region.description:routes.indexOf(id)<profile.passport.wins?'✓ Completada':region.difficulty}</small>
+      <small class="difficulty">${!routeOpen(profile,id)?'Cerrada':routes.indexOf(id)<profile.passport.wins?'✓ Completada':region.difficulty}</small>
     </button>`).join('');
   const buttons = Object.entries(modes).map(([id,mode])=>`
     <button class="secondary" data-mode="${id}" aria-pressed="${modeId===id}">${mode.name} · ${mode.seconds/60} min</button>`).join('');
@@ -97,13 +97,13 @@ function expedition(message='') {
   const record = profile.records[mapId+'-'+modeId];
   showDialog('expedition',`
     ${heading(townMap.name+' · '+jobs[hero.job].name,'Elige tu aventura')}
-    ${message?`<p class="townNotice">${message}</p>`:journeyNotice()}
+    ${message?`<p class="townNotice" role="status">${message}</p>`:journeyNotice()}
     ${profile.passport.wins===4?'<b class="inkStamp">✦ Viajero de Midgard</b>':''}
     <div class="destinations">${maps}</div>
     <p class="mapAdvice"><b>${region.name} · ${region.sectors.length} tramos</b><br>${region.description}</p>
     <div class="milestones">${milestones}</div>
     ${preparationButton()}
-    <div class="actions">${buttons}</div>
+    <div class="actions modeChoice">${buttons}</div>
     <p class="record">${formatTime(modes[modeId].seconds/4)} por tramo · EXP Base y Job ×${modes[modeId].xp}${record?' · Récord de '+record+' bajas':''}</p>
     <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>`,true);
   $('dialog').querySelectorAll('.destination').forEach(button=>{
@@ -128,8 +128,6 @@ function kafraMenu(){
       </div>
     </div>
     <div class="actions">${action('close','Volver a Prontera')}</div>`);
-  const next=run.victory?.next;
-  if(next)$('newRoute').getContext('2d').drawImage(routePreview(next,regions[next]),0,0,200,130);
 }
 function guide() {
   if(!atService('kafra'))return;
@@ -138,7 +136,7 @@ function guide() {
     <div class="guideBody">${icon('kafra')}<div>
       <p><b>Tu primera aventura.</b> Habla con ${resident('expedition').name} para elegir Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Viaja con R o Warp listo, o espera 30 s. El tiempo de combate con el jefe no se descuenta del tramo siguiente.</p>
       <p><b>Elige cómo crecer.</b> Cada nivel Base ganado da puntos para Atributos (C). Cada nivel ganado de Job da un punto. Novice asciende en 10. Los demás pueden ascender en 15 o seguir hasta 20 para ganar cinco puntos más. La última etapa llega a 30. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con Q o su icono. F usa el ala de mosca y E la provisión.</p>
-      <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
+      <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Las pociones de color restauran HP. La miel recupera HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
       <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
       <p><b>De vuelta en Prontera.</b> Habla con ${resident('guild').name} en Job Changer para aceptar búsquedas, cambiar de personaje y reclamar clases o sellos. Selecciona tu clase en Personajes (P) y cambia su aspecto gratis con ${resident('stylist').name}. En Kafra con ${resident('kafra').name} puedes gastar fichas de Kafra en mejoras permanentes o en el gacha. En Mochila (I) abre el catálogo para ver dónde encontrar equipo. Haz encargos en la Sombrerería de ${resident('hats').name} y busca las alas en el gacha de Kafra.</p>
@@ -164,8 +162,9 @@ function showStats(keep=false) {
       <small>${value===99?'Máx.':cost+' pt'}</small></div>`;
   }).join('');
   const range = (a,b)=>Math.round(a)===Math.round(b)?Math.round(a):Math.round(a)+'–'+Math.round(b);
+  const hit=effectiveHit(stats),flee=effectiveFlee(stats);
   const metrics = {ATQ:range(stats.powerLow,stats.power),MATK:range(stats.magicLow,stats.magic),
-    ASPD:stats.aspd,'Golpe':(hero.buffs.concentration>run.time?stats.beforePotion.toFixed(2)+' → ':'')+stats.interval.toFixed(2)+' s',HIT:Number(stats.hit.toFixed(2)),FLEE:Number(stats.flee.toFixed(2)),
+    ASPD:stats.aspd,'Golpe':(hero.buffs.concentration>run.time?stats.beforePotion.toFixed(2)+' → ':'')+stats.interval.toFixed(2)+' s',HIT:Number(hit.toFixed(2)),FLEE:Number(flee.toFixed(2)),
     DEF:stats.def+' %',MDEF:stats.mdef+' %',HP:stats.hp,SP:stats.sp,
     CRIT:Math.round(stats.crit*100)+' %','SP/s':stats.regen.toFixed(1)};
   const expanded=keep&&$('dialog').querySelector('.bookInfo')?.open;
@@ -305,7 +304,7 @@ function album(filter='all'){
     ${notice?'<p class="townNotice">Registramos la mochila y Kafra. Si ya gastaste un material, vuelve a recogerlo para descubrirlo.</p>':''}
     <details class="bookInfo"><summary>Cartas y botín común</summary>
     <p class="record">Cartas · comunes y élites ${percent(dropRates.card)}, Mimic, líderes de cacería y minijefes ${percent(dropRates.rareCard)}, MVP final ${percent(dropRates.mvpCard)}. El tramo reduce las tasas salvo la del MVP. Botín mejora todas. Las invocaciones de los jefes no dan botín ni EXP.</p>
-      <p>Fichas de Kafra, pociones rojas, potenciadores y minerales. Cada jefe deja una poción. El jefe final garantiza equipo y Oridecon. Las cacerías dan ambos potenciadores y pueden dejar una pieza. El equipo empieza en 0,11 % por baja normal y 0,9 % por élite. Las cacerías dan equipo el 40 % de las veces y los minijefes el 45 %. ★ indica una pieza rara. La probabilidad por baja ordinaria disminuye en cada tramo. El equipo y los minerales son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %).</p>
+      <p>Las pociones curan del 5 al 15 % de HP. Los jefes restauran HP y SP directamente. El jefe final garantiza equipo y Oridecon. Las cacerías dan ambos potenciadores y pueden dejar una pieza. El equipo empieza en 0,11 % por baja normal y 0,9 % por élite. Las cacerías dan equipo el 40 % de las veces y los minijefes el 45 %. ★ indica una pieza rara. La probabilidad por baja ordinaria disminuye en cada tramo. El equipo y los minerales son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %).</p>
     </details>
     <div class="statGrid album">${entries.join('')}</div>
     <div class="actions">${action('close',label,true)}</div>`,true);
@@ -326,7 +325,7 @@ function pause() {
 function finish(won) {
   if(run.finished)return;
   run.finished=true;
-  won=won&&run.cleared===4&&run.sector===3&&run.bosses[3]===regions[run.route].sectors[3].boss;
+  won=victoryEligible(run,won);
   cashMarks();
   if(won){
     if(run.prizeOptions)profile.passport.choice=run.prizeOptions;
@@ -389,12 +388,16 @@ function showSummary(){
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel}</p>
     <p class="careerGain">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
     ${travelReport()}
+    ${archiveReport(profile.passport)}
     ${run.markCoins?`<p>Destreza · +${run.markCoins} Zeny</p>`:''}
     ${journalSummary(profile,run.journalStart)}
     <div class="results"><span>${formatTime(run.time)}</span><span>${run.kills} bajas</span><span>${run.cleared} / ${run.bosses.length} jefes</span></div>
     ${bag(run.loot)}<p>Cofres abiertos · ${run.opened}</p>
     <p class="record">Récord de este mapa y modo · ${profile.records[record]} bajas</p>
     <div class="actions">${action('start','Reintentar',true)}${action('town','Volver a Prontera')}</div>`);
+  if(run.victory)$('wonRoute').getContext('2d').drawImage(routePreview(run.route,regions[run.route]),0,0,200,130);
+  const next=run.victory?.next;
+  if(next)$('newRoute').getContext('2d').drawImage(routePreview(next,regions[next]),0,0,200,130);
 }
 function confirmReset(){
   if(dialog!=='music')return;
@@ -458,6 +461,7 @@ function onMenuClick(event) {
   if(data.talent)return buyTalent(data.talent);
   if(data.book)return bookMenu(data.book);
   if(data.openBook)return bookMenu(data.openBook,true);
+  if(dialog==='prize'&&data.selectPrize!==undefined)return showGeffenChoice(Number(data.selectPrize));
   if(data.prize!==undefined)return chooseGeffenPrize(Number(data.prize));
   if(data.pack||data.buyPack)return prepareMenu(data);
   if(data.guildTab||data.order)return handleBoard(data);
@@ -468,7 +472,7 @@ function onMenuClick(event) {
   if (data.stat) return editStats(data.stat,Number(data.add));
   if(dialog==='album'&&data.region)return album(data.region);
   if(data.map&&Object.hasOwn(regions,data.map)){
-    if(!routeOpen(profile,data.map))return expedition('Completa '+regions[routes[routes.indexOf(data.map)-1]].name+' para abrir esta ruta.');
+    if(!routeOpen(profile,data.map))return expedition(regions[data.map].name+' · '+regions[data.map].description+'<br>Completa '+regions[routes[routes.indexOf(data.map)-1]].name+' para abrir esta ruta.');
     mapId=data.map;return expedition();
   }
   if (data.mode) { modeId=data.mode; return expedition(); }

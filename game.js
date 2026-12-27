@@ -61,7 +61,12 @@ function resetProgress() {
 }
 
 function recalculate() {
-  const stats = statsFor(hero,profile);
+  const previous=hero.stats?.affixes;
+  let stats=statsFor(hero,profile);
+  if(previous&&hero.traits){
+    resetChangedTraits(previous,stats.affixes);
+    if(previous.hare!==stats.affixes.hare||previous.watch!==stats.affixes.watch)stats=statsFor(hero,profile);
+  }
   hero.hp = clamp(Math.floor(hero.hp*stats.hp/hero.maxHp),hero.hp>0 ? 1 : 0,stats.hp);
   hero.sp = clamp(hero.sp+stats.sp-hero.maxSp,0,stats.sp);
   hero.maxHp = stats.hp;
@@ -88,6 +93,7 @@ function start(zoneName) {
   townFocus=null;
   if(town)setText('cityName',townMap.name);
   const job = profile.selected;
+  if(!town)prepareWeapon(profile,job);
   const powers = {...(profile.initialStats[job] || startingStats(job))};
   hero = {
     x:town ? square[0] : arrival[0], y:town ? square[1] : arrival[1], vx:0, vy:0, face:0, step:0,
@@ -248,7 +254,7 @@ function showDialog(mode, content, wide = false) {
   dialog = mode;
   for (const el of document.querySelectorAll('#game > :not(#overlay)')) el.inert = true;
   $('dialog').classList.toggle('wide', wide);
-  const close=['level','end'].includes(mode)?'':'<button class="skinClose" data-action="close" aria-label="Cerrar" title="Cerrar (Esc)"></button>';
+  const close=['level','end','prize'].includes(mode)?'':'<button class="skinClose" data-action="close" aria-label="Cerrar" title="Cerrar (Esc)"></button>';
   const panel=$('dialog');
   const person=zone==='town' && townServices.find(n=>n.id===mode);
   if(person)content='<div class="greeting"><b>'+person.name+'</b> · '+person.greeting+'</div>'+content;
@@ -410,7 +416,7 @@ function moveHero(dt) {
   hero.moving = distance > 3.6 * dt;
   if(hero.moving){
     hero.step+=distance/12;
-    if(zone==='field'&&run.marks.length)trackSteps(oldX,oldY);
+    if(zone==='field'&&length&&run.marks.length)trackSteps(oldX,oldY);
   }
 }
 
@@ -442,7 +448,7 @@ function defenseFactor(target,magic){
 function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   if (hero.invincible>0 || hero.hp<=0) return;
   const s = hero.stats;
-  if (!magic && !guaranteed && (Math.random()<s.dodge || Math.random()*100>=enemyHitChance(mob,s.flee+(hero.traits.fox>run.time?s.affixes.fox||0:0)))) {
+  if (!magic && !guaranteed && (Math.random()<s.dodge || Math.random()*100>=enemyHitChance(mob,effectiveFlee(s)))) {
     floatText('MISS',hero.x,hero.y-76,'#bceaff',16);
     return;
   }
@@ -476,7 +482,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const s = hero.stats;
   const perfect=!skill&&!magic&&Math.random()<s.perfectCrit;
   const crit=perfect||((!skill||allowCrit)&&!magic&&Math.random()<Math.min(.75,s.crit+(!skill?hero.traits.critical||0:0)/100));
-  const accuracy = physicalChance(s.hit+(run.time-(hero.traits.lastHit||0)>=3?s.affixes.hawk||0:0),mob.flee,(skill?10:0)-(afflicted('blind')?18:afflicted('confuse')?10:0),mob.king?58:52,100);
+  const accuracy = physicalChance(effectiveHit(s),mob.flee,(skill?10:0)-(afflicted('blind')?18:afflicted('confuse')?10:0),mob.king?58:52,100);
   if (!crit && !magic && Math.random()*100>=accuracy) {
     floatText('MISS',mob.x,mob.y-56,'#e6e5d8',15);
     return;
@@ -644,6 +650,7 @@ function update(dt) {
     return;
   }
   run.time += dt;
+  if(hero.traits.refreshAt<=run.time)refreshMovementTraits();
   updateDrops();
   if(run.portal&&run.time>=run.portal.deadline&&hero.hp>0){useWarp();return}
   run.shake = Math.max(0,run.shake-dt);
@@ -679,9 +686,9 @@ function update(dt) {
   updateMarks(dt);
   if (hero.hp <= 0) return finish(false);
   autoAttack(dt);
-  if(run.pack.auto)usePack(true);
   enemies = enemies.filter(mob=>mob.hp>0);
   if (run.cleared===run.bosses.length) return finish(true);
+  if(run.pack.auto)usePack(true);
   soundscape.score(dt);
   progress();
 }

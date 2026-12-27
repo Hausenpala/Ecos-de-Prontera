@@ -182,11 +182,11 @@ function awardDraw(p,free=false,random=Math.random,route='campo') {
     return {kind,icon:'oca',label:albumNames.oca,tag:'Ábrelo en Mochila → Cartas'};
   }
   const id=pick(drawGear[kind]);
-  const uid=storeEquipment(p,id,free?route:'kafra',free?{quality:rollQuality(route,run.sector,'chest',random)}:undefined);
+  const uid=storeEquipment(p,id,free?route:'kafra',free?{quality:rollQuality(route,run?.sector??0,'chest',random)}:undefined);
   const model=equipment[id];
   return {kind,id,uid,icon:gearIcon(p.gear[uid]),label:model.name,
     tag:(model.rare?'Equipo raro':'Equipo normal')+' · CL '+model.min+' · '+gearJobs(id)+
-      '<br>'+gearBonuses(pieceStats(p.gear[uid]))};
+      '<br>Calidad '+qualities[p.gear[uid].quality]+' · '+gearBonuses(pieceStats(p.gear[uid]))};
 }
 function revealDraw(free=false) {
   if (free ? zone!=='field' : !atService('kafra')||!['gacha','draw'].includes(dialog)) return;
@@ -196,7 +196,7 @@ function revealDraw(free=false) {
   if (free) {
     if (reward.zeny) run.loot.zeny+=reward.zeny;
     if (reward.kind==='card') run.loot.books.push('oca');
-    if (reward.uid) run.loot.gear.push(reward.id);
+    if (reward.uid) run.loot.gear.push(profile.gear[reward.uid]);
   }
   updateCharacter();
   play('warp',.14);

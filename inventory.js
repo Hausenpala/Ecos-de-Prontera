@@ -47,7 +47,7 @@ function sortItems(slots,p,job,order,query=''){
     else priority=uses[slot.id]?4:['iron','ore','elunium','phracon','emveretarcon'].includes(slot.id)?5:6;
     return {slot,name,group,priority,qty:item?1:slot.count,rare:Number(!!info?.rare),
       grade:item?.quality||0,plus:item?.plus||0,socket:Number(!!item?.slot),
-      tags:info?gearSlots[info.place]+' '+(jobs[info.job]?.name||''):(uses[slot.id]||[]).join(' ')};
+      tags:info?gearSlots[info.place]+' '+(jobs[info.job]?.name||'')+' '+pieceLabel(item):(uses[slot.id]||[]).join(' ')};
   }).filter(row=>!needle||bagText(row.name+' '+row.tags).includes(needle));
   return rows.sort((a,b)=>{
     if(order==='refine'&&a.plus!==b.plus)return b.plus-a.plus;
@@ -110,9 +110,11 @@ function bagGrid(slots,selected,smith=false) {
     const attrs = smith ? 'data-gear-action="smith"' : `data-slot="${i}"`;
     const active = slot.active ? '<i>E</i>' : '';
     const rare=piece&&equipment[profile.gear[slot.id].id].rare;
-    const title = (rare?'Raro · ':'')+slot.name+(slot.active?' · En tu conjunto':'')+(gear?' · '+gearJobs(profile.gear[slot.id].id):'');
+    const it=piece&&profile.gear[slot.id];
+    const quality=it?`<span class="gearQuality">${['','I','II','III','IV'][it.quality]}${it.affix?' ◆':''}</span>`:'';
+    const title = (rare?'Raro · ':'')+slot.name+(it?' · '+pieceLabel(it):'')+(slot.active?' · En tu conjunto':'')+(gear?' · '+gearJobs(profile.gear[slot.id].id):'');
     return `<button title="${title}" aria-label="${title}" ${attrs} ${drag} aria-pressed="${i===selected}"
-      class="${rare?'rarePiece ':''}${slot.compatible===false && !smith?'otherJob':''}">${icon(slot.icon)}${active}<b>${badge}</b></button>`;
+      class="${rare?'rarePiece ':''}${slot.compatible===false && !smith?'otherJob':''}">${icon(slot.icon)}${active}${quality}<b>${badge}</b></button>`;
   }).join('');
   return `<div class="slots" data-drop="bag" aria-label="Objetos">${grid}</div>`;
 }
@@ -141,6 +143,7 @@ function equipBlock(uid) {
   if(!info)return 'La pieza no está en tu mochila.';
   if(zone==='field'&&info.min>gearLevel(profile,hero.job))return 'Requiere CL '+info.min+' al iniciar la aventura.';
   if (!fitsJob(info,planJob(info))) return 'Tu oficio no puede usar esta pieza.';
+  if(uid==='archerSpare'&&hero.job!=='archer'&&jobs[hero.job].family!=='archer')return 'Arco de reserva de Archer.';
   const owner=profile.gear[uid].owner;
   if(owner && owner!==jobs[hero.job].family)return 'Para transferir, retírala primero con '+jobs[owner].name+'.';
   if(!profile.unlocked.includes(planJob(info)))return 'Falta el sello de '+jobs[planJob(info)].name+'.';
@@ -174,6 +177,10 @@ function pieceDetails(uid,selling) {
     }else if (selected) {
       controls.push(gearButton('remove',pending?'Cancelar reserva':'Desequipar',uid));
       if (pending) note = 'Disponible desde CL '+info.min+' al comenzar una aventura.';
+    } else if(zone==='town'&&item.owner&&item.owner!==hero.job&&uid!=='archerSpare'&&
+        ['bow','stiletto'].includes(item.id)&&fitsJob(info,hero.job)){
+      note=jobs[item.owner].name+' volverá a usar su arma inicial.'+(pending?' Reserva para CL '+info.min+'.':'');
+      controls.push(gearButton('share','Mover de '+jobs[item.owner].name+' a '+jobs[hero.job].name,uid,`data-from="${item.owner}"`));
     } else if (blocked) note = blocked;
     else {
       const label = planJob(info)!==hero.job?'Reservar para '+jobs[planJob(info)].name:pending ? 'Reservar para CL '+info.min : 'Equipar';
@@ -209,7 +216,7 @@ function slotDetails(slot,selling=false) {
   if(slot.kind==='storedGear'){
     const item=profile.gear[slot.id],info=equipment[item.id];
     return title+'<p>'+pieceType(info)+' · CL '+info.min+' · '+gearJobs(item.id)+'</p><p>'+
-      gearBonuses(pieceStats(item))+'</p>'+supplyButton('retrieve','Retirar de Kafra',1);
+      gearBonuses(pieceStats(item))+'</p>'+equipmentComparison(item,info.place)+supplyButton('retrieve','Retirar de Kafra',1);
   }
   if (slot.kind==='gear') return title+pieceDetails(slot.id,selling);
   if (slot.kind==='card') {
@@ -641,6 +648,10 @@ function onGearClick(data) {
       }
       if (uid) return inspectPiece(uid);
       return openBag('gear',0,'Elige una pieza para '+gearSlots[place]+'.');
+    }
+    if(op==='share'&&zone==='town'&&shareWeapon(profile,uid,hero.job,data.from)){
+      saveGear();
+      return inspectPiece(uid,'Equipo transferido.');
     }
     if (op==='equip'||op==='remove') return modifyEquipment(uid,place,op==='remove');
     if (op==='inspect'||op==='askSale') return inspectPiece(uid,'',op==='askSale');

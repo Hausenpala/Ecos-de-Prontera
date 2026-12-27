@@ -59,10 +59,11 @@ const {
   const matk = () => hero.stats.magic*(hero.spellFactor||1);
   // Un golpe diferido o una trampa conserva la propiedad del lanzamiento.
   let currentElement;
-  function withElement(element,fn){
-    const previous=currentElement;
+  function withElement(element,fn,cast={}){
+    const previous=currentElement,priorCast=hero.damageCast;
     currentElement=element;
-    try { return fn(); } finally { currentElement=previous; }
+    hero.damageCast=cast;
+    try {return fn()} finally {currentElement=previous;hero.damageCast=priorCast}
   }
   const hit = (mob,base,force=100,magic=false) => damageMob(mob,base,force,magic,true,false,currentElement);
   const inside = (mob,center,r) => mob.hp>0 && dist(mob,center)<=r+mob.radius;
@@ -89,13 +90,13 @@ const {
   // Cola por expedición. Se detiene con los menús y solo vive en el mapa actual.
   function later(delay,perform) {
     if(delay<=0) perform();
-    else hero.strikes.push({at:run.time+delay,perform,element:currentElement});
+    else hero.strikes.push({at:run.time+delay,perform,cast:hero.damageCast,element:currentElement});
   }
   function tickStrikes() {
     const pending=hero.strikes;
     hero.strikes=[];
     for(const event of pending) {
-      if(event.at<=run.time+1e-7) withElement(event.element,event.perform);
+      if(event.at<=run.time+1e-7) withElement(event.element,event.perform,event.cast);
       else hero.strikes.push(event);
     }
   }
@@ -147,7 +148,7 @@ const {
   function field(center,r,color,count,interval,trigger,trap=false) {
     const {x,y} = center;
     if(trap&&hero.fields.filter(f=>f.trap).length>=4)hero.fields.splice(hero.fields.findIndex(f=>f.trap),1);
-    const effect={x,y,r,element:currentElement,magic:matk(),color,count,interval,trigger,trap,next:run.time,expiry:run.time+8};
+    const effect={x,y,r,cast:hero.damageCast,element:currentElement,magic:matk(),color,count,interval,trigger,trap,next:run.time,expiry:run.time+8};
     hero.fields.push(effect);
   }
   function meteors(m,count,interval,radius,damage,stun=0) {
@@ -170,7 +171,7 @@ const {
     hero.fields = hero.fields.filter(f=>{
       if(run.time>=f.expiry) return false;
       if(run.time<f.next || (f.trap && !enemies.some(m=>inside(m,f,f.r)))) return true;
-      withElement(f.element,()=>f.trigger(f));
+      withElement(f.element,()=>f.trigger(f),f.cast);
       f.next += f.interval;
       return --f.count>0;
     });
@@ -655,6 +656,7 @@ const {
     hero.skillCursor%=Math.max(1,hero.autoSkills.length);
   }
   function initSkills() {
+    hero.boosts??={};hero.traits??={};
     $('skills').onclick=event=>{
       const button=event.target.closest('[data-auto]');
       if(zone!=='field'||dialog||!button)return;

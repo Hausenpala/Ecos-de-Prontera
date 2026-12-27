@@ -489,7 +489,7 @@ const extraDrops = {
   orc_zombie:['skullstaff','rosary'],
   high_orc:['orcbow','lance','gakkung','fullplate','saber'],
   ork_hero:['angelguard','survivalrod','orcbow','firekatar','claymore','goldring'],
-  orc_lord:['firekatar','excalibur','survivalrod','orcbow','gladius','fullplate','saber'],
+  orc_lord:['firekatar','excalibur','survivalrod','orcbow','gladius','fullplate','saber','muffler','criticalring','boots'],
   kobold_leader:['staff','lance','gakkung','criticalring','assassindagger','mirror'],
   rocker:['composite','glove','violin'],
   roda_frog:['tidal','sandals'],

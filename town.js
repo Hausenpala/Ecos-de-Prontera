@@ -275,6 +275,7 @@ function missionContent(){
         allowed?`<span class="${peak>=q.job?'met':''}">${jobs[from].name} · Mejor Job ${peak}/${q.job}${peak<q.job?' · '+missingLabel(q.job-peak):' ✓'}</span>`:
         `<span>Primero consigue ${jobs[from].name}</span>`}</div></div>
       ${owned?'':`<strong>${missionAccess(profile,id,needs.every(t=>!t.missing))}</strong>`}
+      ${id==='lord'&&!owned?'<small>La orden reconoce tu victoria en Payon al abrir Morroc.</small>':''}
       <small>Ascenso en aventura · ${jobs[from].name} Job ${gates[id].job}</small>
       ${owned?'':`${items}<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Entregar y obtener sello':'Faltan requisitos'}</button>`}
     </article>`;

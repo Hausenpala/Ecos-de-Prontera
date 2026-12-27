@@ -630,6 +630,7 @@ function drawThreats() {
     if (mark.mob.hp<=0) continue;
     const {age,key,zones} = mark;
     const armed = age>=mark.arming;
+    if(!armed)mark.shown=true;
     const progress = age<0 ? 1+age/mark.max : armed ? 1 : age/mark.arming;
     const poison = mark.art?.status==='poison'||['poison','mist','venom'].includes(key);
     const edge = poison ? '#f5d2ff' : key==='water' ? '#c1fdff' : '#ffedab';

@@ -84,42 +84,58 @@ function affixLabel(item){
   const name=String.fromCharCode(...a.label).replace(/[^a-zA-ZÀ-ÿ -]/g,'');
   return name+' · T'+a.tier+' · '+['','máximo','excepcional','mejorado','inicial'][a.tier]+' · +'+a.value+' '+effectText[a.effect];
 }
+function pieceLabel(item,full=true){
+  const title='Calidad '+qualities[item.quality];
+  if(!item.affix)return title;
+  const text=affixLabel(item);
+  return title+' · '+(full?text:text.split(' · ').slice(0,2).join(' · '));
+}
 function equipmentComparison(item,place){
   const set=activeGear(profile,hero.job);
-  const old=profile.gear[set[place]];
   const list=['Calidad '+qualities[item.quality],affixLabel(item)];
-  if(old&&item!==old){
-    if(old.affix)list.push('Sustituye '+affixLabel(old));
-    if(!item.slot&&activeCard(profile,hero.job,place,set))list.push('La carta quedará inactiva.');
+  const both=equipment[item.id].place==='ring'&&set.ring&&set.ring2&&![set.ring,set.ring2].some(uid=>profile.gear[uid]===item);
+  for(const slot of both?['ring','ring2']:[place]){
+    const old=profile.gear[set[slot]];
+    if(!old||old===item)continue;
+    const lost=!item.slot&&activeCard(profile,hero.job,slot,set);
+    list.push(gearSlots[slot]+' · Sustituye '+equipment[old.id].name+' · '+pieceLabel(old));
+    if(lost)list.push('La carta de '+monsters[lost].name+' quedará inactiva.');
   }
   if(twoHanded(equipment[item.id])&&activeCard(profile,hero.job,'shield',set))list.push('Se desactiva la carta del escudo.');
   return '<p class="qualityLine">'+list.filter(Boolean).join('<br>')+'</p>';
 }
-function geffenOptions(id,mob,random=Math.random){
+function geffenOptions(id,mob,random=Math.random,job=hero.job,state=run){
   const pool=gearSources(mob.kind).filter(k=>k!==id);
-  const family=jobs[hero.job].family;
-  const usable=k=>!equipment[k].job||jobs[equipment[k].job].family===family||fitsJob(equipment[k],hero.job);
+  const family=jobs[job].family;
+  const usable=k=>!equipment[k].job||jobs[equipment[k].job].family===family||fitsJob(equipment[k],job);
   let choices=pool.filter(k=>usable(id)||usable(k));
   if(!choices.length)choices=Object.keys(equipment).filter(k=>k!==id&&usable(k)&&equipment[k].place==='feet');
-  return [id,choices[Math.floor(random()*choices.length)]].map(k=>makePrize(k,mob,run,random));
+  return [id,choices[Math.floor(random()*choices.length)]].map(k=>makePrize(k,mob,state,random));
 }
-function showGeffenChoice(){
+function showGeffenChoice(selected=-1){
   const options=profile.passport.choice.map((item,i)=>{
     const info=equipment[item.id];
     return `<article class="archiveCard">${icon(gearIcon(item))}<h2>${info.name}</h2>CL ${info.min} · ${gearJobs(item.id)}
       <p>${gearBonuses(pieceStats({...item,plus:0}))}</p>${equipmentComparison(item,info.place)}
-      <button data-prize="${i}" class="primary">Elegir ${info.name}</button></article>`;
+      ${i===selected?`<button data-prize="${i}" class="primary">Confirmar ${info.name}</button>`:
+        `<button data-select-prize="${i}" class="secondary">Elegir ${info.name}</button>`}</article>`;
   });
-  showDialog('prize',heading('Geffen · Victoria','Elige una pieza')+'<div class="prizeGrid">'+options.join('')+'</div>',true);
+  showDialog('prize',heading('Geffen · Victoria','Elige una pieza')+'<p>Recibirás solo la pieza que confirmes.</p>'+'<div class="prizeGrid">'+options.join('')+'</div>',true);
+}
+function claimGeffen(p,i){
+  const item=p.passport.choice[i];
+  if(!item||![0,1].includes(i))return;
+  const uid=storeEquipment(p,item.id,'geffen',item);
+  p.passport.choice=[];
+  return p.gear[uid];
 }
 function chooseGeffenPrize(i){
-  const choice=profile.passport.choice,item=choice[i];
-  if(dialog!=='prize'||!item)return;
-  storeEquipment(profile,item.id,'geffen',item);
-  profile.passport.choice=[];
+  if(dialog!=='prize')return;
+  const item=claimGeffen(profile,i);
+  if(!item)return;
   saveInventory();
   if(zone==='town')return expedition('Recibiste '+equipment[item.id].name);
-  run.loot.gear.push(item.id);
+  run.loot.gear.push(item);
   dialog='tally';showSummary();
 }
 
@@ -138,21 +154,40 @@ function cashMarks(){
 // Un ataque entero comparte una observación. Solo un cruce hecho en moveHero puede activarla.
 function trackSteps(x,y){
   for(const mark of run.marks){
-    if(mark.resolved||mark.age>=mark.arming||!mark.max||mark.mob.hp<=0||hero.deadUntil>run.time)continue;
+    if(!mark.shown||mark.resolved||mark.age>=mark.arming||!mark.max||mark.mob.hp<=0||hero.deadUntil>run.time)continue;
     if(['summon','fan','wave'].includes(mark.art?.shape)||['fire','spray','magnum','jellyFan'].includes(mark.key))continue;
-    if(mark.zones.some(z=>insideThreat(z,x,y))&&!mark.zones.some(z=>insideThreat(z)))mark.walkedOut=true;
+    if(mark.zones.some(z=>insideThreat(z)))mark.walkedOut=false;
+    else if(mark.zones.some(z=>insideThreat(z,x,y)))mark.walkedOut=true;
   }
 }
 function resolveStep(mark,inside){
   if(mark.resolved)return;
   mark.resolved=true;
-  if(inside||!mark.walkedOut||hero.deadUntil>run.time)return;
+  if(inside||!mark.walkedOut||mark.mob.hp<=0||hero.deadUntil>run.time)return;
   if(++run.cleanDodges>=2)earnMark();
   ring(hero.x,hero.y,24,'#a2ffee',.24);
   for(const [id,time,delay] of [['hare',2,6],['fox',3,6],['caravan',3,5],['mirage',3,5],['watch',3,8]]){
     if(activateTrait(id,delay))hero.traits[id]=run.time+time;
   }
+  if(hero.traits.hare>run.time||hero.traits.watch>run.time)refreshMovementTraits();
+}
+function refreshMovementTraits(){
+  const t=hero.traits;
+  t.refreshAt=Math.min(...[t.hare,t.watch].filter(at=>at>run.time));
   recalculate();
+}
+function resetChangedTraits(before,after){
+  const t=hero.traits;
+  for(const id of ['hare','watch','fox','caravan','mirage','duel']){
+    if(before[id]!==after[id])t[id]=0;
+  }
+  if(before.duel!==after.duel){t.chain=0;t.duelTarget=t.previous=null}
+}
+function effectiveHit(s){
+  return s.hit+(run.time-(hero.traits?.lastHit||0)>=3?s.affixes.hawk||0:0);
+}
+function effectiveFlee(s){
+  return s.flee+(hero.traits?.fox>run.time?s.affixes.fox||0:0);
 }
 function activateTrait(id,delay){
   if(!hero.stats.affixes[id]||hero.traits[id+'Ready']>run.time)return false;
@@ -182,8 +217,13 @@ function traitDamage(mob,skill){
   const t=hero.traits,a=hero.stats.affixes;
   let amount=mob.poisonedUntil>run.time?a.sting||0:0;
   if(skill){
-    if(t.duel>run.time&&t.duelTarget===mob){
-      t.duel=0;amount+=a.duel||0;
+    // Todos los impactos de un lanzamiento comparten el bono solo contra su blanco.
+    const cast=hero.damageCast;
+    if(cast?.duelTarget===mob)amount+=cast.bonus;
+    else if(t.duel>run.time&&t.duelTarget===mob){
+      t.duel=0;
+      amount+=a.duel||0;
+      if(cast){cast.duelTarget=mob;cast.bonus=a.duel||0}
     }
   }else{
     if(mob===t.target)t.hitTarget=mob;

@@ -2,6 +2,12 @@
 
 [Manual](../README.md) · [Tablas de contenido](REFERENCIA.md) · [Perfil y recompensas](DATOS.md) · [Orden de simulación](MOTOR.md#un-cuadro)
 
+## Destreza y afijos
+
+[relics.js](../relics.js) sigue el cruce a pie del interior al exterior de un aviso visible. Al resolverse se comprueban todas sus zonas una vez. Un fallo por FLEE, un ataque cancelado, Play Dead, el ala o un salto de tramo quedan fuera. Dos esquivas o un minijefe sin golpes recibidos en el encuentro dan una marca por tramo I–III. Solo puede quedar una pendiente. Los excedentes se pagan a 40 Zeny en victoria o derrota.
+
+La Liebre y el Vigía recalculan las estadísticas al entrar y salir del efecto. Movimiento adicional hasta 25 % e intervalo hasta −15 % con mínimo 0,20 s, incluidos los potenciadores de campo. Se limita el daño adicional conjunto a 12 % en habilidades y 25 % en básicos. Para el Escorpión, un impacto de veneno marca al objetivo durante 2 s. El Duelista sigue el blanco de tres básicos y el lanzamiento que consume el bono, incluidos sus impactos diferidos contra ese blanco.
+
 ## Tres progresiones
 
 [adventure.js](../adventure.js) define umbrales acumulados. [game.js](../game.js) entrega EXP en earnExperience y consume las diferencias entre umbrales en progress. Para BL y JL la barra muestra solo el excedente desde el último nivel. El coste al alcanzar el máximo es Infinity y se limpia el excedente.
@@ -125,7 +131,7 @@ Mage muestra Wizard y Sage en K. Una vez elegido destino, sections excluye la ra
 
 cooldownFor aplica al lanzar la reducción de ataques físicos de physicalAttacks (0,2 % por AGI, máximo 20 %) o la de conjuros (0,25 % por DEX y 1 % por decena, máximo 32 %). El resto conserva la recarga base. skillCooldown guarda el denominador de la barra y skillReady el instante de disponibilidad. La duración de lanzamiento se calcula aparte.
 
-- syncSkills reúne técnicas aprendidas y las prestadas por cartas, filtra las activas y mantiene un cursor circular. toggleSkill cancela el cast de la técnica desactivada. Pasivas participan en skillBonuses, skillOnBasic o skillGuard. Play Dead y Berserk son manuales. F intenta la primera manual conocida. El HUD permite seleccionar una concreta.
+- syncSkills reúne técnicas aprendidas y las prestadas por cartas, filtra las activas y mantiene un cursor circular. toggleSkill cancela el cast de la técnica desactivada. Pasivas participan en skillBonuses, skillOnBasic o skillGuard. Play Dead y Berserk son manuales. Q intenta la primera manual conocida. F usa el ala y E la provisión. El HUD permite seleccionar una concreta.
 - updateSkills procesa strikes, fields, caducidad de pared y buffs, coste periódico de furia y recuperación. Berserk deja pasar básicos y bloquea nuevos lanzamientos. Un cast pendiente consume el paso y al completarse puede buscar un sustituto para un blanco muerto.
 - La cola omite manuales, desactivadas, incompatibles, en espera, de coste mayor al SP máximo, sin objetivo o con ready falso. Si existe objetivo pero falta SP, reserva ese turno para la técnica y permite básicos. costFor considera fabricación de flechas y castTime escala por DEX.
 - targetFor distingue autocuidado, prioridades de élite o jefe en Spiral Pierce y Falcon Assault, rango explícito y predeterminado. Los prefijos mg_ y wz_ usan 204 por defecto. release valida de nuevo, descuenta SP, fija skillReady, invoca use y dispara sonido y efecto. La amplificación mágica se consume en el lanzamiento elegible y se captura para los pulsos.
@@ -143,7 +149,7 @@ Las [51 fichas originales](REFERENCIA.md#fichas-de-referencia-de-ro) provienen d
 
 ### Cacerías opcionales
 
-seedHunt elige un lugar alejado entre los sitios de tesoro libres en cada tramo. run.quarry apunta al objetivo. Dead Branch sortea sin repetir hasta tres líderes entre Vocal, Vagabond Wolf, Desert Wolf y Kobold Leader. Llegan con cuatro escoltas de la región visitada. El primero aparece al entrar. El siguiente requiere que haya transcurrido un 15 % del tramo desde la baja anterior, sitio libre y cinco plazas de población. Comparten hunt.awake y se activan al entrar a 255 unidades de cualquier miembro o dañarlo. La estrella violeta del radar marca al líder hasta su muerte. huntLeader habilita enemyCycles y premios propios. No modifica run.boss, run.stage, run.cleared ni abre portales. crossMap renueva el encuentro.
+seedHunt elige un lugar alejado entre los sitios de tesoro libres en cada tramo. run.quarry apunta al objetivo. huntDeck reserva tres oportunidades de Dead Branch por expedición entre las regiones abiertas. Si hay menos de tres, permite repeticiones. Llegan con cuatro escoltas de la región visitada. El primero aparece al entrar. El siguiente requiere que haya transcurrido un 15 % del tramo desde la baja anterior, sitio libre y cinco plazas de población. Comparten hunt.awake y se activan al entrar a 255 unidades de cualquier miembro o dañarlo. La estrella violeta del radar marca al líder hasta su muerte. huntLeader habilita enemyCycles y premios propios. No modifica run.boss, run.stage, run.cleared ni abre portales. crossMap solo inicia otra cacería si quedan oportunidades.
 
 ### Escalado y densidad
 

@@ -14,6 +14,10 @@ Desde `data`, `node Survivors/recursos/profesiones.cjs --hielo` lee `sprite/Efec
 
 El cliente prepara en memoria los recortes de `falls.png` que corresponden a la región al cargarla. [prepareFalls](enemies.js) conserva cada ancla y orientación de `falls.js`. Al añadir una invocación exclusiva de otra región, incorporarla al conjunto de especies de la ruta y a las comprobaciones de `balance.cjs`. Las hojas de élites y variantes se obtienen de los atlas existentes con el mismo filtro. El proceso de exportación sigue igual. [Mediciones en Payon](docs/RENDIMIENTO.md#payon-con-pocos-enemigos).
 
+## Sprint 18 · Recursos de viaje
+
+`node recursos/profesiones.cjs --viaje --verificar` compara diez PNG con los BMP de la carpeta local de objetos de la interfaz. Sin `--verificar` regenera exclusivamente esos iconos. Incluyen `flywing`, `oca`, `mystic`, `orangePot`, `yellowPot`, `whitePot`, `bluePot`, `greenPot`, `awakening` y `fury`. El álbum místico usa la variante oscura y un sello violeta. Los medallones usan el ala de `badge` y una a cuatro marcas. Furia superior comparte `fury` y se distingue por el grado.
+
 ## Sprint 4 · Prontera
 
 La plaza reutiliza `prontera.webp`, los personajes e iconos disponibles y los modelos de oficio de la carpeta local. Los nombres y los puestos se definen en [cities.js](cities.js). Son adaptaciones para esta plaza. El cliente local incluye referencias a Misty, Hollgrehenn y Boya en `luafiles514/lua files/navigation/navi_npc_krpri.lub`. Otras referencias de nombres son [Alora y Boya](https://irowiki.org/wiki/Eden_Group), [Ur](https://irowiki.org/wiki/Eden_Group_Equipments_Quests), [Príncipe Shammi](https://irowiki.org/wiki/Hair_Styling) y [Hollgrehenn](https://roggh.com/refinement-system/). Se conservaron los sprites del proyecto y se adaptaron los servicios y ubicaciones.

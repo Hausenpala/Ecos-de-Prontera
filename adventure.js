@@ -229,7 +229,7 @@ function cardChance(mob,scale=lootFactor(mob)){
   const rare=mob.king||mob.huntLeader||mob.kind==='mimic';
   return (rare?dropRates.rareCard:dropRates.card)*scale;
 }
-function rollLoot(mob,random=Math.random) {
+function rollLoot(mob,random=Math.random,third=false) {
   const pool=rewards[mob.kind],r=dropRates,scale=lootFactor(mob);
   const earned={soul:0,iron:0,ore:0,gear:null,card:null,items:[]};
   const bonus=regions[mob.route||'campo'].loot*scale;
@@ -244,6 +244,6 @@ function rollLoot(mob,random=Math.random) {
   if(mob.huntLeader||random()<r.boost*scale)earned.items.push('concentration');
   if(pool.food==='honey'&&random()<r.honey*scale)earned.items.push('honey');
   earned.zeny=mob.king?120*mob.stage:(mob.elite?10:1)+Math.ceil(pool.base/5);
-  if(healDrop(mob,pool.food,run?.paidKills===3,random))earned.items.push('potion');
+  if(healDrop(mob,pool.food,third,random))earned.items.push('potion');
   return earned;
 }

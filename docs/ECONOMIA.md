@@ -1,5 +1,18 @@
 # Economía de las aventuras
 
+## Sprint 18 · Valor por región
+
+Consulta las [tablas de calidad, álbumes, afijos y consumibles](REFERENCIA.md#los-caminos-de-midgard). Los porcentajes anteriores de suficiencia de materiales solo evalúan existencias. Obtener un sello también requiere apertura regional, oficio y récord de Job.
+
+| Origen del equipo compatible | Probabilidad de afijo |
+| --- | --- |
+| Común, primera o segunda mitad | 0 % / 10 % |
+| Élite, primera o segunda mitad | 10 % / 20 % |
+| Líder ★ o minijefe | 30 % |
+| MVP o marca pendiente | 100 % |
+
+La probabilidad se aplica después de conseguir calzado, capa o accesorio. La marca no aumenta la frecuencia de equipo. Orc Lord ofrece dos piezas distintas a elegir, una válida para la familia o universal. El botín directo de cartas conserva su tirada. El sorteo de álbumes es independiente de Botín y del modo. En Geffen se obtiene un OCA al completar el pasaporte. En victorias posteriores, 8 % OCA y 0,5 % místico son resultados excluyentes.
+
 ## Sprint 7 · Equipo y presión regional
 
 Ejecutar `node economia.cjs --regiones` desde la raíz. Son 500 muestras de botín por región, con semilla 2177, sin Botín, cofres ni cacerías. Cada una usa 375 bajas por tramo y sus cuatro jefes. Se mantiene la mezcla de especies y élites de la [muestra de entregas](#muestra-reproducible). Se compara al mismo Warrior a dos niveles fijos. La primera pieza compatible cumple oficio y CL, aunque sea igual o peor que la que lleva. La mediana cuenta bajas, incluidos los jefes, solo en las muestras donde cayó una. Los duplicados son modelos repetidos dentro de una misma muestra.

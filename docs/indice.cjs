@@ -75,12 +75,34 @@ table(['Ruta','Tramo','Postal de Ur','Mapa','Jefe','Población','Mayor frecuenci
   relief(s).reduce((n,[,a,b])=>n+b-a,0),s.river?({wood:'Madera',stone:'Piedra'}[s.river.model]||'Variable'):'—'
 ])));
 write('Prontera y Payon sortean tres sin repetir. Dead Branch elige entre '+branchLeaders.join(', ')+'. La vida de jefes se calcula por etapa en spawn.');
+const {routes,professionRegion,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,provisions,fieldOdds,fieldItem}=
+  get('({routes,professionRegion,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,provisions,fieldOdds,fieldItem})');
+title('Los caminos de Midgard');
+table(['Destino','Profesiones habilitadas','OCA del MVP','Místico del MVP'],routes.map(id=>[
+  regions[id].origin,keys(jobs).filter(k=>routes[professionRegion[k]]===id).map(k=>jobs[k].name).join(', '),
+  100*albumOdds[id]+' %',id==='geffen'?100*mysticalChance+' %':'—']));
+write('La primera victoria en Geffen sustituye el sorteo por un OCA y habilita el archivo de Boya. Las otras victorias usan una sola tirada de álbum. La carta directa tiene su propia tirada.','');
+table(['Álbum','Grupo','Peso del grupo','Especies y peso individual'],entries(albumGroups).flatMap(([key,groups])=>groups.map(g=>[
+  key==='oca'?'Old':'Mystical',g.label,g.weight,g.ids.map(id=>monsters[id].name+' ×'+(key==='oca'?albumWeight(id):1)).join(', ')])));
+const pct=weights=>Array.from({length:4},(_,i)=>(weights[i]||0)+' %').join(' / ');
+write('Cada celda de calidad sigue el orden I / II / III / IV. Las columnas de encuentro prevalecen sobre las de tramo.','');
+table(['Región','I–II','III–IV','Minijefe o ★','MVP'],routes.map(id=>[regions[id].origin,...qualityOdds[id].map(pct)]));
+table(['Calidad','T4','T3','T2','T1'],tierOdds.map((row,i)=>[i+1,...Array.from({length:4},(_,j)=>(row[j]||0)+' %')]));
+table(['Afijo','Origen','Posiciones','Peso','Efecto','T4','T3','T2','T1'],affixCatalog.map(a=>[
+  a.name,regions[a.route].origin,a.slots.join(', '),a.weight,effectText[a.effect],...a.values]));
+write('El asterisco admite capa, calzado o accesorio. La magnitud se toma del tier obtenido.','');
+table(['Tramo','Grado 1','Grado 2','Grado 3','Grado 4'],fieldOdds.map((row,i)=>[i+1,...row.map(n=>n+' %')]));
+table(['Grado','Curación','Intervalo','Movimiento'],[1,2,3,4].map(n=>[n,...['potion','concentration','badge'].map(k=>{
+  const it=fieldItem(k,n);
+  return icon(it.icon)+' '+it.name+' · '+it.bonus;
+})]));
+table(['Provisión','Precio','Uso','Automático'],entries(provisions).map(([id,v])=>[icon(id+'Pot')+' '+v.name,v.cost,v.description,v.when]));
 title('Misiones y comercio');
 const {draws,drawGear,workshopFrames,hatHunts}=get('({draws,drawGear,workshopFrames,hatHunts})');
-table(['Caja','Zeny','Normal','Raro','Clase','Carta','Cantidades de Zeny'],[
+table(['Caja','Zeny','Normal','Raro','Clase','Old Card Album','Cantidades de Zeny'],[
   ['Kafra',draws.weights,draws.coins],['Campo',draws.field,draws.fieldCoins]
 ].map(([name,w,coins])=>[name,...['zeny','normal','rare','job','card'].map(k=>w[k]+' %'),coins.join(' / ')]));
-write('Al conseguir todas las clases, su probabilidad pasa a equipo raro. Cada caja contiene un premio.','');
+write('Sin clases elegibles, su probabilidad pasa a equipo raro. Novice queda reservado a la misión. Cada caja contiene un premio.','');
 write('Warrior empieza con el sello de Knight. Las misiones de clase se acumulan sin inscripción. Las de ascenso requieren el Job previo y los materiales indicados.','');
 const {orderSlots,orderBook,orderText,orderReward}=get('({orderSlots,orderBook,orderText,orderReward})');
 table(['Puesto','ID','Búsqueda','Objetivo','Premio piloto'],Object.values(orderSlots).flatMap(slot=>slot.rotation.map(id=>{
@@ -132,7 +154,7 @@ table(['Modelo','Nombre','Lugar','CL','Profesión','Propiedades del modelo','Fue
   if(drawGear.normal.includes(id)||drawGear.rare.includes(id))sources.push('gacha');
   if(Object.values(guildQuests).some(q=>q.weapon===id))sources.push('gremio');
   if(Object.values(starterWeapons).includes(id)||id==='shirt') sources.push('inicial');
-  return [id,name,place,min,job,compact(stats),sources.join(', '),icon(gearIcon({id}))];
+  return [id,name,place,min,['stiletto','bow'].includes(id)?job+' / novice':job,compact(stats),sources.join(', '),icon(gearIcon({id}))];
 }));
 title('Suministros');
 table(['ID e icono','Nombre','Precio de venta','Propiedades'],entries(supplies).map(([id,s])=>{

@@ -6,7 +6,7 @@
 
 ## Plan propuesto · Sprints 14 a 21
 
-Sprints 14 a 17 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Quedan para el jugador el ritmo de Knight y la primera experiencia con Boya.
+Sprints 14 a 18 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Quedan para el jugador el ritmo de Knight y la primera experiencia con Boya.
 
 | Sprint | Qué cambia para el jugador | Qué comprobar |
 | --- | --- | --- |
@@ -55,16 +55,19 @@ Sprints 14 a 17 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 - [x] Boya separa las misiones de personajes de las [seis búsquedas piloto](docs/REFERENCIA.md#misiones-y-comercio). Tres puestos con renovación independiente, encargos persistentes y premios provisionales en Zeny.
 - [x] Mostrar cantidades y usos compartidos antes de gastar materiales. El bestiario recuerda los hallazgos y el resumen recoge los avances incluso al perder.
 - [ ] **Jugador** · En móvil o PC, revisar si se entiende qué aceptar, qué se puede entregar al volver y si vale la pena desviarse por un cofre. Comprobar también una salida sin encargos y una derrota.
-- [ ] **Más adelante** · Definir recompensas, evaluar Old Card Album y revisar la cantidad y variedad de objetos usables. Antes de ampliar el catálogo, valorar cambiar un pedido, seguir uno en combate y añadir historias opcionales o un diario regional.
+- [ ] **Más adelante** · Definir los premios de las búsquedas renovables de Boya. Valorar cambiar un pedido, seguir uno en combate y añadir historias opcionales o un diario regional.
 
 ### Sprint 18 · Regiones, clases y valor del botín
 
-**En curso · [Retomar desde este punto](docs/RETOMAR_18.md).** El diseño definitivo del jugador incorpora álbumes, afijos, esquiva limpia y provisiones. La implementación y sus verificaciones siguen pendientes de cierre.
+**Implementado en `arenas`.** [Reglas](DISENO.md#los-caminos-de-midgard) · [Tablas](docs/REFERENCIA.md#los-caminos-de-midgard) · [Estado técnico](docs/RETOMAR_18.md).
 
-- [ ] Prontera abierta desde el inicio. Derrotar al MVP de Prontera abre Payon, el de Payon abre Morroc y el de Morroc abre Geffen. Propuesta de progreso compartido por perfil en ambos modos. Una ★, un minijefe o llegar al cuarto tramo no cuentan como victoria.
-- [ ] Guardar la victoria en [finish](menus.js) y validar el acceso tanto en la selección como al entrar. Los récords de bajas se guardan incluso al perder. Reiniciar una sola vez el acceso de todos los perfiles desde Prontera. Conservar pertenencias, misiones, personajes y récords. Verificar guardado local, importación y Supabase.
-- [ ] Cruzar cada clase, sello, arma y material con la primera región donde se puede obtener. Mantener Warrior y Knight desde el inicio, Archer y Thief alcanzables en Prontera y Mage como ejemplo de apertura en Payon. Revisar Novice y sus futuras ramas. Cada MVP debe poder vencerse con opciones de las regiones ya abiertas.
-- [ ] Hoy [storeEquipment](equipment.js) asigna grado 0 a Prontera y 1 a las otras tres regiones. Probar una progresión diferenciada por región, tramo y dificultad del encuentro. Reservar las mejores piezas para avances profundos y victorias. Revisar cofres, ★, gacha y forja para que repetir el primer minuto no sustituya completar la región. Conservar equipo y refines existentes.
+- [x] Pasaporte compartido entre Clásico y Rush. El MVP final abre el destino siguiente en el orden Prontera → Payon → Morroc → Geffen. Al actualizar se vuelve a Prontera una vez. Se conservan personajes, pertenencias, misiones y récords.
+- [x] Sellos por región, ingredientes alcanzables y Novice por victoria en Prontera. Boya reconoce lo conseguido anteriormente.
+- [x] Cuatro calidades, doce afijos, marcas de destreza y elección persistente de una de dos piezas al vencer en Geffen.
+- [x] Old Card Album y Mystical Card Album en Mochila → Cartas. Comisión única en Boya y exclusión de cartas a +100.
+- [x] Preparación con Ur, provisiones, ala, controles táctiles e informe de victoria.
+- [ ] **Jugador** · Probar ritmo y dificultad con Knight, reintentar, abrir Payon y cambiar de modo. Revisar los sellos en Boya y el valor del equipo de las últimas regiones.
+- [ ] **Jugador** · Probar en PC y móvil los atajos, la esquiva, el ala y las provisiones. Con la misma versión de `arenas` en ambos, comprobar que la elección pendiente de Geffen se recupera al sincronizar y se cobra una sola vez.
 
 ### Sprint 19 · Acolyte
 

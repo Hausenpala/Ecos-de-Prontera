@@ -73,7 +73,9 @@ Orden de `update(dt)` en [game.js](../game.js), relevante para depurar eventos s
 | P en la plaza | Personajes. |
 | Espacio o Enter en la plaza | Hablar con el NPC al alcance. Enter respeta el foco de los botones. |
 | C, K, I o Alt+E | Atributos, habilidades, mochila. K permite consultar el árbol durante una elección y volver a la oferta pendiente. |
-| F | Habilidad manual disponible. Las pociones y mieles se aplican al recogerlas. |
+| Q | Habilidad manual de clase. |
+| F | Usa el ala del mismo tramo una vez por expedición. |
+| E | Usa la provisión preparada. Alt+E conserva la mochila. |
 | 1 a 6 | Pulsa el botón .choice de ese índice si existe en el diálogo level. La cantidad de teclas admitidas no determina la cantidad de ofertas. |
 | Esc | Pausa en campo o navegación atrás. La elección obligatoria y el resultado final tienen reglas especiales. |
 | O, N, B, M | Opciones desde juego o pausa, canción siguiente, pausa de música y silencio general. En opciones se preserva la edición del buscador y los controles de rango. |

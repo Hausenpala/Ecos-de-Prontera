@@ -37,7 +37,7 @@ function audit(){
   assert.equal(p.selected,'sword');
   assert.equal(p.loadouts.sword.weapon,'blade');
   assert(!p.gear.training);
-  assert(possibleJobs(p).includes('novice'));
+  assert.deepEqual(possibleJobs(p).sort(),['archer','thief']);
   const old=initRoster(loadProfile({unlocked:['novice','super'],selected:'super',soul:87,gear:{training:{plus:5}}}));
   assert.equal(old.selected,'novice');
   assert.equal(old.gear.training.plus,5);
@@ -87,6 +87,8 @@ function audit(){
   assert.equal(progress.baseProgress.mage,1);
   assert.equal(progress.baseProgress.thief,0);
   for(let i=0;i<7;i++)creditBaseQuests(migrated,{route:'campo',mob:{huntLeader:true}});
+  assert(!questState(migrated,'novice').ready&&!questState(migrated,'mage').ready);
+  recordVictory(migrated,'campo',()=>1);
   for(const id of baseMissionIds)assert(questState(migrated,id).ready);
   for(const free of [false,true]){
     const table=drawTable({...p,misses:6},free);
@@ -112,10 +114,10 @@ function audit(){
       if(reward.kind==='normal'||reward.kind==='rare'){
         const copy=account.gear[reward.uid];
         assert.equal(!!equipment[copy.id].rare,reward.kind==='rare');
-        assert.equal(copy.grade,free?1:0);
+        assert.equal(copy.quality,free&&i>=5000?2:1);assert(!copy.affix);
         assert.equal(copy.origin,free?'payon':'kafra');
       }
-      if(reward.kind==='card')assert.equal(account.cards[reward.id],1);
+      if(reward.kind==='card'){assert.equal(account.passport.oca,1);assert(!Object.keys(account.cards).length)}
     }
     assert.deepEqual(counts,free?{zeny:6000,normal:3690,rare:300,job:6,card:4}:
       {zeny:5000,normal:4170,rare:800,job:20,card:10});
@@ -126,6 +128,8 @@ function audit(){
     const account=initRoster({...emptyProfile(),unlocked:[from],jobPeak:{[from]:q.job-1},...q.items});
     assert(!questState(account,id).ready,id);
     account.jobPeak[from]++;
+    assert(!questState(account,id).ready,id);
+    account.passport.wins=professionRegion[id];
     assert(questState(account,id).ready,id);
     moveKafraBatch(account,'misc');
     assert(questState(account,id).ready,id);
@@ -176,7 +180,7 @@ function audit(){
   const testItems=['guard','guard','guard','guard','guard','guard'].map(()=>storeEquipment(bank,'guard'));
   bank.gear[testItems[0]].plus=2;
   bank.gear[testItems[1]].slot=true;
-  bank.gear[testItems[2]].grade=1;
+  bank.gear[testItems[2]].quality=2;
   assert.equal(moveKafraBatch(bank,'duplicates'),3);
   assert(testItems.slice(0,3).every(uid=>!bank.gear[uid].stored));
   assert(testItems.slice(3).every(uid=>bank.gear[uid].stored));
@@ -374,8 +378,8 @@ function audit(){
     assert(!rollLoot({kind:id,sector:0},()=>.9999).gear,id);
   }
   assert(playlist.some(t=>t.file==='08.mp3'&&t.title==='Theme of Prontera'));
-  assert.equal(pickups.potion.hpPercent,20);
-  assert.equal(dropRates.potion,.012);
+  assert.equal(pickups.potion.hpPercent,5);
+  assert.equal(dropRates.potion,.008);
   console.log('Contratos OK · perfil, misiones, 20.000 intervalos de gacha, '+Object.keys(equipment).length+' equipos, '+Object.keys(workshopFrames.cloaks).length+' accesorios de espalda, '+materials.length+' exclusivos, '+Object.keys(hatRecipes).length+' recetas y '+Object.keys(soulStats).length+' mejoras.');
 }
 vm.runInContext('('+audit.toString()+')()',env);
@@ -587,6 +591,7 @@ function cardChecks(){
 vm.runInContext('('+cardChecks.toString()+')()',env);
 function musicalChecks(){
   profile=initRoster(loadProfile({selected:'archer',unlocked:['archer','hunter']}));
+  profile.passport.wins=3;
   const bow=activeGear(profile,'hunter').weapon;
   assert.deepEqual(heirs('archer'),['hunter','bard','dancer']);
   zone='town';

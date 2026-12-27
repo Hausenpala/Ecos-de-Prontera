@@ -50,6 +50,32 @@ function newGear(id,grade=0) {
 function starterWeapon(job) {
   return starterWeapons[jobs[job].family || job];
 }
+// Hay un solo arco de reserva para Archer si Novice lleva el arco inicial.
+function spareWeapon(p,family,exclude){
+  const uid=starterWeapon(family);
+  if(uid!==exclude&&(!p.gear[uid]?.owner||p.gear[uid].owner===family))return uid;
+  if(family==='archer'){
+    p.gear.archerSpare??=newGear('bow');
+    return 'archerSpare';
+  }
+}
+function prepareWeapon(p,family){
+  const set=p.loadouts[family];
+  if(!set.weapon){
+    set.weapon=spareWeapon(p,family);
+    refreshOwners(p);
+  }
+}
+function shareWeapon(p,uid,to,from){
+  const item=p.gear[uid],source=p.loadouts[from];
+  if(!item||uid==='archerSpare'||!['stiletto','bow'].includes(item.id)||item.owner!==from||
+    from===to||!source||source.weapon!==uid||!p.unlocked.includes(to)||!baseJobs.includes(to)||
+    !fitsJob(equipment[item.id],to)||item.stored)return false;
+  source.weapon=spareWeapon(p,from,uid);
+  if(twoHanded(gearInfo(p,source.weapon)))delete source.shield;
+  refreshOwners(p);
+  return equipGear(p,to,characterLevel(p,to),uid,'weapon',true);
+}
 function matchesPlace(info,place) {
   return info.place===place || info.place==='ring' && place==='ring2';
 }
@@ -64,6 +90,7 @@ function ensureEquipment(p) {
     item.id ||= uid;
     item.plus = Math.max(0,Math.min(10,Math.floor(Number(item.plus)||0)));
     if(!item.quality){
+      if(item.grade&&!item.origin)item.origin='payon';
       item.quality=item.grade?4:1;
       if(item.grade&&equipment[item.id].place==='ring')item.legacyRing=true;
     }
@@ -90,7 +117,7 @@ function ensureEquipment(p) {
     for(const job of [family,...descendants(family)]){
       if(!p.unlocked.includes(job))continue;
       const base=job===family;
-      const set=p.loadouts[job] ||= base?{weapon,body:shirt}:{};
+      const set=p.loadouts[job] ||= base?{weapon:spareWeapon(p,family),body:shirt}:{};
       const unique=new Set();
       for(const [place,uid] of Object.entries(set)){
         const info=gearInfo(p,uid);
@@ -158,7 +185,7 @@ function activeGear(p,job){
       const info=gearInfo(p,uid);
       if(!info || !fitsJob(info,job) || p.gear[uid].owner!==family)continue;
       if(info.min<=level)result[place]=uid;
-      else if(place==='weapon'&&!result.weapon)result.weapon=starterWeapon(job);
+      else if(place==='weapon'&&!result.weapon)result.weapon=spareWeapon(p,family);
       else if(place==='body'&&!result.body){
         const fallback=p.starters[family];
         if(!p.gear[fallback]?.owner||p.gear[fallback].owner===family)result.body=fallback;
@@ -171,6 +198,7 @@ function activeGear(p,job){
 function equipGear(p,job,level,uid,place,plan=false){
   const info=gearInfo(p,uid),set=p.loadouts[job],family=jobs[job].family;
   if(!info||!set||!fitsJob(info,job)||!matchesPlace(info,place)||(!plan&&gearLevel(p,job)<info.min))return false;
+  if(uid==='archerSpare'&&family!=='archer')return false;
   if(p.gear[uid].owner&&p.gear[uid].owner!==family)return false;
   if(place==='shield'&&twoHanded(gearInfo(p,set.weapon)))return false;
   if(twoHanded(info))delete set.shield;
@@ -252,7 +280,7 @@ function gearModifiers(p,job,level) {
 }
 function gearPrice(p,uid) {
   const item = p.gear[uid], info = gearInfo(p,uid);
-  if (!info || [...Object.values(p.starters),...Object.values(starterWeapons)].includes(uid)) return 0;
+  if (!info || uid==='archerSpare' || [...Object.values(p.starters),...Object.values(starterWeapons)].includes(uid)) return 0;
   if (Object.values(p.loadouts).some(set=>Object.values(set).includes(uid))) return 0;
   return 100+info.min*40+(item.quality-1)*50+item.plus*20;
 }
@@ -303,7 +331,7 @@ const weaponBreakRate=.20;
 function breakWeapon(p,uid){
   const item=p.gear[uid];
   // Reponer el arma básica sin mejoras. Las demás copias se pierden.
-  if(Object.values(starterWeapons).includes(uid))p.gear[uid]=newGear(item.id);
+  if(uid==='archerSpare'||Object.values(starterWeapons).includes(uid))p.gear[uid]=newGear(item.id);
   else {
     for(const set of Object.values(p.loadouts)){
       if(set.weapon===uid)delete set.weapon;

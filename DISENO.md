@@ -24,7 +24,9 @@ Se conservan las identidades de los oficios, el coste creciente de los atributos
 | V | Bestiario y botín por especie. |
 | R | Viajar al siguiente tramo tras vencer al minijefe. |
 | WASD, flechas o arrastre | Moverse en ocho direcciones, sin dash. El ataque básico es automático y gratuito. Mantiene su ritmo al usar habilidades y durante el casteo. Sigue las flechas doradas del radar hasta los rombos de los cofres. |
-| F o icono con F | Usar Play Dead o Berserk si lo aprendiste. La acción interrumpe el lanzamiento actual. |
+| F | Ala de mosca, una carga por aventura. |
+| E | Provisión preparada con Ur. Alt+E abre la mochila. |
+| Q o icono con Q | Usar Play Dead o Berserk si lo aprendiste. La acción interrumpe el lanzamiento actual. |
 | Esc | Pausa o volver. Desde el árbol, vuelve a la misma oferta si hay una elección pendiente. |
 | U | Cuenta y progreso en la plaza. |
 | O, B, N y M | Opciones de juego y sonido, pausa musical, siguiente pista y silencio general. |
@@ -97,7 +99,28 @@ Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una
 - **CL 1–100** pertenece a cada familia y se guarda al ganar experiencia, incluso al perder la aventura. Se obtiene por tiempo de combate activo, bajas e hitos. La curva acumulada es `redondear(100 × (CL−1)^1,8)`. El personaje rezagado recibe hasta un 50 % adicional según la diferencia con el más avanzado al salir.
 - **BL 1–99** corresponde a la aventura. Da puntos de atributo. El equipo se puede cambiar en Prontera y en el campo según tu CL y oficio. Al salir queda fijado el CL de acceso para esa partida. Las reservas de un oficio avanzado se activan al evolucionar.
 - **JL** corresponde al oficio actual. Novice alcanza 10, los demás oficios iniciales y la segunda etapa llegan a 20, y la tercera etapa a 30. Empieza de nuevo en 1 al evolucionar. La experiencia de Job sobrante se reinicia. Conservas las técnicas elegidas y sus rangos. Al regresar a la ciudad se reinician BL, JL, habilidades y atributos de la salida.
-- Cada pieza equipada pertenece a una sola familia. Retírala en la ciudad con su dueño para transferirla. Si dos familias compartían una pieza en v1, tiene prioridad la seleccionada y la otra recibe equipo básico cuando lo necesita. Consulta el detalle de las reasignaciones en la mochila (I).
+- Cada pieza equipada pertenece a una sola familia. En ciudad puedes mover el Stiletto entre Thief y Novice, y el Arco largo entre Archer y Novice, también para sus evoluciones. La mochila indica quién lo lleva. El oficio anterior recupera su arma inicial. Para las otras piezas, retíralas primero con su dueño. Si dos familias compartían una pieza en v1, tiene prioridad la seleccionada y la otra recibe equipo básico cuando lo necesita. Consulta el detalle de las reasignaciones en la mochila (I).
+
+## Los caminos de Midgard
+
+El pasaporte avanza por perfil y sirve en Clásico y Rush. Al recibir la actualización, todos vuelven a partir desde Prontera una vez y conservan sus pertenencias, récords y profesiones. La primera victoria sobre el MVP final abre el siguiente destino. Reintentar conserva la región actual.
+
+| Región abierta | Nuevos personajes y sellos |
+| --- | --- |
+| Prontera | Warrior y Knight iniciales. Archer y Thief por cacerías. |
+| Payon | Novice, Super Novice, Mage, Assassin, Hunter, Bard, Dancer, Wizard y Sage. |
+| Morroc | Lord Knight, Assassin Cross, Sniper, High Wizard y Expanded Super Novice. |
+| Geffen | Clown, Gypsy y Professor. |
+
+Abrir la región habilita la misión. Boya reconoce el mejor Job y los ingredientes que ya tengas. Para Novice basta volver a vencer en Prontera. La victoria en Payon habilita el pedido original de Lord Knight.
+
+**Destreza.** En cada uno de los tres primeros tramos, sal caminando de dos ataques anunciados antes del impacto o vence al minijefe sin recibir golpes durante el encuentro. La marca garantiza un afijo en la próxima capa, calzado o accesorio que suelte un enemigo. Un MVP ya lo garantiza y conserva la marca. Consulta la pendiente en pausa. Cada marca sobrante vale 40 Zeny al ganar o perder. Retirarse deja ese pago pendiente sin cobrar.
+
+**Equipo.** La calidad va de común a magistral. Los afijos van de T4 a T1, su mejor versión. Funciona el más potente de cada nombre en cualquier región. Prontera favorece la recogida, el SP y el movimiento. Payon aporta precisión y evasión. Morroc premia veneno, críticos y contraataques. Geffen favorece el combate sostenido y permite elegir una de dos piezas al vencer. [Tablas de botín](docs/REFERENCIA.md#los-caminos-de-midgard).
+
+**Álbumes.** En Mochila → Cartas, el Old Card Album entrega una carta común global. El Mystical Card Album elige entre minijefe (90 %) y MVP (10 %). Se excluyen las cartas a +100. Si todas alcanzaron el máximo, conservas el álbum. Recibir una carta no descubre su especie. Completar Geffen por primera vez da el título Viajero de Midgard y un OCA. Para obtener el místico garantizado, acepta El archivo de Boya y vuelve a vencer a los cuatro MVP y a seis líderes ★ en cualquier orden.
+
+**Preparación.** Antes de partir, elige con Ur hasta dos unidades del mismo tipo para los cuatro tramos. Conservas lo que no gastes. La espera entre usos es de 30 s. Puedes activar el uso automático. Recibes una muestra de cada tipo una vez por perfil. Ur entrega un ala por aventura. Interrumpe el casteo y te desplaza dentro del tramo con 0,4 s de protección.
 
 ## Invocaciones y economía
 
@@ -105,14 +128,14 @@ La [tabla de Kachua de RO LATAM](https://ro.gnjoyamericas.com/es/news/probabilit
 
 Los personajes nuevos salen como **Warrior** (sword) y tienen Knight desbloqueado desde el inicio. El ascenso ocurre en partida desde Job 15, salvo Novice que cambia en 10. Novice es una opción de dificultad alta con un inicio restringido y potencial al evolucionar. Los perfiles existentes conservan sus desbloqueos.
 
-| Caja | Zeny | Equipo normal | Equipo raro | Clase base | Carta |
+| Caja | Zeny | Equipo normal | Equipo raro | Clase base | Old Card Album |
 | --- | --- | --- | --- | --- | --- |
 | Kafra · 65 fichas de Kafra | 50 % | 41,7 % | 8 % | 0,2 % | 0,1 % |
 | Caja de campo | 60 % | 36,9 % | 3 % | 0,06 % | 0,04 % |
 
 Cada caja contiene un premio. Cuando sale dinero, Kafra entrega 1.800, 2.500 o 4.000 Zeny. La caja gratuita del campo entrega 400, 600 o 1.000. Cada cantidad y cada modelo dentro de su categoría son equiprobables. Se pueden repetir piezas. Los cofres de provisiones siguen dando materiales y minerales.
 
-Las tiradas son independientes. El porcentaje de clase se reparte entre las bases pendientes. Se excluyen las clases disponibles y las que ya puedes reclamar en Job Changer. Al agotar las candidatas la probabilidad pasa al equipo raro. La vía segura para las clases es completar objetivos en Job Changer.
+Las tiradas son independientes. Solo participan Archer, Thief y, al abrir Payon, Mage. Novice requiere la misión de dos victorias en Prontera. Se excluyen las clases disponibles y las que ya puedes reclamar en Job Changer. Al agotar las candidatas la probabilidad pasa al equipo raro. La vía segura para las clases es completar objetivos en Job Changer.
 
 La tasa de fichas de Kafra parte en 5,5 %, las cartas comunes en 0,10 % y el equipo en 0,11 % para bajas normales o 0,9 % para élites. Los cuatro tramos aplican factores de 1, 0,90, 0,79 y 0,70 para compensar el aumento de densidad. Las élites comparten la tasa de carta común. Para Mimic, líderes de cacería y minijefes la base es 0,08 %. El MVP final tiene una tirada al 0,50 % sin reducción por tramo. Botín mejora todas las tasas de carta. Con 1.500 bajas repartidas por igual, la esperanza es de unas 70 fichas de Kafra. El equipo y los minerales tienen además un factor regional. Hay 18 materiales ligados a especies concretas. Ver [probabilidades y excepciones](docs/DATOS.md#de-la-baja-a-la-mochila).
 
@@ -131,7 +154,7 @@ Los líderes de cacería dan equipo el 40 % de las veces, los minijefes el 45 % 
 
 La EXP, las fichas de Kafra y el Zeny se acreditan al derrotar al enemigo. Los materiales, los potenciadores, las pociones, las piezas y las cartas caen al suelo. Tras un rebote de 0,28 s se recogen en un radio de 63 unidades. Permanecen en ese mapa. El radar marca equipo normal en dorado, raro en violeta y cartas en rosa. El viaje manual y la victoria recuperan todas las cartas, piezas y premios de jefe que faltan. La derrota o retirada conserva solo lo recogido.
 
-La tercera baja y cada jefe de tramo dejan una poción roja. Se usa al recogerla y cura un 20 % de HP más 3 % por rango de Recolector. La miel recupera 25 HP y 16 SP. El [medallón de autoridad](https://ratemyserver.net/index.php?iname=Authoritative+Badge&isearch=Search&page=item_db) aumenta el movimiento un 25 % durante 20 s. La [poción de concentración](https://irowiki.org/wiki/ASPD_Potion) reduce el intervalo de ataque un 10 % durante 30 s. Repetir un potenciador renueva su duración.
+La tercera baja con botín da una roja salvo si es un jefe. Los jefes mantienen la recuperación directa. Las pociones rojas, naranjas, amarillas y blancas curan 5, 8, 11 y 15 % del HP máximo. Recolector multiplica su efecto un 5 % por rango. La miel restaura 5 % de HP y 12 % de SP. Si no sirven en ese momento, se quedan en el suelo. Las pociones de ataque reducen el intervalo de básicos durante 30 s y los medallones aceleran el movimiento durante 20 s. Cada familia conserva su efecto más fuerte. Uno igual renueva el tiempo y uno inferior espera en el suelo.
 
 ## Evolución durante la partida
 
@@ -211,7 +234,7 @@ Cada nivel ganado de Job da un punto. Empiezas en 1 y puedes ganar 9, 19 o 29 pu
 
 ### Habilidades de la tercera etapa
 
-- **Lord Knight** gana Aura Blade para sus ataques básicos. Concentration cambia defensa por precisión y ataque. Spiral Pierce requiere Pierce 2 y reparte el daño en cinco golpes. Head Crush causa sangrado y Joint Beat ralentiza. Berserk se usa con F o su icono, dura seis segundos y cuesta 20 % del SP máximo. Aumenta la velocidad de ataque y el ATQ. Durante el efecto se pierde un 2 % de HP máximo por segundo, se bloquean las curaciones y solo se pueden iniciar ataques básicos.
+- **Lord Knight** gana Aura Blade para sus ataques básicos. Concentration cambia defensa por precisión y ataque. Spiral Pierce requiere Pierce 2 y reparte el daño en cinco golpes. Head Crush causa sangrado y Joint Beat ralentiza. Berserk se usa con Q o su icono, dura seis segundos y cuesta 20 % del SP máximo. Aumenta la velocidad de ataque y el ATQ. Durante el efecto se pierde un 2 % de HP máximo por segundo, se bloquean las curaciones y solo se pueden iniciar ataques básicos.
 - **Sniper** recibe True Sight. Falcon Assault requiere Blitz Beat 2 y prioriza jefes y élites. Sharp Shooting atraviesa hasta ocho enemigos y Wind Walk aumenta velocidad y esquiva. Las trampas aprendidas siguen funcionando, con un máximo de cuatro colocadas.
 - **Professor** recibe Double Casting. Puede repetir Fire, Cold o Lightning Bolt sin coste adicional de SP. Memorize acelera los lanzamientos, Wall of Fog protege dentro de la niebla y Spider Web inmoviliza al grupo.
 - **High Wizard** recibe Amplify Magic Power. La carga se consume en el siguiente hechizo ofensivo y se aplica a todo el lanzamiento. Napalm Vulcan requiere Napalm Beat 2. Gravitation Field requiere Quagmire 1. Ganbantein disipa una zona cercana de aceite, veneno o niebla.
@@ -250,7 +273,7 @@ Cada nivel ganado de Job da un punto. Empiezas en 1 y puedes ganar 9, 19 o 29 pu
 
 La [tabla elemental clásica](https://ratemyserver.net/index.php?page=misc_table_attr) usa nivel 1 para armaduras. Para monstruos de grado superior se aplica la mitad de la diferencia con la resistencia de su grado original, con un mínimo de cero en la tabla de origen. King Poring conserva Agua. Usa fuego contra Tierra, viento contra Agua y sagrado contra los muertos vivientes. Las absorciones pasan a inmunidad. La ficha de cada carta indica si altera el arma o la armadura. El bestiario (V) muestra debilidades y resistencias y el panel C resume las propiedades activas.
 
-La ★ violeta señala una cacería opcional de Dead Branch. Vocal, Vagabond Wolf, Desert Wolf y Kobold Leader pueden aparecer con cuatro escoltas de la región. Tras derrotar al líder puedes encontrar otro, hasta tres distintos por tramo. Cada líder deja dos potenciadores y tiene un 40 % de probabilidad de soltar equipo. Solo el jefe del reloj abre el Warp.
+La ★ violeta señala una cacería opcional de Dead Branch. Vocal, Vagabond Wolf, Desert Wolf y Kobold Leader pueden aparecer con cuatro escoltas de la región. Tras derrotar al líder puedes encontrar otro, hasta tres apariciones por expedición entre regiones abiertas, con posibles repeticiones si hay pocas disponibles. Cada líder deja dos potenciadores y tiene un 40 % de probabilidad de soltar equipo. Solo el jefe del reloj abre el Warp.
 
 Al llegar no hay cofres. El primero puede aparecer entre los segundos 33 y 57 en Clásico, y en la mitad de tiempo en Rush. Los cofres siguen donde aparecieron hasta que los abras o cambies de tramo. El contador ◆ incluye los que están fuera del alcance del radar.
 

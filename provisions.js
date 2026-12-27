@@ -17,11 +17,12 @@ function fieldItem(id,grade=1){
 function healDrop(mob,food,third,random){
   if(mob.king)return false;
   if(third)return true;
-  return random()<(mob.elite||mob.huntLeader?.05:food==='potion'?.012:dropRates.potion);
+  const chance=(mob.elite||mob.huntLeader) ? .05 : food==='potion' ? .012 : dropRates.potion;
+  return random()<chance;
 }
-function rollGrade(mob,id,random=Math.random){
-  if(id==='potion'&&run.paidKills===3)return 1;
-  return Math.max(mob.huntLeader&&id!=='potion'?2:1,rollBand(fieldOdds[mob.sector??run.sector],random));
+function rollGrade(mob,id,random=Math.random,third=false){
+  if(id==='potion'&&third)return 1;
+  return Math.max(mob.huntLeader&&id!=='potion'?2:1,rollBand(fieldOdds[mob.sector??run?.sector??0],random));
 }
 function potionHeal(max,percent,rank){
   return Math.round(max*percent*(1+.05*rank)/100);
@@ -29,7 +30,7 @@ function potionHeal(max,percent,rank){
 function takeFieldItem(d,quiet){
   const id=d.id,item=fieldItem(id,d.grade);
   if(item.duration){
-    if(hero.buffs[id]>run.time&&hero.boosts[id].grade>item.grade)return false;
+    if(hero.buffs[id]>run.time&&hero.boosts[id]?.grade>item.grade)return false;
     hero.boosts[id]=item;
     hero.buffs[id]=run.time+item.duration;
     recalculate();
@@ -123,7 +124,7 @@ function usePack(auto=false){
 }
 function canLand(x,y){
   if(Math.hypot(x-hero.x,y-hero.y)<Math.max(view.w,view.h)/2)return false;
-  if(!run.navigation?.walkable(x,y,12)||!run.navigation.dry(x,y,10))return false;
+  if(!run.navigation?.walkable(x,y,12)||!run.navigation.dry(x,y,12))return false;
   const safe=run.navigation.safePoint(x,y,true);
   if(safe.x!==x||safe.y!==y)return false;
   if(enemies.some(m=>m.hp>0&&Math.hypot(m.x-x,m.y-y)<m.radius+18))return false;
@@ -132,8 +133,8 @@ function canLand(x,y){
 function flyWing(){
   if(zone!=='field'||dialog||!run.pack?.wing||hero.hp<=0||hero.deadUntil>run.time||afflicted('stagger')||
     run.finished||run.portal&&run.time>=run.portal.deadline)return;
+  const left=fieldX(0),top=fieldY(0);
   for(let i=0;i<96;i++){
-    const left=fieldX(0),top=fieldY(0);
     const px=left+Math.random()*(fieldX(arena.width)-left),py=top+Math.random()*(fieldY(arena.height)-top);
     if(!canLand(px,py))continue;
     run.pack.wing=0;

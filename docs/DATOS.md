@@ -233,14 +233,14 @@ damageMob → creditBaseQuests → baseProgress
 | Material común | 2,6 % × d | Élite 12 % × d, jefe 6 % fijo |
 | Material exclusivo | 2,2 % × d en 18 especies | Élite 9 % × d, jefe 2 % fijo |
 | Medallón y concentración | 0,15 % × d cada uno | Ambas piezas garantizadas en la cacería |
-| Poción roja | 1,2 % | 10 % élite, garantizada en jefe y tercera baja ordinaria. Tirada adicional del 1,6 % si food es potion. |
+| Poción curativa | 0,8 % o 1,2 % si food es potion | 5 % para élites y ★, 0 % en jefes. La tercera baja con botín da roja salvo jefe. Sin factor de tramo ni Botín. |
 | Miel | 0,8 % × d | Solo si food es honey |
 
-rollEquipment divide gearSources por equipment[id].rare tras la tirada de equipo. Si hay modelos de ambos grupos, la probabilidad condicional de una pieza rara es 6 % para comunes, 22 % para élites, 33 % para líderes de cacería y minijefes y 60 % para el jefe de ruta. Si solo hay un grupo se usa el disponible. La rareza es propia del modelo y el grado depende de la región de la copia.
+rollEquipment divide gearSources por equipment[id].rare tras la tirada de equipo. Si hay modelos de ambos grupos, la probabilidad condicional de una pieza rara es 6 % para comunes, 22 % para élites, 33 % para líderes de cacería y minijefes y 60 % para el jefe de ruta. Si solo hay un grupo se usa el disponible. La rareza es propia del modelo. El encuentro, el tramo y la región determinan la calidad de cada copia.
 
 Los materiales exclusivos proceden de rewards.special y quedan fuera de las cajas. Steal tiene una tirada adicional de material común del 0,4 % × rango × d.
 
-[drops.js](../drops.js) agrega materiales al derrotar un Mimic y también con una probabilidad del 0,4 % × d al llevar su carta +0, hasta 0,8 % × d en +100. Cada caída contiene kind (supply, gear, card), id, n, x, y, icon, name, color, route, boss y at. Se dispersa alrededor del enemigo, con límites de mapa. Tras 0,28 s entra si la distancia es como máximo (63 + gear.pickup) × (1 + soulBonus de reach) + 24 × rango aprendido de tf_pickstone. No hay caducidad por tiempo. updateDrops compacta el arreglo y guarda una vez por lote. run.loot contabiliza la aventura para el resumen.
+[drops.js](../drops.js) agrega materiales al derrotar un Mimic y también con una probabilidad del 0,4 % × d al llevar su carta +0, hasta 0,8 % × d en +100. Cada caída contiene kind (supply, gear, card), id, n, x, y, icon, name, color, route, boss y at. Se dispersa alrededor del enemigo, con límites de mapa. Tras 0,28 s entra si la distancia es como máximo (63 + gear.pickup) × (1 + soulBonus de reach) + 24 × rango aprendido de tf_pickstone + radio de Del Caminante. No hay caducidad por tiempo. updateDrops compacta el arreglo y guarda una vez por lote. run.loot contabiliza la aventura para el resumen.
 
 Al cruzar de mapa o vencer, recoverDrops recoge equipo, cartas y materiales soltados por jefes, descarta el resto del suelo y guarda. Derrota y retirada conservan lo recogido. finish actualiza el récord tanto en victoria como derrota. La retirada omite finish. Los cofres de [world.js](../world.js) tienen su propio flujo de entrega.
 
@@ -252,7 +252,7 @@ receive suma todo en la raíz del perfil, con una pila por tipo sin límites de 
 
 materialBalance(p,key) devuelve bag, stored y total. Solo los ID de supplies suman el almacén. spendMaterials valida el coste completo antes de descontar. Las entregas de oficio, los encargos de sombreros, el refinado y la apertura de ranuras usan esta operación. Se descuenta primero la mochila y después Kafra. El Zeny se cobra exclusivamente del saldo. Las ventas solo consideran la mochila.
 
-manageSupply valida ID, entero positivo y existencias. En ciudad permite sell, deposit y withdraw. El retiro descuenta del almacén antes de volver a aplicar receive, así admite entrega parcial. En campo, takeDrop aplica la curación al recoger el objeto. La poción roja recupera 20 % del HP máximo más 3 % por rango de Recolector, la miel recupera 25 HP y 16 SP. Berserk bloquea la curación de HP. Los objetos de recuperación quedan fuera de recoverDrops.
+manageSupply valida ID, entero positivo y existencias. En ciudad permite sell, deposit y withdraw. El retiro descuenta del almacén antes de volver a aplicar receive, así admite entrega parcial. En campo, takeDrop aplica la curación al recoger el objeto. Las pociones recuperan el 5/8/11/15 % del HP máximo multiplicado por (1 + 0,05 × rango de Recolector). Redondear una vez al final. La miel recupera 5 % de HP y 12 % de SP. Berserk bloquea la curación de HP. Los objetos de recuperación quedan fuera de recoverDrops.
 
 ## Colección de cartas
 
@@ -264,17 +264,17 @@ selectCard valida familia, posición, desbloqueo y ranura antes de liberar al pr
 
 ## Equipo, cartas y herrero
 
-Una copia obtenida por storeEquipment recibe el ID de modelo si está disponible o un UID con sufijo. Conserva la procedencia de la caída en origin, que puede ser campo, payon, morroc o geffen. Las cajas de campo usan la región de la aventura. Las cajas de ciudad asignan origin kafra y grado 0. Las piezas antiguas de grado 1 sin procedencia muestran Payon. Para la UI usar gearInfo(p,uid), para leer la ficha usar equipment[item.id]. El inventario permite reservar equipo en ciudad. modifyEquipment → equipBlock → equipGear → refreshOwners → saveGear. Al retirar, eliminar la posición del conjunto y recalcular propietarios. Guardar y refrescar atributos y HUD juntos.
+Una copia obtenida por storeEquipment recibe el ID de modelo si está disponible o un UID con sufijo. Conserva la procedencia de la caída en origin, que puede ser campo, payon, morroc o geffen. Las cajas de campo usan la región de la aventura. Las cajas de ciudad asignan origin kafra y calidad I. Las piezas antiguas de grado 1 conservan ATQ y HP como calidad IV. legacyRing mantiene el SP original de los accesorios antiguos. Para la UI usar gearInfo(p,uid), para leer la ficha usar equipment[item.id]. El inventario permite reservar equipo en ciudad. modifyEquipment → equipBlock → equipGear → refreshOwners → saveGear. Al retirar, eliminar la posición del conjunto y recalcular propietarios. Guardar y refrescar atributos y HUD juntos.
 
 En campo, bagOutfit muestra activeGear. modifyEquipment llama a changeFieldGear, que comprueba CL de salida, oficio y familia. Las piezas generales se guardan en la clase base y las exclusivas en el oficio requerido. Al reemplazar una pieza se eliminan las superposiciones activas de esa posición en el linaje actual. Las otras ramas conservan sus reservas propias. saveGear recalcula los atributos, elementos y habilidades de carta. Cambiar de arma cancela el ataque pendiente y syncSkills cancela los lanzamientos que ya no son válidos. La forja abre la ranura. La selección se hace desde I → Cartas.
 
 - Las posiciones son weapon, shield, head, body, cloak, feet, ring y ring2. Un accesorio de tipo ring cabe en ambas. Arco, espada a dos manos y lanza excluyen escudo.
 - fitsJob permite una pieza sin restricción o con profesión presente en lineage. El UID solo puede pertenecer a una familia. outfit superpone conjuntos. activeGear hace el filtrado final por propietario, compatibilidad y CL, con posibles reemplazos iniciales. Una reserva y el equipo que da estadísticas pueden diferir.
 - gearLevel usa run.startCL en campo para el perfil activo. El parámetro level heredado de equipGear no sustituye ese cálculo. plan permite reservar por adelantado. Una subida de CL en combate no activa la reserva hasta la próxima salida.
-- pieceStats calcula ATK del arma más 3 por grado y techo(plus × factor) con factores 1, 1,2, 1,6 y 2 por nivel de arma. Armaduras reciben 6 HP por grado, 2 HP por plus y redondeo(2 × plus / 3) DEF. Accesorios quedan fuera de esa mejora.
+- pieceStats calcula ATK del arma más (quality − 1) y techo(plus × factor) con factores 1, 1,2, 1,6 y 2 por nivel de arma. Armaduras reciben 2 × (quality − 1) HP, 2 HP por plus y redondeo(2 × plus / 3) DEF. Los accesorios nuevos suman (quality − 1) SP.
 - Los bonos adicionales sp, crit y pickup del modelo suman SP, puntos de crítico y radio base de recogida respectivamente. Mochila → Catálogo usa los modelos del equipo en profile.gear, incluidas las copias en almacén. Al vender la última se pierde la marca de posesión. Las fuentes por especie se filtran por profile.bestiary.
 - gearModifiers aplica cardPowers solo para las cartas activas. El Set de especies permite comprobar parejas y habilidades. syncSkills actualiza los rangos prestados. El bono de pareja escala con la carta que declara pair.
-- gearPrice da cero si la pieza es inicial o aparece en algún conjunto. En otro caso paga 100 + 40 × CL mínimo + 150 × grado + 20 × plus. sellGear elimina la copia. El precio de suministros usa supplies[id].price.
+- gearPrice da cero si la pieza es inicial o aparece en algún conjunto. En otro caso paga 100 + 40 × CL mínimo + 50 × (quality − 1) + 20 × plus. sellGear elimina la copia. El precio de suministros usa supplies[id].price.
 
 ### Refinado vigente
 
@@ -289,6 +289,17 @@ La ventana smithMenu cotiza una copia. El límite es +10 para piezas refinables,
 | Arma 4 | ore | 20000 | +4 | 60, 40, 40, 20, 20, 10 % |
 
 El fallo consume el coste. En armas hay una segunda tirada del 20 % de rotura. breakWeapon retira la pieza de sus conjuntos y la elimina. La carta queda asignada al personaje. Las armas iniciales se reponen a +0. forge devuelve broken en ese caso. Los demás fallos restan un nivel. Accesorios sin refinado. Una ranura cuesta 6 iron y 2 ore. buyMineral vende Phracon por 100 y Emveretarcon por 600. craftHat usa hatRecipes para los 17 gorros y 5 accesorios de espalda. hasModel valida que no exista ninguna copia, incluso con sufijo o en almacén. El coste se valida con el total de mochila y Kafra.
+
+## Pasaporte y expedición
+
+El formato continúa en v2. `initRoster` llama a `initPassport` en [midgard.js](../midgard.js). Si falta el pasaporte, el contador empieza en cero aunque existan récords. `wins` representa las regiones terminadas en orden. El índice del destino debe ser menor o igual a `wins`. La selección y `start` comprueban el acceso. El informe solo registra victoria si se completaron los cuatro jefes en el tramo final con el MVP correspondiente. Reintentar conserva el destino. El título se deriva de cuatro victorias regionales.
+
+- `passport.notice` y `news` permiten a Ur avisar una vez. `archive` guarda el estado (0 disponible al completar el pasaporte, 1 en curso, 2 cobrado), sellos únicos y líderes hasta seis. `oca` y `mystic` son cantidades. `choice` guarda las dos opciones ya sorteadas en Geffen hasta confirmar una. Al recargar, Ur recupera esa elección antes de permitir otra salida.
+- `provisions` conserva los tres saldos, selección y modo automático. `run.pack` fija tipo, dos cargas como máximo, espera y ala para la salida. Al usar una provisión se descuenta una del perfil. La azul automática requiere un enemigo vivo a menos de 320 unidades. La verde concede 0,5 s para que responda la profesión.
+- `makePrize` en [relics.js](../relics.js) resuelve la pieza al caer. La calidad y el afijo viajan juntos al inventario. Los valores del afijo quedan fijados en el objeto. Para retirar una oferta, poner su peso a cero y conservar el efecto. `gearModifiers` toma el mayor valor de cada efecto activo. Las cajas de campo usan la columna ordinaria del tramo. Forja de modelos y gacha de ciudad dan calidad I. Ninguna de esas cajas usa marcas.
+- Stiletto y Arco largo admiten a la familia Novice. `shareWeapon` mueve el UID en la plaza y devuelve un arma al dueño. Si Novice lleva el Arco largo inicial de Archer, `archerSpare` mantiene una reserva única de Archer. No se vende ni se comparte.
+
+Validar perfiles de prueba, probabilidades y equipos con `node viajes.cjs` y `node balance.cjs`. [Tablas generadas](REFERENCIA.md#los-caminos-de-midgard).
 
 ## Diario del aventurero
 
@@ -307,7 +318,7 @@ Job Changer de Boya usa questState para mostrar el avance y completeQuest para r
 
 [town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState y entrega el sello una sola vez en completeQuest. El sello de Super Novice y el ascenso con él requieren Job 10. Los demás encargos exigen Job 17 para la segunda profesión y 20 para la última. En esos casos, con el sello se asciende en partida desde Job 15. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
 
-[progression.js](../progression.js) limita possibleJobs a clases base pendientes sin misión lista. Las compras se hacen con Misty en Kafra. awardDraw cobra 65 fichas de Kafra en ciudad y da un premio por caja. draws.weights y draws.field contienen las probabilidades de [ambas tablas](REFERENCIA.md#misiones-y-comercio). Se usan 10.000 intervalos equiprobables. Si se agotan las clases disponibles, drawTable suma su peso al equipo raro. Las profesiones avanzadas quedan fuera del sorteo.
+[progression.js](../progression.js) limita possibleJobs a clases base habilitadas por región sin misión lista. Novice se reserva a su misión. El premio de carta entrega un OCA sin abrir. Las compras se hacen con Misty en Kafra. awardDraw cobra 65 fichas de Kafra en ciudad y da un premio por caja. draws.weights y draws.field contienen las probabilidades de [ambas tablas](REFERENCIA.md#misiones-y-comercio). Se usan 10.000 intervalos equiprobables. Si se agotan las clases disponibles, drawTable suma su peso al equipo raro. Las profesiones avanzadas quedan fuera del sorteo.
 
 Sombrerería permite obtener 17 gorros mediante bajas acumuladas de la especie señalada y entrega de ingredientes de mochila y Kafra con Zeny. craftHat valida ambos requisitos. La mochila de Poring conserva su receta simple. La tabla de gacha raro incluye cuatro alas y tres gorros exclusivos (Angeling, Deviling y bruja). Ningún monstruo entrega alas ni gorros directamente. El equipo ya obtenido se conserva.
 

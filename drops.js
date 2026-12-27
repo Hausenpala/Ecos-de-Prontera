@@ -1,7 +1,7 @@
 'use strict';
 
 // Los objetos no existen en el perfil hasta que se recogen. Solo las monedas son automáticas.
-function collectLoot(mob,loot=rollLoot(mob)){
+function collectLoot(mob,loot=rollLoot(mob,Math.random,run.paidKills===3)){
   for(const key of ['zeny','soul']){
     profile[key]+=loot[key];
     run.loot[key]+=loot[key];
@@ -20,7 +20,7 @@ function collectLoot(mob,loot=rollLoot(mob)){
     let y=fieldY(mob.y+Math.sin(angle)*r,175,228);
     if(run.navigation)({x,y}=run.navigation.safePoint(x,y));
     const color=kind==='card'?'#ffaaff':kind==='gear'?(equipment[id].rare?'#deb0ff':'#ffdc68'):id==='potion'?'#ff9992':id==='honey'?'#ffcf59':pickups[id]?.duration?'#b8ff83':'#c4fcff';
-    const grade=fieldItems[id]?rollGrade(mob,id):1;
+    const grade=fieldItems[id]?rollGrade(mob,id,Math.random,run.paidKills===3):1;
     const field=fieldItem(id,grade);
     const name=kind==='card'?'Carta de '+monsters[id].name:kind==='gear'?(equipment[id].rare?'★ ':'')+equipment[id].name:(field||supplies[id]).name;
     const icon=kind==='card'?'card':kind==='gear'?gearIcon({id}):field?.icon||id;
@@ -46,9 +46,10 @@ function takeDrop(d,quiet=false){
   const {id,n,kind}=d;
   if(kind==='supply'&&pickups[id])return takeFieldItem(d,quiet);
   if(kind==='gear'){
-    storeEquipment(profile,id,d.route,d.piece);
-    run.loot.gear.push(id);
-    if(!quiet)notify(d.name+' · '+gearJobs(id),3);
+    const uid=storeEquipment(profile,id,d.route,d.piece);
+    const item=profile.gear[uid];
+    run.loot.gear.push(item);
+    if(!quiet)notify(d.name+' · '+pieceLabel(item,false),3);
   }else if(kind==='card'){
     const rank=collectCard(profile,id);
     if(hero.stats.cards.has(id))recalculate();
