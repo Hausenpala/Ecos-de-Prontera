@@ -45,236 +45,236 @@ El ID enlaza al registro. Costes y tiempos base del rango 1 al máximo, antes de
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [nv_basic](../skills.js#L184) | Basic Skill | Pasiva · firma | 9 | — | — | — | — | — | [nv_basic](../assets/nv_basic.png) |
-| [nv_firstaid](../skills.js#L185) | First Aid | Auto | 5 | — | — | 3 | 8 | 0 | [nv_firstaid](../assets/nv_firstaid.png) |
+| [nv_basic](../skills.js#L185) | Basic Skill | Pasiva · firma | 9 | — | — | — | — | — | [nv_basic](../assets/nv_basic.png) |
+| [nv_firstaid](../skills.js#L186) | First Aid | Auto | 5 | — | — | 3 | 8 | 0 | [nv_firstaid](../assets/nv_firstaid.png) |
 
 ### Thief (thief)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [tf_double](../skills.js#L196) | Double Attack | Pasiva · firma | 5 | — | — | — | — | — | [tf_double](../assets/tf_double.png) |
-| [tf_miss](../skills.js#L195) | Improve Dodge | Pasiva | 4 | — | — | — | — | — | [tf_miss](../assets/tf_miss.png) |
-| [tf_steal](../skills.js#L200) | Steal | Pasiva | 5 | — | — | — | — | — | [tf_steal](../assets/tf_steal.png) |
-| [tf_hiding](../skills.js#L201) | Hiding | Auto | 3 | — | — | 5 | 14 | 0 | [tf_hiding](../assets/tf_hiding.png) |
-| [tf_invenom](../skills.js#L197) | Envenom | Auto | 5 | Veneno | — | 7 | 5 | 0 | [tf_invenom](../assets/tf_invenom.png) |
-| [detox](../skills.js#L435) | Detoxify | Auto | 1 | — | — | 4 | 6 | 0 | [tf_detoxify](../assets/tf_detoxify.png) |
-| [tf_pickstone](../skills.js#L245) | Recolector | Pasiva | 5 | — | — | — | — | — | [tf_pickstone](../assets/tf_pickstone.png) |
-| [tf_throwstone](../skills.js#L192) | Throw Stone | Auto | 5 | Neutral | — | 2 | 2.7 | 0.2 | [tf_throwstone](../assets/tf_throwstone.png) |
-| [ricochet](../skills.js#L243) | Rebote | Pasiva | 5 | — | tf_throwstone 1 | — | — | — | [tf_throwstone](../assets/tf_throwstone.png) |
+| [tf_double](../skills.js#L197) | Double Attack | Pasiva · firma | 5 | — | — | — | — | — | [tf_double](../assets/tf_double.png) |
+| [tf_miss](../skills.js#L196) | Improve Dodge | Pasiva | 4 | — | — | — | — | — | [tf_miss](../assets/tf_miss.png) |
+| [tf_steal](../skills.js#L201) | Steal | Pasiva | 5 | — | — | — | — | — | [tf_steal](../assets/tf_steal.png) |
+| [tf_hiding](../skills.js#L202) | Hiding | Auto | 3 | — | — | 5 | 14 | 0 | [tf_hiding](../assets/tf_hiding.png) |
+| [tf_invenom](../skills.js#L198) | Envenom | Auto | 5 | Veneno | — | 7 | 5 | 0 | [tf_invenom](../assets/tf_invenom.png) |
+| [detox](../skills.js#L436) | Detoxify | Auto | 1 | — | — | 4 | 6 | 0 | [tf_detoxify](../assets/tf_detoxify.png) |
+| [tf_pickstone](../skills.js#L246) | Recolector | Pasiva | 5 | — | — | — | — | — | [tf_pickstone](../assets/tf_pickstone.png) |
+| [tf_throwstone](../skills.js#L193) | Throw Stone | Auto | 5 | Neutral | — | 2 | 2.7 | 0.2 | [tf_throwstone](../assets/tf_throwstone.png) |
+| [ricochet](../skills.js#L244) | Rebote | Pasiva | 5 | — | tf_throwstone 1 | — | — | — | [tf_throwstone](../assets/tf_throwstone.png) |
 
 ### Assassin (assassin)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [as_sonicblow](../skills.js#L205) | Sonic Blow | Auto · firma | 5 | — | — | 9 → 13 | 4.6 | 0 | [as_sonicblow](../assets/as_sonicblow.png) |
-| [as_katar](../skills.js#L204) | Katar Mastery | Pasiva | 5 | — | — | — | — | — | [as_katar](../assets/as_katar.png) |
-| [as_grimtooth](../skills.js#L208) | Grimtooth | Auto | 5 | — | as_sonicblow 2, tf_hiding 1 | 9 | 3.9 | 0.18 | [as_grimtooth](../assets/as_grimtooth.png) |
-| [as_enchantpoison](../skills.js#L218) | Enchant Poison | Auto | 4 | — | tf_invenom 1 | 7 | 17 | 0 | [as_enchantpoison](../assets/as_enchantpoison.png) |
-| [as_venomdust](../skills.js#L220) | Venom Dust | Auto | 5 | Veneno | tf_invenom 2 | 12 | 7 | 0.24 | [as_venomdust](../assets/as_venomdust.png) |
-| [as_venomknife](../skills.js#L224) | Venom Knife | Auto | 5 | Veneno | — | 4 | 2.2 | 0 | [as_venomknife](../assets/as_venomknife.png) |
-| [as_cloaking](../skills.js#L227) | Cloaking | Auto | 4 | — | tf_hiding 1 | 8 | 15 | 0 | [as_cloaking](../assets/as_cloaking.png) |
+| [as_sonicblow](../skills.js#L206) | Sonic Blow | Auto · firma | 5 | — | — | 9 → 13 | 4.6 | 0 | [as_sonicblow](../assets/as_sonicblow.png) |
+| [as_katar](../skills.js#L205) | Katar Mastery | Pasiva | 5 | — | — | — | — | — | [as_katar](../assets/as_katar.png) |
+| [as_grimtooth](../skills.js#L209) | Grimtooth | Auto | 5 | — | as_sonicblow 2, tf_hiding 1 | 9 | 3.9 | 0.18 | [as_grimtooth](../assets/as_grimtooth.png) |
+| [as_enchantpoison](../skills.js#L219) | Enchant Poison | Auto | 4 | — | tf_invenom 1 | 7 | 17 | 0 | [as_enchantpoison](../assets/as_enchantpoison.png) |
+| [as_venomdust](../skills.js#L221) | Venom Dust | Auto | 5 | Veneno | tf_invenom 2 | 12 | 7 | 0.24 | [as_venomdust](../assets/as_venomdust.png) |
+| [as_venomknife](../skills.js#L225) | Venom Knife | Auto | 5 | Veneno | — | 4 | 2.2 | 0 | [as_venomknife](../assets/as_venomknife.png) |
+| [as_cloaking](../skills.js#L228) | Cloaking | Auto | 4 | — | tf_hiding 1 | 8 | 15 | 0 | [as_cloaking](../assets/as_cloaking.png) |
 
 ### Assassin Cross (cross)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [asc_breaker](../skills.js#L229) | Soul Breaker | Auto · firma | 5 | — | — | 11 → 15 | 4.3 | 0.32 | [asc_breaker](../assets/asc_breaker.png) |
-| [asc_edp](../skills.js#L236) | Enchant Deadly Poison | Auto | 5 | — | as_enchantpoison 1 | 16 | 17 | 0.24 | [asc_edp](../assets/asc_edp.png) |
-| [asc_meteorassault](../skills.js#L238) | Meteor Assault | Auto | 5 | — | as_sonicblow 2 | 14 | 5 | 0.22 | [asc_meteorassault](../assets/asc_meteorassault.png) |
-| [asc_katar](../skills.js#L242) | Advanced Katar Mastery | Pasiva | 5 | — | as_katar 2 | — | — | — | [asc_katar](../assets/asc_katar.png) |
+| [asc_breaker](../skills.js#L230) | Soul Breaker | Auto · firma | 5 | — | — | 11 → 15 | 4.3 | 0.32 | [asc_breaker](../assets/asc_breaker.png) |
+| [asc_edp](../skills.js#L237) | Enchant Deadly Poison | Auto | 5 | — | as_enchantpoison 1 | 16 | 17 | 0.24 | [asc_edp](../assets/asc_edp.png) |
+| [asc_meteorassault](../skills.js#L239) | Meteor Assault | Auto | 5 | — | as_sonicblow 2 | 14 | 5 | 0.22 | [asc_meteorassault](../assets/asc_meteorassault.png) |
+| [asc_katar](../skills.js#L243) | Advanced Katar Mastery | Pasiva | 5 | — | as_katar 2 | — | — | — | [asc_katar](../assets/asc_katar.png) |
 
 ### Super Novice (super)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [al_heal](../skills.js#L249) | Heal | Auto · firma | 5 | — | — | 8 → 12 | 7 | 0.4 | [al_heal](../assets/al_heal.png) |
-| [nv_trickdead](../skills.js#L187) | Play Dead | Manual | 3 | — | — | 5 | 25 | 0 | [nv_trickdead](../assets/nv_trickdead.png) |
-| [sm_recovery](../skills.js#L278) | Increase HP Recovery | Pasiva | 5 | — | — | — | — | — | [sm_recovery](../assets/sm_recovery.png) |
-| [al_blessing](../skills.js#L251) | Blessing | Auto | 5 | — | — | 10 | 19 | 0.25 | [al_blessing](../assets/al_blessing.png) |
-| [al_incagi](../skills.js#L253) | Increase AGI | Auto | 4 | — | nv_basic 1 | 8 | 16 | 0.2 | [al_incagi](../assets/al_incagi.png) |
-| [mg_firebolt](../skills.js#L383) | Fire Bolt | Auto | 5 | Fuego | — | 9 → 17 | 2.2 | 0.51 → 1.03 | [mg_firebolt](../assets/mg_firebolt.png) |
-| [mg_coldbolt](../skills.js#L397) | Cold Bolt | Auto | 5 | Agua | — | 9 → 17 | 2.4 | 0.48 → 0.96 | [mg_coldbolt](../assets/mg_coldbolt.png) |
-| [mg_srecovery](../skills.js#L382) | Increase SP Recovery | Pasiva | 5 | — | — | — | — | — | [mg_srecovery](../assets/mg_srecovery.png) |
-| [al_holylight](../skills.js#L246) | Holy Light | Auto | 5 | Sagrado | — | 10 | 4.7 | 0.44 | [al_holylight](../assets/al_holylight.png) |
+| [al_heal](../skills.js#L250) | Heal | Auto · firma | 5 | — | — | 8 → 12 | 7 | 0.4 | [al_heal](../assets/al_heal.png) |
+| [nv_trickdead](../skills.js#L188) | Play Dead | Manual | 3 | — | — | 5 | 25 | 0 | [nv_trickdead](../assets/nv_trickdead.png) |
+| [sm_recovery](../skills.js#L279) | Increase HP Recovery | Pasiva | 5 | — | — | — | — | — | [sm_recovery](../assets/sm_recovery.png) |
+| [al_blessing](../skills.js#L252) | Blessing | Auto | 5 | — | — | 10 | 19 | 0.25 | [al_blessing](../assets/al_blessing.png) |
+| [al_incagi](../skills.js#L254) | Increase AGI | Auto | 4 | — | nv_basic 1 | 8 | 16 | 0.2 | [al_incagi](../assets/al_incagi.png) |
+| [mg_firebolt](../skills.js#L384) | Fire Bolt | Auto | 5 | Fuego | — | 9 → 17 | 2.2 | 0.51 → 1.03 | [mg_firebolt](../assets/mg_firebolt.png) |
+| [mg_coldbolt](../skills.js#L398) | Cold Bolt | Auto | 5 | Agua | — | 9 → 17 | 2.4 | 0.48 → 0.96 | [mg_coldbolt](../assets/mg_coldbolt.png) |
+| [mg_srecovery](../skills.js#L383) | Increase SP Recovery | Pasiva | 5 | — | — | — | — | — | [mg_srecovery](../assets/mg_srecovery.png) |
+| [al_holylight](../skills.js#L247) | Holy Light | Auto | 5 | Sagrado | — | 10 | 4.7 | 0.44 | [al_holylight](../assets/al_holylight.png) |
 
 ### Expanded Super Novice (hyper)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [sanctuary](../skills.js#L255) | Sanctuary | Auto · firma | 5 | — | — | 16 | 18 | 0.35 | [al_heal](../assets/al_heal.png) |
-| [doubleBash](../skills.js#L260) | Double Bowling Bash | Auto | 5 | — | nv_basic 3 | 18 | 6 | 0.45 | [kn_bowlingbash](../assets/kn_bowlingbash.png) |
-| [buster](../skills.js#L267) | Meteor Storm Buster | Auto | 5 | Fuego | mg_firebolt 1 | 22 | 8 | 1.15 | [wz_meteorstorm](../assets/wz_meteorstorm.png) |
-| [nova](../skills.js#L271) | Jack Frost Nova | Auto | 5 | Agua | nv_basic 1 | 15 | 7 | 0.43 | [mg_frostdiver](../assets/mg_frostdiver.png) |
-| [mg_fireball](../skills.js#L390) | Fire Ball | Auto | 5 | Fuego | mg_firebolt 2 | 14 | 3 | 0.64 | [mg_fireball](../assets/mg_fireball.png) |
-| [mg_energycoat](../skills.js#L412) | Energy Coat | Auto | 3 | — | — | 10 | 16 | 0.35 | [mg_energycoat](../assets/mg_energycoat.png) |
+| [sanctuary](../skills.js#L256) | Sanctuary | Auto · firma | 5 | — | — | 16 | 18 | 0.35 | [al_heal](../assets/al_heal.png) |
+| [doubleBash](../skills.js#L261) | Double Bowling Bash | Auto | 5 | — | nv_basic 3 | 18 | 6 | 0.45 | [kn_bowlingbash](../assets/kn_bowlingbash.png) |
+| [buster](../skills.js#L268) | Meteor Storm Buster | Auto | 5 | Fuego | mg_firebolt 1 | 22 | 8 | 1.15 | [wz_meteorstorm](../assets/wz_meteorstorm.png) |
+| [nova](../skills.js#L272) | Jack Frost Nova | Auto | 5 | Agua | nv_basic 1 | 15 | 7 | 0.43 | [mg_frostdiver](../assets/mg_frostdiver.png) |
+| [mg_fireball](../skills.js#L391) | Fire Ball | Auto | 5 | Fuego | mg_firebolt 2 | 14 | 3 | 0.64 | [mg_fireball](../assets/mg_fireball.png) |
+| [mg_energycoat](../skills.js#L413) | Energy Coat | Auto | 3 | — | — | 10 | 16 | 0.35 | [mg_energycoat](../assets/mg_energycoat.png) |
 
 ### Warrior (sword)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [sm_bash](../skills.js#L279) | Bash | Auto · firma | 5 | — | — | 8 | 2 | 0 | [sm_bash](../assets/sm_bash.png) |
-| [sm_sword](../skills.js#L276) | Sword Mastery | Pasiva | 5 | — | — | — | — | — | [sm_sword](../assets/sm_sword.png) |
-| [sm_magnum](../skills.js#L284) | Magnum Break | Auto | 5 | Fuego | sm_bash 1 | 14 | 4 | 0 | [sm_magnum](../assets/sm_magnum.png) |
-| [sm_provoke](../skills.js#L287) | Provoke | Auto | 5 | — | — | 5 | 10 | 0 | [sm_provoke](../assets/sm_provoke.png) |
-| [sm_endure](../skills.js#L289) | Endure | Auto | 4 | — | sm_provoke 1 | 8 | 10 | 0 | [sm_endure](../assets/sm_endure.png) |
-| [sm_fatalblow](../skills.js#L283) | Fatal Blow | Pasiva | 1 | — | sm_bash 2 | — | — | — | [sm_fatalblow](../assets/sm_fatalblow.png) |
-| [sm_twohand](../skills.js#L277) | Two-Handed Sword Mastery | Pasiva | 5 | — | sm_sword 1 | — | — | — | [sm_twohand](../assets/sm_twohand.png) |
-| [sm_recovery](../skills.js#L278) | Increase HP Recovery | Pasiva | 5 | — | — | — | — | — | [sm_recovery](../assets/sm_recovery.png) |
+| [sm_bash](../skills.js#L280) | Bash | Auto · firma | 5 | — | — | 8 | 2 | 0 | [sm_bash](../assets/sm_bash.png) |
+| [sm_sword](../skills.js#L277) | Sword Mastery | Pasiva | 5 | — | — | — | — | — | [sm_sword](../assets/sm_sword.png) |
+| [sm_magnum](../skills.js#L285) | Magnum Break | Auto | 5 | Fuego | sm_bash 1 | 14 | 4 | 0 | [sm_magnum](../assets/sm_magnum.png) |
+| [sm_provoke](../skills.js#L288) | Provoke | Auto | 5 | — | — | 5 | 10 | 0 | [sm_provoke](../assets/sm_provoke.png) |
+| [sm_endure](../skills.js#L290) | Endure | Auto | 4 | — | sm_provoke 1 | 8 | 10 | 0 | [sm_endure](../assets/sm_endure.png) |
+| [sm_fatalblow](../skills.js#L284) | Fatal Blow | Pasiva | 1 | — | sm_bash 2 | — | — | — | [sm_fatalblow](../assets/sm_fatalblow.png) |
+| [sm_twohand](../skills.js#L278) | Two-Handed Sword Mastery | Pasiva | 5 | — | sm_sword 1 | — | — | — | [sm_twohand](../assets/sm_twohand.png) |
+| [sm_recovery](../skills.js#L279) | Increase HP Recovery | Pasiva | 5 | — | — | — | — | — | [sm_recovery](../assets/sm_recovery.png) |
 
 ### Lord Knight (lord)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [lk_aurablade](../skills.js#L448) | Aura Blade | Auto · firma | 5 | — | — | 10 | 12 | 0 | [lk_aurablade](../assets/lk_aurablade.png) |
-| [lk_concentration](../skills.js#L450) | Concentration | Auto | 5 | — | — | 10 | 12 | 0 | [lk_concentration](../assets/lk_concentration.png) |
-| [lk_spiralpierce](../skills.js#L452) | Spiral Pierce | Auto | 5 | — | kn_pierce 2 | 15 | 6 | 0.32 | [lk_spiralpierce](../assets/lk_spiralpierce.png) |
-| [lk_headcrush](../skills.js#L456) | Head Crush | Auto | 5 | — | — | 9 | 5 | 0 | [lk_headcrush](../assets/lk_headcrush.png) |
-| [lk_jointbeat](../skills.js#L463) | Joint Beat | Auto | 5 | — | — | 8 | 5 | 0 | [lk_jointbeat](../assets/lk_jointbeat.png) |
-| [lk_berserk](../skills.js#L466) | Berserk | Manual | 1 | — | — | ()=>Math.ceil(hero.maxSp*.2) | 35 | 0 | [lk_berserk](../assets/lk_berserk.png) |
+| [lk_aurablade](../skills.js#L449) | Aura Blade | Auto · firma | 5 | — | — | 10 | 12 | 0 | [lk_aurablade](../assets/lk_aurablade.png) |
+| [lk_concentration](../skills.js#L451) | Concentration | Auto | 5 | — | — | 10 | 12 | 0 | [lk_concentration](../assets/lk_concentration.png) |
+| [lk_spiralpierce](../skills.js#L453) | Spiral Pierce | Auto | 5 | — | kn_pierce 2 | 15 | 6 | 0.32 | [lk_spiralpierce](../assets/lk_spiralpierce.png) |
+| [lk_headcrush](../skills.js#L457) | Head Crush | Auto | 5 | — | — | 9 | 5 | 0 | [lk_headcrush](../assets/lk_headcrush.png) |
+| [lk_jointbeat](../skills.js#L464) | Joint Beat | Auto | 5 | — | — | 8 | 5 | 0 | [lk_jointbeat](../assets/lk_jointbeat.png) |
+| [lk_berserk](../skills.js#L467) | Berserk | Manual | 1 | — | — | ()=>Math.ceil(hero.maxSp*.2) | 35 | 0 | [lk_berserk](../assets/lk_berserk.png) |
 
 ### Sniper (sniper)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [sn_sight](../skills.js#L473) | True Sight | Auto · firma | 5 | — | — | 12 | 14 | 0 | [sn_sight](../assets/sn_sight.png) |
-| [sn_falconassault](../skills.js#L475) | Falcon Assault | Auto | 5 | — | ht_blitzbeat 2 | 14 | 6 | 0.26 | [sn_falconassault](../assets/sn_falconassault.png) |
-| [sn_sharpshooting](../skills.js#L481) | Sharp Shooting | Auto | 5 | — | — | 12 | 5 | 0.36 | [sn_sharpshooting](../assets/sn_sharpshooting.png) |
-| [sn_windwalk](../skills.js#L490) | Wind Walk | Auto | 5 | — | — | 8 | 14 | 0 | [sn_windwalk](../assets/sn_windwalk.png) |
+| [sn_sight](../skills.js#L474) | True Sight | Auto · firma | 5 | — | — | 12 | 14 | 0 | [sn_sight](../assets/sn_sight.png) |
+| [sn_falconassault](../skills.js#L476) | Falcon Assault | Auto | 5 | — | ht_blitzbeat 2 | 14 | 6 | 0.26 | [sn_falconassault](../assets/sn_falconassault.png) |
+| [sn_sharpshooting](../skills.js#L482) | Sharp Shooting | Auto | 5 | — | — | 12 | 5 | 0.36 | [sn_sharpshooting](../assets/sn_sharpshooting.png) |
+| [sn_windwalk](../skills.js#L491) | Wind Walk | Auto | 5 | — | — | 8 | 14 | 0 | [sn_windwalk](../assets/sn_windwalk.png) |
 
 ### High Wizard (high)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [hw_magicpower](../skills.js#L492) | Amplify Magic Power | Auto · firma | 5 | — | — | 10 | 8 | 0 | [hw_magicpower](../assets/hw_magicpower.png) |
-| [hw_napalmvulcan](../skills.js#L494) | Napalm Vulcan | Auto | 5 | Fantasma | mg_napalmbeat 2 | 13 | 5 | 0.44 | [hw_napalmvulcan](../assets/hw_napalmvulcan.png) |
-| [hw_gravitation](../skills.js#L497) | Gravitation Field | Auto | 5 | Neutral | wz_quagmire 1 | 20 | 10 | 1 | [hw_gravitation](../assets/hw_gravitation.png) |
-| [hw_ganbantein](../skills.js#L502) | Ganbantein | Auto | 1 | — | — | 12 | 15 | 0 | [hw_ganbantein](../assets/hw_ganbantein.png) |
+| [hw_magicpower](../skills.js#L493) | Amplify Magic Power | Auto · firma | 5 | — | — | 10 | 8 | 0 | [hw_magicpower](../assets/hw_magicpower.png) |
+| [hw_napalmvulcan](../skills.js#L495) | Napalm Vulcan | Auto | 5 | Fantasma | mg_napalmbeat 2 | 13 | 5 | 0.44 | [hw_napalmvulcan](../assets/hw_napalmvulcan.png) |
+| [hw_gravitation](../skills.js#L498) | Gravitation Field | Auto | 5 | Neutral | wz_quagmire 1 | 20 | 10 | 1 | [hw_gravitation](../assets/hw_gravitation.png) |
+| [hw_ganbantein](../skills.js#L503) | Ganbantein | Auto | 1 | — | — | 12 | 15 | 0 | [hw_ganbantein](../assets/hw_ganbantein.png) |
 
 ### Knight (knight)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [kn_bowlingbash](../skills.js#L291) | Bowling Bash | Auto · firma | 5 | — | — | 15 | 5 | 0.48 | [kn_bowlingbash](../assets/kn_bowlingbash.png) |
-| [kn_pierce](../skills.js#L300) | Pierce | Auto | 5 | — | — | 7 | 2.8 | 0 | [kn_pierce](../assets/kn_pierce.png) |
-| [kn_brandishspear](../skills.js#L304) | Brandish Spear | Auto | 5 | — | kn_pierce 1 | 13 | 4 | 0.6 | [kn_brandishspear](../assets/kn_brandishspear.png) |
-| [kn_autocounter](../skills.js#L295) | Auto Counter | Auto | 4 | — | sm_endure 1 | 6 | 6 | 0 | [kn_autocounter](../assets/kn_autocounter.png) |
-| [kn_twohandquicken](../skills.js#L297) | Two-Hand Quicken | Auto | 5 | — | sm_twohand 1 | 12 | 14 | 0.2 | [kn_twohandquicken](../assets/kn_twohandquicken.png) |
-| [kn_spearmastery](../skills.js#L438) | Spear Mastery | Pasiva | 4 | — | kn_pierce 1 | — | — | — | [kn_spearmastery](../assets/kn_spearmastery.png) |
-| [kn_spearboomerang](../skills.js#L439) | Spear Boomerang | Auto | 4 | — | kn_pierce 1 | 9 | 3 | 0.2 | [kn_spearboomerang](../assets/kn_spearboomerang.png) |
+| [kn_bowlingbash](../skills.js#L292) | Bowling Bash | Auto · firma | 5 | — | — | 15 | 5 | 0.48 | [kn_bowlingbash](../assets/kn_bowlingbash.png) |
+| [kn_pierce](../skills.js#L301) | Pierce | Auto | 5 | — | — | 7 | 2.8 | 0 | [kn_pierce](../assets/kn_pierce.png) |
+| [kn_brandishspear](../skills.js#L305) | Brandish Spear | Auto | 5 | — | kn_pierce 1 | 13 | 4 | 0.6 | [kn_brandishspear](../assets/kn_brandishspear.png) |
+| [kn_autocounter](../skills.js#L296) | Auto Counter | Auto | 4 | — | sm_endure 1 | 6 | 6 | 0 | [kn_autocounter](../assets/kn_autocounter.png) |
+| [kn_twohandquicken](../skills.js#L298) | Two-Hand Quicken | Auto | 5 | — | sm_twohand 1 | 12 | 14 | 0.2 | [kn_twohandquicken](../assets/kn_twohandquicken.png) |
+| [kn_spearmastery](../skills.js#L439) | Spear Mastery | Pasiva | 4 | — | kn_pierce 1 | — | — | — | [kn_spearmastery](../assets/kn_spearmastery.png) |
+| [kn_spearboomerang](../skills.js#L440) | Spear Boomerang | Auto | 4 | — | kn_pierce 1 | 9 | 3 | 0.2 | [kn_spearboomerang](../assets/kn_spearboomerang.png) |
 
 ### Archer (archer)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [ac_double](../skills.js#L315) | Double Strafe | Auto · firma | 5 | — | — | 6 → 10 | 2.8 | 0 | [ac_double](../assets/ac_double.png) |
-| [ac_owl](../skills.js#L335) | Owl's Eye | Pasiva | 5 | — | — | — | — | — | [ac_owl](../assets/ac_owl.png) |
-| [ac_shower](../skills.js#L326) | Arrow Shower | Auto | 5 | — | ac_double 2 | 15 | 4 | 0.28 | [ac_shower](../assets/ac_shower.png) |
-| [ac_vulture](../skills.js#L336) | Vulture's Eye | Pasiva | 5 | — | ac_owl 1 | — | — | — | [ac_vulture](../assets/ac_vulture.png) |
-| [ac_concentration](../skills.js#L337) | Improve Concentration | Auto | 5 | — | ac_vulture 1 | 12 | 17 | 0.3 | [ac_concentration](../assets/ac_concentration.png) |
-| [ac_chargearrow](../skills.js#L339) | Charge Arrow | Auto | 5 | — | — | 9 | 3 | 0.36 | [ac_chargearrow](../assets/ac_chargearrow.png) |
-| [ac_makingarrow](../skills.js#L342) | Arrow Crafting | Pasiva | 4 | — | — | — | — | — | [ac_makingarrow](../assets/ac_makingarrow.png) |
-| [ht_phantasmic](../skills.js#L343) | Phantasmic Arrow | Auto | 5 | — | — | 8 | 3.4 | 0.2 | [ht_phantasmic](../assets/ht_phantasmic.png) |
+| [ac_double](../skills.js#L316) | Double Strafe | Auto · firma | 5 | — | — | 6 → 10 | 2.8 | 0 | [ac_double](../assets/ac_double.png) |
+| [ac_owl](../skills.js#L336) | Owl's Eye | Pasiva | 5 | — | — | — | — | — | [ac_owl](../assets/ac_owl.png) |
+| [ac_shower](../skills.js#L327) | Arrow Shower | Auto | 5 | — | ac_double 2 | 15 | 4 | 0.28 | [ac_shower](../assets/ac_shower.png) |
+| [ac_vulture](../skills.js#L337) | Vulture's Eye | Pasiva | 5 | — | ac_owl 1 | — | — | — | [ac_vulture](../assets/ac_vulture.png) |
+| [ac_concentration](../skills.js#L338) | Improve Concentration | Auto | 5 | — | ac_vulture 1 | 12 | 17 | 0.3 | [ac_concentration](../assets/ac_concentration.png) |
+| [ac_chargearrow](../skills.js#L340) | Charge Arrow | Auto | 5 | — | — | 9 | 3 | 0.36 | [ac_chargearrow](../assets/ac_chargearrow.png) |
+| [ac_makingarrow](../skills.js#L343) | Arrow Crafting | Pasiva | 4 | — | — | — | — | — | [ac_makingarrow](../assets/ac_makingarrow.png) |
+| [ht_phantasmic](../skills.js#L344) | Phantasmic Arrow | Auto | 5 | — | — | 8 | 3.4 | 0.2 | [ht_phantasmic](../assets/ht_phantasmic.png) |
 
 ### Hunter (hunter)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [ht_falcon](../skills.js#L354) | Falconry Mastery | Pasiva · firma | 1 | — | — | — | — | — | [ht_falcon](../assets/ht_falcon.png) |
-| [ht_blitzbeat](../skills.js#L366) | Blitz Beat | Auto | 5 | — | ht_falcon 1 | 8 → 16 | 3.8 | 0.45 | [ht_blitzbeat](../assets/ht_blitzbeat.png) |
-| [ht_steelcrow](../skills.js#L355) | Steel Crow | Pasiva | 5 | — | ht_blitzbeat 1 | — | — | — | [ht_steelcrow](../assets/ht_steelcrow.png) |
-| [ht_landmine](../skills.js#L368) | Land Mine | Auto | 5 | Tierra | — | 9 | 4 | 0.18 | [ht_landmine](../assets/ht_landmine.png) |
-| [ht_claymoretrap](../skills.js#L377) | Claymore Trap | Auto | 5 | Fuego | ht_landmine 1 | 16 | 6 | 0.24 | [ht_claymoretrap](../assets/ht_claymoretrap.png) |
-| [ht_anklesnare](../skills.js#L371) | Ankle Snare | Auto | 4 | — | — | 6 | 5 | 0.1 | [ht_anklesnare](../assets/ht_anklesnare.png) |
-| [ht_freezingtrap](../skills.js#L373) | Freezing Trap | Auto | 4 | Agua | ht_anklesnare 1 | 11 | 6 | 0.15 | [ht_freezingtrap](../assets/ht_freezingtrap.png) |
+| [ht_falcon](../skills.js#L355) | Falconry Mastery | Pasiva · firma | 1 | — | — | — | — | — | [ht_falcon](../assets/ht_falcon.png) |
+| [ht_blitzbeat](../skills.js#L367) | Blitz Beat | Auto | 5 | — | ht_falcon 1 | 8 → 16 | 3.8 | 0.45 | [ht_blitzbeat](../assets/ht_blitzbeat.png) |
+| [ht_steelcrow](../skills.js#L356) | Steel Crow | Pasiva | 5 | — | ht_blitzbeat 1 | — | — | — | [ht_steelcrow](../assets/ht_steelcrow.png) |
+| [ht_landmine](../skills.js#L369) | Land Mine | Auto | 5 | Tierra | — | 9 | 4 | 0.18 | [ht_landmine](../assets/ht_landmine.png) |
+| [ht_claymoretrap](../skills.js#L378) | Claymore Trap | Auto | 5 | Fuego | ht_landmine 1 | 16 | 6 | 0.24 | [ht_claymoretrap](../assets/ht_claymoretrap.png) |
+| [ht_anklesnare](../skills.js#L372) | Ankle Snare | Auto | 4 | — | — | 6 | 5 | 0.1 | [ht_anklesnare](../assets/ht_anklesnare.png) |
+| [ht_freezingtrap](../skills.js#L374) | Freezing Trap | Auto | 4 | Agua | ht_anklesnare 1 | 11 | 6 | 0.15 | [ht_freezingtrap](../assets/ht_freezingtrap.png) |
 
 ### Bard (bard)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [ba_musicalstrike](../skills.js#L538) | Musical Strike | Auto · firma | 5 | — | — | 8 | 3.6 | 0.18 | [ba_musicalstrike](../assets/ba_musicalstrike.png) |
-| [ba_musicallesson](../skills.js#L541) | Music Lessons | Pasiva | 5 | — | — | — | — | — | [ba_musicallesson](../assets/ba_musicallesson.png) |
-| [ba_dissonance](../skills.js#L542) | Dissonance | Auto | 4 | — | — | 13 | 7 | 0.25 | [ba_dissonance](../assets/ba_dissonance.png) |
-| [ba_frostjoke](../skills.js#L545) | Frost Joke | Auto | 3 | — | — | 11 | 8 | 0.2 | [ba_frostjoke](../assets/ba_frostjoke.png) |
-| [ba_poembragi](../skills.js#L547) | Poem of Bragi | Aura · SP por periodo | 3 | — | — | 3 | 3 | — | [ba_poembragi](../assets/ba_poembragi.png) |
-| [ba_appleidun](../skills.js#L548) | Apple of Idun | Aura · SP por periodo | 3 | — | — | 3 | 3 | — | [ba_appleidun](../assets/ba_appleidun.png) |
-| [ba_assassincross](../skills.js#L549) | Assassin Cross of Sunset | Aura · SP por periodo | 3 | — | ba_musicallesson 1 | 3 | 3 | — | [ba_assassincross](../assets/ba_assassincross.png) |
+| [ba_musicalstrike](../skills.js#L539) | Musical Strike | Auto · firma | 5 | — | — | 8 | 3.6 | 0.18 | [ba_musicalstrike](../assets/ba_musicalstrike.png) |
+| [ba_musicallesson](../skills.js#L542) | Music Lessons | Pasiva | 5 | — | — | — | — | — | [ba_musicallesson](../assets/ba_musicallesson.png) |
+| [ba_dissonance](../skills.js#L543) | Dissonance | Auto | 4 | — | — | 13 | 7 | 0.25 | [ba_dissonance](../assets/ba_dissonance.png) |
+| [ba_frostjoke](../skills.js#L546) | Frost Joke | Auto | 3 | — | — | 11 | 8 | 0.2 | [ba_frostjoke](../assets/ba_frostjoke.png) |
+| [ba_poembragi](../skills.js#L548) | Poem of Bragi | Aura · SP por periodo | 3 | — | — | 3 | 3 | — | [ba_poembragi](../assets/ba_poembragi.png) |
+| [ba_appleidun](../skills.js#L549) | Apple of Idun | Aura · SP por periodo | 3 | — | — | 3 | 3 | — | [ba_appleidun](../assets/ba_appleidun.png) |
+| [ba_assassincross](../skills.js#L550) | Assassin Cross of Sunset | Aura · SP por periodo | 3 | — | ba_musicallesson 1 | 3 | 3 | — | [ba_assassincross](../assets/ba_assassincross.png) |
 
 ### Dancer (dancer)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [dc_throwarrow](../skills.js#L551) | Throw Arrow | Auto · firma | 5 | — | — | 7 | 3 | 0.12 | [dc_throwarrow](../assets/dc_throwarrow.png) |
-| [dc_fortunekiss](../skills.js#L560) | Fortune's Kiss | Aura · SP por periodo | 4 | — | — | 3 | 3 | — | [dc_fortunekiss](../assets/dc_fortunekiss.png) |
-| [dc_dancinglesson](../skills.js#L554) | Dance Lessons | Pasiva | 5 | — | — | — | — | — | [dc_dancinglesson](../assets/dc_dancinglesson.png) |
-| [dc_uglydance](../skills.js#L555) | Ugly Dance | Auto | 4 | — | — | 12 | 6.8 | 0.12 | [dc_uglydance](../assets/dc_uglydance.png) |
-| [dc_dontforgetme](../skills.js#L558) | Don't Forget Me | Auto | 3 | — | — | 10 | 7 | 0.15 | [dc_dontforgetme](../assets/dc_dontforgetme.png) |
-| [dc_serviceforyou](../skills.js#L561) | Service for You | Aura · SP por periodo | 3 | — | dc_dancinglesson 1 | 3 | 3 | — | [dc_serviceforyou](../assets/dc_serviceforyou.png) |
-| [dc_humming](../skills.js#L562) | Humming | Aura · SP por periodo | 3 | — | — | 2 | 3 | — | [dc_humming](../assets/dc_humming.png) |
-| [dc_scream](../skills.js#L563) | Scream | Auto | 3 | — | — | 12 | 8 | 0 | [dc_scream](../assets/dc_scream.png) |
+| [dc_throwarrow](../skills.js#L552) | Throw Arrow | Auto · firma | 5 | — | — | 7 | 3 | 0.12 | [dc_throwarrow](../assets/dc_throwarrow.png) |
+| [dc_fortunekiss](../skills.js#L561) | Fortune's Kiss | Aura · SP por periodo | 4 | — | — | 3 | 3 | — | [dc_fortunekiss](../assets/dc_fortunekiss.png) |
+| [dc_dancinglesson](../skills.js#L555) | Dance Lessons | Pasiva | 5 | — | — | — | — | — | [dc_dancinglesson](../assets/dc_dancinglesson.png) |
+| [dc_uglydance](../skills.js#L556) | Ugly Dance | Auto | 4 | — | — | 12 | 6.8 | 0.12 | [dc_uglydance](../assets/dc_uglydance.png) |
+| [dc_dontforgetme](../skills.js#L559) | Don't Forget Me | Auto | 3 | — | — | 10 | 7 | 0.15 | [dc_dontforgetme](../assets/dc_dontforgetme.png) |
+| [dc_serviceforyou](../skills.js#L562) | Service for You | Aura · SP por periodo | 3 | — | dc_dancinglesson 1 | 3 | 3 | — | [dc_serviceforyou](../assets/dc_serviceforyou.png) |
+| [dc_humming](../skills.js#L563) | Humming | Aura · SP por periodo | 3 | — | — | 2 | 3 | — | [dc_humming](../assets/dc_humming.png) |
+| [dc_scream](../skills.js#L564) | Scream | Auto | 3 | — | — | 12 | 8 | 0 | [dc_scream](../assets/dc_scream.png) |
 
 ### Clown (clown)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [cg_arrowvulcan](../skills.js#L566) | Arrow Vulcan | Auto · firma | 5 | — | — | 18 | 7 | 0.46 | [cg_arrowvulcan](../assets/cg_arrowvulcan.png) |
-| [bd_encore](../skills.js#L570) | Encore | Pasiva | 3 | — | ba_dissonance 1 | — | — | — | [bd_encore](../assets/bd_encore.png) |
-| [bd_drumbattlefield](../skills.js#L571) | Drum on the Battlefield | Aura · SP por periodo | 3 | — | — | 4 | 3 | — | [bd_drumbattlefield](../assets/bd_drumbattlefield.png) |
-| [bd_lullaby](../skills.js#L572) | Lullaby | Auto | 3 | — | — | 14 | 8 | 0.28 | [bd_lullaby](../assets/bd_lullaby.png) |
+| [cg_arrowvulcan](../skills.js#L567) | Arrow Vulcan | Auto · firma | 5 | — | — | 18 | 7 | 0.46 | [cg_arrowvulcan](../assets/cg_arrowvulcan.png) |
+| [bd_encore](../skills.js#L571) | Encore | Pasiva | 3 | — | ba_dissonance 1 | — | — | — | [bd_encore](../assets/bd_encore.png) |
+| [bd_drumbattlefield](../skills.js#L572) | Drum on the Battlefield | Aura · SP por periodo | 3 | — | — | 4 | 3 | — | [bd_drumbattlefield](../assets/bd_drumbattlefield.png) |
+| [bd_lullaby](../skills.js#L573) | Lullaby | Auto | 3 | — | — | 14 | 8 | 0.28 | [bd_lullaby](../assets/bd_lullaby.png) |
 
 ### Gypsy (gypsy)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [cg_arrowvulcan](../skills.js#L566) | Arrow Vulcan | Auto · firma | 5 | — | — | 18 | 7 | 0.46 | [cg_arrowvulcan](../assets/cg_arrowvulcan.png) |
-| [cg_tarotcard](../skills.js#L574) | Tarot Card of Fate | Auto | 4 | — | — | 14 | 6 | 0.24 | [cg_tarotcard](../assets/cg_tarotcard.png) |
-| [cg_moonlit](../skills.js#L577) | Moonlit Water Mill | Auto | 3 | — | — | 13 | 6.5 | 0 | [cg_moonlit](../assets/cg_moonlit.png) |
-| [cg_hermode](../skills.js#L580) | Hermode's Rod | Aura · SP por periodo | 3 | — | — | 4 | 3 | — | [cg_hermode](../assets/cg_hermode.png) |
+| [cg_arrowvulcan](../skills.js#L567) | Arrow Vulcan | Auto · firma | 5 | — | — | 18 | 7 | 0.46 | [cg_arrowvulcan](../assets/cg_arrowvulcan.png) |
+| [cg_tarotcard](../skills.js#L575) | Tarot Card of Fate | Auto | 4 | — | — | 14 | 6 | 0.24 | [cg_tarotcard](../assets/cg_tarotcard.png) |
+| [cg_moonlit](../skills.js#L578) | Moonlit Water Mill | Auto | 3 | — | — | 13 | 6.5 | 0 | [cg_moonlit](../assets/cg_moonlit.png) |
+| [cg_hermode](../skills.js#L581) | Hermode's Rod | Aura · SP por periodo | 3 | — | — | 4 | 3 | — | [cg_hermode](../assets/cg_hermode.png) |
 
 ### Mage (mage)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [mg_firebolt](../skills.js#L383) | Fire Bolt | Auto · firma | 5 | Fuego | — | 9 → 17 | 2.2 | 0.51 → 1.03 | [mg_firebolt](../assets/mg_firebolt.png) |
-| [mg_coldbolt](../skills.js#L397) | Cold Bolt | Auto | 5 | Agua | — | 9 → 17 | 2.4 | 0.48 → 0.96 | [mg_coldbolt](../assets/mg_coldbolt.png) |
-| [mg_lightningbolt](../skills.js#L400) | Lightning Bolt | Auto | 5 | Viento | — | 9 → 17 | 2.5 | 0.48 → 0.96 | [mg_lightningbolt](../assets/mg_lightningbolt.png) |
-| [mg_thunderstorm](../skills.js#L403) | Thunderstorm | Auto | 5 | Viento | mg_lightningbolt 2 | 16 → 24 | 5 | 0.95 | [mg_thunderstorm](../assets/mg_thunderstorm.png) |
-| [mg_fireball](../skills.js#L390) | Fire Ball | Auto | 5 | Fuego | mg_firebolt 2 | 14 | 3 | 0.64 | [mg_fireball](../assets/mg_fireball.png) |
-| [mg_napalmbeat](../skills.js#L407) | Napalm Beat | Auto | 5 | Fantasma | — | 6 | 2 | 0.28 | [mg_napalmbeat](../assets/mg_napalmbeat.png) |
-| [mg_srecovery](../skills.js#L382) | Increase SP Recovery | Pasiva | 5 | — | — | — | — | — | [mg_srecovery](../assets/mg_srecovery.png) |
-| [mg_energycoat](../skills.js#L412) | Energy Coat | Auto | 3 | — | — | 10 | 16 | 0.35 | [mg_energycoat](../assets/mg_energycoat.png) |
+| [mg_firebolt](../skills.js#L384) | Fire Bolt | Auto · firma | 5 | Fuego | — | 9 → 17 | 2.2 | 0.51 → 1.03 | [mg_firebolt](../assets/mg_firebolt.png) |
+| [mg_coldbolt](../skills.js#L398) | Cold Bolt | Auto | 5 | Agua | — | 9 → 17 | 2.4 | 0.48 → 0.96 | [mg_coldbolt](../assets/mg_coldbolt.png) |
+| [mg_lightningbolt](../skills.js#L401) | Lightning Bolt | Auto | 5 | Viento | — | 9 → 17 | 2.5 | 0.48 → 0.96 | [mg_lightningbolt](../assets/mg_lightningbolt.png) |
+| [mg_thunderstorm](../skills.js#L404) | Thunderstorm | Auto | 5 | Viento | mg_lightningbolt 2 | 16 → 24 | 5 | 0.95 | [mg_thunderstorm](../assets/mg_thunderstorm.png) |
+| [mg_fireball](../skills.js#L391) | Fire Ball | Auto | 5 | Fuego | mg_firebolt 2 | 14 | 3 | 0.64 | [mg_fireball](../assets/mg_fireball.png) |
+| [mg_napalmbeat](../skills.js#L408) | Napalm Beat | Auto | 5 | Fantasma | — | 6 | 2 | 0.28 | [mg_napalmbeat](../assets/mg_napalmbeat.png) |
+| [mg_srecovery](../skills.js#L383) | Increase SP Recovery | Pasiva | 5 | — | — | — | — | — | [mg_srecovery](../assets/mg_srecovery.png) |
+| [mg_energycoat](../skills.js#L413) | Energy Coat | Auto | 3 | — | — | 10 | 16 | 0.35 | [mg_energycoat](../assets/mg_energycoat.png) |
 
 ### Sage (sage)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [sa_autospell](../skills.js#L507) | Auto Spell | Pasiva · firma | 5 | — | — | — | — | — | [sa_autospell](../assets/sa_autospell.png) |
-| [sa_freecast](../skills.js#L508) | Free Cast | Pasiva | 3 | — | — | — | — | — | [sa_freecast](../assets/sa_freecast.png) |
-| [sa_magicrod](../skills.js#L509) | Magic Rod | Pasiva | 3 | — | — | — | — | — | [sa_magicrod](../assets/sa_magicrod.png) |
-| [sa_spellbreaker](../skills.js#L510) | Spell Breaker | Auto | 3 | Neutral | sa_magicrod 1 | 4 | 4 | 0 | [sa_spellbreaker](../assets/sa_spellbreaker.png) |
-| [sa_volcano](../skills.js#L514) | Volcano | Auto | 4 | Fuego | mg_firebolt 2 | 18 | 7 | 0.48 | [sa_volcano](../assets/sa_volcano.png) |
-| [sa_deluge](../skills.js#L517) | Deluge | Auto | 4 | Agua | mg_coldbolt 1 | 15 | 7 | 0.38 | [sa_deluge](../assets/sa_deluge.png) |
-| [sa_violentgale](../skills.js#L520) | Violent Gale | Auto | 4 | Viento | mg_lightningbolt 1 | 16 | 7 | 0.28 | [sa_violentgale](../assets/sa_violentgale.png) |
+| [sa_autospell](../skills.js#L508) | Auto Spell | Pasiva · firma | 5 | — | — | — | — | — | [sa_autospell](../assets/sa_autospell.png) |
+| [sa_freecast](../skills.js#L509) | Free Cast | Pasiva | 3 | — | — | — | — | — | [sa_freecast](../assets/sa_freecast.png) |
+| [sa_magicrod](../skills.js#L510) | Magic Rod | Pasiva | 3 | — | — | — | — | — | [sa_magicrod](../assets/sa_magicrod.png) |
+| [sa_spellbreaker](../skills.js#L511) | Spell Breaker | Auto | 3 | Neutral | sa_magicrod 1 | 4 | 4 | 0 | [sa_spellbreaker](../assets/sa_spellbreaker.png) |
+| [sa_volcano](../skills.js#L515) | Volcano | Auto | 4 | Fuego | mg_firebolt 2 | 18 | 7 | 0.48 | [sa_volcano](../assets/sa_volcano.png) |
+| [sa_deluge](../skills.js#L518) | Deluge | Auto | 4 | Agua | mg_coldbolt 1 | 15 | 7 | 0.38 | [sa_deluge](../assets/sa_deluge.png) |
+| [sa_violentgale](../skills.js#L521) | Violent Gale | Auto | 4 | Viento | mg_lightningbolt 1 | 16 | 7 | 0.28 | [sa_violentgale](../assets/sa_violentgale.png) |
 
 ### Professor (professor)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [pf_doublecasting](../skills.js#L523) | Double Casting | Pasiva · firma | 5 | — | — | — | — | — | [pf_doublecasting](../assets/pf_doublecasting.png) |
-| [pf_memorize](../skills.js#L524) | Memorize | Pasiva | 3 | — | sa_freecast 1 | — | — | — | [pf_memorize](../assets/pf_memorize.png) |
-| [pf_fogwall](../skills.js#L525) | Wall of Fog | Auto | 3 | — | — | 18 | 12 | 0.35 | [pf_fogwall](../assets/pf_fogwall.png) |
-| [pf_spiderweb](../skills.js#L527) | Spider Web | Auto | 3 | — | — | 12 | 6 | 0.2 | [pf_spiderweb](../assets/pf_spiderweb.png) |
+| [pf_doublecasting](../skills.js#L524) | Double Casting | Pasiva · firma | 5 | — | — | — | — | — | [pf_doublecasting](../assets/pf_doublecasting.png) |
+| [pf_memorize](../skills.js#L525) | Memorize | Pasiva | 3 | — | sa_freecast 1 | — | — | — | [pf_memorize](../assets/pf_memorize.png) |
+| [pf_fogwall](../skills.js#L526) | Wall of Fog | Auto | 3 | — | — | 18 | 12 | 0.35 | [pf_fogwall](../assets/pf_fogwall.png) |
+| [pf_spiderweb](../skills.js#L528) | Spider Web | Auto | 3 | — | — | 12 | 6 | 0.2 | [pf_spiderweb](../assets/pf_spiderweb.png) |
 
 ### Wizard (wizard)
 
 | ID | Nombre | Uso | Máx. | Elemento fijo | Requiere | SP | Recarga s | Cast s | Icono |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [wz_jupitel](../skills.js#L422) | Jupitel Thunder | Auto · firma | 5 | Viento | — | 10 → 14 | 4 | 0.8 | [wz_jupitel](../assets/wz_jupitel.png) |
-| [wz_vermilion](../skills.js#L428) | Lord of Vermilion | Auto | 5 | Viento | wz_jupitel 2, mg_thunderstorm 1 | 22 | 7 | 1.24 | [wz_vermilion](../assets/wz_vermilion.png) |
-| [wz_stormgust](../skills.js#L419) | Storm Gust | Auto | 5 | Agua | mg_coldbolt 2 | 18 → 26 | 8 | 1.35 | [wz_stormgust](../assets/wz_stormgust.png) |
-| [wz_meteorstorm](../skills.js#L425) | Meteor Storm | Auto | 5 | Fuego | mg_fireball 1 | 24 | 7 | 1.4 | [wz_meteorstorm](../assets/wz_meteorstorm.png) |
-| [wz_quagmire](../skills.js#L432) | Quagmire | Auto | 4 | — | — | 10 | 8 | 0.4 | [wz_quagmire](../assets/wz_quagmire.png) |
-| [mg_firewall](../skills.js#L393) | Fire Wall | Auto | 5 | Fuego | mg_fireball 1 | 17 | 6 | 0.55 | [mg_firewall](../assets/mg_firewall.png) |
-| [mg_safetywall](../skills.js#L410) | Safety Wall | Auto | 4 | — | mg_napalmbeat 1 | 14 | 11 | 0.35 | [mg_safetywall](../assets/mg_safetywall.png) |
+| [wz_jupitel](../skills.js#L423) | Jupitel Thunder | Auto · firma | 5 | Viento | — | 10 → 14 | 4 | 0.8 | [wz_jupitel](../assets/wz_jupitel.png) |
+| [wz_vermilion](../skills.js#L429) | Lord of Vermilion | Auto | 5 | Viento | wz_jupitel 2, mg_thunderstorm 1 | 22 | 7 | 1.24 | [wz_vermilion](../assets/wz_vermilion.png) |
+| [wz_stormgust](../skills.js#L420) | Storm Gust | Auto | 5 | Agua | mg_coldbolt 2 | 18 → 26 | 8 | 1.35 | [wz_stormgust](../assets/wz_stormgust.png) |
+| [wz_meteorstorm](../skills.js#L426) | Meteor Storm | Auto | 5 | Fuego | mg_fireball 1 | 24 | 7 | 1.4 | [wz_meteorstorm](../assets/wz_meteorstorm.png) |
+| [wz_quagmire](../skills.js#L433) | Quagmire | Auto | 4 | — | — | 10 | 8 | 0.4 | [wz_quagmire](../assets/wz_quagmire.png) |
+| [mg_firewall](../skills.js#L394) | Fire Wall | Auto | 5 | Fuego | mg_fireball 1 | 17 | 6 | 0.55 | [mg_firewall](../assets/mg_firewall.png) |
+| [mg_safetywall](../skills.js#L411) | Safety Wall | Auto | 4 | — | mg_napalmbeat 1 | 14 | 11 | 0.35 | [mg_safetywall](../assets/mg_safetywall.png) |
 
 
 ## Regiones
@@ -1063,77 +1063,77 @@ ID literales en index.html. Las coincidencias de cadenas en JS son pistas, puede
 
 | ID | Etiqueta | Coincidencias JS |
 | --- | --- | --- |
-| [game](../index.html#L64) | main | [town.js:50](../town.js#L50), [music.js:146](../music.js#L146), [game.js:87](../game.js#L87) |
-| [scene](../index.html#L65) | canvas | [game.js:4](../game.js#L4) |
-| [status](../index.html#L67) | section | [cards.js:158](../cards.js#L158), [menus.js:100](../menus.js#L100), [inventory.js:336](../inventory.js#L336), [inventory.js:354](../inventory.js#L354), [inventory.js:637](../inventory.js#L637), [town.js:237](../town.js#L237), [accounts.js:341](../accounts.js#L341), [accounts.js:353](../accounts.js#L353) |
-| [portrait](../index.html#L68) | div | — |
-| [face](../index.html#L68) | canvas | [game.js:760](../game.js#L760) |
-| [job](../index.html#L70) | b | [progression.js:168](../progression.js#L168), [progression.js:179](../progression.js#L179), [progression.js:207](../progression.js#L207), [drops.js:47](../drops.js#L47), [drops.js:79](../drops.js#L79), [drops.js:87](../drops.js#L87), [game.js:757](../game.js#L757), [game.js:759](../game.js#L759) |
-| [level](../index.html#L70) | span | [mob-data.js:5](../mob-data.js#L5), [mob-data.js:6](../mob-data.js#L6), [mob-data.js:7](../mob-data.js#L7), [mob-data.js:8](../mob-data.js#L8), [mob-data.js:9](../mob-data.js#L9), [mob-data.js:10](../mob-data.js#L10), [mob-data.js:11](../mob-data.js#L11), [mob-data.js:12](../mob-data.js#L12), [mob-data.js:13](../mob-data.js#L13), [mob-data.js:14](../mob-data.js#L14), [mob-data.js:15](../mob-data.js#L15), [mob-data.js:16](../mob-data.js#L16), [mob-data.js:17](../mob-data.js#L17), [mob-data.js:18](../mob-data.js#L18), [mob-data.js:19](../mob-data.js#L19), [mob-data.js:20](../mob-data.js#L20), [mob-data.js:21](../mob-data.js#L21), [mob-data.js:22](../mob-data.js#L22), [mob-data.js:23](../mob-data.js#L23), [mob-data.js:24](../mob-data.js#L24), [mob-data.js:25](../mob-data.js#L25), [mob-data.js:26](../mob-data.js#L26), [mob-data.js:27](../mob-data.js#L27), [mob-data.js:28](../mob-data.js#L28), [mob-data.js:29](../mob-data.js#L29), [mob-data.js:30](../mob-data.js#L30), [mob-data.js:31](../mob-data.js#L31), [mob-data.js:32](../mob-data.js#L32), [mob-data.js:33](../mob-data.js#L33), [mob-data.js:34](../mob-data.js#L34), [mob-data.js:35](../mob-data.js#L35), [mob-data.js:36](../mob-data.js#L36), [mob-data.js:37](../mob-data.js#L37), [mob-data.js:38](../mob-data.js#L38), [mob-data.js:39](../mob-data.js#L39), [mob-data.js:40](../mob-data.js#L40), [mob-data.js:41](../mob-data.js#L41), [mob-data.js:42](../mob-data.js#L42), [mob-data.js:43](../mob-data.js#L43), [mob-data.js:44](../mob-data.js#L44), [mob-data.js:45](../mob-data.js#L45), [mob-data.js:46](../mob-data.js#L46), [mob-data.js:47](../mob-data.js#L47), [mob-data.js:48](../mob-data.js#L48), [mob-data.js:49](../mob-data.js#L49), [mob-data.js:50](../mob-data.js#L50), [mob-data.js:51](../mob-data.js#L51), [mob-data.js:52](../mob-data.js#L52), [mob-data.js:53](../mob-data.js#L53), [mob-data.js:54](../mob-data.js#L54), [mob-data.js:55](../mob-data.js#L55), [skills.js:1070](../skills.js#L1070), [skills.js:1128](../skills.js#L1128), [skills.js:1151](../skills.js#L1151), [menus.js:426](../menus.js#L426), [progression.js:270](../progression.js#L270), [game.js:257](../game.js#L257), [game.js:330](../game.js#L330), [game.js:333](../game.js#L333), [game.js:758](../game.js#L758), [game.js:1033](../game.js#L1033) |
-| [hp](../index.html#L71) | i | [mob-data.js:5](../mob-data.js#L5), [mob-data.js:6](../mob-data.js#L6), [mob-data.js:7](../mob-data.js#L7), [mob-data.js:8](../mob-data.js#L8), [mob-data.js:9](../mob-data.js#L9), [mob-data.js:10](../mob-data.js#L10), [mob-data.js:11](../mob-data.js#L11), [mob-data.js:12](../mob-data.js#L12), [mob-data.js:13](../mob-data.js#L13), [mob-data.js:14](../mob-data.js#L14), [mob-data.js:15](../mob-data.js#L15), [mob-data.js:16](../mob-data.js#L16), [mob-data.js:17](../mob-data.js#L17), [mob-data.js:18](../mob-data.js#L18), [mob-data.js:19](../mob-data.js#L19), [mob-data.js:20](../mob-data.js#L20), [mob-data.js:21](../mob-data.js#L21), [mob-data.js:22](../mob-data.js#L22), [mob-data.js:23](../mob-data.js#L23), [mob-data.js:24](../mob-data.js#L24), [mob-data.js:25](../mob-data.js#L25), [mob-data.js:26](../mob-data.js#L26), [mob-data.js:27](../mob-data.js#L27), [mob-data.js:28](../mob-data.js#L28), [mob-data.js:29](../mob-data.js#L29), [mob-data.js:30](../mob-data.js#L30), [mob-data.js:31](../mob-data.js#L31), [mob-data.js:32](../mob-data.js#L32), [mob-data.js:33](../mob-data.js#L33), [mob-data.js:34](../mob-data.js#L34), [mob-data.js:35](../mob-data.js#L35), [mob-data.js:36](../mob-data.js#L36), [mob-data.js:37](../mob-data.js#L37), [mob-data.js:38](../mob-data.js#L38), [mob-data.js:39](../mob-data.js#L39), [mob-data.js:40](../mob-data.js#L40), [mob-data.js:41](../mob-data.js#L41), [mob-data.js:42](../mob-data.js#L42), [mob-data.js:43](../mob-data.js#L43), [mob-data.js:44](../mob-data.js#L44), [mob-data.js:45](../mob-data.js#L45), [mob-data.js:46](../mob-data.js#L46), [mob-data.js:47](../mob-data.js#L47), [mob-data.js:48](../mob-data.js#L48), [mob-data.js:49](../mob-data.js#L49), [mob-data.js:50](../mob-data.js#L50), [mob-data.js:51](../mob-data.js#L51), [mob-data.js:52](../mob-data.js#L52), [mob-data.js:53](../mob-data.js#L53), [mob-data.js:54](../mob-data.js#L54), [mob-data.js:55](../mob-data.js#L55), [equipment.js:272](../equipment.js#L272), [equipment.js:275](../equipment.js#L275), [cards.js:101](../cards.js#L101), [game.js:792](../game.js#L792) |
-| [hpText](../index.html#L71) | strong | [game.js:792](../game.js#L792) |
-| [sp](../index.html#L72) | i | [equipment.js:272](../equipment.js#L272), [equipment.js:275](../equipment.js#L275), [cards.js:101](../cards.js#L101), [game.js:793](../game.js#L793) |
-| [spText](../index.html#L72) | strong | [game.js:793](../game.js#L793) |
-| [baseLabel](../index.html#L73) | label | [game.js:790](../game.js#L790) |
-| [xp](../index.html#L73) | i | [game.js:794](../game.js#L794) |
-| [xpText](../index.html#L73) | strong | [game.js:794](../game.js#L794) |
-| [jobLabel](../index.html#L74) | label | [game.js:791](../game.js#L791) |
-| [jobXp](../index.html#L74) | i | [game.js:795](../game.js#L795) |
-| [jobText](../index.html#L74) | strong | [game.js:795](../game.js#L795) |
-| [location](../index.html#L77) | div | — |
-| [cityName](../index.html#L78) | span | [game.js:94](../game.js#L94) |
-| [district](../index.html#L79) | div | [game.js:647](../game.js#L647), [game.js:800](../game.js#L800) |
-| [clock](../index.html#L81) | div | — |
-| [time](../index.html#L82) | time | [game.js:801](../game.js#L801) |
-| [mobIcon](../index.html#L82) | canvas | [game.js:1167](../game.js#L1167) |
-| [kills](../index.html#L82) | b | [game.js:805](../game.js#L805) |
-| [goal](../index.html#L83) | div | [game.js:804](../game.js#L804), [game.js:810](../game.js#L810) |
-| [bossBar](../index.html#L84) | div | [game.js:125](../game.js#L125), [game.js:816](../game.js#L816), [game.js:818](../game.js#L818) |
-| [bossReserve](../index.html#L84) | i | [game.js:822](../game.js#L822) |
-| [ailments](../index.html#L85) | div | [bosses.js:169](../bosses.js#L169), [bosses.js:170](../bosses.js#L170) |
-| [boostTimers](../index.html#L86) | div | [skills.js:1202](../skills.js#L1202) |
-| [deck](../index.html#L88) | section | [music.js:49](../music.js#L49) |
-| [areaName](../index.html#L89) | div | — |
-| [regionName](../index.html#L89) | span | [game.js:812](../game.js#L812) |
-| [sectorName](../index.html#L89) | b | [game.js:813](../game.js#L813) |
-| [sectorStep](../index.html#L89) | span | [game.js:814](../game.js#L814) |
-| [chestCount](../index.html#L89) | span | [game.js:815](../game.js#L815) |
-| [options](../index.html#L90) | button | [music.js:46](../music.js#L46), [music.js:173](../music.js#L173) |
-| [position](../index.html#L92) | span | [music.js:65](../music.js#L65) |
-| [song](../index.html#L92) | span | [music.js:33](../music.js#L33), [music.js:40](../music.js#L40), [music.js:43](../music.js#L43), [music.js:171](../music.js#L171) |
-| [prevSong](../index.html#L94) | button | [music.js:175](../music.js#L175) |
-| [playSong](../index.html#L95) | button | [music.js:47](../music.js#L47), [music.js:48](../music.js#L48), [music.js:177](../music.js#L177) |
-| [nextSong](../index.html#L96) | button | [music.js:176](../music.js#L176) |
-| [music](../index.html#L100) | button | [menus.js:403](../menus.js#L403), [menus.js:425](../menus.js#L425), [music.js:50](../music.js#L50), [music.js:67](../music.js#L67), [music.js:174](../music.js#L174), [music.js:192](../music.js#L192), [game.js:310](../game.js#L310), [game.js:311](../game.js#L311) |
-| [sound](../index.html#L101) | button | [game.js:227](../game.js#L227), [game.js:228](../game.js#L228), [game.js:229](../game.js#L229), [game.js:283](../game.js#L283) |
-| [pause](../index.html#L102) | button | [menus.js:298](../menus.js#L298), [menus.js:314](../menus.js#L314), [menus.js:443](../menus.js#L443), [music.js:190](../music.js#L190), [music.js:191](../music.js#L191), [game.js:284](../game.js#L284), [game.js:312](../game.js#L312), [game.js:320](../game.js#L320) |
-| [map](../index.html#L104) | canvas | [music.js:151](../music.js#L151), [game.js:6](../game.js#L6) |
-| [shortcuts](../index.html#L106) | nav | — |
-| [warp](../index.html#L107) | button | [progression.js:206](../progression.js#L206), [drops.js:88](../drops.js#L88), [game.js:279](../game.js#L279), [game.js:803](../game.js#L803) |
-| [statsButton](../index.html#L108) | button | [game.js:285](../game.js#L285) |
-| [statPoints](../index.html#L108) | b | [game.js:767](../game.js#L767), [game.js:768](../game.js#L768) |
-| [skillsButton](../index.html#L109) | button | [game.js:286](../game.js#L286) |
-| [bagButton](../index.html#L110) | button | [game.js:287](../game.js#L287) |
-| [bestiaryButton](../index.html#L111) | button | [game.js:282](../game.js#L282) |
-| [rosterButton](../index.html#L112) | button | [game.js:280](../game.js#L280) |
-| [accountButton](../index.html#L113) | button | [accounts.js:46](../accounts.js#L46), [accounts.js:47](../accounts.js#L47), [game.js:277](../game.js#L277) |
-| [onlineStatus](../index.html#L113) | b | [accounts.js:43](../accounts.js#L43) |
-| [departure](../index.html#L115) | div | — |
-| [saveWarning](../index.html#L116) | span | [game.js:39](../game.js#L39), [game.js:57](../game.js#L57), [game.js:1164](../game.js#L1164) |
-| [talk](../index.html#L117) | button | [town.js:51](../town.js#L51), [town.js:55](../town.js#L55), [game.js:278](../game.js#L278) |
-| [townHint](../index.html#L118) | span | [town.js:54](../town.js#L54), [town.js:58](../town.js#L58) |
-| [travelKeys](../index.html#L122) | div | [provisions.js:128](../provisions.js#L128), [game.js:289](../game.js#L289) |
-| [skillDock](../index.html#L123) | div | [bars.js:47](../bars.js#L47), [bars.js:48](../bars.js#L48), [bars.js:74](../bars.js#L74), [bars.js:77](../bars.js#L77) |
-| [skills](../index.html#L125) | section | [mob-data.js:5](../mob-data.js#L5), [mob-data.js:6](../mob-data.js#L6), [mob-data.js:7](../mob-data.js#L7), [mob-data.js:8](../mob-data.js#L8), [mob-data.js:9](../mob-data.js#L9), [mob-data.js:10](../mob-data.js#L10), [mob-data.js:11](../mob-data.js#L11), [mob-data.js:12](../mob-data.js#L12), [mob-data.js:13](../mob-data.js#L13), [mob-data.js:14](../mob-data.js#L14), [mob-data.js:15](../mob-data.js#L15), [mob-data.js:16](../mob-data.js#L16), [mob-data.js:17](../mob-data.js#L17), [mob-data.js:18](../mob-data.js#L18), [mob-data.js:19](../mob-data.js#L19), [mob-data.js:20](../mob-data.js#L20), [mob-data.js:21](../mob-data.js#L21), [mob-data.js:22](../mob-data.js#L22), [mob-data.js:23](../mob-data.js#L23), [mob-data.js:24](../mob-data.js#L24), [mob-data.js:25](../mob-data.js#L25), [mob-data.js:26](../mob-data.js#L26), [mob-data.js:27](../mob-data.js#L27), [mob-data.js:28](../mob-data.js#L28), [mob-data.js:29](../mob-data.js#L29), [mob-data.js:30](../mob-data.js#L30), [mob-data.js:31](../mob-data.js#L31), [mob-data.js:32](../mob-data.js#L32), [mob-data.js:33](../mob-data.js#L33), [mob-data.js:34](../mob-data.js#L34), [mob-data.js:35](../mob-data.js#L35), [mob-data.js:36](../mob-data.js#L36), [mob-data.js:37](../mob-data.js#L37), [mob-data.js:38](../mob-data.js#L38), [mob-data.js:39](../mob-data.js#L39), [mob-data.js:40](../mob-data.js#L40), [mob-data.js:41](../mob-data.js#L41), [mob-data.js:42](../mob-data.js#L42), [mob-data.js:43](../mob-data.js#L43), [mob-data.js:44](../mob-data.js#L44), [mob-data.js:45](../mob-data.js#L45), [mob-data.js:46](../mob-data.js#L46), [mob-data.js:47](../mob-data.js#L47), [mob-data.js:48](../mob-data.js#L48), [mob-data.js:49](../mob-data.js#L49), [mob-data.js:50](../mob-data.js#L50), [mob-data.js:51](../mob-data.js#L51), [mob-data.js:52](../mob-data.js#L52), [mob-data.js:53](../mob-data.js#L53), [mob-data.js:54](../mob-data.js#L54), [mob-data.js:55](../mob-data.js#L55), [skills.js:660](../skills.js#L660), [skills.js:1078](../skills.js#L1078), [skills.js:1107](../skills.js#L1107), [skills.js:1171](../skills.js#L1171), [skills.js:1179](../skills.js#L1179), [skills.js:1217](../skills.js#L1217), [menus.js:427](../menus.js#L427), [menus.js:492](../menus.js#L492), [cities.js:37](../cities.js#L37), [bars.js:5](../bars.js#L5), [bars.js:32](../bars.js#L32), [bars.js:74](../bars.js#L74), [bars.js:88](../bars.js#L88), [game.js:331](../game.js#L331), [game.js:766](../game.js#L766) |
-| [loot](../index.html#L127) | div | — |
-| [lootScope](../index.html#L128) | span | [game.js:797](../game.js#L797) |
-| [zenyCount](../index.html#L129) | b | [game.js:646](../game.js#L646), [game.js:799](../game.js#L799) |
-| [soulCount](../index.html#L130) | b | [game.js:645](../game.js#L645), [game.js:798](../game.js#L798) |
-| [menuTip](../index.html#L132) | div | [menus.js:5](../menus.js#L5), [game.js:253](../game.js#L253) |
-| [toast](../index.html#L133) | span | [menus.js:340](../menus.js#L340), [game.js:124](../game.js#L124), [game.js:240](../game.js#L240), [game.js:241](../game.js#L241), [game.js:642](../game.js#L642) |
-| [overlay](../index.html#L134) | div | [game.js:263](../game.js#L263), [game.js:271](../game.js#L271) |
-| [dialog](../index.html#L135) | section | [cards.js:165](../cards.js#L165), [skills.js:1180](../skills.js#L1180), [skills.js:1183](../skills.js#L1183), [skills.js:1184](../skills.js#L1184), [menus.js:108](../menus.js#L108), [menus.js:150](../menus.js#L150), [menus.js:169](../menus.js#L169), [menus.js:172](../menus.js#L172), [menus.js:195](../menus.js#L195), [menus.js:199](../menus.js#L199), [menus.js:212](../menus.js#L212), [menus.js:272](../menus.js#L272), [menus.js:310](../menus.js#L310), [menus.js:354](../menus.js#L354), [menus.js:420](../menus.js#L420), [menus.js:425](../menus.js#L425), [menus.js:436](../menus.js#L436), [menus.js:479](../menus.js#L479), [inventory.js:282](../inventory.js#L282), [inventory.js:347](../inventory.js#L347), [inventory.js:371](../inventory.js#L371), [inventory.js:619](../inventory.js#L619), [inventory.js:676](../inventory.js#L676), [progression.js:61](../progression.js#L61), [progression.js:69](../progression.js#L69), [progression.js:70](../progression.js#L70), [progression.js:220](../progression.js#L220), [progression.js:221](../progression.js#L221), [progression.js:250](../progression.js#L250), [progression.js:298](../progression.js#L298), [stylist.js:49](../stylist.js#L49), [town.js:187](../town.js#L187), [town.js:226](../town.js#L226), [town.js:242](../town.js#L242), [town.js:245](../town.js#L245), [town.js:246](../town.js#L246), [music.js:230](../music.js#L230), [accounts.js:240](../accounts.js#L240), [accounts.js:310](../accounts.js#L310), [game.js:256](../game.js#L256), [game.js:258](../game.js#L258), [game.js:264](../game.js#L264), [game.js:265](../game.js#L265), [game.js:272](../game.js#L272), [game.js:288](../game.js#L288), [game.js:334](../game.js#L334) |
-| [loading](../index.html#L137) | div | [game.js:1168](../game.js#L1168), [game.js:1174](../game.js#L1174) |
+| [game](../index.html#L65) | main | [town.js:50](../town.js#L50), [music.js:146](../music.js#L146), [game.js:87](../game.js#L87) |
+| [scene](../index.html#L66) | canvas | [game.js:4](../game.js#L4) |
+| [status](../index.html#L68) | section | [cards.js:158](../cards.js#L158), [menus.js:100](../menus.js#L100), [inventory.js:336](../inventory.js#L336), [inventory.js:354](../inventory.js#L354), [inventory.js:637](../inventory.js#L637), [town.js:237](../town.js#L237), [accounts.js:341](../accounts.js#L341), [accounts.js:353](../accounts.js#L353) |
+| [portrait](../index.html#L69) | div | — |
+| [face](../index.html#L69) | canvas | [game.js:762](../game.js#L762) |
+| [job](../index.html#L71) | b | [progression.js:168](../progression.js#L168), [progression.js:179](../progression.js#L179), [progression.js:207](../progression.js#L207), [drops.js:47](../drops.js#L47), [drops.js:79](../drops.js#L79), [drops.js:87](../drops.js#L87), [game.js:759](../game.js#L759), [game.js:761](../game.js#L761) |
+| [level](../index.html#L71) | span | [mob-data.js:5](../mob-data.js#L5), [mob-data.js:6](../mob-data.js#L6), [mob-data.js:7](../mob-data.js#L7), [mob-data.js:8](../mob-data.js#L8), [mob-data.js:9](../mob-data.js#L9), [mob-data.js:10](../mob-data.js#L10), [mob-data.js:11](../mob-data.js#L11), [mob-data.js:12](../mob-data.js#L12), [mob-data.js:13](../mob-data.js#L13), [mob-data.js:14](../mob-data.js#L14), [mob-data.js:15](../mob-data.js#L15), [mob-data.js:16](../mob-data.js#L16), [mob-data.js:17](../mob-data.js#L17), [mob-data.js:18](../mob-data.js#L18), [mob-data.js:19](../mob-data.js#L19), [mob-data.js:20](../mob-data.js#L20), [mob-data.js:21](../mob-data.js#L21), [mob-data.js:22](../mob-data.js#L22), [mob-data.js:23](../mob-data.js#L23), [mob-data.js:24](../mob-data.js#L24), [mob-data.js:25](../mob-data.js#L25), [mob-data.js:26](../mob-data.js#L26), [mob-data.js:27](../mob-data.js#L27), [mob-data.js:28](../mob-data.js#L28), [mob-data.js:29](../mob-data.js#L29), [mob-data.js:30](../mob-data.js#L30), [mob-data.js:31](../mob-data.js#L31), [mob-data.js:32](../mob-data.js#L32), [mob-data.js:33](../mob-data.js#L33), [mob-data.js:34](../mob-data.js#L34), [mob-data.js:35](../mob-data.js#L35), [mob-data.js:36](../mob-data.js#L36), [mob-data.js:37](../mob-data.js#L37), [mob-data.js:38](../mob-data.js#L38), [mob-data.js:39](../mob-data.js#L39), [mob-data.js:40](../mob-data.js#L40), [mob-data.js:41](../mob-data.js#L41), [mob-data.js:42](../mob-data.js#L42), [mob-data.js:43](../mob-data.js#L43), [mob-data.js:44](../mob-data.js#L44), [mob-data.js:45](../mob-data.js#L45), [mob-data.js:46](../mob-data.js#L46), [mob-data.js:47](../mob-data.js#L47), [mob-data.js:48](../mob-data.js#L48), [mob-data.js:49](../mob-data.js#L49), [mob-data.js:50](../mob-data.js#L50), [mob-data.js:51](../mob-data.js#L51), [mob-data.js:52](../mob-data.js#L52), [mob-data.js:53](../mob-data.js#L53), [mob-data.js:54](../mob-data.js#L54), [mob-data.js:55](../mob-data.js#L55), [skills.js:1071](../skills.js#L1071), [skills.js:1129](../skills.js#L1129), [skills.js:1152](../skills.js#L1152), [menus.js:426](../menus.js#L426), [progression.js:270](../progression.js#L270), [game.js:257](../game.js#L257), [game.js:330](../game.js#L330), [game.js:333](../game.js#L333), [game.js:760](../game.js#L760), [game.js:1036](../game.js#L1036) |
+| [hp](../index.html#L72) | i | [mob-data.js:5](../mob-data.js#L5), [mob-data.js:6](../mob-data.js#L6), [mob-data.js:7](../mob-data.js#L7), [mob-data.js:8](../mob-data.js#L8), [mob-data.js:9](../mob-data.js#L9), [mob-data.js:10](../mob-data.js#L10), [mob-data.js:11](../mob-data.js#L11), [mob-data.js:12](../mob-data.js#L12), [mob-data.js:13](../mob-data.js#L13), [mob-data.js:14](../mob-data.js#L14), [mob-data.js:15](../mob-data.js#L15), [mob-data.js:16](../mob-data.js#L16), [mob-data.js:17](../mob-data.js#L17), [mob-data.js:18](../mob-data.js#L18), [mob-data.js:19](../mob-data.js#L19), [mob-data.js:20](../mob-data.js#L20), [mob-data.js:21](../mob-data.js#L21), [mob-data.js:22](../mob-data.js#L22), [mob-data.js:23](../mob-data.js#L23), [mob-data.js:24](../mob-data.js#L24), [mob-data.js:25](../mob-data.js#L25), [mob-data.js:26](../mob-data.js#L26), [mob-data.js:27](../mob-data.js#L27), [mob-data.js:28](../mob-data.js#L28), [mob-data.js:29](../mob-data.js#L29), [mob-data.js:30](../mob-data.js#L30), [mob-data.js:31](../mob-data.js#L31), [mob-data.js:32](../mob-data.js#L32), [mob-data.js:33](../mob-data.js#L33), [mob-data.js:34](../mob-data.js#L34), [mob-data.js:35](../mob-data.js#L35), [mob-data.js:36](../mob-data.js#L36), [mob-data.js:37](../mob-data.js#L37), [mob-data.js:38](../mob-data.js#L38), [mob-data.js:39](../mob-data.js#L39), [mob-data.js:40](../mob-data.js#L40), [mob-data.js:41](../mob-data.js#L41), [mob-data.js:42](../mob-data.js#L42), [mob-data.js:43](../mob-data.js#L43), [mob-data.js:44](../mob-data.js#L44), [mob-data.js:45](../mob-data.js#L45), [mob-data.js:46](../mob-data.js#L46), [mob-data.js:47](../mob-data.js#L47), [mob-data.js:48](../mob-data.js#L48), [mob-data.js:49](../mob-data.js#L49), [mob-data.js:50](../mob-data.js#L50), [mob-data.js:51](../mob-data.js#L51), [mob-data.js:52](../mob-data.js#L52), [mob-data.js:53](../mob-data.js#L53), [mob-data.js:54](../mob-data.js#L54), [mob-data.js:55](../mob-data.js#L55), [equipment.js:272](../equipment.js#L272), [equipment.js:275](../equipment.js#L275), [cards.js:101](../cards.js#L101), [game.js:794](../game.js#L794) |
+| [hpText](../index.html#L72) | strong | [game.js:794](../game.js#L794) |
+| [sp](../index.html#L73) | i | [equipment.js:272](../equipment.js#L272), [equipment.js:275](../equipment.js#L275), [cards.js:101](../cards.js#L101), [game.js:795](../game.js#L795) |
+| [spText](../index.html#L73) | strong | [game.js:795](../game.js#L795) |
+| [baseLabel](../index.html#L74) | label | [game.js:792](../game.js#L792) |
+| [xp](../index.html#L74) | i | [game.js:796](../game.js#L796) |
+| [xpText](../index.html#L74) | strong | [game.js:796](../game.js#L796) |
+| [jobLabel](../index.html#L75) | label | [game.js:793](../game.js#L793) |
+| [jobXp](../index.html#L75) | i | [game.js:797](../game.js#L797) |
+| [jobText](../index.html#L75) | strong | [game.js:797](../game.js#L797) |
+| [location](../index.html#L78) | div | — |
+| [cityName](../index.html#L79) | span | [game.js:94](../game.js#L94) |
+| [district](../index.html#L80) | div | [game.js:648](../game.js#L648), [game.js:802](../game.js#L802) |
+| [clock](../index.html#L82) | div | — |
+| [time](../index.html#L83) | time | [game.js:803](../game.js#L803) |
+| [mobIcon](../index.html#L83) | canvas | [game.js:1172](../game.js#L1172) |
+| [kills](../index.html#L83) | b | [game.js:807](../game.js#L807) |
+| [goal](../index.html#L84) | div | [game.js:806](../game.js#L806), [game.js:812](../game.js#L812) |
+| [bossBar](../index.html#L85) | div | [game.js:125](../game.js#L125), [game.js:818](../game.js#L818), [game.js:820](../game.js#L820) |
+| [bossReserve](../index.html#L85) | i | [game.js:824](../game.js#L824) |
+| [ailments](../index.html#L86) | div | [bosses.js:169](../bosses.js#L169), [bosses.js:170](../bosses.js#L170) |
+| [boostTimers](../index.html#L87) | div | [skills.js:1203](../skills.js#L1203) |
+| [deck](../index.html#L89) | section | [music.js:49](../music.js#L49) |
+| [areaName](../index.html#L90) | div | — |
+| [regionName](../index.html#L90) | span | [game.js:814](../game.js#L814) |
+| [sectorName](../index.html#L90) | b | [game.js:815](../game.js#L815) |
+| [sectorStep](../index.html#L90) | span | [game.js:816](../game.js#L816) |
+| [chestCount](../index.html#L90) | span | [game.js:817](../game.js#L817) |
+| [options](../index.html#L91) | button | [music.js:46](../music.js#L46), [music.js:173](../music.js#L173) |
+| [position](../index.html#L93) | span | [roles.js:30](../roles.js#L30), [roles.js:194](../roles.js#L194), [enemies.js:598](../enemies.js#L598), [music.js:65](../music.js#L65) |
+| [song](../index.html#L93) | span | [music.js:33](../music.js#L33), [music.js:40](../music.js#L40), [music.js:43](../music.js#L43), [music.js:171](../music.js#L171) |
+| [prevSong](../index.html#L95) | button | [music.js:175](../music.js#L175) |
+| [playSong](../index.html#L96) | button | [music.js:47](../music.js#L47), [music.js:48](../music.js#L48), [music.js:177](../music.js#L177) |
+| [nextSong](../index.html#L97) | button | [music.js:176](../music.js#L176) |
+| [music](../index.html#L101) | button | [menus.js:403](../menus.js#L403), [menus.js:425](../menus.js#L425), [music.js:50](../music.js#L50), [music.js:67](../music.js#L67), [music.js:174](../music.js#L174), [music.js:192](../music.js#L192), [game.js:310](../game.js#L310), [game.js:311](../game.js#L311) |
+| [sound](../index.html#L102) | button | [game.js:227](../game.js#L227), [game.js:228](../game.js#L228), [game.js:229](../game.js#L229), [game.js:283](../game.js#L283) |
+| [pause](../index.html#L103) | button | [menus.js:298](../menus.js#L298), [menus.js:314](../menus.js#L314), [menus.js:443](../menus.js#L443), [music.js:190](../music.js#L190), [music.js:191](../music.js#L191), [game.js:284](../game.js#L284), [game.js:312](../game.js#L312), [game.js:320](../game.js#L320) |
+| [map](../index.html#L105) | canvas | [music.js:151](../music.js#L151), [game.js:6](../game.js#L6) |
+| [shortcuts](../index.html#L107) | nav | — |
+| [warp](../index.html#L108) | button | [progression.js:206](../progression.js#L206), [drops.js:88](../drops.js#L88), [game.js:279](../game.js#L279), [game.js:805](../game.js#L805) |
+| [statsButton](../index.html#L109) | button | [game.js:285](../game.js#L285) |
+| [statPoints](../index.html#L109) | b | [game.js:769](../game.js#L769), [game.js:770](../game.js#L770) |
+| [skillsButton](../index.html#L110) | button | [game.js:286](../game.js#L286) |
+| [bagButton](../index.html#L111) | button | [game.js:287](../game.js#L287) |
+| [bestiaryButton](../index.html#L112) | button | [game.js:282](../game.js#L282) |
+| [rosterButton](../index.html#L113) | button | [game.js:280](../game.js#L280) |
+| [accountButton](../index.html#L114) | button | [accounts.js:46](../accounts.js#L46), [accounts.js:47](../accounts.js#L47), [game.js:277](../game.js#L277) |
+| [onlineStatus](../index.html#L114) | b | [accounts.js:43](../accounts.js#L43) |
+| [departure](../index.html#L116) | div | — |
+| [saveWarning](../index.html#L117) | span | [game.js:39](../game.js#L39), [game.js:57](../game.js#L57), [game.js:1169](../game.js#L1169) |
+| [talk](../index.html#L118) | button | [town.js:51](../town.js#L51), [town.js:55](../town.js#L55), [game.js:278](../game.js#L278) |
+| [townHint](../index.html#L119) | span | [town.js:54](../town.js#L54), [town.js:58](../town.js#L58) |
+| [travelKeys](../index.html#L123) | div | [provisions.js:128](../provisions.js#L128), [game.js:289](../game.js#L289) |
+| [skillDock](../index.html#L124) | div | [bars.js:47](../bars.js#L47), [bars.js:48](../bars.js#L48), [bars.js:74](../bars.js#L74), [bars.js:77](../bars.js#L77) |
+| [skills](../index.html#L126) | section | [mob-data.js:5](../mob-data.js#L5), [mob-data.js:6](../mob-data.js#L6), [mob-data.js:7](../mob-data.js#L7), [mob-data.js:8](../mob-data.js#L8), [mob-data.js:9](../mob-data.js#L9), [mob-data.js:10](../mob-data.js#L10), [mob-data.js:11](../mob-data.js#L11), [mob-data.js:12](../mob-data.js#L12), [mob-data.js:13](../mob-data.js#L13), [mob-data.js:14](../mob-data.js#L14), [mob-data.js:15](../mob-data.js#L15), [mob-data.js:16](../mob-data.js#L16), [mob-data.js:17](../mob-data.js#L17), [mob-data.js:18](../mob-data.js#L18), [mob-data.js:19](../mob-data.js#L19), [mob-data.js:20](../mob-data.js#L20), [mob-data.js:21](../mob-data.js#L21), [mob-data.js:22](../mob-data.js#L22), [mob-data.js:23](../mob-data.js#L23), [mob-data.js:24](../mob-data.js#L24), [mob-data.js:25](../mob-data.js#L25), [mob-data.js:26](../mob-data.js#L26), [mob-data.js:27](../mob-data.js#L27), [mob-data.js:28](../mob-data.js#L28), [mob-data.js:29](../mob-data.js#L29), [mob-data.js:30](../mob-data.js#L30), [mob-data.js:31](../mob-data.js#L31), [mob-data.js:32](../mob-data.js#L32), [mob-data.js:33](../mob-data.js#L33), [mob-data.js:34](../mob-data.js#L34), [mob-data.js:35](../mob-data.js#L35), [mob-data.js:36](../mob-data.js#L36), [mob-data.js:37](../mob-data.js#L37), [mob-data.js:38](../mob-data.js#L38), [mob-data.js:39](../mob-data.js#L39), [mob-data.js:40](../mob-data.js#L40), [mob-data.js:41](../mob-data.js#L41), [mob-data.js:42](../mob-data.js#L42), [mob-data.js:43](../mob-data.js#L43), [mob-data.js:44](../mob-data.js#L44), [mob-data.js:45](../mob-data.js#L45), [mob-data.js:46](../mob-data.js#L46), [mob-data.js:47](../mob-data.js#L47), [mob-data.js:48](../mob-data.js#L48), [mob-data.js:49](../mob-data.js#L49), [mob-data.js:50](../mob-data.js#L50), [mob-data.js:51](../mob-data.js#L51), [mob-data.js:52](../mob-data.js#L52), [mob-data.js:53](../mob-data.js#L53), [mob-data.js:54](../mob-data.js#L54), [mob-data.js:55](../mob-data.js#L55), [skills.js:661](../skills.js#L661), [skills.js:1079](../skills.js#L1079), [skills.js:1108](../skills.js#L1108), [skills.js:1172](../skills.js#L1172), [skills.js:1180](../skills.js#L1180), [skills.js:1218](../skills.js#L1218), [menus.js:427](../menus.js#L427), [menus.js:492](../menus.js#L492), [cities.js:37](../cities.js#L37), [bars.js:5](../bars.js#L5), [bars.js:32](../bars.js#L32), [bars.js:74](../bars.js#L74), [bars.js:88](../bars.js#L88), [game.js:331](../game.js#L331), [game.js:768](../game.js#L768) |
+| [loot](../index.html#L128) | div | — |
+| [lootScope](../index.html#L129) | span | [game.js:799](../game.js#L799) |
+| [zenyCount](../index.html#L130) | b | [game.js:647](../game.js#L647), [game.js:801](../game.js#L801) |
+| [soulCount](../index.html#L131) | b | [game.js:646](../game.js#L646), [game.js:800](../game.js#L800) |
+| [menuTip](../index.html#L133) | div | [menus.js:5](../menus.js#L5), [game.js:253](../game.js#L253) |
+| [toast](../index.html#L134) | span | [menus.js:340](../menus.js#L340), [game.js:124](../game.js#L124), [game.js:240](../game.js#L240), [game.js:241](../game.js#L241), [game.js:643](../game.js#L643) |
+| [overlay](../index.html#L135) | div | [game.js:263](../game.js#L263), [game.js:271](../game.js#L271) |
+| [dialog](../index.html#L136) | section | [cards.js:165](../cards.js#L165), [skills.js:1181](../skills.js#L1181), [skills.js:1184](../skills.js#L1184), [skills.js:1185](../skills.js#L1185), [menus.js:108](../menus.js#L108), [menus.js:150](../menus.js#L150), [menus.js:169](../menus.js#L169), [menus.js:172](../menus.js#L172), [menus.js:195](../menus.js#L195), [menus.js:199](../menus.js#L199), [menus.js:212](../menus.js#L212), [menus.js:272](../menus.js#L272), [menus.js:310](../menus.js#L310), [menus.js:354](../menus.js#L354), [menus.js:420](../menus.js#L420), [menus.js:425](../menus.js#L425), [menus.js:436](../menus.js#L436), [menus.js:479](../menus.js#L479), [inventory.js:282](../inventory.js#L282), [inventory.js:347](../inventory.js#L347), [inventory.js:371](../inventory.js#L371), [inventory.js:619](../inventory.js#L619), [inventory.js:676](../inventory.js#L676), [progression.js:61](../progression.js#L61), [progression.js:69](../progression.js#L69), [progression.js:70](../progression.js#L70), [progression.js:220](../progression.js#L220), [progression.js:221](../progression.js#L221), [progression.js:250](../progression.js#L250), [progression.js:298](../progression.js#L298), [stylist.js:49](../stylist.js#L49), [town.js:187](../town.js#L187), [town.js:226](../town.js#L226), [town.js:242](../town.js#L242), [town.js:245](../town.js#L245), [town.js:246](../town.js#L246), [music.js:230](../music.js#L230), [accounts.js:240](../accounts.js#L240), [accounts.js:310](../accounts.js#L310), [game.js:256](../game.js#L256), [game.js:258](../game.js#L258), [game.js:264](../game.js#L264), [game.js:265](../game.js#L265), [game.js:272](../game.js#L272), [game.js:288](../game.js#L288), [game.js:334](../game.js#L334) |
+| [loading](../index.html#L138) | div | [game.js:1173](../game.js#L1173), [game.js:1179](../game.js#L1179) |
 
 
 ## Funciones
@@ -1182,15 +1182,19 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [skills.js](../skills.js)
 
-[berserk 5](../skills.js#L5) · [rollSkillRanks 6](../skills.js#L6) · [draftSize 9](../skills.js#L9) · [chance 10](../skills.js#L10) · [auraRadius 14](../skills.js#L14) · [auraRanksFor 15](../skills.js#L15) · [ranks 16](../skills.js#L16) · [physicalAttacks 27](../skills.js#L27) · [cooldownFor 31](../skills.js#L31) · [magical 32](../skills.js#L32) · [reduction 33](../skills.js#L33) · [book 40](../skills.js#L40) · [aura 41](../skills.js#L41) · [passive 44](../skills.js#L44) · [active 47](../skills.js#L47) · [bounds 51](../skills.js#L51) · [scaledHit 55](../skills.js#L55) · [offensive 56](../skills.js#L56) · [rank 59](../skills.js#L59) · [activeBuff 60](../skills.js#L60) · [percent 61](../skills.js#L61) · [matk 62](../skills.js#L62) · [withElement 65](../skills.js#L65) · [hit 71](../skills.js#L71) · [inside 72](../skills.js#L72) · [around 73](../skills.js#L73) · [crowd 74](../skills.js#L74) · [cc 75](../skills.js#L75) · [heal 80](../skills.js#L80) · [fire 87](../skills.js#L87) · [buff 88](../skills.js#L88) · [later 94](../skills.js#L94) · [tickStrikes 98](../skills.js#L98) · [barrage 106](../skills.js#L106) · [shoot 124](../skills.js#L124) · [pulse 138](../skills.js#L138) · [field 151](../skills.js#L151) · [meteors 157](../skills.js#L157) · [trap 169](../skills.js#L169) · [tickFields 173](../skills.js#L173) · [spear 299](../skills.js#L299) · [falconHit 356](../skills.js#L356) · [blitz 361](../skills.js#L361) · [stormPulse 414](../skills.js#L414) · [dispellable 500](../skills.js#L500) · [bolts 506](../skills.js#L506) · [performance 531](../skills.js#L531) · [manualSkill 581](../skills.js#L581) · [paths 589](../skills.js#L589) · [sections 613](../skills.js#L613) · [trees 614](../skills.js#L614) · [grantSignature 627](../skills.js#L627) · [hasLearned 635](../skills.js#L635) · [jobSummary 636](../skills.js#L636) · [tier 644](../skills.js#L644) · [currentTier 647](../skills.js#L647) · [syncSkills 650](../skills.js#L650) · [initSkills 658](../skills.js#L658) · [skillBonuses 673](../skills.js#L673) · [skillGuard 705](../skills.js#L705) · [skillOnBasic 724](../skills.js#L724) · [costFor 761](../skills.js#L761) · [castTime 767](../skills.js#L767) · [weaponNeeded 771](../skills.js#L771) · [targetFor 784](../skills.js#L784) · [release 801](../skills.js#L801) · [refreshAuras 833](../skills.js#L833) · [tickAuras 840](../skills.js#L840) · [updateSkills 860](../skills.js#L860) · [drawSkillEffects 926](../skills.js#L926) · [unlocked 1009](../skills.js#L1009) · [canLearn 1010](../skills.js#L1010) · [drawOptions 1012](../skills.js#L1012) · [draw 1016](../skills.js#L1016) · [nextRank 1034](../skills.js#L1034) · [damageHint 1035](../skills.js#L1035) · [details 1041](../skills.js#L1041) · [chooseSkill 1048](../skills.js#L1048) · [showSkills 1081](../skills.js#L1081) · [resolveChoice 1127](../skills.js#L1127) · [replaceDraft 1149](../skills.js#L1149) · [toggleSkill 1166](../skills.js#L1166) · [handleSkillMenu 1174](../skills.js#L1174) · [skillHUD 1188](../skills.js#L1188) · [updateBuffTimers 1201](../skills.js#L1201) · [updateSkillHUD 1215](../skills.js#L1215)
+[berserk 5](../skills.js#L5) · [rollSkillRanks 6](../skills.js#L6) · [draftSize 9](../skills.js#L9) · [chance 10](../skills.js#L10) · [auraRadius 14](../skills.js#L14) · [auraRanksFor 15](../skills.js#L15) · [ranks 16](../skills.js#L16) · [physicalAttacks 27](../skills.js#L27) · [cooldownFor 31](../skills.js#L31) · [magical 32](../skills.js#L32) · [reduction 33](../skills.js#L33) · [book 40](../skills.js#L40) · [aura 41](../skills.js#L41) · [passive 44](../skills.js#L44) · [active 47](../skills.js#L47) · [bounds 51](../skills.js#L51) · [scaledHit 55](../skills.js#L55) · [offensive 56](../skills.js#L56) · [rank 59](../skills.js#L59) · [activeBuff 60](../skills.js#L60) · [percent 61](../skills.js#L61) · [matk 62](../skills.js#L62) · [withElement 65](../skills.js#L65) · [hit 71](../skills.js#L71) · [inside 72](../skills.js#L72) · [around 73](../skills.js#L73) · [crowd 74](../skills.js#L74) · [cc 75](../skills.js#L75) · [heal 81](../skills.js#L81) · [fire 88](../skills.js#L88) · [buff 89](../skills.js#L89) · [later 95](../skills.js#L95) · [tickStrikes 99](../skills.js#L99) · [barrage 107](../skills.js#L107) · [shoot 125](../skills.js#L125) · [pulse 139](../skills.js#L139) · [field 152](../skills.js#L152) · [meteors 158](../skills.js#L158) · [trap 170](../skills.js#L170) · [tickFields 174](../skills.js#L174) · [spear 300](../skills.js#L300) · [falconHit 357](../skills.js#L357) · [blitz 362](../skills.js#L362) · [stormPulse 415](../skills.js#L415) · [dispellable 501](../skills.js#L501) · [bolts 507](../skills.js#L507) · [performance 532](../skills.js#L532) · [manualSkill 582](../skills.js#L582) · [paths 590](../skills.js#L590) · [sections 614](../skills.js#L614) · [trees 615](../skills.js#L615) · [grantSignature 628](../skills.js#L628) · [hasLearned 636](../skills.js#L636) · [jobSummary 637](../skills.js#L637) · [tier 645](../skills.js#L645) · [currentTier 648](../skills.js#L648) · [syncSkills 651](../skills.js#L651) · [initSkills 659](../skills.js#L659) · [skillBonuses 674](../skills.js#L674) · [skillGuard 706](../skills.js#L706) · [skillOnBasic 725](../skills.js#L725) · [costFor 762](../skills.js#L762) · [castTime 768](../skills.js#L768) · [weaponNeeded 772](../skills.js#L772) · [targetFor 785](../skills.js#L785) · [release 802](../skills.js#L802) · [refreshAuras 834](../skills.js#L834) · [tickAuras 841](../skills.js#L841) · [updateSkills 861](../skills.js#L861) · [drawSkillEffects 927](../skills.js#L927) · [unlocked 1010](../skills.js#L1010) · [canLearn 1011](../skills.js#L1011) · [drawOptions 1013](../skills.js#L1013) · [draw 1017](../skills.js#L1017) · [nextRank 1035](../skills.js#L1035) · [damageHint 1036](../skills.js#L1036) · [details 1042](../skills.js#L1042) · [chooseSkill 1049](../skills.js#L1049) · [showSkills 1082](../skills.js#L1082) · [resolveChoice 1128](../skills.js#L1128) · [replaceDraft 1150](../skills.js#L1150) · [toggleSkill 1167](../skills.js#L1167) · [handleSkillMenu 1175](../skills.js#L1175) · [skillHUD 1189](../skills.js#L1189) · [updateBuffTimers 1202](../skills.js#L1202) · [updateSkillHUD 1216](../skills.js#L1216)
 
 ### [bosses.js](../bosses.js)
 
 [bossStyles 5](../bosses.js#L5) · [bossArts 39](../bosses.js#L39) · [prepareBoss 90](../bosses.js#L90) · [secondBar 104](../bosses.js#L104) · [bossAilments 122](../bosses.js#L122) · [inflictAilment 126](../bosses.js#L126) · [afflicted 151](../bosses.js#L151) · [updateAilments 154](../bosses.js#L154) · [showAilments 164](../bosses.js#L164) · [steerBoss 174](../bosses.js#L174) · [chooseBossSkill 198](../bosses.js#L198) · [markBossArt 219](../bosses.js#L219) · [releaseBossArt 282](../bosses.js#L282)
 
+### [roles.js](../roles.js)
+
+[fieldPace 4](../roles.js#L4) · [threatBudget 5](../roles.js#L5) · [pilotSpecies 6](../roles.js#L6) · [contactPattern 7](../roles.js#L7) · [fieldRoles 11](../roles.js#L11) · [pilotTramo 21](../roles.js#L21) · [pilotSpeciesAt 24](../roles.js#L24) · [setupRole 27](../roles.js#L27) · [hopSpeed 38](../roles.js#L38) · [attackDirector 48](../roles.js#L48) · [roleLive 51](../roles.js#L51) · [classicCost 54](../roles.js#L54) · [threatLoad 57](../roles.js#L57) · [classicPermit 70](../roles.js#L70) · [jumpWindow 75](../roles.js#L75) · [tellTime 78](../roles.js#L78) · [leapTarget 81](../roles.js#L81) · [jumpExit 91](../roles.js#L91) · [blocksExit 108](../roles.js#L108) · [planLeap 117](../roles.js#L117) · [beginRoleAttack 137](../roles.js#L137) · [endRoleAttack 154](../roles.js#L154) · [tickRoleAttack 164](../roles.js#L164) · [stepRole 191](../roles.js#L191) · [drawRoleMark 209](../roles.js#L209) · [drawRoleOutlines 240](../roles.js#L240)
+
 ### [enemies.js](../enemies.js)
 
-[initEnemies 3](../enemies.js#L3) · [spawn 13](../enemies.js#L13) · [enemyFormation 68](../enemies.js#L68) · [enemyHitChance 89](../enemies.js#L89) · [enemyDamage 93](../enemies.js#L93) · [enemyHit 105](../enemies.js#L105) · [meleeProcs 123](../enemies.js#L123) · [meleeImpact 136](../enemies.js#L136) · [enemyCycles 147](../enemies.js#L147) · [enemySpells 156](../enemies.js#L156) · [markGround 196](../enemies.js#L196) · [releaseSpell 298](../enemies.js#L298) · [insideThreat 348](../enemies.js#L348) · [updateMarks 359](../enemies.js#L359) · [fieldSpells 402](../enemies.js#L402) · [pickEnemySkill 416](../enemies.js#L416) · [freezeMob 440](../enemies.js#L440) · [breakIce 447](../enemies.js#L447) · [shiftEnemy 452](../enemies.js#L452) · [distantCommon 459](../enemies.js#L459) · [beyondView 466](../enemies.js#L466) · [returnToField 470](../enemies.js#L470) · [neighborOffsets 484](../enemies.js#L484) · [moveEnemies 485](../enemies.js#L485) · [drawThreats 628](../enemies.js#L628) · [packFrames 708](../enemies.js#L708) · [prepareFalls 722](../enemies.js#L722) · [tintedFrames 749](../enemies.js#L749) · [drawMobFrame 785](../enemies.js#L785) · [drawEnemy 807](../enemies.js#L807)
+[initEnemies 3](../enemies.js#L3) · [spawn 13](../enemies.js#L13) · [enemyFormation 70](../enemies.js#L70) · [enemyHitChance 91](../enemies.js#L91) · [enemyDamage 95](../enemies.js#L95) · [enemyHit 107](../enemies.js#L107) · [meleeProcs 125](../enemies.js#L125) · [meleeImpact 138](../enemies.js#L138) · [enemyCycles 149](../enemies.js#L149) · [enemySpells 158](../enemies.js#L158) · [markGround 198](../enemies.js#L198) · [releaseSpell 300](../enemies.js#L300) · [insideThreat 350](../enemies.js#L350) · [updateMarks 361](../enemies.js#L361) · [fieldSpells 406](../enemies.js#L406) · [pickEnemySkill 420](../enemies.js#L420) · [freezeMob 446](../enemies.js#L446) · [breakIce 454](../enemies.js#L454) · [shiftEnemy 459](../enemies.js#L459) · [distantCommon 466](../enemies.js#L466) · [beyondView 473](../enemies.js#L473) · [returnToField 477](../enemies.js#L477) · [neighborOffsets 491](../enemies.js#L491) · [moveEnemies 492](../enemies.js#L492) · [drawThreats 647](../enemies.js#L647) · [packFrames 728](../enemies.js#L728) · [eclipseSheet 743](../enemies.js#L743) · [prepareEclipse 765](../enemies.js#L765) · [prepareFalls 779](../enemies.js#L779) · [tintedFrames 809](../enemies.js#L809) · [drawMobFrame 845](../enemies.js#L845) · [drawEnemy 867](../enemies.js#L867)
 
 ### [menus.js](../menus.js)
 
@@ -1222,7 +1226,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [world.js](../world.js)
 
-[miniPool 2](../world.js#L2) · [itinerary 5](../world.js#L5) · [branchLeaders 10](../world.js#L10) · [currentSector 11](../world.js#L11) · [groundScale 17](../world.js#L17) · [arena 18](../world.js#L18) · [arrival 19](../world.js#L19) · [sizeArena 21](../world.js#L21) · [arenaPoint 30](../world.js#L30) · [fieldX 31](../world.js#L31) · [fieldY 32](../world.js#L32) · [clearOfTrees 33](../world.js#L33) · [clearSite 34](../world.js#L34) · [fallbackLandSeed 35](../world.js#L35) · [loadSector 36](../world.js#L36) · [fieldImage 64](../world.js#L64) · [sectorLength 66](../world.js#L66) · [sectorTime 67](../world.js#L67) · [routeTime 68](../world.js#L68) · [useWarp 69](../world.js#L69) · [openPortal 74](../world.js#L74) · [drawPortal 90](../world.js#L90) · [mapProgress 110](../world.js#L110) · [threatSteps 112](../world.js#L112) · [threatLevel 113](../world.js#L113) · [threatRoster 118](../world.js#L118) · [reinforceMob 125](../world.js#L125) · [refreshThreat 135](../world.js#L135) · [pressureLevel 145](../world.js#L145) · [pressureAt 149](../world.js#L149) · [mobLimit 153](../world.js#L153) · [waveRate 154](../world.js#L154) · [patrolSight 155](../world.js#L155) · [treasureSites 156](../world.js#L156) · [huntDeck 158](../world.js#L158) · [seedField 165](../world.js#L165) · [seedHunt 189](../world.js#L189) · [scatterPatrols 220](../world.js#L220) · [reinforcementPoint 241](../world.js#L241) · [fieldWaves 265](../world.js#L265) · [crossMap 289](../world.js#L289) · [addChest 324](../world.js#L324) · [randomMaterials 336](../world.js#L336) · [checkTreasure 340](../world.js#L340) · [drawChests 362](../world.js#L362) · [chestInRange 373](../world.js#L373) · [drawRadar 374](../world.js#L374)
+[miniPool 2](../world.js#L2) · [itinerary 5](../world.js#L5) · [branchLeaders 10](../world.js#L10) · [currentSector 11](../world.js#L11) · [groundScale 17](../world.js#L17) · [arena 18](../world.js#L18) · [arrival 19](../world.js#L19) · [sizeArena 21](../world.js#L21) · [arenaPoint 30](../world.js#L30) · [fieldX 31](../world.js#L31) · [fieldY 32](../world.js#L32) · [clearOfTrees 33](../world.js#L33) · [clearSite 34](../world.js#L34) · [fallbackLandSeed 35](../world.js#L35) · [loadSector 36](../world.js#L36) · [fieldImage 64](../world.js#L64) · [sectorLength 66](../world.js#L66) · [sectorTime 67](../world.js#L67) · [routeTime 68](../world.js#L68) · [useWarp 69](../world.js#L69) · [openPortal 74](../world.js#L74) · [drawPortal 90](../world.js#L90) · [mapProgress 110](../world.js#L110) · [threatSteps 112](../world.js#L112) · [threatLevel 113](../world.js#L113) · [threatRoster 118](../world.js#L118) · [reinforceMob 125](../world.js#L125) · [refreshThreat 135](../world.js#L135) · [pressureLevel 146](../world.js#L146) · [pressureAt 150](../world.js#L150) · [mobLimit 154](../world.js#L154) · [waveRate 155](../world.js#L155) · [patrolSight 156](../world.js#L156) · [treasureSites 157](../world.js#L157) · [huntDeck 159](../world.js#L159) · [seedField 166](../world.js#L166) · [seedHunt 194](../world.js#L194) · [scatterPatrols 225](../world.js#L225) · [reinforcementPoint 246](../world.js#L246) · [fieldWaves 270](../world.js#L270) · [crossMap 294](../world.js#L294) · [addChest 329](../world.js#L329) · [randomMaterials 341](../world.js#L341) · [checkTreasure 345](../world.js#L345) · [drawChests 367](../world.js#L367) · [chestInRange 378](../world.js#L378) · [drawRadar 379](../world.js#L379)
 
 ### [journal.js](../journal.js)
 
@@ -1234,7 +1238,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [relics.js](../relics.js)
 
-[qualityOdds 4](../relics.js#L4) · [qualities 10](../relics.js#L10) · [tierOdds 11](../relics.js#L11) · [rollBand 12](../relics.js#L12) · [rollQuality 16](../relics.js#L16) · [effectText 21](../relics.js#L21) · [affixCatalog 36](../relics.js#L36) · [affixable 50](../relics.js#L50) · [optionsFor 51](../relics.js#L51) · [normalizeLoot 55](../relics.js#L55) · [makePrize 66](../relics.js#L66) · [affixLabel 81](../relics.js#L81) · [pieceLabel 87](../relics.js#L87) · [equipmentComparison 93](../relics.js#L93) · [geffenOptions 107](../relics.js#L107) · [showGeffenChoice 115](../relics.js#L115) · [claimGeffen 125](../relics.js#L125) · [chooseGeffenPrize 132](../relics.js#L132) · [earnMark 142](../relics.js#L142) · [cashMarks 149](../relics.js#L149) · [trackSteps 155](../relics.js#L155) · [resolveStep 163](../relics.js#L163) · [refreshMovementTraits 174](../relics.js#L174) · [resetChangedTraits 179](../relics.js#L179) · [effectiveHit 186](../relics.js#L186) · [effectiveFlee 189](../relics.js#L189) · [activateTrait 192](../relics.js#L192) · [recoverTrait 197](../relics.js#L197) · [basicTraits 200](../relics.js#L200) · [afterBasic 207](../relics.js#L207) · [traitDamage 216](../relics.js#L216)
+[qualityOdds 4](../relics.js#L4) · [qualities 10](../relics.js#L10) · [tierOdds 11](../relics.js#L11) · [rollBand 12](../relics.js#L12) · [rollQuality 16](../relics.js#L16) · [effectText 21](../relics.js#L21) · [affixCatalog 36](../relics.js#L36) · [affixable 50](../relics.js#L50) · [optionsFor 51](../relics.js#L51) · [normalizeLoot 55](../relics.js#L55) · [makePrize 66](../relics.js#L66) · [affixLabel 81](../relics.js#L81) · [pieceLabel 87](../relics.js#L87) · [equipmentComparison 93](../relics.js#L93) · [geffenOptions 107](../relics.js#L107) · [showGeffenChoice 115](../relics.js#L115) · [claimGeffen 125](../relics.js#L125) · [chooseGeffenPrize 132](../relics.js#L132) · [earnMark 142](../relics.js#L142) · [cashMarks 149](../relics.js#L149) · [trackSteps 155](../relics.js#L155) · [resolveStep 164](../relics.js#L164) · [refreshMovementTraits 175](../relics.js#L175) · [resetChangedTraits 180](../relics.js#L180) · [effectiveHit 187](../relics.js#L187) · [effectiveFlee 190](../relics.js#L190) · [activateTrait 193](../relics.js#L193) · [recoverTrait 198](../relics.js#L198) · [basicTraits 201](../relics.js#L201) · [afterBasic 208](../relics.js#L208) · [traitDamage 217](../relics.js#L217)
 
 ### [provisions.js](../provisions.js)
 
@@ -1274,15 +1278,15 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [game.js](../game.js)
 
-[scene 4](../game.js#L4) · [ctx 5](../game.js#L5) · [map 6](../game.js#L6) · [TAU 7](../game.js#L7) · [clamp 8](../game.js#L8) · [dist 9](../game.js#L9) · [direction 10](../game.js#L10) · [formatTime 11](../game.js#L11) · [images 12](../game.js#L12) · [keys 13](../game.js#L13) · [view 14](../game.js#L14) · [mapId 15](../game.js#L15) · [enemies 17](../game.js#L17) · [muted 18](../game.js#L18) · [profile 19](../game.js#L19) · [saveKey 20](../game.js#L20) · [unsavedLoot 29](../game.js#L29) · [saveInventory 31](../game.js#L31) · [resetProgress 43](../game.js#L43) · [recalculate 63](../game.js#L63) · [start 78](../game.js#L78) · [baseWaveFactor 138](../game.js#L138) · [waveDensity 147](../game.js#L147) · [earnExperience 148](../game.js#L148) · [progress 170](../game.js#L170) · [sounds 206](../game.js#L206) · [playTeleport 207](../game.js#L207) · [play 211](../game.js#L211) · [updateSound 224](../game.js#L224) · [toggleSound 231](../game.js#L231) · [notify 239](../game.js#L239) · [resetInput 245](../game.js#L245) · [showDialog 251](../game.js#L251) · [closeDialog 267](../game.js#L267) · [moveHero 378](../game.js#L378) · [pushFrom 421](../game.js#L421) · [floatText 429](../game.js#L429) · [ring 434](../game.js#L434) · [physicalChance 437](../game.js#L437) · [rollAttack 440](../game.js#L440) · [defenseFactor 443](../game.js#L443) · [hurt 446](../game.js#L446) · [basicFactor 470](../game.js#L470) · [damageRange 473](../game.js#L473) · [damageMob 478](../game.js#L478) · [nearestMonster 541](../game.js#L541) · [arrow 554](../game.js#L554) · [meleeArc 557](../game.js#L557) · [drawWindup 563](../game.js#L563) · [basicStrike 575](../game.js#L575) · [resolveBasic 579](../game.js#L579) · [swing 609](../game.js#L609) · [autoAttack 615](../game.js#L615) · [update 637](../game.js#L637) · [spriteSource 693](../game.js#L693) · [spriteAtlas 696](../game.js#L696) · [drawCloak 701](../game.js#L701) · [sprite 707](../game.js#L707) · [updateCharacter 755](../game.js#L755) · [setText 772](../game.js#L772) · [gauge 776](../game.js#L776) · [setHidden 785](../game.js#L785) · [updateHUD 789](../game.js#L789) · [resize 828](../game.js#L828) · [follow 840](../game.js#L840) · [ellipse 851](../game.js#L851) · [shadow 857](../game.js#L857) · [label 861](../game.js#L861) · [spark 871](../game.js#L871) · [drawFountain 883](../game.js#L883) · [drawTown 909](../game.js#L909) · [drawHero 922](../game.js#L922) · [drawEffect 968](../game.js#L968) · [drawField 1039](../game.js#L1039) · [miniMap 1081](../game.js#L1081) · [draw 1102](../game.js#L1102) · [lastFrame 1122](../game.js#L1122) · [animate 1123](../game.js#L1123) · [init 1136](../game.js#L1136) · [loadImages 1141](../game.js#L1141)
+[scene 4](../game.js#L4) · [ctx 5](../game.js#L5) · [map 6](../game.js#L6) · [TAU 7](../game.js#L7) · [clamp 8](../game.js#L8) · [dist 9](../game.js#L9) · [direction 10](../game.js#L10) · [formatTime 11](../game.js#L11) · [images 12](../game.js#L12) · [keys 13](../game.js#L13) · [view 14](../game.js#L14) · [mapId 15](../game.js#L15) · [enemies 17](../game.js#L17) · [muted 18](../game.js#L18) · [profile 19](../game.js#L19) · [saveKey 20](../game.js#L20) · [unsavedLoot 29](../game.js#L29) · [saveInventory 31](../game.js#L31) · [resetProgress 43](../game.js#L43) · [recalculate 63](../game.js#L63) · [start 78](../game.js#L78) · [baseWaveFactor 138](../game.js#L138) · [waveDensity 147](../game.js#L147) · [earnExperience 148](../game.js#L148) · [progress 170](../game.js#L170) · [sounds 206](../game.js#L206) · [playTeleport 207](../game.js#L207) · [play 211](../game.js#L211) · [updateSound 224](../game.js#L224) · [toggleSound 231](../game.js#L231) · [notify 239](../game.js#L239) · [resetInput 245](../game.js#L245) · [showDialog 251](../game.js#L251) · [closeDialog 267](../game.js#L267) · [moveHero 378](../game.js#L378) · [pushFrom 421](../game.js#L421) · [floatText 429](../game.js#L429) · [ring 434](../game.js#L434) · [physicalChance 437](../game.js#L437) · [rollAttack 440](../game.js#L440) · [defenseFactor 443](../game.js#L443) · [hurt 446](../game.js#L446) · [basicFactor 470](../game.js#L470) · [damageRange 473](../game.js#L473) · [damageMob 478](../game.js#L478) · [nearestMonster 542](../game.js#L542) · [arrow 555](../game.js#L555) · [meleeArc 558](../game.js#L558) · [drawWindup 564](../game.js#L564) · [basicStrike 576](../game.js#L576) · [resolveBasic 580](../game.js#L580) · [swing 610](../game.js#L610) · [autoAttack 616](../game.js#L616) · [update 638](../game.js#L638) · [spriteSource 694](../game.js#L694) · [spriteAtlas 697](../game.js#L697) · [drawCloak 703](../game.js#L703) · [sprite 709](../game.js#L709) · [updateCharacter 757](../game.js#L757) · [setText 774](../game.js#L774) · [gauge 778](../game.js#L778) · [setHidden 787](../game.js#L787) · [updateHUD 791](../game.js#L791) · [resize 830](../game.js#L830) · [follow 842](../game.js#L842) · [ellipse 853](../game.js#L853) · [shadow 859](../game.js#L859) · [label 863](../game.js#L863) · [spark 873](../game.js#L873) · [drawFountain 885](../game.js#L885) · [drawTown 911](../game.js#L911) · [drawHero 924](../game.js#L924) · [drawEffect 970](../game.js#L970) · [drawField 1042](../game.js#L1042) · [miniMap 1085](../game.js#L1085) · [draw 1106](../game.js#L1106) · [lastFrame 1126](../game.js#L1126) · [animate 1127](../game.js#L1127) · [init 1140](../game.js#L1140) · [loadImages 1145](../game.js#L1145)
 
 ### [tests.cjs](../tests.cjs)
 
-[assert 4](../tests.cjs#L4) · [fs 5](../tests.cjs#L5) · [path 6](../tests.cjs#L6) · [vm 7](../tests.cjs#L7) · [read 8](../tests.cjs#L8) · [noop 9](../tests.cjs#L9) · [canvas 10](../tests.cjs#L10) · [node 13](../tests.cjs#L13) · [env 16](../tests.cjs#L16) · [checks 26](../tests.cjs#L26) · [visitNpc 28](../tests.cjs#L28) · [professionChecks 927](../tests.cjs#L927) · [spend 947](../tests.cjs#L947) · [journalChecks 1022](../tests.cjs#L1022) · [walkChecks 1105](../tests.cjs#L1105) · [easyChecks 1127](../tests.cjs#L1127) · [contactChecks 1147](../tests.cjs#L1147) · [cadenceChecks 1176](../tests.cjs#L1176) · [arenaChecks14 1213](../tests.cjs#L1213) · [threatChecks 1246](../tests.cjs#L1246) · [pilotChecks 1336](../tests.cjs#L1336)
+[assert 4](../tests.cjs#L4) · [fs 5](../tests.cjs#L5) · [path 6](../tests.cjs#L6) · [vm 7](../tests.cjs#L7) · [read 8](../tests.cjs#L8) · [noop 9](../tests.cjs#L9) · [canvas 10](../tests.cjs#L10) · [node 13](../tests.cjs#L13) · [env 16](../tests.cjs#L16) · [checks 26](../tests.cjs#L26) · [visitNpc 28](../tests.cjs#L28) · [professionChecks 927](../tests.cjs#L927) · [spend 947](../tests.cjs#L947) · [journalChecks 1022](../tests.cjs#L1022) · [walkChecks 1105](../tests.cjs#L1105) · [easyChecks 1127](../tests.cjs#L1127) · [contactChecks 1147](../tests.cjs#L1147) · [cadenceChecks 1179](../tests.cjs#L1179) · [arenaChecks14 1216](../tests.cjs#L1216) · [threatChecks 1249](../tests.cjs#L1249) · [pilotChecks 1342](../tests.cjs#L1342)
 
 ### [geografia.cjs](../geografia.cjs)
 
-[vm 4](../geografia.cjs#L4) · [env 5](../geografia.cjs#L5) · [checkGeography 7](../geografia.cjs#L7) · [checkRiver 69](../geografia.cjs#L69) · [trace 161](../geografia.cjs#L161)
+[vm 4](../geografia.cjs#L4) · [env 5](../geografia.cjs#L5) · [checkGeography 7](../geografia.cjs#L7) · [checkRiver 77](../geografia.cjs#L77) · [trace 169](../geografia.cjs#L169)
 
 ### [balance.cjs](../balance.cjs)
 

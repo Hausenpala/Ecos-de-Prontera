@@ -15,6 +15,7 @@ Sprints 14 a 18 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 | 16 | Job 20 de Knight hacia la mitad de Prontera IV y mejoras de Kafra más graduales | Ritmo sin bono y con +10 % y +20 % |
 | 17 | Misiones y mapas que dejan espacio para descubrir | Objetivos claros sin revelar el botín ni los jefes |
 | 18 | Regiones desbloqueables y mejores recompensas por avanzar | Ruta inicial viable, sin bloqueos de clases ni atajos de equipo |
+| 18.1–18.5 · Combate | [Rediseño de monstruos, amenazas, ramas y jefes](docs/PLAN_COMBATE.md) antes de añadir oficios | Probar Puerta sur y revisar salidas, presión, ritmo de Job y rendimiento |
 | 19 | Acolyte | Supervivencia y daño en solitario |
 | 20 | Merchant | Combate y economía sin depender del saldo permanente |
 | 21 | Gunslinger y Ninja como alternativas de Novice | Tres caminos viables al llegar a Job 10 |
@@ -69,6 +70,23 @@ Sprints 14 a 18 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 - [x] Consumibles exclusivos del campo, cofres con botín en el suelo, alas acumulables durante la aventura, controles táctiles e informe de victoria.
 - [ ] **Jugador** · Probar ritmo y dificultad con Knight, reintentar, abrir Payon y cambiar de modo. Revisar los sellos en Boya y el valor del equipo de las últimas regiones.
 - [ ] **Jugador** · Probar en PC y móvil los atajos, la esquiva y la recogida de cofres. Revisar la frecuencia de alas y si al aterrizar se mantiene la presión sin recibir un golpe inevitable. Con la misma versión de `arenas` en ambos, comprobar que la elección pendiente de Geffen se recupera al sincronizar y se cobra una sola vez.
+
+### Próxima prioridad · Monstruos y jefes
+
+Piloto en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge las cinco entregas y las decisiones del jugador.
+
+- [x] **18.1 · Ataques y amenazas.** Piloto en Puerta sur con Poring, Fabre y Lunatic. Avisos, salidas, interrupciones y límite de especiales. Eclipse celeste en el bestiario, el combate y la caída.
+- [ ] **Jugador** · Esquivar el salto al cambiar de dirección, probar el cono de Fabre por detrás y comprobar el paso del puente. Revisar presión, ritmo de Job y fluidez antes de ampliar el piloto. Comprobar el tono de Eclipse en Senda del trébol si aparece.
+- [ ] **18.2 · Prontera completa.** Oleadas, ocho especies, guardianes por tramo y King Poring en tres fases. Probar con personajes de cuerpo a cuerpo y a distancia.
+- [ ] **18.3 · Dead Branch.** Cinco eventos, objetivos atacables y un premio al suelo. Solo cuentan para Thief y Boya los eventos con líder derrotado. En el 10 % de álbumes, 95 % Old Card Album y 5 % Mystical Card Album.
+- [ ] **18.4 · Payon, Morroc y Geffen.** Habilitar y revisar una región a la vez. Integrar las especies nuevas, sus recursos, perfiles, cartas, materiales y encuentros.
+- [ ] **18.5 · Balance y rendimiento.** Ajustar tiempos de combate, selección de objetivos, daño, EXP y premios en ambos modos. Revisar las partidas del jugador antes de dar el ciclo por aprobado.
+
+### Después del combate · Propuestas sin implementar
+
+- [ ] **Calidad y afijos.** [Propuesta de balance](docs/PLAN_COMBATE.md#equipo-y-hechizos-para-después). Calidad discreta en el nombre, estadísticas propias mejoradas y afijo distinguible en el suelo, mochila, comparación y elección de Geffen. Coordinar con el diseño local de inventario y Kafra.
+- [ ] **Hechizos.** Revisar sprites locales. Animar al lanzador y marcar con un círculo el objetivo o el suelo durante el casteo. Distinguirlo de los avisos enemigos y retirarlo al interrumpir.
+- [ ] **Bloody Branch.** Dejar para después del piloto de eventos. Incorporar visitantes sin otorgar victorias de ruta ni botín exclusivo de regiones posteriores.
 
 ### Sprint 19 · Acolyte
 

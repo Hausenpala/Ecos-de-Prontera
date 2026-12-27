@@ -191,6 +191,10 @@ enemyFormation intenta anillo abierto, cuña y flancos alternos desde el segundo
 
 ### Movimiento, impacto y zonas
 
+**Excepción en Puerta sur desde 18.1.** Las oleadas de Poring, Fabre y Lunatic usan [roles.js](../roles.js). `stepRole` reemplaza el cuerpo a cuerpo y la elección clásica de técnicas. `tickRoleAttack` avanza el aviso y resuelve su impacto. `updateMarks` solo retira estas marcas al perder vigencia. La referencia de cada ataque es `mob.intent`, también `mob.cast` durante un salto. Los demás encuentros conservan sus patrones. Ver [tiempos y límites](PLAN_COMBATE.md#181--primer-tramo-de-prontera).
+
+**Reglas clásicas**
+
 moveEnemies opera con posiciones y radios continuos. Separa vecinos mediante celdas de 128 con paso de fila 64 y las ocho adyacentes. Los límites los dan fieldX y fieldY según región. El aturdimiento cancela attack y cast salvo la salva real. Los comunes y élites inician el golpe a radio + 36 y priorizan el contacto disponible sobre empezar a lanzar una técnica. Su preparación máxima es 140 ms o 70 ms a radio + 8. Los líderes de ★ y jefes conservan sus tiempos y radio + 22, o radio + 43 para King Poring, más 16 para los MVP. La ralentización aplica factor 0,45. Un golpe cuerpo a cuerpo comprueba alcance al iniciar y de nuevo en windup con margen 13. Élites, líderes ★ y jefes avisan con ×2 cada cinco segundos como máximo. El segundo golpe vuelve a comprobar alcance y precisión 190 ms después con factor 0,55. Pisotón, Golpe al suelo, Aplastamiento real y stun pueden interrumpir durante hasta 0,4 s. La VIT reduce ese tiempo y quedan 2 s de protección frente a otro stagger. recovery completa la animación y delay programa el siguiente ataque desde su inicio. meleeImpact resuelve los ataques de contacto.
 
 pickEnemySkill usa fieldSpells, distancia, probabilidad y recarga para comunes. run.nextCaster separa inicios comunes por al menos 3,4 s. En el piloto usa chooseBossSkill. Los demás jefes y líderes de cacería siguen enemyCycles. [Tablas por especie](REFERENCIA.md#enemigos).

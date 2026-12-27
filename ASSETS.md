@@ -99,6 +99,8 @@ Desde data, `node Survivors/recursos/profesiones.cjs --piel` convierte nueve BMP
 
 ### Criaturas regionales
 
+Eclipse usa sus poses originales. `prepareEclipse` y `prepareFalls` en [enemies.js](enemies.js) reúnen sus recortes, multiplican por `#87d5ff` y restauran la transparencia. Combate y bestiario comparten la hoja celeste. La de caída se prepara al cargar la región. No modificar el atlas compartido con Lunatic. Al regenerar, comprobar con `node piloto.cjs` los encuadres y revisar el color en el juego.
+
 El piloto añade `toad`, `dragon_fly`, `deviling`, `choco`, `savage` y `cat_o_nine_tail`. Regenerar primero con `--regiones` y después con `--plaza` para las caídas. Los parámetros scale y radius de [bosses.js](bosses.js) se ajustan por separado. El ataque de King Poring ocupa hasta 437 px en el archivo fuente. Su escala en el piloto es 0,54.
 
 `node Survivors/recursos/profesiones.cjs --regiones` genera [regional.png](assets/regional.png) y [regional.js](assets/regional.js) sin tocar el atlas avanzado. Son 1617 cajas compartidas entre las animaciones de 26 especies, con `extra=3`. Las secuencias de reposo, marcha, ataque e impacto se extraen del par SPR/ACT del mismo nombre en `sprite/Monstruos y Pjs`. Las especies antiguas pueden tener una sola secuencia de reposo, como Wolf. [Índice de clips](docs/REFERENCIA.md#animaciones).

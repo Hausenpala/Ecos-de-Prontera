@@ -1,0 +1,154 @@
+'use strict';
+// Contratos del piloto sobre datos ficticios. Sin start(), bucle de juego, cuenta ni navegador.
+const vm=require('node:vm');
+const env=require('./tests.cjs');
+
+function paletteChecks(){
+  const original=spriteAtlas('lunatic');
+  prepareEclipse();
+  const sky=spriteAtlas('eclipse');
+  assert(sky.sheet&&sky!==original);
+  assert.equal(spriteAtlas('lunatic'),original);
+  for(const seq of Object.values(sky.clips.eclipse))for(const [id] of seq){
+    const [x,y,w,h]=sky.boxes[id];
+    assert.deepEqual([w,h],atlasFrames.boxes[id].slice(2,4));
+    assert(x>=0&&y>=0&&x+w<=sky.sheet.width&&y+h<=sky.sheet.height);
+  }
+  prepareFalls('campo');
+  for(const seq of falls.deaths.eclipse)for(const [id] of seq){
+    const [x,y]=eclipseFalls.boxes.get(id),[,,w,h]=falls.boxes[id];
+    assert(x>=0&&y>=0&&x+w<=eclipseFalls.sheet.width&&y+h<=eclipseFalls.sheet.height);
+  }
+  console.log('OK · atlas exclusivo de Eclipse y encuadre de sus poses y caídas');
+}
+
+function roleChecks(){
+  const counts={poring:0,fabre:0,lunatic:0};
+  for(let i=0;i<100;i++)counts[pilotSpeciesAt((i+.5)/100)]++;
+  assert.deepEqual(counts,{poring:55,fabre:25,lunatic:20});
+  for(const route of routes)for(let sector=0;sector<4;sector++){
+    assert.equal(pilotTramo({route,sector}),route==='campo'&&sector===0);
+  }
+  assert.deepEqual(routes.map(route=>attackDirector(route).budget),[3,4,5,6]);
+  for(const kind of pilotSpecies){
+    const clips=spriteAtlas(kind).clips[kind];
+    for(let i=0;i<8;i++)assert(clips['walk'+i]?.length&&clips['attack'+i]?.length);
+    const mob={kind};
+    setupRole(mob,42,()=>.3);
+    assert.equal(mob.nextHit,42.3);
+    assert.equal(mob.canLeap,kind==='lunatic');
+    if(mob.canLeap){
+      assert(hopSpeed(mob,.02)>0&&mob.hopHeight>0);
+      assert.equal(hopSpeed(mob,.20),0);
+      assert.equal(mob.hopHeight,0);
+    }
+    assert.equal(mob.combat.basic.maxHits,1);
+    assert.equal(mob.combat.basic.threatCost,0);
+  }
+  const jump=fieldRoles.lunatic.special;
+  assert.equal(tellTime(jump),.75);
+  assert(tellTime({...jump,radius:fieldPace})>1.25);
+  const from={x:510,y:600},unit={x:600,y:600,vx:0,vy:100};
+  assert.deepEqual(leapTarget(from,unit,jump),{x:600,y:640});
+  assert(dist(from,leapTarget(from,{...unit,x:660},jump))<=jump.range+.001);
+  const clear={walkable:()=>true,straight:()=>true};
+  const zone={x:600,y:600,r:jump.radius+footRadius,inner:0};
+  assert(jumpExit(unit,zone,clear,[],.75));
+  assert(!jumpExit(unit,zone,{...clear,straight:()=>false},[],.75));
+  assert(!jumpExit(unit,zone,{...clear,walkable:()=>false},[],.75));
+  const full=[{mob:{hp:1},zones:[{x:600,y:600,r:110,inner:0}]}];
+  assert(!jumpExit(unit,zone,clear,full,.75));
+  assert(jumpExit(unit,zone,{...clear,walkable:(x,y)=>x<548},[],.75));
+  console.log('OK · tres perfiles, cuatro regiones, clips, predicción, límites y salidas');
+}
+function timerChecks(){
+  const clear={walkable:()=>true,straight:()=>true};
+  const jump=fieldRoles.lunatic.special;
+  const dummy=(kind,x=510)=>{const m={x,y:600,hp:1,radius:16,kind,nextSkill:0};setupRole(m,0,()=>0);return m};
+  const fresh=()=>{
+    run={route:'campo',sector:0,duration:1200,bosses:Array(4),sectorStart:0,time:1,
+      marks:[],navigation:clear,director:attackDirector('campo'),cleanDodges:0};
+    hero={x:600,y:600,vx:0,vy:0,traits:{},stats:{affixes:{}}};
+    effects=[];
+  };
+  const saved=enemyHit,impacts=[];
+  enemyHit=(m,power)=>impacts.push(power);
+  try{
+    for(const kind of ['poring','fabre','lunatic']){
+      fresh();
+      const mob=dummy(kind,565),p=mob.combat.basic;
+      stepRole(mob,35,mob.radius+p.range,0);
+      const mark=mob.intent;
+      assert(mark&&mob.phaseAI==='windup');
+      assert.equal(mob.nextHit,run.time+p.cooldown);
+      assert.equal(insideThreat(mark.zones[0],540,600),kind!=='fabre');
+      const before=impacts.length;
+      tickRoleAttack(mob,p.windup-.01);
+      assert.equal(impacts.length,before);
+      tickRoleAttack(mob,.01);
+      assert.equal(impacts.length,before+1);
+      assert.equal(impacts.at(-1),p.damageFactor);
+      assert.equal(mark.hits,1);
+      assert.equal(mob.phaseAI,'recovery');
+      assert.equal(mob.restUntil,run.time+p.recovery);
+      stepRole(mob,35,mob.radius+p.range,.01);
+      assert(!mob.intent);
+      assert.equal(run.cleanDodges,0);
+    }
+    for(const dt of [1/120,1/60,.037]){
+      fresh();
+      const mob=dummy('lunatic');
+      stepRole(mob,90,52,0);
+      const mark=mob.intent;
+      assert.equal(mark.pattern,jump);
+      assert.equal(threatLoad(run.marks),2);
+      assert(!jumpWindow(run.director,10,run.marks,jump));
+      assert(!classicPermit('charge')&&classicPermit('water'));
+      const before=impacts.length;
+      for(let i=0;i<Math.ceil(1.2/dt);i++){
+        run.time+=dt;
+        if(mob.intent)tickRoleAttack(mob,dt);
+        if(i*dt<.75-dt)assert.equal(mob.x,510);
+      }
+      assert.equal(mob.x,600);
+      assert.equal(impacts.length,before+1);
+      assert.equal(impacts.at(-1),1.4);
+      assert.equal(mark.hits,1);
+      assert.equal(threatLoad(run.marks),0);
+      assert(!mob.cast&&!mob.attack&&!mob.intent);
+    }
+    fresh();
+    const evaded=dummy('lunatic');
+    stepRole(evaded,90,52,0);
+    const locked=evaded.intent;
+    locked.shown=true;
+    hero.y=710;trackSteps(600,600);
+    tickRoleAttack(evaded,.91);
+    assert.equal(evaded.phaseAI,'execute');
+    assert(evaded.x>510&&evaded.x<600);
+    tickRoleAttack(evaded,.2);
+    assert.equal(evaded.y,600);
+    assert.equal(locked.hits,0);
+    assert.equal(run.cleanDodges,1);
+    for(const reason of ['freeze','spellbreaker','death']){
+      fresh();
+      const mob=dummy('lunatic');
+      stepRole(mob,90,52,0);
+      const mark=mob.intent;
+      if(reason==='freeze')freezeMob(mob,1);
+      if(reason==='spellbreaker')mob.cast=null;
+      if(reason==='death')mob.hp=0;
+      if(mob.intent)tickRoleAttack(mob,2);
+      assert.equal(mark.hits,0);
+      assert.equal(threatLoad(run.marks),0);
+      assert(!mob.intent);
+    }
+    fresh();
+    run.boss={};
+    assert(!planLeap(dummy('lunatic'),jump));
+    run.boss=null;run.time=299;
+    assert(!planLeap(dummy('lunatic'),jump));
+    console.log('OK · impactos únicos, recuperación, Destreza, permisos, interrupciones y reserva del jefe');
+  }finally{enemyHit=saved}
+}
+for(const fn of [roleChecks,timerChecks,paletteChecks])vm.runInContext('('+fn.toString()+')()',env,{filename:fn.name});

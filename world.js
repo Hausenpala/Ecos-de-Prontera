@@ -136,9 +136,10 @@ function refreshThreat(){
   const tier=threatLevel();
   if(run.threat?.tier===tier&&run.threat.sector===run.sector)return;
   const order=run.roster??=threatRoster(run.route,run.landSeed);
-  const active=order.slice(0,tier+1);
-  const pool=active.concat(currentSector().featured.filter(k=>active.includes(k)));
-  const next=run.threat&&tier>run.threat.tier?active.at(-1):null;
+  const pilot=pilotTramo(run);
+  const active=pilot?pilotSpecies:order.slice(0,tier+1);
+  const pool=pilot?active:active.concat(currentSector().featured.filter(k=>active.includes(k)));
+  const next=!pilot&&run.threat&&tier>run.threat.tier?active.at(-1):null;
   run.threat={tier,sector:run.sector,active,pool,next};
   for(const mob of enemies)if(mob.hp>0&&mob.tier)reinforceMob(mob,tier);
 }
@@ -163,6 +164,7 @@ function huntDeck(p,random=Math.random){
   return deck;
 }
 function seedField() {
+  run.director=pilotTramo(run)?attackDirector(run.route):null;
   if(creditOrder(profile,'area',currentSector().code))saveInventory();
   run.lastFieldX=hero.x;run.lastFieldY=hero.y;
   run.relayAt=run.time+.25;
@@ -181,7 +183,10 @@ function seedField() {
   seedHunt();
   // Unos pocos exploradores se acercan. Las patrullas empiezan fuera de su radio de alerta.
   const angle=Math.random()*TAU;
-  for(let i=0;i<3;i++)spawn(0,angle+i*TAU/3+Math.random()*.5,300+i*92);
+  for(let i=0;i<3;i++){
+    const scout=spawn(0,angle+i*TAU/3+Math.random()*.5,300+i*92,run.director?pilotSpecies[i]:null);
+    if(scout.combat?.special)scout.canLeap=true;
+  }
   const target=Math.round(mobLimit()*(.91-.05*run.sector));
   scatterPatrols(target-enemies.length,patrolSight()+60);
 }
@@ -199,7 +204,7 @@ function seedHunt(){
   const hunt={awake:false,leader};
   run.huntAt=Infinity;
   for(let i=0;i<=4;i++){
-    const m=spawn(0,0,300,i?guard:leader);
+    const m=spawn(0,0,300,i?guard:leader,null,'hunt');
     const a=i*Math.PI/2+.5;
     m.x=x+(i?Math.cos(a)*82:0);
     m.y=y+(i?Math.sin(a)*82:0);

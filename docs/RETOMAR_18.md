@@ -1,6 +1,6 @@
 # Sprint 18 · Los caminos de Midgard
 
-Implementación en `arenas`, desde `01187aa` y el avance `51d2874`. Queda la [prueba del jugador](../BACKLOG.md#sprint-18--regiones-clases-y-valor-del-botín). Mantener `main` sin cambios hasta su aprobación. El siguiente sprint previsto es Acolyte.
+Implementación en `arenas`, desde `01187aa` y el avance `51d2874`. Queda la [prueba del jugador](../BACKLOG.md#sprint-18--regiones-clases-y-valor-del-botín). Mantener `main` sin cambios hasta su aprobación. Antes de Acolyte se prioriza el [rediseño de monstruos y jefes](PLAN_COMBATE.md), con el piloto 18.1 implementado en Puerta sur. Esperar la prueba del jugador antes de extenderlo en 18.2.
 
 ## Dónde continuar
 

@@ -1,0 +1,94 @@
+# Monstruos, amenazas y jefes
+
+Piloto 18.1 en `arenas` sobre la base `5c72978`. Las entregas 18.2 a 18.5 quedan pendientes. La fuente de los parámetros, composiciones y combos es el manual v2 del jugador `Ragnarok_Survivor_Manual_Roles_Revamp(1).md`. Este plan registra decisiones y criterios de prueba. Las cifras del manual son puntos de partida.
+
+## Decisiones del jugador
+
+- Guardianes por tramo según la sección 7. Sortear al crear la aventura únicamente donde hay dos opciones. Mantener la elección durante el tramo y los cuatro finales fijos.
+- Solo los eventos ★ con líderes derrotados cuentan para Thief y la comisión de Boya. Conservar el progreso guardado. Propuesta para Doble: un crédito al completar el evento con ambos líderes derrotados.
+- En la categoría de álbum del premio garantizado, 95 % Old Card Album y 5 % Mystical Card Album. Por evento ganado equivalen a 9,5 % y 0,5 %. El álbum se recoge del suelo y se abre después desde la mochila.
+
+## 18.1 · Primer tramo de Prontera
+
+**Pregunta de juego.** ¿Se entiende por qué te alcanzaron y hacia dónde podías escapar? Poring persigue y golpea de cerca, Fabre ocupa camino y Lunatic anticipa el desplazamiento y salta. Una vez anunciado el salto, cambiar de dirección debe servir. Si falla, el enemigo queda expuesto. Mantener los números de equipo, la EXP y la densidad como referencia inicial.
+
+### Implementación para probar
+
+Solo las oleadas de Puerta sur, incluidas las élites, usan [estos perfiles](../roles.js). Hay un explorador inicial de cada especie. El primer Lunatic puede saltar y después uno de cada dos recibe esa capacidad al aparecer. Las formaciones conservan sus figuras. Los porcentajes corresponden a los sorteos individuales.
+
+| Especie | Frecuencia | Ataque | Aviso | Recuperación | Intervalo mínimo entre inicios |
+|---|---:|---|---:|---:|---:|
+| Poring | 55 % | Contacto ×1 | 0,25 s | 0,35 s | 1,4 s |
+| Fabre | 25 % | Frente fijo de 120° ×1,2 | 0,40 s | 0,65 s | 2 s |
+| Lunatic | 20 % | Contacto ×1 | 0,30 s | 0,60 s | 1,8 s |
+| Lunatic con salto | Dentro del 20 % | Caída ×1,4 | 0,75 s y 0,35 s de vuelo | 0,90 s | 5 s |
+
+Los saltitos de locomoción son inofensivos. La cruz fija una caída que anticipa hasta 0,4 s de movimiento. El círculo incluye 12 px de margen para los pies. Se comprueban el trayecto y una salida caminable antes del aviso. El salto reserva 2 de 3 unidades y el contacto es individual. Durante el jefe se suspenden nuevos saltos. La esquiva de Destreza cuenta al salir caminando del salto anunciado. El cambio de color de Eclipse en Senda del trébol es visual y mantiene su sorteo.
+
+- `node piloto.cjs` comprueba perfiles, tiempos, alcance, impactos, interrupciones, permisos y recortes sobre datos aislados. `node geografia.cjs` verifica la navegación y los obstáculos en mapas generados.
+- La prueba de juego queda a cargo del jugador. Comprobar que cruzar por detrás de Fabre evita el golpe, que el aviso de salto se lee bajo efectos y que hay escapatoria junto al río. Comparar ritmo de Job y fluidez.
+- Opcionalmente, pegar [medir-roles.js](../recursos/medir-roles.js) en la consola durante Puerta sur. Tras 30 s activos o al salir se informa de inicios, saltos, cancelaciones, intentos bloqueados, impactos potenciales, repeticiones, coste máximo al iniciar ataques del piloto, intervalos de cuadro y memoria JS si está disponible. La página no carga el medidor. Aún no hay mediciones de partida.
+
+### Criterios para ampliar el motor
+
+1. Separar especie, rol y tipo de encuentro. Una misma especie puede ser común, escolta, élite o guardián sin cambiar de ID, bestiario ni carta. Usar los doce roles del manual como plantillas. Hornet es un interceptador con carga recta y los flanqueadores son variantes de movimiento. Registrar velocidad, geometría, tiempos, daño, elemento, número de impactos, coste y escolta en cada perfil.
+2. En [enemies.js](../enemies.js) sustituir gradualmente el turno global de lanzamiento por permisos simultáneos. Cada ataque pasa por posicionamiento, aviso, ejecución y recuperación. Fijar destino al empezar el aviso. Resolver una sola vez por ejecución salvo pulsos previstos. Los golpes básicos tienen turno individual y desfase inicial de 0–1 s. Mientras se espera permiso se puede caminar y golpear de cerca.
+3. Usar una velocidad base estable como referencia, sin escalar con el equipo del jugador. Definir un radio físico de los pies coherente con [navigation.js](../navigation.js). Hoy la comprobación de peligro usa un punto. Compartir geometría entre dibujo, colisión, esquiva de Destreza y aterrizaje del ala. En círculos dar al menos (radio + radio del jugador) / velocidad base + 0,25 s. Si la única salida acaba en un árbol, río, borde u otra amenaza, cambiar la orientación, retrasar o cancelar antes de anunciar.
+4. Reservar 3/4/5/6 unidades simultáneas en Prontera/Payon/Morroc/Geffen, desde el aviso hasta desaparecer. Una carga vale 2, un proyectil individual, zona o aura vale 1 y un combo mayor reserva 3. Sus subataques usan esa reserva, respetando los topes físicos de la sección 2. Evitar que un combo espere indefinidamente. Antes de iniciarlo, dejar terminar especiales activos y restringir los nuevos. Los avisos ya dibujados mantienen su promesa.
+5. En [game.js](../game.js) separar el relleno de suelo y el contorno de peligro. Dibujar el contorno por encima de los efectos aliados. Conservar las animaciones de los enemigos. Las zonas solapadas comparten intervalo de daño y prevalece la ralentización o aura más fuerte. Al morir, cancelar el ataque y liberar permisos. Los charcos de muerte de Poporing y Poison Spore son efectos independientes con aviso, permiso y caducidad propios.
+
+Desde el primer piloto, contar permisos, impactos por ejecución, ataques descartados, tiempos de cuadro y memoria en herramientas locales separadas de la versión jugable. Comprobar interrupciones, congelación, muerte durante el aviso y cambios de tramo. Un enemigo reutilizado fuera de cámara no puede estar ejecutando un ataque. Con hasta 400 enemigos, evaluar rutas de escape solo para ataques candidatos y usar las celdas de proximidad para buscar aliados. Evitar recorrer toda la horda por cada enemigo en cada cuadro.
+
+## 18.2 · Prontera completa
+
+[world.js](../world.js) habilita hoy como máximo siete especies por región. Cambiar la selección por listas de tramo ponderadas. La amenaza y el reloj siguen regulando la progresión. Rotar composiciones cada 30 s aplicándolas a nuevas apariciones, sin borrar enemigos vivos. Desde el segundo tramo, 80 % de peso local y 20 % de refuerzos de tramos anteriores de la misma región. Repartir los pesos agrupados y normalizar solo entre candidatos válidos. Comprobar que cada especie tenga tiempo real de aparecer.
+
+| Región | I | II | III | IV |
+| --- | --- | --- | --- | --- |
+| Prontera | Toad / Mastering | Eclipse / Dragon Fly | Angeling / Deviling | King Poring |
+| Payon | Vagabond Wolf | Choco | Cat O’ Nine Tail | Eddga |
+| Morroc | Desert Wolf élite | Maya | Ancient Mummy / Scorpion King | Phreeoni |
+| Geffen | Kobold Leader | High Orc élite | Orc Hero | Orc Lord |
+
+Completar los ocho perfiles de Prontera. Roda Frog dispara una burbuja, Rocker acelera aliados, Creamy se reposiciona, Hornet continúa de largo al fallar y Poporing puede dejar veneno. Cada tramo enseña a responder a una combinación distinta. Usar los combos de la sección 9 con una pausa atacable al final.
+
+Los finales pasan de la lógica de dos barras a una vida total con cambios de repertorio al 65 % y 30 %, y transición visible de 0,5 s. En King Poring se aprende a esquivar rebotes, impedir la absorción de Porings y castigar el final de los tres saltos. Separar la transición de una muerte real. Solo la derrota final paga, abre Warp o registra victoria. Mantener la recogida de botín y las marcas de destreza.
+
+## 18.3 · Dead Branch y objetivos
+
+Una ★ por tramo. Acercarse durante 1 s confirma la activación. Mostrar objetivo y progreso. El reloj continúa. En Clásico, activar entre 45 y 200 s y cerrar al segundo 250. En Rush, cada tramo dura 150 s. Se propone activar entre 22,5 y 85 s y cerrar al 125 para reservar hasta 40 s de evento y 25 s libres antes del guardián. Mantener tiempos de aviso y movimiento.
+
+- Pesos iniciales de élite, horda, doble, portales y tesoro: 35, 25, 15, 15 y 8. Normalizar sobre 98 mientras Bloody Branch esté pendiente. Excluir al guardián sorteado y cualquier combinación incompatible. Si no queda variante válida, redistribuir su peso.
+- La horda usa tres oleadas. Doble alterna ataques mayores. Cada portal admite seis invocaciones vivas como máximo. Tesoro da 25 s para perseguir. Limitar escoltas e invocaciones dentro del presupuesto de población. Evitar recompensas repetidas de invocaciones, créditos por desaparición y pagos dobles al resolver.
+- Un premio principal por éxito, con 35 % equipo, 25 % refinamiento, 20 % material de misión local, 10 % álbum y 10 % EXP o consumibles. Preservar el botín físico de [drops.js](../drops.js). Una rama nunca abre destinos. Al terminar o abandonar, retirar unidades, peligros y objetivos del evento sin borrar lo ya ganado.
+- Antes de habilitar portales, conectar básicos, ataques de área y selección de objetivo en [skills.js](../skills.js). Diferenciar cercano, concentración de enemigos, propio, prioritario y dirección. Respetar Spiral Pierce, Falcon Assault, Arrow Vulcan y Spell Breaker. Revalidar vida, alcance y posibilidad de atacar al terminar el casteo. Probar también contra la absorción de King Poring. El jugador cuerpo a cuerpo debe poder alcanzar el objetivo.
+
+## 18.4 · Regiones y recursos
+
+Integrar Payon, Morroc y Geffen por separado. Payon combina ocultación, control y curación. Eddga debe dejar un corredor entre los focos de fuego. Morroc introduce colonia, emboscadas y ruinas. Phreeoni permite interrumpir la curación. Geffen diferencia el duelo con Orc Hero del ejército de Orc Lord. Usar las composiciones y secuencias de las secciones 4–10. En cada región, antes de ampliar el catálogo de la siguiente, validar los cuatro tramos, el Warp y que el MVP entregue el progreso y los premios una sola vez.
+
+Inventario preliminar en `sprite/Monstruos y Pjs`. De 25 claves nuevas de Morroc y Geffen, 21 tienen par SPR/ACT homónimo. Dos candidatos usan nombres distintos, `piere` y `steel_chocho`. Para Verit revisar `mutant_verit` y para Scorpion King la familia `scorpion`. Validar visualmente escala, pies, direcciones, ataque y caída antes de aceptar cualquier equivalencia. Para el Poring dorado revisar la paleta de su familia. Poison Toad tiene par propio. Conciliar la clave de Elder Willow con `elder_wilow` en los guardados. Evitar dibujos de sustitución.
+
+Registrar datos locales, recompensas, cartas y sprites por especie. Marcar las estadísticas adaptadas como estimaciones. Desacoplar los grupos de álbumes del listado de guardianes para que cambiar a Bigfoot, Golem o High Orc de función no altere las cartas por accidente. Revisar materiales de sellos, encargos, cacerías, descubrimientos y partidas anteriores. Cargar solo las hojas necesarias para cada región.
+
+## 18.5 · Criterios de balance
+
+Comparar mismos perfiles y semillas contra la referencia. Ajustar vida con el daño efectivo medido por segundo y el tiempo objetivo, sin adaptarla al equipo que lleva cada jugador. El progreso debe seguir acortando peleas. Registrar tiempo total y atacable, daño por habilidad, SP, impactos, recuperaciones, causa de muerte y rendimiento con hordas. Usar el daño normal ya mitigado como referencia sin descontar la defensa dos veces.
+
+| Encuentro | Tiempo de referencia | Daño de ataque mayor sobre HP de referencia |
+| --- | --- | --- |
+| Élite | 15–30 s | 8–15 % |
+| Guardián | 30–50 s | 12–20 % |
+| Final | 45–90 s | 15–25 % |
+
+King Poring tiene objetivos propios según avance: 75–100 s inicial, 45–65 s con equipo básico, 25–45 s en tercera profesión y 10–20 s en farmeo avanzado. Revisar melee y distancia, Clásico y Rush, Job 20 de Knight, EXP de Kafra y acumulación de premios. Las partidas y la aprobación de dificultad quedan para el jugador.
+
+## Equipo y hechizos para después
+
+Propuesta, sin cambiar el botín durante el rediseño. Usar el nombre para la calidad y una línea separada con ◆ y el efecto para el afijo especial. Permitir filtrar por afijo y comparar valores finales, también al elegir en Geffen. Sin texto sobre cómo se calcula la calidad. Un nombre como «Pendiente magistral de sabio» se entiende aunque no lleve un afijo especial.
+
+Ensayo inicial para piezas con atributos: repartir un máximo de dos puntos adicionales entre sus atributos originales. Superior añade uno, magistral dos. Con varios atributos, el segundo punto mejora otro atributo. Para valores grandes como ATQ, HP o SP, probar 0/5/10/15 % sobre la base del modelo redondeando una vez. Escogida conserva una mejora secundaria pequeña si el valor se redondea a cero. Sustituir el bono fijo previo, preservar la utilidad de modelos sin atributos y evitar multiplicar cartas, refino, afijos, críticos o porcentajes. Mantener probabilidades de caída. Comparar un conjunto completo contra otro idéntico común y revisar los saltos por decena antes de aprobar.
+
+Ejemplo para el pendiente de +2 INT: común +2 INT, escogido +2 INT y +1 SP como desempate, superior +3 INT, magistral +4 INT. Si se conserva el SP de desempate en las dos calidades mayores, mantenerlo en +1. Probar un límite inicial del 10 % de aumento de daño sostenido entre conjuntos completos de igual modelo, refino, cartas y afijos, comprobando también la supervivencia. Si se supera, reducir antes el presupuesto de atributos que la frecuencia del botín.
+
+Revisar luego los sprites de hechizos, la postura de casteo y el círculo sobre la unidad o sobre el punto de suelo fijado, según la habilidad. Conservar la prioridad visual del peligro.

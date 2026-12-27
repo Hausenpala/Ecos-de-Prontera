@@ -25,6 +25,14 @@ function checkGeography(){
     Object.assign(run,{time:0,marks:[],chests:[],drops:[]});
     Object.assign(view,{w:1100,h:660});
     let s=2177;
+    if(pilotTramo(run)){
+      // Puerta sur. Comprobar la salida con el radio y aviso del salto real.
+      const p=fieldRoles.lunatic.special;
+      const zone={...entry,r:p.radius+footRadius,inner:0};
+      assert(jumpExit(entry,zone,nav,[],tellTime(p)));
+      const sealed=[{mob:{hp:1},zones:[{...entry,r:200,inner:0}]}];
+      assert(!jumpExit(entry,zone,nav,sealed,tellTime(p)));
+    }
     const landing=wingLanding(()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296));
     assert(landing&&nav.reachable(landing.x,landing.y)&&nav.dry(landing.x,landing.y,12));
     for(const [x,y] of places){

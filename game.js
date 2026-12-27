@@ -508,6 +508,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   note.vy=92;
   note.life=.53;
   if (mob.hp > 0) return;
+  if(mob.intent)endRoleAttack(mob,true);
   if(mob.phase===1)return secondBar(mob);
   profile.bestiary[mob.kind]=true;
   run.kills++;
@@ -536,7 +537,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   } else if (mob.kind === 'poring' || mob.kind === 'poporing') play('poring_die',.1);
   const poses=falls.deaths[mob.kind]?.[mob.face]||falls.deaths[mob.kind]?.[0];
   const life=mob.king ? .32 : .21;
-  if(poses?.length)effects.push({type:'defeat',x:mob.x,y:mob.y,scale:mob.scale,poses,life,max:life});
+  if(poses?.length)effects.push({type:'defeat',eclipse:mob.kind==='eclipse',x:mob.x,y:mob.y,scale:mob.scale,poses,life,max:life});
 }
 function nearestMonster() {
   let nearest = hero.stats.range, target = null;
@@ -694,6 +695,7 @@ function spriteSource(extra){
   return extra===3?images.regional:extra===2?images.advanced:extra?images.field:images.sprites;
 }
 function spriteAtlas(name,look){
+  if(name==='eclipse'&&eclipseAtlas)return eclipseAtlas;
   if(jobs[name])return avatarAtlases[(look||appearanceOf(name)).sex];
   if(name==='stylist')return avatarAtlases.m;
   return regionalFrames.clips[name]?regionalFrames:advancedFrames.clips[name]?advancedFrames:atlasFrames;
@@ -730,7 +732,7 @@ function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false, prev
       drawSalonTile(context,head[frame]||head[0],anchorX,anchorY,scale);
     }
     if(weapon&&!backFacing)drawSalonTile(context,weapon,0,0,scale);
-  }else context.drawImage(spriteSource(extra),sx,sy,w,h,Math.round(dx*scale),Math.round(dy*scale),
+  }else context.drawImage(atlas.sheet||spriteSource(extra),sx,sy,w,h,Math.round(dx*scale),Math.round(dy*scale),
     Math.round(w*scale),Math.round(h*scale));
   if(pose&&backFacing)drawCloak(context,pose,anchorX,anchorY,scale,cloak);
   if (gear) {
@@ -1027,8 +1029,9 @@ function drawEffect(e) {
   } else if(e.type==='defeat'){
     const [id,dx,dy]=e.poses[Math.min(e.poses.length-1,Math.floor(e.poses.length*t))];
     const [x,y,w,h]=falls.boxes[id];
-    const pos=run.fallAtlas?.boxes.get(id);
-    ctx.drawImage(pos?run.fallAtlas.sheet:images.falls,pos?pos[0]:x,pos?pos[1]:y,w,h,
+    const atlas=e.eclipse&&eclipseFalls?eclipseFalls:run.fallAtlas;
+    const pos=atlas?.boxes.get(id);
+    ctx.drawImage(pos?atlas.sheet:images.falls,pos?pos[0]:x,pos?pos[1]:y,w,h,
       e.x+dx*e.scale,e.y+dy*e.scale,w*e.scale,h*e.scale);
   } else if (e.type === 'level') {
     ctx.drawImage(images.angel,e.x-48,e.y-172-60*t,96,79);
@@ -1069,6 +1072,7 @@ function drawField() {
   if(run.landscape)drawCrossing(ctx,images.riberas,run.landscape.bridge,true,arenaScale);
   for(const e of effects)if(e.type!=='defeat')drawEffect(e);
   drawDrops();
+  if(run.director)drawRoleOutlines();
   let shown=0;
   for(let i=numbers.length-1;i>=0;i--){
     const n=numbers[i];
@@ -1156,6 +1160,7 @@ async function init() {
     }
   }
   await Promise.all(Array.from({length:4},loadImages));
+  prepareEclipse();
   ready = true;
   if(persistent)saveInventory();
   radio.mount();

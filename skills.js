@@ -76,6 +76,7 @@ const {
     const key = stun?'stunUntil':'slowUntil';
     const duration = seconds*(mob.king ? .18 : mob.elite ? .67 : 1);
     mob[key] = Math.max(mob[key]||0,run.time+duration);
+    if(stun&&mob.intent&&!(mob.endureUntil>run.time))endRoleAttack(mob,true);
   };
   const heal = n => {
     if(berserk())return;

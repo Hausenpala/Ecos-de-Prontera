@@ -1,5 +1,9 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 18.1 · Piloto en Puerta sur
+
+En Prontera I, Poring persigue, Fabre bloquea de frente y algunos Lunatic saltan al punto marcado. Prueba a cambiar de dirección al ver la cruz. En Prontera II, Eclipse se distingue por su pelaje celeste cuando le toca aparecer. [Diseño y comprobaciones](docs/PLAN_COMBATE.md#181--primer-tramo-de-prontera).
+
 ## Sprint 18 · Los caminos de Midgard en `arenas`
 
 **La primera carga reinicia solo el acceso regional.** Conservas personajes, objetos, mejoras, misiones y récords. Vence al MVP de cada región para abrir el siguiente destino con todo el perfil.

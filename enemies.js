@@ -10,7 +10,7 @@ function initEnemies() {
   run.formation = 0;
 }
 
-function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*150, forcedKind, point) {
+function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*150, forcedKind, point, encounter='wave') {
   let x=point?.x,y=point?.y;
   if(!point){
     // Probar otros ángulos antes de concentrar las oleadas contra una pared.
@@ -28,7 +28,8 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
   const region=regions[run.route],king=stage>0;
   if(!run.threat)refreshThreat();
   const {pool,next}=run.threat;
-  const kind=forcedKind||(king?run.bosses[stage-1]:next||pool[Math.floor(Math.random()*pool.length)]);
+  const pilot=!king&&encounter==='wave'&&pilotTramo(run);
+  const kind=forcedKind||(king?run.bosses[stage-1]:pilot?pilotSpeciesAt(Math.random()):next||pool[Math.floor(Math.random()*pool.length)]);
   if(next&&!king&&!forcedKind)run.threat.next=null;
   const info = monsters[kind], stats = enemyBook[kind];
   const elite = !king && !forcedKind && run.order>12 && run.order%19===0;
@@ -48,8 +49,9 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
     scale:king ? (info.bossSize||info.size)*.83 : info.size*.77*factor,radius:king ? 34+stage*6 : info.radius*.77*factor,
     nextHit:0,procReady:0,attack:null,cast:null,cycle:0,nextSkill:run.time+(king ? 1.4 : 1+Math.random()*3)
   };
+  if(pilot&&fieldRoles[kind])setupRole(mob,run.time);
   if(!king&&run.threat.active.includes(kind)){
-    mob.tier=mob.unlock=Math.max(1,run.roster.indexOf(kind));
+    mob.tier=mob.unlock=mob.combat?1:Math.max(1,run.roster.indexOf(kind));
     mob.initialHp=hp;
     reinforceMob(mob,run.threat.tier);
   }
@@ -78,8 +80,8 @@ function enemyFormation() {
     const bearing = [angle+offset*TAU/(count+2),angle+offset*.115,angle+offset*.064+(i%2)*Math.PI][pattern];
     const distance = [345,350+44*Math.abs(offset),423][pattern];
     const unit = spawn(0,bearing,distance,kind);
-    // Un único líder abre la formación con un ataque evitable. Lunatic sólo muerde.
-    if (i===Math.floor(count/2)) {
+    // El piloto usa el patrón propio de cada especie, incluso en formación.
+    if (!unit.combat&&i===Math.floor(count/2)) {
       unit.opening = {poring:'water',spore:'water',poporing:'poison',wolf:'earth',hornet:'pierce',picky:'flame',desert_wolf_b:'pierce',scorpion:'poison',orc_baby:'earth',ork_warrior:'bash',orc_archer:'arrows'}[kind];
       unit.nextSkill = run.time+1;
     }
@@ -326,7 +328,7 @@ function releaseSpell(mark) {
   } else if (!run.portal && (key==='hodes'||key==='orcs')){
     for(let i=0;i<5&&enemies.length<mobLimit();i++){
       const kind=key==='hodes'?'hode':i===0?'orc_archer':'ork_warrior';
-      const guard=spawn(0,mark.angle+i*TAU/5,304,kind);
+      const guard=spawn(0,mark.angle+i*TAU/5,304,kind,null,'summon');
       guard.summoned=true;
       guard.nextHit=run.time+.8;
       ring(guard.x,guard.y,42,'#fbc477');
@@ -336,7 +338,7 @@ function releaseSpell(mark) {
     run.shake=Math.max(run.shake,.16);
   } else if (!run.portal && ['porings','rabbits','angels'].includes(key)) {
     const kind = {porings:'poring',rabbits:'lunatic',angels:'poporing'}[key];
-    for (let i=0;i<5 && enemies.length<mobLimit();i++) spawn(0,mark.angle+i*TAU/5,255,kind).summoned=true;
+    for (let i=0;i<5 && enemies.length<mobLimit();i++) spawn(0,mark.angle+i*TAU/5,255,kind,null,'summon').summoned=true;
   } else if (key==='bolt') {
     play('ef_firearrow',.14);
     for (const zone of mark.zones) {
@@ -361,6 +363,8 @@ function updateMarks(dt) {
   if (!run.marks.length) return;
   const pending=run.marks;
   const active=pending.filter(mark=>{
+    // Los perfiles actualizan su aviso al mover al atacante, una vez por paso.
+    if(mark.pattern)return roleLive(mark);
     const {mob,key,zones,art} = mark;
     if (mob.hp<=0 || mob.guardUntil>run.time || (!mark.released && mob.cast!==mark)) return false;
     mark.age += dt;
@@ -414,11 +418,12 @@ const fieldSpells = {
   poporing:{id:'poison',cast:1.18,chance:.2,range:145,cooldown:5}
 };
 function pickEnemySkill(mob,distance) {
-  if(run.time<mob.nextSkill)return;
+  if(mob.combat||run.time<mob.nextSkill)return;
   if(mob.style)return chooseBossSkill(mob,distance);
   if(distance>(mob.king||mob.huntLeader?mob.radius+(mob.stage===4?210:166):260))return;
   if(mob.king||mob.huntLeader){
     const list=enemyCycles[mob.kind];
+    if(!mob.king&&!classicPermit(list[mob.cycle%list.length]))return;
     markGround(mob,list[mob.cycle++%list.length]);
     mob.nextSkill=run.time+(mob.enraged?2.25:5-mob.stage*.46)+Math.random()*.75;
     return;
@@ -428,6 +433,7 @@ function pickEnemySkill(mob,distance) {
   const spell=fieldSpells[mob.kind];
   if (!mob.opening && (!spell || distance>spell.range)) return;
   const skill = mob.opening || spell.id;
+  if(!classicPermit(skill))return;
   mob.nextSkill = run.time+(spell?.cooldown??5);
   if (mob.opening || mob.elite || Math.random()<Math.min(1,spell.chance*1.12)) {
     mob.opening = null;
@@ -441,6 +447,7 @@ function freezeMob(mob,seconds){
   if(mob.hp<=0||mob.guardUntil>run.time||mob.stage===4||mobElements[mob.kind]==='undead'||mob.endureUntil>run.time)return;
   const duration=seconds*(mob.king?.18:mob.elite?.67:1);
   mob.frozenUntil=Math.max(mob.frozenUntil||0,run.time+duration);
+  if(mob.intent)endRoleAttack(mob,true);
   mob.attack=mob.cast=null;
   mob.kx=mob.ky=0;
 }
@@ -458,7 +465,7 @@ function shiftEnemy(mob,dx,dy){
 // No desplazar unidades que participan en el combate, aunque salgan de cámara.
 function distantCommon(mob){
   return !mob.king&&!mob.elite&&!mob.hunt&&!mob.summoned&&mob.kind!=='mimic'&&
-    !mob.attack&&!mob.cast&&!mob.frozenUntil&&!mob.hit&&mob.stunUntil<=run.time&&
+    !mob.attack&&!mob.cast&&!(mob.combat&&mob.restUntil>run.time)&&!mob.frozenUntil&&!mob.hit&&mob.stunUntil<=run.time&&
     mob.slowUntil<=run.time&&mob.nextHit<=run.time&&!(mob.lastNumber>run.time-3)&&
     hero.attack?.target!==mob&&hero.cast?.target!==mob&&
     !hero.fields.some(f=>dist(mob,f)<f.r+mob.radius+48)&&!run.marks.some(mark=>mark.mob===mob);
@@ -528,8 +535,8 @@ function moveEnemies(dt) {
       notify('Cacería · '+monsters[mob.hunt.leader].name+' y su escolta',2.5);
     }
     const quick=!mob.king&&!mob.huntLeader;
-    const reach=mob.radius+(quick?36:mob.kind==='king'?43:22)+(mob.stage===4?16:0);
-    const target=run.navigation&&(mob.patrol||distance>reach-5)?run.navigation.aim(mob,hero):hero;
+    const reach=mob.radius+(mob.combat?.basic.range??(quick?36:mob.kind==='king'?43:22))+(mob.stage===4?16:0);
+    const target=run.navigation&&(mob.patrol||distance>reach-5||mob.combat&&!run.navigation.straight(mob,hero,0))?run.navigation.aim(mob,hero):hero;
     const length=target===hero?distance:dist(mob,target)||1;
     const ux=(target.x-mob.x)/length,uy=(target.y-mob.y)/length;
     if(mob.patrol) {
@@ -549,9 +556,12 @@ function moveEnemies(dt) {
       mob.wallUntil = 0;
     }
     if (stunned) {
+      if(mob.intent)endRoleAttack(mob,true);
       mob.attack=null;
       if(mob.cast?.key!=='jellyFan')mob.cast=null;
       if(mob.style)mob.chain=[];
+    } else if(mob.combat){
+      stepRole(mob,distance,reach,dt);
     } else if (mob.attack) {
       const attack = mob.attack;
       attack.age += dt;
@@ -584,16 +594,24 @@ function moveEnemies(dt) {
         mob.nextHit = run.time+mob.delay;
       }
     }
-    const walking = !stunned && !resting && !mob.cast && !mob.attack && distance>reach-5;
+    const walking = !stunned && !resting && !mob.cast && !mob.attack &&
+      (!mob.combat||mob.phaseAI==='position') && (distance>reach-5||mob.combat&&target!==hero);
     // El jefe recupera distancia al quedar rezagado. En contacto conserva su velocidad propia.
     const pursuit = mob.king ? clamp((distance-mob.radius-45)/100,0,1)*100 : 0;
     let speed = walking ? (mob.speed+pursuit)*(mob.slowUntil>run.time ? .45 : 1) : 0;
+    if(mob.combat?.movement==='intercept'){
+      if(walking)speed*=hopSpeed(mob,elapsedStep);
+      else mob.hopHeight=0;
+    }
     if(walking&&mob.style&&target===hero){
       speed=steerBoss(mob,distance,ux,uy,speed,dt);
-    }else shiftEnemy(mob,(ux*speed+mob.kx)*elapsedStep,(uy*speed+mob.ky)*elapsedStep);
+    }else if(!mob.intent?.pattern.threatCost){
+      shiftEnemy(mob,(ux*speed+mob.kx)*elapsedStep,(uy*speed+mob.ky)*elapsedStep);
+      if(mob.intent&&Math.hypot(mob.x-mob.intent.fromX,mob.y-mob.intent.fromY)>footRadius)endRoleAttack(mob,true);
+    }
     mob.kx *= drag;
     mob.ky *= drag;
-    mob.step += elapsedStep*(walking ? 3+speed*.115 : 0);
+    if(walking&&(!mob.combat||speed))mob.step+=elapsedStep*(3+speed*.115);
 
     // El diámetro máximo de colisión cabe en una celda de 128 px.
     const cell=Math.floor(mob.x/128)+64*Math.floor(mob.y/128);
@@ -602,15 +620,16 @@ function moveEnemies(dt) {
       if(!neighbors) continue;
       for(const other of neighbors) {
         const ax = mob.x-other.x, ay = mob.y-other.y;
-        const gap = mob.radius+other.radius;
+        const compact=mob.combat?.movement==='compact'&&other.combat===mob.combat;
+        const gap = (mob.radius+other.radius)*(compact?.87:1);
         if (Math.abs(ax)>=gap || Math.abs(ay)>=gap) continue;
         const apart = Math.hypot(ax,ay) || .01;
         if (apart>=gap) continue;
         const push = (gap-apart)*.34/apart;
-        if (!mob.cast) {
+        if (!mob.cast&&!mob.intent) {
           shiftEnemy(mob,ax*push,ay*push);
         }
-        if (!other.cast) {
+        if (!other.cast&&!other.intent) {
           shiftEnemy(other,-ax*push,-ay*push);
         }
       }
@@ -628,6 +647,7 @@ function moveEnemies(dt) {
 function drawThreats() {
   for (const mark of run.marks) {
     if (mark.mob.hp<=0) continue;
+    if(mark.pattern){drawRoleMark(mark,false);continue}
     const {age,key,zones} = mark;
     const armed = age>=mark.arming;
     if(!armed)mark.shown=true;
@@ -717,6 +737,43 @@ function packFrames(ids,source,limit){
   return {boxes,width,height:y+row};
 }
 
+// Celeste sobre el pelaje claro. Separar los recortes conserva la transparencia,
+// los sombreados y el atlas compartido, incluso al abrir el juego desde disco.
+let eclipseAtlas,eclipseFalls;
+function eclipseSheet(sequences,source,image){
+  const ids=new Set();
+  for(const frames of sequences)for(const [id] of frames)ids.add(id);
+  const {width,height,boxes}=packFrames(ids,source,512);
+  const raw=document.createElement('canvas'),sheet=document.createElement('canvas');
+  raw.width=sheet.width=width;raw.height=sheet.height=height;
+  const from=raw.getContext('2d'),to=sheet.getContext('2d');
+  if(!from||!to)return null;
+  for(const [id,[x,y]] of boxes){
+    const [sx,sy,w,h]=source[id];
+    from.drawImage(image,sx,sy,w,h,x,y,w,h);
+  }
+  to.fillStyle='#87d5ff';
+  to.fillRect(0,0,width,height);
+  to.globalCompositeOperation='multiply';
+  to.drawImage(raw,0,0);
+  to.globalCompositeOperation='destination-in';
+  to.drawImage(raw,0,0);
+  to.globalCompositeOperation='source-over';
+  raw.width=0;
+  return {sheet,boxes};
+}
+function prepareEclipse(){
+  const clips=atlasFrames.clips.eclipse;
+  const tinted=eclipseSheet(Object.values(clips),atlasFrames.boxes,images.sprites);
+  if(!tinted)return;
+  const boxes={};
+  for(const [id,[x,y]] of tinted.boxes){
+    const [,,w,h]=atlasFrames.boxes[id];
+    boxes[id]=[x,y,w,h];
+  }
+  eclipseAtlas={sheet:tinted.sheet,boxes,clips:{eclipse:clips}};
+}
+
 // El primer uso del PNG de 41 MiB durante una baja puede detener el dibujo.
 // Preparar solo las especies de la ruta y retener los píxeles entre tramos.
 function prepareFalls(route){
@@ -727,6 +784,9 @@ function prepareFalls(route){
     if(sector.alternate)kinds.add(sector.alternate);
     for(const kind of sector.featured)kinds.add(kind);
     if(enemyCycles[sector.boss]?.includes('angels'))kinds.add('poporing');
+  }
+  if(kinds.has('eclipse')&&!eclipseFalls){
+    eclipseFalls=eclipseSheet(falls.deaths.eclipse,falls.boxes,images.falls);
   }
   const ids=new Set();
   for(const kind of kinds)for(const seq of falls.deaths[kind])for(const [id] of seq)ids.add(id);
@@ -770,7 +830,7 @@ function tintedFrames(kind,atlas,hue){
     from.imageSmoothingEnabled=false;
     for(const [id,[dx,dy]] of boxes){
       const [sx,sy,w,h,extra]=atlas.boxes[id];
-      from.drawImage(spriteSource(extra),sx,sy,w,h,dx,dy,w,h);
+      from.drawImage(atlas.sheet||spriteSource(extra),sx,sy,w,h,dx,dy,w,h);
     }
     to.filter='hue-rotate('+hue+'deg) saturate(1.7)';
     to.drawImage(raw,0,0);
@@ -786,7 +846,7 @@ function drawMobFrame(mob,atlas,frames,tick){
   const [id,dx,dy]=frames[Math.floor(tick)%frames.length];
   const [sx,sy,w,h,extra]=atlas.boxes[id];
   const {elite,variant,scale}=mob;
-  let source=spriteSource(extra),left=sx,top=sy,filtered=false;
+  let source=atlas.sheet||spriteSource(extra),left=sx,top=sy,filtered=false;
   if(elite||variant){
     const hue=elite?52:variant==='swift'?129:263;
     const entry=tintedFrames(mob.kind,atlas,hue);
@@ -807,7 +867,7 @@ function drawMobFrame(mob,atlas,frames,tick){
 function drawEnemy(mob) {
   const {x,y,king,cast,attack,elite,variant} = mob;
   shadow(x,y,mob.radius+4);
-  if (cast && cast.max) {
+  if (cast && cast.max&&!cast.pattern) {
     const size = mob.radius+36;
     ctx.save();
     ctx.translate(x,y);
@@ -823,9 +883,15 @@ function drawEnemy(mob) {
   const motion=cast?.art?.shape;
   const lifting=motion==='jump'&&cast.age>-.4;
   const fading=motion==='blink'&&cast.age>-.42;
-  if(lifting||fading||mob.guardUntil>run.time){
+  const jumping=cast?.pattern?.shape==='jump'&&mob.phaseAI==='execute';
+  const raised=jumping||lifting||fading||mob.hopHeight||mob.guardUntil>run.time;
+  if(raised){
     ctx.save();
-    if(lifting){
+    if(mob.hopHeight)ctx.translate(0,-mob.hopHeight);
+    else if(jumping){
+      const t=clamp(1+cast.age/cast.pattern.active,0,1);
+      ctx.translate(0,-200*t*(1-t));
+    }else if(lifting){
       const t=1+cast.age/.4;
       ctx.translate((cast.destination.x-x)*t,(cast.destination.y-y)*t-210*t*(1-t));
     }
@@ -840,17 +906,17 @@ function drawEnemy(mob) {
   } else {
     // Wolf solo tiene la pose compartida idle. Rocker y los líderes tienen ocho.
     const idle=clips['idle'+mob.face]?'idle'+mob.face:'idle';
-    const pose=mob.frozenUntil>run.time?idle:mob.hit?'hit'+mob.face:mob.hunt&&!mob.hunt.awake?idle:'walk'+mob.face;
+    const pose=mob.frozenUntil>run.time||mob.phaseAI==='recovery'?idle:mob.hit?'hit'+mob.face:mob.hunt&&!mob.hunt.awake?idle:'walk'+mob.face;
     drawMobFrame(mob,atlas,clips[pose],mob.step);
   }
-  if(lifting||fading||mob.guardUntil>run.time)ctx.restore();
+  if(raised)ctx.restore();
   if(mob.frozenUntil>run.time)drawIce(mob,freezeFrames.block,.72);
   const top = y-(mob.kind==='king' ? 151 : king ? 130 : mob.huntLeader ? 142 : elite ? 96 : 73);
   if(mob.huntLeader)label('★ '+monsters[mob.kind].name+' · '+elements[mobElements[mob.kind]],x,top-36,16,'#e9bcff');
   if (elite) spark(x,top,10,'#ffdb48');
   if (mob.stunUntil>run.time) {
     for (let i=0;i<3;i++) spark(x+20*Math.cos(i*2.1+elapsed*6),top+6*Math.sin(i*2.1+elapsed*6),6,'#ffed8b');
-  } else if (cast && cast.max) {
+  } else if (cast && cast.max&&!cast.pattern) {
     label(cast.name,x,top-14,16,'#ffedb8');
     ctx.fillStyle = '#342330';
     ctx.fillRect(x-45,top-8,90,8);

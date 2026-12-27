@@ -289,7 +289,7 @@ function releaseBossArt(mark){
   for(const z of zones){
     if(art.shape==='summon'){
       if(enemies.length<mobLimit()){
-        const m=spawn(0,0,0,'poring',z);
+        const m=spawn(0,0,0,'poring',z,'summon');
         m.summoned=true;
         m.nextHit=run.time+.75;
       }

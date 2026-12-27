@@ -75,7 +75,7 @@ function canLand(x,y){
   const safe=run.navigation.safePoint(x,y,true);
   if(safe.x!==x||safe.y!==y)return false;
   if(enemies.some(m=>m.hp>0&&Math.hypot(m.x-x,m.y-y)<m.radius+90))return false;
-  return !run.marks.some(m=>m.mob.hp>0&&m.zones.some(z=>insideThreat(z,x,y)));
+  return !run.marks.some(m=>m.mob.hp>0&&(!m.pattern||roleLive(m))&&m.zones.some(z=>insideThreat(z,x,y)));
 }
 function flyWing(){
   if(zone!=='field'||dialog||!run.wings||hero.hp<=0||hero.deadUntil>run.time||afflicted('stagger')||

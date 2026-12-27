@@ -1150,10 +1150,13 @@ function contactChecks(){
   try{
     Math.random=()=>.5;
     hero.stats.dodge=hero.stats.flee=0;
+    run.sector=1;refreshThreat();
     for(const kind of ['poring','fabre','zombie','wilow','hornet'])for(const speed of [123,260]){
       enemies=[];run.marks=[];run.time=10;
       [hero.x,hero.y]=arrival;hero.hp=1000;hero.invincible=0;
       const mob=spawn(0,0,0,kind,{x:hero.x+94,y:hero.y});
+      // El cruce rápido mide el contacto clásico. Los tres perfiles de Prontera I
+      // tienen preparación completa, dirección fija y su propio control en piloto.cjs.
       mob.patrol=true;mob.wake=999;mob.nextSkill=999;
       for(let step=0;step<Math.ceil(190/speed*60)&&hero.hp===1000;step++){
         run.time+=1/60;hero.x+=speed/60;
@@ -1264,16 +1267,19 @@ function threatChecks(){
     assert.equal(new Set(order).size,7);
     assert.deepEqual(threatRoster(route,run.landSeed),order);
     const m=spawn(0,0,100,order[0]),hit=m.hitRate;
-    assert(Math.abs(m.speed-enemyBook[m.kind].speed*.92*.92*(m.variant==='swift'?1.24:1))<1e-8);
+    const pilot=route==='campo';
+    const speed=pilot?fieldRoles[m.kind].speed*fieldPace:enemyBook[m.kind].speed*.92*.92;
+    assert(Math.abs(m.speed-speed*(m.variant==='swift'?(pilot?1.12:1):1))<1e-8);
     for(const [i,minute] of [0,2,5,8,12,16].entries()){
       run.time=minute*run.duration/20;
       run.sector=Math.floor(minute/5);
       run.sectorStart=run.sector*sectorLength();
       refreshThreat();
       assert.equal(run.threat.tier,i+1);
-      assert.equal(run.threat.active.length,i+2);
+      if(pilot&&!run.sector)assert.deepEqual(run.threat.active,['poring','fabre','lunatic']);
+      else assert.equal(run.threat.active.length,i+2);
       assert(run.threat.pool.every(k=>run.threat.active.includes(k)));
-      if(i)assert.equal(spawn().kind,order[i+1]);
+      if(i&&!(pilot&&!run.sector))assert.equal(spawn().kind,order[i+1]);
       assert.equal(m.hitRate,hit+i);
       assert.equal(m.hp,Math.round(m.initialHp*(1+.03*i)));
     }
