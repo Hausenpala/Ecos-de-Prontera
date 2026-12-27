@@ -3,21 +3,22 @@
 // Un turno puede contener una secuencia corta. Se vuelve a apuntar solo al comenzar
 // el aviso de cada golpe. La recuperación empieza después del último impacto.
 const bossStyles={
-  mastering:{move:'hop',scale:1.5,radius:36,
-    first:['bounce','porings','water'],second:[['bounce','rebound'],'porings','ripples']},
-  toad:{move:'hop',scale:1.36,radius:35,
-    first:['splash','tongue','water'],second:[['splash','tongue'],'ripples','splash']},
-  eclipse:{move:'zigzag',scale:1.98,radius:32,
-    first:['blink','rabbits','nip'],second:[['blink','nip'],'crossfire',['blink','blink']]},
-  dragon_fly:{move:'orbit',scale:2.2,radius:26,
-    first:['gust','dive','buzz'],second:[['gust','dive'],'buzz','gale']},
-  angeling:{move:'orbit',scale:1.66,radius:40,
-    first:['holy','angels','halo','wall'],second:[['holy','halo'],'angels','judgment']},
-  deviling:{move:'flank',scale:1.62,radius:41,
-    first:['hex','shadowBolt','crossfire'],second:[['hex','shadowBolt'],'eclipseRing','shadowBolt']},
-  king:{move:'hop',scale:.54,radius:49,
-    first:['jellyFan','bounce','court','coins','royalSlam'],
-    second:[['bounce','rebound','rebound'],'jellyFan','sticky','pincer',['royalSlam','royalWave']]},
+  mastering:{move:'hop',scale:1.5,radius:36,escort:'poring',
+    first:[['court','feast','feastJump'],'bounce'],second:[['court','feast','feastJump'],['bounce','rebound'],'ripples']},
+  toad:{move:'hop',scale:1.36,radius:35,escort:'roda_frog',
+    first:[['toxicBanks','frogLeap'],'tongue'],second:[['toxicBanks','frogLeap','ripples'],'splash']},
+  eclipse:{move:'zigzag',scale:1.98,radius:32,escort:'lunatic',
+    first:[['zigHop','zigHop','interceptHop'],'nip'],second:[['zigHop','zigHop','interceptHop'],['blink','nip']]},
+  dragon_fly:{move:'orbit',scale:2.2,radius:26,escort:'hornet',
+    first:[['swarmLines','dive'],'gust'],second:[['swarmLines','dive'],'windFan','gale','buzz']},
+  angeling:{move:'orbit',scale:1.66,radius:40,escort:'poring',
+    first:[['halo','holyCross'],'grace','judgment'],second:[['halo','holyCross'],'judgment','grace']},
+  deviling:{move:'flank',scale:1.62,radius:41,escort:'poporing',
+    first:[['darkBanks','spiral'],'hex'],second:[['darkBanks','spiral'],'eclipseRing','shadowBolt']},
+  king:{move:'hop',scale:.54,radius:49,escort:'poring',phases:['Rebote real','Banquete real','Furia real'],
+    first:[['bounce','royalWave'],'court','jellyFan'],
+    second:[['pincer','feast','feastJump'],'jellyFan'],
+    third:[['bounce','rebound','royalSlam'],['royalWave','royalWave'],'sticky']},
   poison_spore:{move:'stalk',scale:1.52,radius:34,
     first:['mist','poison','puff'],second:[['puff','mist'],'sporeTrail','poison']},
   choco:{move:'flank',scale:1.98,radius:31,
@@ -53,8 +54,20 @@ const bossArts={
   hex:       {name:'Maldición',shape:'disc',cast:1.26,power:.86,r:61,status:'curse',magic:true,element:'shadow'},
   shadowBolt:{name:'Almas oscuras',shape:'fan',cast:1.04,power:1.13,count:5,speed:228,element:'shadow',magic:true},
   eclipseRing:{name:'Penumbra',shape:'ring',cast:1.4,power:1.12,r:236,inner:100,status:'blind',element:'shadow',magic:true},
-  court:     {name:'Corte real',shape:'summon',cast:1.24,count:5},
-  pincer:    {name:'Dos flancos',shape:'summon',cast:1.24,count:6},
+  court:     {name:'Corte real',shape:'summon',cast:1.05,count:3},
+  pincer:    {name:'Dos flancos',shape:'summon',cast:1.05,count:3},
+  feast:     {name:'Absorción',shape:'feast',cast:3.2},
+  feastJump: {name:'Rebote cargado',shape:'jump',cast:1.24,power:1.4,r:62},
+  frogLeap:  {name:'Salto de caza',shape:'jump',cast:1.17,power:1.5,r:62,predict:.42,element:'water'},
+  toxicBanks:{name:'Orillas tóxicas',shape:'banks',cast:1.1,power:.7,r:49,life:3.5,status:'poison',element:'poison'},
+  darkBanks: {name:'Umbrales oscuros',shape:'banks',cast:1.2,power:.85,r:57,life:3.8,element:'shadow',magic:true},
+  zigHop:    {name:'Zigzag',shape:'jump',cast:.94,power:1.25,r:54,offset:37},
+  interceptHop:{name:'Intercepción',shape:'jump',cast:1.14,power:1.58,r:66,predict:.46},
+  swarmLines:{name:'Pasada en formación',shape:'formation',cast:1.24,power:1.4,length:480,width:43,element:'wind'},
+  windFan:   {name:'Abanico de viento',shape:'fan',cast:1.12,power:1.15,count:5,speed:240,magic:true,element:'wind'},
+  holyCross: {name:'Cruz de luz',shape:'cross',cast:1.18,power:1.48,length:430,width:60,magic:true,element:'holy'},
+  grace:     {name:'Gracia de la escolta',shape:'healEscort',cast:1.65},
+  spiral:    {name:'Espiral de sombras',shape:'fan',cast:1.25,power:1.22,count:7,speed:158,spin:.78,magic:true,element:'shadow'},
   royalSlam: {name:'Aplastamiento real',shape:'jump',cast:1.62,power:1.85,r:88,status:'stagger'},
   royalWave: {name:'Marea real',shape:'wave',cast:1.14,power:1.55,r:270,width:32,element:'water',magic:true},
   sticky:    {name:'Gelatina pegajosa',shape:'trail',cast:1.25,power:.74,r:42,life:3,status:'slow',element:'water'},
@@ -95,11 +108,12 @@ function prepareBoss(mob){
   mob.radius=style.radius;
   mob.scale=style.scale;
   mob.totalHp=mob.hp;
-  mob.hp=mob.maxHp=Math.round(mob.totalHp*.55);
+  if(!style.phases)mob.hp=mob.maxHp=Math.round(mob.totalHp*.55);
   mob.nextSkill=run.time+.9;
   mob.side=mob.stage%2?1:-1;
   mob.restUntil=0;
   mob.chain=[];
+  if(style.escort)mob.escortPending=4;
 }
 function secondBar(mob){
   mob.phase=2;
@@ -196,7 +210,7 @@ function steerBoss(mob,distance,ux,uy,speed,dt){
 }
 
 function chooseBossSkill(mob,distance){
-  const cycle=mob.phase===2?mob.style.second:mob.style.first;
+  const cycle=mob.phase===3?mob.style.third:mob.phase===2?mob.style.second:mob.style.first;
   const turn=mob.chain.length?mob.chain:cycle[mob.cycle%cycle.length];
   const [key,...rest]=Array.isArray(turn)?turn:[turn];
   const art=bossArts[key];
@@ -208,10 +222,25 @@ function chooseBossSkill(mob,distance){
     if(mob.chain.length){mob.chain=[];mob.nextSkill=run.time+.65}
     return;
   }
-  if(!mob.chain.length)mob.cycle++;
+  const starting=!mob.chain.length;
+  if(starting)mob.cycle++;
   mob.chain=rest;
   mob.side*=-1;
   markGround(mob,key);
+  if(mob.style.escort){
+    if(!guardianExit(mob.cast)){
+      run.marks.pop();
+      mob.cast=null;
+      mob.chain=[];
+      mob.nextSkill=run.time+.65;
+      return;
+    }
+    if(starting&&mob.cycle>1&&mob.style.escort!=='poring'&&escortGroup(mob).length<4)
+      mob.escortPending=3;
+    if(starting&&mob.kind==='angeling'&&escortGroup(mob).length<2)mob.escortPending=2;
+    mob.nextSkill=run.time+mob.cast.max+.4;
+    return;
+  }
   const gap=rest.length?.28:mob.phase===2?1.25:1.85;
   mob.nextSkill=run.time+mob.cast.max+gap;
 }
@@ -221,16 +250,28 @@ function markBossArt(mob,key,art){
   const zones=[];
   const mark={mob,key,art,angle:a,name:art.name,power:art.power,zones,age:-art.cast,max:art.cast,
     arming:0,nextCheck:0,linger:art.life||.24};
+  if(key==='feastJump'){
+    const power=mob.feastPower||0;
+    mark.power+=.12*power;
+    if(power)mark.name+=' +'+power;
+  }
   const disc=(x,y,r,extra)=>zones.push({x,y,r,inner:0,...extra});
   const safe=(x,y)=>run.navigation?.safePoint(fieldX(x),fieldY(y),true)||{x:fieldX(x),y:fieldY(y)};
   switch(art.shape){
     case 'jump':case 'blink':{
       const side=art.shape==='blink'?mob.side*32:0;
-      const p=safe(x-Math.sin(a)*side,y+Math.cos(a)*side);
+      const p=mob.style.escort&&art.shape==='jump'?guardianLeap(mob,art,a,safe):
+        safe(x-Math.sin(a)*side,y+Math.cos(a)*side);
       mark.destination=p;
       disc(p.x,p.y,art.r);
       break;
     }
+    case 'feast':beginFeast(mark);break;
+    case 'healEscort':break;
+    case 'cross':case 'formation':guardianLanes(mark,a,x,y);break;
+    case 'banks':
+      for(const d of [-112,112])disc(x-Math.sin(a)*d,y+Math.cos(a)*d,art.r);
+      break;
     case 'arc':
       disc(mob.x,mob.y,art.r,{a,half:art.degrees*Math.PI/360});
       break;
@@ -252,8 +293,11 @@ function markBossArt(mob,key,art){
     }
     case 'fan':
       for(let i=0;i<art.count;i++){
-        const dir=a+(i-(art.count-1)/2)*.39,c=Math.cos(dir),s=Math.sin(dir);
-        disc(mob.x+32*c,mob.y+32*s,13,{vx:art.speed*c,vy:art.speed*s});
+        const dir=a+(i-(art.count-1)/2)*(art.spin?TAU/(art.count+2):.39);
+        const c=Math.cos(dir),s=Math.sin(dir);
+        disc(mob.x+32*c,mob.y+32*s,13,art.spin?
+          {cx:mob.x,cy:mob.y,start:dir,spin:art.spin*mob.side,speed:art.speed}:
+          {vx:art.speed*c,vy:art.speed*s});
       }
       mark.linger=2.1;
       break;
@@ -268,9 +312,9 @@ function markBossArt(mob,key,art){
     case 'ring':disc(mob.x,mob.y,art.r,{inner:art.inner});break;
     case 'summon':
       for(let i=0;i<art.count;i++){
-        const dir=key==='court'?a+(i+1)*TAU/6:a+(i%3-1)*.38+(i>=3?Math.PI:0);
-        const p=safe(x+Math.cos(dir)*218,y+Math.sin(dir)*218);
-        if(dist(p,hero)>125&&!zones.some(z=>dist(z,p)<48))disc(p.x,p.y,24);
+        const dir=key==='court'?a+(i+1)*TAU/3:a+(i%2?Math.PI:0)+i*.58;
+        const p=safe(x+Math.cos(dir)*151,y+Math.sin(dir)*151);
+        if(dist(p,hero)>88&&!zones.some(z=>dist(z,p)<48))disc(p.x,p.y,24);
       }
       break;
     default:disc(x,y,art.r);
@@ -281,19 +325,17 @@ function markBossArt(mob,key,art){
 
 function releaseBossArt(mark){
   const {art,mob,zones,destination}=mark;
+  if(art.shape==='summon')return summonCourt(mob,zones);
+  if(art.shape==='feast')return finishFeast(mark);
+  if(art.shape==='healEscort')return healByEscort(mob);
+  if(mark.key==='feastJump')mob.feastPower=0;
   if(destination){
     ring(mob.x,mob.y,36,'#ffe9ad');
     mob.x=destination.x;mob.y=destination.y;
     ring(mob.x,mob.y,mob.radius+12,'#ffcc79');
   }
   for(const z of zones){
-    if(art.shape==='summon'){
-      if(enemies.length<mobLimit()){
-        const m=spawn(0,0,0,'poring',z,'summon');
-        m.summoned=true;
-        m.nextHit=run.time+.75;
-      }
-    }else if(art.shape==='disc'||art.shape==='trail'||art.shape==='jump'){
+    if(art.shape==='disc'||art.shape==='trail'||art.shape==='jump'){
       if(art.element==='fire')effects.push({type:'fire',x:z.x,y:z.y,radius:z.r,life:.32,max:.32});
       else flash('impact',z.x,z.y,z.r,.23);
     }

@@ -5,6 +5,7 @@ function miniPool(region){
 function itinerary(id,seed){
   const region=regions[id],pool=miniPool(region);
   const pick=landscapeRandom(seed^0x51f713);
+  if(id==='campo')return region.sectors.map(s=>s.alternate&&seed!=null&&pick()<.5?s.alternate:s.boss);
   return region.sectors.map(s=>s.alternate&&seed!=null?pool.splice(Math.floor(pick()*pool.length),1)[0]:s.boss);
 }
 const branchLeaders=Object.values(regions).map(r=>r.hunt.leader);

@@ -91,7 +91,7 @@ function enemyDamage(mob,multiplier=1) {
   const weight=mob.king?clamp(1+.1*Math.log2(mean/[0,50,90,160,800][mob.stage]),.87,1.14):1;
   const base = mob.king ? (10+3*mob.stage)*weight*attack/mean :
     4.2+.73*Math.sqrt(attack)+2.85*mapProgress();
-  return Math.round(base*multiplier*(mob.kind==='king'?1.10:1)*regions[mob.route].attack*enemyDifficulty[mob.sector??0].damage*(mob.elite?1.5:1)*(mob.phase===2?1.12:mob.enraged?1.32:1));
+  return Math.round(base*multiplier*(mob.kind==='king'?1.10:1)*regions[mob.route].attack*enemyDifficulty[mob.sector??0].damage*(mob.elite?1.5:1)*(mob.phase===3?1.18:mob.phase===2?1.12:mob.enraged?1.32:1));
 }
 
 // Los estados se aplican sólo si conectó el golpe. Dormir/aturdir ralentiza
@@ -145,7 +145,7 @@ const enemyCycles = {
   orc_lady:['bash','arrows','charge'],high_orc:['flame','charge','magnum'],
   ork_hero:['charge','stun','crossfire','bash'],orc_lord:['quake','charge','bolt','orcs','magnum'],
   vocal:['earth','spray','roots'],vagabond_wolf:['charge','pierce','bash'],
-  ...Object.fromEntries(Object.entries(bossStyles).map(([id,s])=>[id,[...new Set([...s.first,...s.second].flat())]]))
+  ...Object.fromEntries(Object.entries(bossStyles).map(([id,s])=>[id,[...new Set([...s.first,...s.second,...(s.third||[])].flat())]]))
 };
 const enemySpells = {
   ...Object.fromEntries(Object.entries(bossArts).map(([id,s])=>[id,[s.name,s.cast,s.power||0]])),
@@ -297,7 +297,13 @@ function releaseSpell(mark) {
   mob.nextHit = Math.max(mob.nextHit,run.time+.55);
   if (!mark.max) floatText(mark.name,mob.x,mob.y-119,'#ffdabe',17);
   if(mob.style){
-    mob.restUntil=run.time+(mob.chain.length?.22:mark.power>=1.4?1.04:.68);
+    if(mob.style.escort){
+      const more=mob.chain.length>0;
+      mob.restUntil=run.time+(more?.4:mob.stage===4?2:1.7);
+      mob.nextSkill=mob.restUntil+(more?0:1.3);
+      if(!more)mob.exposedUntil=mob.restUntil;
+      if(more)mob.attack.duration=.38;
+    }else mob.restUntil=run.time+(mob.chain.length?.22:mark.power>=1.4?1.04:.68);
     if(mark.art){releaseBossArt(mark);return}
   }
   if (mark.destination) {
@@ -368,7 +374,10 @@ function updateMarks(dt) {
     }
     if (mark.age>=mark.linger) return false;
     if(art?.shape==='fan'||key==='fire'||key==='spray'||key==='jellyFan') {
-      for (const z of zones) { z.x += z.vx*dt; z.y += z.vy*dt; }
+      for(const z of zones){
+        if(z.spin)Object.assign(z,spiralPoint(z,mark.age));
+        else {z.x+=z.vx*dt;z.y+=z.vy*dt}
+      }
     } else if(art?.shape==='wave'){
       zones[0].r=30+mark.age*192;
       zones[0].inner=Math.max(0,zones[0].r-art.width);
@@ -485,6 +494,7 @@ function moveEnemies(dt) {
   hero.slow = Math.max(0,hero.slow-dt);
   hero.mildSlow = Math.max(0,(hero.mildSlow||0)-dt);
   run.navigation?.routeTo(hero);
+  updateEscorts();
   const travelX=hero.x-run.lastFieldX,travelY=hero.y-run.lastFieldY;
   run.lastFieldX=hero.x;run.lastFieldY=hero.y;
   const travel=Math.hypot(travelX,travelY);
@@ -659,7 +669,12 @@ function drawThreats() {
       if((key==='jellyFan'||mark.art?.shape==='fan')&&!armed){
         ctx.beginPath();
         ctx.moveTo(0,0);
-        ctx.lineTo(z.vx*.84,z.vy*.84);
+        if(z.spin){
+          for(let j=1;j<=12;j++){
+            const p=spiralPoint(z,j*.085);
+            ctx.lineTo(p.x-z.x,p.y-z.y);
+          }
+        }else ctx.lineTo(z.vx*.84,z.vy*.84);
         ctx.strokeStyle='#ffebfa';
         ctx.lineWidth=4;
         ctx.stroke();
@@ -902,13 +917,15 @@ function drawEnemy(mob) {
   } else {
     // Wolf solo tiene la pose compartida idle. Rocker y los líderes tienen ocho.
     const idle=clips['idle'+mob.face]?'idle'+mob.face:'idle';
-    const pose=mob.frozenUntil>run.time||mob.phaseAI==='recovery'?idle:mob.hit?'hit'+mob.face:mob.hunt&&!mob.hunt.awake?idle:'walk'+mob.face;
+    const pose=mob.frozenUntil>run.time||mob.phaseAI==='recovery'||mob.exposedUntil>run.time?idle:mob.hit?'hit'+mob.face:mob.hunt&&!mob.hunt.awake?idle:'walk'+mob.face;
     drawMobFrame(mob,atlas,clips[pose],mob.step);
   }
   if(raised)ctx.restore();
   if(mob.frozenUntil>run.time)drawIce(mob,freezeFrames.block,.72);
   const top = y-(mob.kind==='king' ? 151 : king ? 130 : mob.huntLeader ? 142 : elite ? 96 : 73);
   if(mob.huntLeader)label('★ '+monsters[mob.kind].name+' · '+elements[mobElements[mob.kind]],x,top-36,16,'#e9bcff');
+  if(feastTarget(mob))label('◆',x,top,19,'#ffd96a');
+  else if(mob.healer)label('+',x,top,16,'#9cfdbf');
   if (elite) spark(x,top,10,'#ffdb48');
   if (mob.stunUntil>run.time) {
     for (let i=0;i<3;i++) spark(x+20*Math.cos(i*2.1+elapsed*6),top+6*Math.sin(i*2.1+elapsed*6),6,'#ffed8b');

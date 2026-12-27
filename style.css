@@ -133,6 +133,8 @@ kbd { font:600 12px/1.25 "Segoe UI",sans-serif; padding:2px 5px; border:1px soli
 #mobIcon { width:26px; height:26px }
 #goal { margin:6px auto 0; border-radius:7px; color:#fff1bd; padding:4px 10px; font-size:13px; font-weight:600 }
 #bossBar { height:9px; margin-top:4px; box-shadow:0 0 0 1px #fff9 }
+#bossBar[data-phase="royal"] {position:relative}
+#bossBar[data-phase="royal"]::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 30%,#462035 30% calc(30% + 2px),transparent calc(30% + 2px) 65%,#462035 65% calc(65% + 2px),transparent calc(65% + 2px))}
 #bossBar[data-phase="1"], #bossBar[data-phase="2"] {height:16px;background:#392638}
 #bossBar[data-phase="1"] i,#bossBar[data-phase="2"] i {height:6px;display:block;position:static}
 #bossBar[data-phase="1"] i:first-child {background:#ffd168}

@@ -493,7 +493,8 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const rolled=rollAttack(low,high,crit);
   const amount = Math.max(1,Math.round(rolled*traitDamage(mob,skill)*(skill?1:basicFactor())*s.strikeBonus*(afflicted('curse')?.8:1)*affinity*(crit?1:defenseFactor(mob,magic))*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
   if(mob.frozenUntil>run.time)breakIce(mob);
-  const dealt=mob.phase===1?Math.min(mob.hp,amount):amount;
+  const royal=!!mob.style?.phases;
+  const dealt=royal?Math.min(amount,mob.hp-royalThreshold(mob)):mob.phase===1?Math.min(mob.hp,amount):amount;
   if(element==='poison')mob.poisonedUntil=run.time+2;
   mob.hp -= dealt;
   mob.hit = .14;
@@ -507,6 +508,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const note=floatText(dealt,mob.x+[0,-31,31][lane],mob.y-(mob.king?150:57),perfect?'#ff9449':crit?'#ffe259':affinity>1?'#82ffbc':affinity<1?'#abb8cd':'#fff',crit?28:21);
   note.vy=92;
   note.life=.53;
+  if(royal&&mob.phase<3&&mob.hp<=royalThreshold(mob))return royalTransition(mob);
   if (mob.hp > 0) return;
   if(mob.intent)endRoleAttack(mob,true);
   if(mob.combat?.poolChance)leavePool(mob);
@@ -522,6 +524,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
     collectLoot(mob);
   }
   if (mob.king) {
+    if(mob.style?.escort)clearEscorts(mob);
     run.cleared++;
     openPortal(mob.stage);
     const heal=berserk()?0:Math.ceil(hero.maxHp*.38);
@@ -541,6 +544,15 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   if(poses?.length)effects.push({type:'defeat',eclipse:mob.kind==='eclipse',x:mob.x,y:mob.y,scale:mob.scale,poses,life,max:life});
 }
 function nearestMonster() {
+  const feast=run.boss?.cast;
+  if(feast?.art?.shape==='feast'){
+    let selected=null,near=Infinity;
+    for(const unit of feast.targets){
+      const d=dist(hero,unit)-unit.radius;
+      if(unit.hp>0&&d<=hero.stats.range&&d<near){selected=unit;near=d}
+    }
+    if(selected)return selected;
+  }
   let nearest = hero.stats.range, target = null;
   for (const mob of enemies) {
     if (mob.hp <= 0) continue;
@@ -810,7 +822,7 @@ function updateHUD() {
   const upcoming = run.bosses[run.stage];
   const title = run.portal ? 'Viaje automático en '+Math.ceil(Math.max(0,run.portal.deadline-run.time))+' s' : run.boss ? monsters[run.boss.kind].name+' · '+elements[mobElements[run.boss.kind]] :
     monsters[upcoming]?.name+' en '+formatTime(Math.max(0,Math.ceil(next-sectorTime())));
-  setText('goal',title+(run.boss?.phase===1?' · I / II':run.boss?.phase===2?' · II / II':''));
+  setText('goal',title+(run.boss?.style?.phases?' · '+run.boss.style.phases[run.boss.phase-1]:run.boss?.phase===1?' · I / II':run.boss?.phase===2?' · II / II':''));
   showAilments();
   setText('regionName',regions[run.route].origin);
   setText('sectorName',currentSector().name);
@@ -819,10 +831,10 @@ function updateHUD() {
   setHidden('bossBar',!run.boss);
   if (run.boss) {
     const bar=$('bossBar'),boss=run.boss;
-    const phase=String(boss.phase||'');
+    const phase=boss.style?.phases?'royal':String(boss.phase||'');
     if(bar.dataset.phase!==phase)bar.dataset.phase=phase;
     bar.firstElementChild.style.width=100*boss.hp/boss.maxHp+'%';
-    setHidden('bossReserve',!boss.phase);
+    setHidden('bossReserve',!boss.phase||phase==='royal');
   }
   updateSkillHUD();
 }

@@ -237,7 +237,8 @@ function habitats(id,includeSummons=true){
     const clues=[];
     if(id==='mimic')clues.push('Dentro de cofres');
     if(r.mobs.includes(id))clues.push('Nv. base '+enemyBook[id].level);
-    if(miniPool(r).includes(id))clues.push('Minijefe · tramos 1–3');
+    if(miniPool(r).includes(id))clues.push(key==='campo'?
+      'Guardián · tramo '+(1+r.sectors.findIndex(s=>s.boss===id||s.alternate===id)):'Minijefe · tramos 1–3');
     if(branchLeaders.includes(id))clues.push('★ Dead Branch');
     if(id===r.hunt.guard)clues.push('★ Escolta');
     r.sectors.forEach((s,i)=>{

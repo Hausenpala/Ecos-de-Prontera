@@ -91,6 +91,8 @@ function timerChecks(){
       stepRole(mob,35,mob.radius+p.range,0);
       const mark=mob.intent;
       assert(mark&&mob.phaseAI==='windup');
+      drawRoleMark(mark,false);drawRoleMark(mark,true);
+      assert(!mark.shown);
       assert.equal(mob.nextHit,run.time+p.cooldown);
       assert.equal(insideThreat(mark.zones[0],540,600),kind!=='fabre');
       const before=impacts.length;
@@ -221,4 +223,72 @@ function timerChecks(){
     console.log('OK · impactos únicos, recuperación, Destreza, permisos, interrupciones y reserva del jefe');
   }finally{enemyHit=saved}
 }
-for(const fn of [roleChecks,timerChecks,paletteChecks])vm.runInContext('('+fn.toString()+')()',env,{filename:fn.name});
+function guardianChecks(){
+  const paths=new Set();
+  for(let i=0;i<4096;i++){
+    const path=itinerary('campo',i);
+    paths.add(path.join());
+    for(const [j,s] of regions.campo.sectors.entries())assert(path[j]===s.boss||path[j]===s.alternate);
+    assert.equal(path[3],'king');
+  }
+  assert.equal(paths.size,8);
+  const nav={walkable:()=>true,straight:()=>true,safePoint:(x,y)=>({x,y})};
+  run={route:'campo',sector:3,marks:[],time:1,order:0,kills:0,cleared:3,duration:1200,
+    bosses:itinerary('campo'),sectorStart:0,navigation:nav,director:attackDirector('campo')};
+  hero={x:900,y:900,vx:90,vy:0,hp:100,traits:{},stats:{affixes:{},range:75,hit:100,magicLow:1,magic:1,strikeBonus:1}};
+  effects=[];numbers=[];enemies=[];
+  const dummy=kind=>({kind,route:'campo',hp:1000,maxHp:1000,king:true,mdef:0,flee:0,
+    stage:kind==='king'?4:1,x:800,y:900,cycle:0,nextHit:0});
+  for(const kind of [...miniPool(regions.campo),'king']){
+    const b=dummy(kind);
+    prepareBoss(b);
+    for(const key of enemyCycles[kind]){
+      run.marks=[];
+      markGround(b,key);
+      assert(b.cast.max>0,key);
+      for(const z of b.cast.zones){
+        assert(Number.isFinite(z.x+z.y),key);
+        if(z.spin)assert(Number.isFinite(spiralPoint(z,1).x));
+      }
+      if(b.cast.destination){
+        assert(nav.walkable(b.cast.destination.x,b.cast.destination.y));
+        if(b.cast.art.predict)assert(b.cast.destination.x>hero.x);
+      }
+    }
+  }
+  const boss=dummy('king');
+  prepareBoss(boss);
+  run.marks=[];run.boss=boss;enemies=[boss];
+  assert.equal(boss.maxHp,1000);
+  const hit=()=>damageMob(boss,100000,0,true);
+  for(const [phase,hp] of [[2,650],[3,300]]){
+    markGround(boss,'bounce');
+    hit();
+    assert.equal(boss.phase,phase);
+    assert.equal(boss.hp,hp);
+    assert.equal(boss.maxHp,1000);
+    assert(!boss.cast&&!run.marks.length&&!run.kills&&!run.portal&&run.cleared===3);
+    hit();assert.equal(boss.hp,hp);
+    run.time+=.5;
+  }
+  const points=Array.from({length:6},(_,i)=>({x:940+i*18,y:900}));
+  summonCourt(boss,points);
+  assert.equal(escortGroup(boss).length,3);
+  summonCourt(boss,points);summonCourt(boss,points);
+  assert.equal(escortGroup(boss).length,8);
+  markGround(boss,'feast');
+  const targets=boss.cast.targets;
+  assert.equal(targets.length,3);
+  assert(nearestMonster()===targets[0]);
+  targets[0].hp=0;
+  assert(nearestMonster()===targets[1]);
+  finishFeast(boss.cast);
+  assert.equal(boss.feastPower,2);
+  markGround(boss,'feastJump');
+  assert.equal(boss.cast.power,1.4+.24);
+  assert(!run.kills&&run.cleared===3);
+  clearEscorts(boss);
+  assert(!escortGroup(boss).length&&!run.marks.length);
+  console.log('OK · ocho itinerarios, seis guardianes, escoltas, absorción y transiciones al 65 y 30 %');
+}
+for(const fn of [roleChecks,timerChecks,paletteChecks,guardianChecks])vm.runInContext('('+fn.toString()+')()',env,{filename:fn.name});

@@ -1,0 +1,129 @@
+'use strict';
+
+// Una sola barra para King Poring. El exceso de un impacto no salta una fase.
+function royalThreshold(mob){
+  return Math.round(mob.maxHp*(mob.phase===1?.65:mob.phase===2?.30:0));
+}
+function royalTransition(mob){
+  mob.phase++;
+  mob.cycle=0;
+  mob.chain=[];
+  mob.attack=mob.cast=null;
+  mob.feastPower=0;
+  mob.guardUntil=mob.restUntil=mob.nextSkill=mob.nextHit=run.time+.5;
+  mob.stunUntil=mob.slowUntil=0;
+  run.marks=run.marks.filter(m=>m.mob!==mob);
+  ring(mob.x,mob.y,mob.radius+34,'#ffe897',.5);
+  notify('King Poring · '+mob.style.phases[mob.phase-1],1.6);
+}
+
+function escortGroup(boss){
+  return enemies.filter(m=>m.owner===boss&&m.hp>0);
+}
+function addEscort(boss,point){
+  const unit=spawn(0,0,0,boss.style.escort,point,'summon');
+  unit.owner=boss;
+  unit.summoned=true;
+  unit.nextHit=run.time+.85;
+  unit.nextSkill=Infinity;
+  if(boss.kind==='angeling')unit.healer=true;
+  return unit;
+}
+function rallyEscorts(boss,count){
+  const capacity=Math.min(count,8-escortGroup(boss).length,mobLimit()-enemies.length);
+  let placed=0;
+  const a=Math.atan2(hero.y-boss.y,hero.x-boss.x);
+  for(let i=0;i<10&&placed<capacity;i++){
+    const dir=a+Math.PI+(i%2?1:-1)*Math.ceil(i/2)*.64;
+    const point={x:boss.x+Math.cos(dir)*105,y:boss.y+Math.sin(dir)*105};
+    if(dist(point,hero)<105||!validDestination(point,run.navigation)||
+       !run.navigation.straight(boss,point,footRadius))continue;
+    addEscort(boss,point);
+    placed++;
+  }
+  return placed;
+}
+function updateEscorts(){
+  const boss=run.boss;
+  if(!boss?.escortPending||boss.rallyAt>run.time||boss.guardUntil>run.time)return;
+  boss.rallyAt=run.time+.6;
+  boss.escortPending-=rallyEscorts(boss,boss.escortPending);
+}
+function clearEscorts(boss){
+  for(const unit of escortGroup(boss))unit.hp=0;
+  run.marks=run.marks.filter(m=>m.mob!==boss&&m.mob.owner!==boss);
+}
+function feastTarget(unit){
+  const cast=unit.owner?.cast;
+  return cast?.art?.shape==='feast'&&cast.targets.includes(unit);
+}
+function beginFeast(mark){
+  const group=escortGroup(mark.mob);
+  mark.targets=group.sort((a,b)=>(dist(a,hero)-a.radius)-(dist(b,hero)-b.radius)).slice(0,3);
+  if(mark.targets.length)notify('Absorción · Derrota a los Porings marcados',2);
+}
+function finishFeast(mark){
+  const boss=mark.mob;
+  boss.feastPower=0;
+  for(const unit of mark.targets){
+    if(unit.hp<=0)continue;
+    unit.hp=0;
+    boss.feastPower++;
+    ring(unit.x,unit.y,32,'#ffd276',.3);
+  }
+  if(boss.kind==='mastering'&&boss.feastPower){
+    boss.hp=Math.min(boss.maxHp,boss.hp+Math.round(boss.maxHp*.01*boss.feastPower));
+  }
+}
+function summonCourt(boss,zones){
+  let capacity=Math.min(3,8-escortGroup(boss).length,mobLimit()-enemies.length);
+  for(const z of zones){
+    if(capacity<=0)break;
+    addEscort(boss,z);
+    capacity--;
+  }
+}
+function healByEscort(boss){
+  const alive=escortGroup(boss).filter(m=>m.healer&&dist(m,boss)<255);
+  if(!alive.length)return;
+  for(const m of alive)ring(m.x,m.y,23,'#95ffb3',.3);
+  const amount=Math.round(boss.maxHp*.012*Math.min(3,alive.length));
+  boss.hp=Math.min(boss.maxHp,boss.hp+amount);
+  ring(boss.x,boss.y,65,'#95ffb3',.42);
+}
+
+// El lanzamiento queda fijado al iniciar el aviso. No se vuelve a apuntar en vuelo.
+function guardianLeap(mob,art,angle,safe){
+  const ratio=(art.predict||0)*Math.min(1,fieldPace/(Math.hypot(hero.vx,hero.vy)||1));
+  const offset=(art.offset||0)*mob.side;
+  const x=hero.x+hero.vx*ratio-Math.sin(angle)*offset;
+  const y=hero.y+hero.vy*ratio+Math.cos(angle)*offset;
+  const pt={x:fieldX(x),y:fieldY(y)};
+  if(!run.navigation||validDestination(pt,run.navigation))return pt;
+  return safe(x,y);
+}
+function guardianLanes(mark,a,x,y){
+  const {art,zones,mob}=mark;
+  const lane=(x,y,a)=>zones.push({x,y,a,w:art.length,h:art.width});
+  if(art.shape==='cross'){
+    lane(mob.x,mob.y,a);
+    lane(mob.x,mob.y,a+Math.PI/2);
+  }else{
+    // Pasadas transversales. El picado siguiente cruza las líneas hacia el jugador.
+    for(const d of [-116,0,116])lane(x+Math.cos(a)*d,y+Math.sin(a)*d,a+Math.PI/2);
+  }
+}
+function guardianExit(mark){
+  const nav=run.navigation;
+  if(!nav||!mark.art||!mark.zones.length)return true;
+  const {art,zones}=mark;
+  if(['fan','wave','summon'].includes(art.shape))return true;
+  if(mark.destination&&!nav.walkable(mark.destination.x,mark.destination.y))return false;
+  const others=run.marks.filter(m=>m!==mark);
+  if(zones.length>1)others.push({mob:mark.mob,zones:zones.slice(1)});
+  return jumpExit(hero,zones[0],nav,others,mark.max);
+}
+function spiralPoint(z,t){
+  const angle=z.start+z.spin*t,r=32+z.speed*t;
+  return {x:z.cx+r*Math.cos(angle),y:z.cy+r*Math.sin(angle)};
+}

@@ -357,7 +357,8 @@ function checks() {
         damageMob(boss,1e6,0,true);
         if(id==='campo'||id==='payon'){
           assert.equal(boss.phase,2);
-          assert.equal(firstBar+boss.hp,boss.totalHp);
+          if(boss.kind==='king')assert.equal(boss.hp,Math.round(firstBar*.65));
+          else assert.equal(firstBar+boss.hp,boss.totalHp);
           assert.equal(run.kills,kills);
           assert.equal(run.cleared,stage-1);
           assert(!run.portal&&!run.marks.some(m=>m.mob===boss));
@@ -365,6 +366,13 @@ function checks() {
           assert.equal(run.boss,boss);
           run.time+=.9;
           damageMob(boss,1e6,0,true);
+          if(boss.kind==='king'){
+            assert.equal(boss.phase,3);
+            assert.equal(boss.hp,Math.round(firstBar*.30));
+            assert.equal(run.kills,kills);
+            run.time+=.51;
+            damageMob(boss,1e6,0,true);
+          }
         }
         assert.equal(run.kills,kills+1);
         assert.equal(run.cleared,stage);
@@ -1345,11 +1353,11 @@ function pilotChecks(){
       assert.equal(picks[3],r.sectors[3].boss);
       routes.add(picks.join());
     }
-    assert.equal(routes.size,120);
+    assert.equal(routes.size,route==='campo'?8:120);
     start('town');mapId=route;start('field');
     for(const [i,sector] of r.sectors.entries()){
       run.sector=i;run.stage=i+1;loadSector();
-      for(const kind of sector.alternate?miniPool(r):[sector.boss]){
+      for(const kind of sector.alternate?(route==='campo'?[sector.boss,sector.alternate]:miniPool(r)):[sector.boss]){
         for(const card of weaponCards)assert(mobAffinity(kind,pieceElement({id:'knife'},card))>0);
         assert(cardPosition(kind)&&cardTable[kind]&&rewards[kind]);
         enemies=[];run.marks=[];hero.invincible=300;
@@ -1413,7 +1421,7 @@ function pilotChecks(){
     run.time+=5;
     assert(!afflicted(id));
   }
-  console.log('OK · 240 itinerarios, 14 jefes, '+seen.size+' ataques nuevos y estados');
+  console.log('OK · 128 itinerarios, 14 jefes, '+seen.size+' ataques nuevos y estados');
 }
 module.exports=env;
 if(require.main===module)for(const check of [checks,professionChecks,easyChecks,threatChecks,pilotChecks,arenaChecks14,contactChecks,cadenceChecks,journalChecks,walkChecks])

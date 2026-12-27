@@ -269,7 +269,8 @@ function stepRole(mob,distance,reach,dt){
 
 // El borde sigue la misma zona que el impacto. La parte interior indica el tiempo.
 function drawRoleMark(mark,outline){
-  if(!roleLive(mark))return;
+  // Los básicos se leen en el sprite. Su alcance y su reloj siguen en la marca.
+  if(!mark.pattern.threatCost||!roleLive(mark))return;
   const z=mark.zones[0],p=mark.pattern,jump=p.shape==='jump';
   if(p.width)return drawLineMark(mark,z,outline);
   const support=p.support,pool=p.shape==='pool',special=p.threatCost>0;

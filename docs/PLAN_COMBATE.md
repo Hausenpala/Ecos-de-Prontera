@@ -1,6 +1,6 @@
 # Monstruos, amenazas y jefes
 
-Piloto 18.1 aprobado en Puerta sur y extendido a las oleadas de los 16 tramos en `arenas`. Se adelantaron las composiciones de 18.2. Los guardianes y finales conservan sus ataques actuales. La fuente de los parámetros, composiciones y combos es el manual v2 del jugador `Ragnarok_Survivor_Manual_Roles_Revamp(1).md`. Este plan registra decisiones y criterios de prueba. Las cifras del manual son puntos de partida.
+Piloto 18.1 aprobado en Puerta sur y extendido a las oleadas de los 16 tramos en `arenas`. Se adelantaron las composiciones de 18.2. 18.2 implementado en Prontera. El resto de las regiones conserva sus encuentros anteriores. La fuente de los parámetros, composiciones y combos es el manual v2 del jugador `Ragnarok_Survivor_Manual_Roles_Revamp(1).md`. Este plan registra decisiones y criterios de prueba. Las cifras del manual son puntos de partida.
 
 ## Decisiones del jugador
 
@@ -54,9 +54,23 @@ Las listas de [oleadas.js](../oleadas.js) ya cubren los ocho comunes de Prontera
 | Morroc | Desert Wolf élite | Maya | Ancient Mummy / Scorpion King | Phreeoni |
 | Geffen | Kobold Leader | High Orc élite | Orc Hero | Orc Lord |
 
-Los ocho perfiles de Prontera ya funcionan en oleadas. Roda Frog dispara una burbuja, Rocker acelera aliados, Creamy se reposiciona, Hornet continúa de largo al fallar y Poporing puede dejar veneno. Cada tramo enseña a responder a una combinación distinta. Usar los combos de la sección 9 con una pausa atacable al final.
+La fila de Prontera está activa. Las demás filas indican los objetivos de 18.4. Los básicos conservan alcance, animación y tiempos sin indicadores de suelo en los 16 tramos.
 
-Los finales pasan de la lógica de dos barras a una vida total con cambios de repertorio al 65 % y 30 %, y transición visible de 0,5 s. En King Poring se aprende a esquivar rebotes, impedir la absorción de Porings y castigar el final de los tres saltos. Separar la transición de una muerte real. Solo la derrota final paga, abre Warp o registra victoria. Mantener la recogida de botín y las marcas de destreza.
+Los ocho perfiles de Prontera ya funcionan en oleadas. Roda Frog dispara una burbuja, Rocker acelera aliados, Creamy se reposiciona, Hornet continúa de largo al fallar y Poporing puede dejar veneno. Cada tramo enseña a responder a una combinación distinta. Los seis guardianes tienen dos barras, una pausa de 0,4 s entre técnicas y una recuperación de 1,7 s después del combo.
+
+| Tramo | Primer candidato | Segundo candidato |
+|---|---|---|
+| I | Toad deja charcos en los flancos y anticipa la salida con un salto. | Mastering invoca y absorbe Porings. Recupera hasta el 3 % de su barra y potencia el salto. |
+| II | Eclipse enlaza dos saltos laterales y uno predictivo. | Dragon Fly atraviesa la formación con un picado tras las pasadas paralelas. |
+| III | Angeling combina anillo y cruz. Sus escoltas con + pueden curarlo. | Deviling cierra los laterales y dispara en espiral dejando huecos. |
+
+King Poring conserva su vida total en una barra. Al 65 % y 30 % se protege 0,5 s, limpia sus ataques y cambia de repertorio. Solo su derrota final concede el premio.
+
+1. **Rebote real.** Saltos, ondas con abertura, Porings y salva de gelatina.
+2. **Banquete real.** Durante 3,2 s el autoataque prioriza hasta tres Porings con ◆ dentro de alcance. Cada superviviente suma 0,12 al factor del siguiente salto, de 1,40 hasta 1,76.
+3. **Furia real.** Tres saltos seguidos, ondas consecutivas y gelatina que ralentiza. Tras cada combo queda 2 s expuesto.
+
+Pendiente de la prueba del jugador en Clásico y Rush. Mantener los tiempos de referencia de 18.5 hasta medir las partidas.
 
 ## 18.3 · Dead Branch y objetivos
 

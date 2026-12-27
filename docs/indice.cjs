@@ -71,10 +71,10 @@ const {miniPool,branchLeaders,roMonsters}=get('({miniPool,branchLeaders,roMonste
 const obstacles=get('sectorObstacles');
 const relief=get('reliefSpans');
 table(['Ruta','Tramo','Postal de Ur','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos','Celdas de relieve','Puente'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[
-  id,s.name,s.postcard||s.name,s.code,s.alternate?miniPool(r).join(' / '):s.boss,r.mobs.join(', '),s.featured.join(', '),s.river?'24 por semilla':obstacles(s).length,
+  id,s.name,s.postcard||s.name,s.code,s.alternate?(id==='campo'?[s.boss,s.alternate]:miniPool(r)).join(' / '):s.boss,r.mobs.join(', '),s.featured.join(', '),s.river?'24 por semilla':obstacles(s).length,
   relief(s).reduce((n,[,a,b])=>n+b-a,0),s.river?({wood:'Madera',stone:'Piedra'}[s.river.model]||'Variable'):'—'
 ])));
-write('Prontera y Payon sortean tres sin repetir. Dead Branch elige entre '+branchLeaders.join(', ')+'. La vida de jefes se calcula por etapa en spawn.');
+write('Prontera sortea uno de dos por tramo. Payon sortea tres de seis sin repetir. Dead Branch elige entre '+branchLeaders.join(', ')+'. La vida de jefes se calcula por etapa en spawn.');
 const {routes,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem}=
   get('({routes,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem})');
 title('Los caminos de Midgard');
@@ -146,7 +146,7 @@ table(['ID RO','Especie','Nv.','HP','STR AGI VIT INT DEX LUK','ATQ','DEF / MDEF'
 title('Jefes del piloto');
 const {bossStyles,bossArts}=get('({bossStyles,bossArts})');
 const turns=phase=>phase.map(x=>Array.isArray(x)?x.join(' + '):x).join(' → ');
-table(['Especie','Movimiento','Barra I','Barra II'],entries(bossStyles).map(([id,b])=>[id,b.move,turns(b.first),turns(b.second)]));
+table(['Especie','Movimiento','Fase I','Fase II','Fase III','Escolta'],entries(bossStyles).map(([id,b])=>[id,b.move,turns(b.first),turns(b.second),b.third?turns(b.third):'—',b.escort||'—']));
 title('Hechizos enemigos');
 table(['ID','Nombre','Cast base','Factor','Propiedad'],entries(enemySpells).map(([id,s])=>[id,...s,elements[bossArts[id]?.element||enemyElements[id]||'neutral']]));
 title('Equipo');

@@ -1,5 +1,9 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 18.2 · Guardianes de Prontera
+
+Los golpes básicos de oleada se leen en la animación. Las habilidades especiales conservan sus avisos. En Prontera cada tramo sortea uno de dos guardianes. King Poring tiene una barra y tres fases. Durante la absorción, acércate a los Porings marcados con ◆ para que el autoataque los priorice. [Encuentros](docs/PLAN_COMBATE.md#182--prontera-completa).
+
 ## Sprint 18.1 · Oleadas en las cuatro regiones
 
 Los 16 tramos usan perfiles para las 28 especies comunes. Fabre rodea y ataca de frente. El salto de Lunatic es más rápido y deja una señal más tenue. Las nuevas apariciones cambian de proporción cada 30 s. [Diseño y comprobaciones](docs/PLAN_COMBATE.md#181--primer-tramo-de-prontera).
@@ -26,7 +30,7 @@ En **Opciones → Cuenta y progreso**, crea tu cuenta con usuario o correo y con
 
 ## Sprint 9 · Piloto de jefes y atributos en `arenas`
 
-Prontera y Payon tienen 120 itinerarios posibles cada una. Cada región sortea tres de sus seis minijefes sin repetir. Elige ruta con Ur y consulta el rival sorteado en el reloj de cada tramo. La segunda barra cambia la forma de atacar. El botín y el Warp se conceden al ganar el combate.
+Prontera tiene ocho itinerarios y Payon conserva sus 120 combinaciones sin repetir minijefes. Elige ruta con Ur y consulta el rival sorteado en el reloj de cada tramo. La segunda barra cambia la forma de atacar. El botín y el Warp se conceden al ganar el combate.
 
 Prontera prueba campos un 35 % más grandes por eje. Los básicos siguen el ritmo de ASPD al lanzar habilidades. Los enemigos comunes reaccionan más rápido si intentas atravesarlos.
 

@@ -31,7 +31,7 @@ function audit(){
     assert.equal(falls.deaths[id].length,8);
     assert(falls.deaths[id].every(poses=>poses.length && poses.every(([i])=>falls.boxes[i])));
   }
-  assert(enemyCycles.king[0]==='jellyFan'&&enemySpells.jellyFan[1]<1&&enemyElements.jellyFan==='water');
+  assert(enemyCycles.king.includes('jellyFan')&&bossStyles.king.third.length===3&&enemySpells.jellyFan[1]<1&&enemyElements.jellyFan==='water');
   const p=initRoster(emptyProfile());
   assert.deepEqual(p.unlocked,['sword','knight']);
   assert.equal(p.selected,'sword');
