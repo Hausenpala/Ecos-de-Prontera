@@ -70,9 +70,11 @@ function bag(items){
 // Conserva solo miniaturas. Cada tramo jugable usa un único lienzo grande.
 const routePreviews=new Map();
 function routePreview(id,region){
-  if(!terrainAtlas.grounds[region.sectors[0].code])return images[id];
+  const first=region.sectors[0],base=terrainAtlas.grounds[first.code]?null:images[id];
+  if(base&&!first.river)return base;
   if(!routePreviews.has(id)){
-    const canvas=paintSector(document.createElement('canvas'),images.terrain,region.sectors[0],.25,null,images);
+    const sample=first.river?buildLandscape(first,2177):first;
+    const canvas=paintSector(document.createElement('canvas'),images.terrain,sample,.25,base,images);
     routePreviews.set(id,canvas);
   }
   return routePreviews.get(id);
@@ -85,33 +87,25 @@ function expedition() {
       <canvas class="landscape" width="400" height="260" aria-hidden="true"></canvas>
       <b>${region.name}</b>
       <small class="difficulty">${region.difficulty}</small>
-      <small>4 tramos · ${monsters[region.sectors.at(-1).boss].name}</small>
-      <canvas class="bossPreview" width="128" height="128" aria-hidden="true"></canvas>
     </button>`).join('');
   const buttons = Object.entries(modes).map(([id,mode])=>`
     <button class="secondary" data-mode="${id}" aria-pressed="${modeId===id}">${mode.name} · ${mode.seconds/60} min</button>`).join('');
   const region = regions[mapId];
-  const pool=miniPool(region);
-  const milestones = itinerary(mapId).map((id,i)=>`
-    <div><b>${'Tramo '+(i+1)}</b>${region.sectors[i].name}<br><strong>${region.sectors[i].alternate?'Minijefe al azar':monsters[id].name}</strong></div>`).join('');
+  const milestones=region.sectors.map((area,i)=>`
+    <div><b>${['I','II','III','IV'][i]}</b> ${area.postcard||area.name}</div>`).join('');
   const record = profile.records[mapId+'-'+modeId];
   showDialog('expedition',`
     ${heading(townMap.name+' · '+jobs[hero.job].name,'Elige tu aventura')}
     <div class="destinations">${maps}</div>
-    <p class="mapAdvice"><b>${region.sectors.map(s=>s.code).join(' → ')}</b><br>${region.advice}</p>
-    <div class="actions">${buttons}</div>
-    <p class="record">${formatTime(modes[modeId].seconds/4)} por tramo · Warp en 30 s o con R · Hasta tres ★ Dead Branch opcionales.</p>
+    <p class="mapAdvice"><b>${region.name} · ${region.sectors.length} tramos</b><br>${region.description}</p>
     <div class="milestones">${milestones}</div>
-    <p class="record">${modeId==='rush'?'EXP Base y Job ×2':'EXP Base y Job ×1'}${record?' · Récord de '+record+' bajas':''}</p>
-    <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>
-    ${pool.length?'<details class="record"><summary>Minijefes posibles · tres sin repetir</summary>'+pool.map(k=>monsters[k].name).join(', ')+'</details>':''}`,true);
+    <div class="actions">${buttons}</div>
+    <p class="record">${formatTime(modes[modeId].seconds/4)} por tramo · EXP Base y Job ×${modes[modeId].xp}${record?' · Récord de '+record+' bajas':''}</p>
+    <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>`,true);
   $('dialog').querySelectorAll('.destination').forEach(button=>{
     const id=button.dataset.map;
-    const boss=itinerary(id).at(-1);
     const landscape=button.querySelector('.landscape');
     landscape.getContext('2d').drawImage(routePreview(id,regions[id]),0,0,landscape.width,landscape.height);
-    const context=button.querySelector('.bossPreview').getContext('2d');
-    drawPortrait(context,boss,128,128);
   });
 }
 function kafraMenu(){
@@ -141,7 +135,7 @@ function guide() {
       <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Acércate para recoger el botín. La ★ violeta marca una cacería opcional. Recoge pociones rojas para recuperar HP y miel para HP y SP. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
       <p><b>Lee los avisos.</b> Los enemigos verdes corren más, los violetas resisten más y las estrellas indican élites. Sal de las zonas marcadas antes de que termine el lanzamiento.</p>
-      <p><b>De vuelta en Prontera.</b> Habla con ${resident('guild').name} en Job Changer para cambiar de personaje, reclamar nuevas clases por tus hazañas y entregar materiales para conseguir los sellos de ascenso. Selecciona tu clase en Personajes (P) y cambia su aspecto gratis con ${resident('stylist').name}. En Kafra con ${resident('kafra').name} puedes gastar fichas de Kafra en mejoras permanentes o en el gacha. En Mochila (I) abre el catálogo para ver dónde encontrar equipo. Haz encargos en la Sombrerería de ${resident('hats').name} y busca las alas en el gacha de Kafra.</p>
+      <p><b>De vuelta en Prontera.</b> Habla con ${resident('guild').name} en Job Changer para aceptar búsquedas, cambiar de personaje y reclamar clases o sellos. Selecciona tu clase en Personajes (P) y cambia su aspecto gratis con ${resident('stylist').name}. En Kafra con ${resident('kafra').name} puedes gastar fichas de Kafra en mejoras permanentes o en el gacha. En Mochila (I) abre el catálogo para ver dónde encontrar equipo. Haz encargos en la Sombrerería de ${resident('hats').name} y busca las alas en el gacha de Kafra.</p>
       <p><b>Opciones (O).</b> Ajusta brillo, minimapa, vibración y sonido. Pulsa N para cambiar de canción.</p>
     </div></div>
     <div class="actions">${action('close','Volver a Kafra')}</div>`,true);
@@ -260,10 +254,22 @@ function monsterDetails(id){
     <small>Base · ATQ ${b.min}–${b.max} · DEF ${b.def} · MDEF ${b.mdef} · HIT ${b.hitRate} · FLEE ${b.flee}</small>
     <small>RO #${r.id} · Nv. ${r.level} · ${elements[r.element]} ${r.grade} · STR ${r.str} · AGI ${r.agi} · VIT ${r.vit} · INT ${r.int} · DEX ${r.dex} · LUK ${r.luk}</small></details>`;
 }
+function materialSlots(p,id){
+  if(!p.bestiary[id])return '';
+  const keys=speciesMaterials[id];
+  const found=keys.filter(k=>p.journal.materials[k]).length;
+  const slots=keys.map(k=>p.journal.materials[k]?
+    `<span class="found">${icon(k)}${supplies[k].name}</span>`:
+    '<span class="unseen">◇ Sin descubrir</span>').join('');
+  return `<small class="materialSlots"><b>Materiales · ${found}/${keys.length}</b>${slots}</small>`;
+}
 let albumFrom='';
 function album(filter='all'){
+  if(dialog==='guild'){guildBackTop=$('dialog').scrollTop;confirmOrder=''}
   if(dialog!=='album')albumFrom=dialog;
-  if(unsavedLoot)saveInventory();
+  const notice=profile.journal.notice;
+  if(notice)profile.journal.notice=false;
+  if(notice||unsavedLoot)saveInventory();
   const list=Object.entries(monsters).filter(([id])=>filter==='all'||habitats(id)[filter]);
   const seen=list.filter(([id])=>profile.bestiary[id]).length;
   const tabs=Object.entries({all:'Todas',...Object.fromEntries(Object.entries(regions).map(([id,r])=>[id,r.origin]))})
@@ -273,23 +279,26 @@ function album(filter='all'){
     const owner=cardOwner(profile,id),owned=!!profile.cards[id];
     const place=Object.entries(habitats(id)).filter(([key])=>filter==='all'||key===filter)
       .map(([key,tips])=>regions[key].origin+' · '+tips.join(' · ')).join('<br>');
-    const loot=known?[supplies[reward.misc].name,reward.special&&supplies[reward.special].name+' (exclusivo)',reward.food&&pickups[reward.food]?.name,
+    const loot=known?[reward.food&&pickups[reward.food]?.name,
       ...gearSources(id).map(k=>(equipment[k].rare?'★ ':'')+equipment[k].name),id==='mimic'&&'Materiales extra'].filter(Boolean).join(', '):'???';
     return `<div class="dataRow collectible ${known?'':'missing'}">
       <canvas width="56" height="56" data-monster="${id}" aria-hidden="true"></canvas>
       <span><b>${mob.name}</b><small class="habitat">${place}</small>
-      <small><strong>Botín</strong> · ${loot}</small>
+      ${materialSlots(profile,id)}
+      ${loot?'<small><strong>Botín</strong> · '+loot+'</small>':''}
       ${known?`<small>${reward.base} Base · ${reward.job} Job · ${elementSummary(mobElements[id],id)}</small>${monsterDetails(id)}`:''}
       ${known||owned?`<small><strong>Carta ${owned?'+'+cardRank(profile,id):'sin obtener'}</strong>${owner?' · '+jobs[owner.family].name:''} · ${cardPosition(id)} · ${cardEffect(id)}</small>`:''}</span>
     </div>`;
   });
   const percent=rate=>(rate*100).toLocaleString('es-CL',{minimumFractionDigits:2})+' %';
-  const label=albumFrom==='guild'?'Volver a Job Changer':albumFrom==='hats'?'Volver al taller':albumFrom==='smith'?'Volver a la forja':albumFrom==='pause'?'Volver a pausa':zone==='field'?'Continuar':'Cerrar';
+  const label=albumFrom==='bag'?(withKafra?'Volver a Kafra':'Volver a la mochila'):albumFrom==='guild'?'Volver a Job Changer':albumFrom==='hats'?'Volver al taller':albumFrom==='smith'?'Volver a la forja':albumFrom==='pause'?'Volver a pausa':zone==='field'?'Continuar':'Cerrar';
   showDialog('album',`
     <div class="bookHead"><h1 id="heading">Bestiario</h1><strong>${seen} / ${list.length} vistos</strong>${action('close',label,true)}</div>
     <div class="bookTabs">${tabs}</div>
-    <p class="record">Encuentra a un monstruo para descubrir su botín. Cartas · comunes y élites ${percent(dropRates.card)}, Mimic, líderes de cacería y minijefes ${percent(dropRates.rareCard)}, MVP final ${percent(dropRates.mvpCard)}. El tramo reduce las tasas salvo la del MVP. Botín mejora todas. Las invocaciones de los jefes no dan botín ni EXP.</p>
-    <details class="bookInfo"><summary>Botín común y recompensas garantizadas</summary>
+    <p class="record">Al obtener un material, lo verás en todas las especies conocidas que pueden soltarlo.</p>
+    ${notice?'<p class="townNotice">Registramos la mochila y Kafra. Si ya gastaste un material, vuelve a recogerlo para descubrirlo.</p>':''}
+    <details class="bookInfo"><summary>Cartas y botín común</summary>
+    <p class="record">Cartas · comunes y élites ${percent(dropRates.card)}, Mimic, líderes de cacería y minijefes ${percent(dropRates.rareCard)}, MVP final ${percent(dropRates.mvpCard)}. El tramo reduce las tasas salvo la del MVP. Botín mejora todas. Las invocaciones de los jefes no dan botín ni EXP.</p>
       <p>Fichas de Kafra, pociones rojas, potenciadores y minerales. Cada jefe deja una poción. El jefe final garantiza equipo y Oridecon. Las cacerías dan ambos potenciadores y pueden dejar una pieza. El equipo empieza en 0,11 % por baja normal y 0,9 % por élite. Las cacerías dan equipo el 40 % de las veces y los minijefes el 45 %. ★ indica una pieza rara. La probabilidad por baja ordinaria disminuye en cada tramo. El equipo y los minerales son más frecuentes en Payon (+50 %), Morroc (+70 %) y Geffen (+90 %).</p>
     </details>
     <div class="statGrid album">${entries.join('')}</div>
@@ -330,15 +339,40 @@ function finish(won) {
     <div class="actions">${action('summary','Ver resumen',true)}</div>`,true);
   for(const c of $('dialog').querySelectorAll('[data-species]'))drawPortrait(c.getContext('2d'),c.dataset.species,c.width,c.height);
 }
+function newFinds(label,names){
+  if(!names.length)return '';
+  const line='<b>'+label+' · '+names.length+'</b> '+names.slice(0,3).join(', ');
+  if(names.length<=3)return '<div>'+line+'</div>';
+  return '<details><summary>'+line+' · Ver más</summary>'+names.slice(3).join(', ')+'</details>';
+}
+function journalSummary(p,initial){
+  if(!initial)return '';
+  const species=Object.keys(p.bestiary).filter(id=>!initial.species.has(id)).map(id=>monsters[id].name);
+  const materials=Object.keys(p.journal.materials).filter(id=>!initial.materials.has(id)).map(id=>supplies[id].name);
+  const orders=activeOrders(p).sort((a,b)=>Number(b.ready)-Number(a.ready)).map(({entry,q,ready,total,stock})=>{
+    const delta=total-(initial.counts[entry.id]??total);
+    const progress=total+'/'+q.goal+(delta?' ('+(delta>0?'+':'')+delta+')':'');
+    const task=stock?'Entregar '+q.goal+' × '+supplies[q.target].name:'Cobrar '+orderReward(q);
+    return `<div class="recapLine ${ready?'met':''}"><span>${ready?'✓ ':''}${q.title}</span><b>${ready?task:progress}</b></div>`;
+  }).join('');
+  const claims=missionIds.filter(id=>questState(p,id).ready).map(id=>
+    '<div class="recapLine met">✓ '+(baseQuests[id]?'Reclamar '+jobs[id].name:'Entregar materiales para '+jobs[id].name)+'</div>').join('');
+  const unlocked=p.unlocked.filter(id=>!initial.unlocked.has(id)).map(id=>jobs[id].name);
+  const finds=newFinds('Clases desbloqueadas',unlocked)+newFinds('Especies',species)+newFinds('Materiales',materials);
+  if(!finds&&!orders&&!claims)return '';
+  return `<div class="journalRecap">
+    ${orders||claims?'<section><h3>En Boya</h3>'+orders+claims+'</section>':''}
+    ${finds?'<section><h3>Descubrimientos de esta salida</h3>'+finds+'</section>':''}
+  </div>`;
+}
 function showSummary(){
   if(dialog!=='tally')return;
   const won=run.won,record=run.route+'-'+modeId;
-  const available=baseMissionIds.filter(id=>questState(profile,id).ready).map(id=>jobs[id].name);
   showDialog('end',`
     ${heading(regions[mapId].name+' · '+modes[modeId].name,won?'¡Aventura completada!':'Fin de la aventura')}
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel}</p>
     <p class="careerGain">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
-    ${available.length?`<p class="townNotice">Reclama en Job Changer con ${resident('guild').name} · ${available.join(' · ')}</p>`:''}
+    ${journalSummary(profile,run.journalStart)}
     <div class="results"><span>${formatTime(run.time)}</span><span>${run.kills} bajas</span><span>${run.cleared} / ${run.bosses.length} jefes</span></div>
     ${bag(run.loot)}<p>Cofres abiertos · ${run.opened}</p>
     <p class="record">Récord de este mapa y modo · ${profile.records[record]} bajas</p>
@@ -374,7 +408,12 @@ function back() {
   if(dialog==='bag'&&withKafra)return kafraMenu();
   if(dialog==='catalog')return openBag(bagTab,selectedSlot);
   if(dialog==='album'){
-    if(albumFrom==='guild')return guildMenu();
+    if(albumFrom==='guild'){
+      guildMenu();
+      $('dialog').scrollTop=guildBackTop;
+      return;
+    }
+    if(albumFrom==='bag')return openBag(bagTab,selectedSlot);
     if(albumFrom==='hats')return hatMenu(workshopTab);
     if(albumFrom==='smith')return smithMenu(smithUid);
     closeDialog();
@@ -396,6 +435,7 @@ function onMenuClick(event) {
   if(dialog==='catalog'&&data.catalog)return catalogMenu(data.catalog);
   if(dialog==='hats'&&data.workshop)return hatMenu(data.workshop);
   if(data.talent)return buyTalent(data.talent);
+  if(data.guildTab||data.order)return handleBoard(data);
   if(data.quest)return completeQuest(data.quest);
   if (handleSkillMenu(data)) return;
   if (data.gearAction) return onGearClick(data);

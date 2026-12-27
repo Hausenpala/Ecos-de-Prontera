@@ -140,6 +140,7 @@ function initRoster(p) {
   p.initialStats ||= {};
   ensureEquipment(p);
   initCards(p);
+  initJournal(p);
   p.version=2;
   return p;
 }

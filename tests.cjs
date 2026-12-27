@@ -1006,6 +1006,89 @@ function professionChecks(){
   assert.equal(m.frozenUntil,0);
   console.log('OK · Job, aplazamiento, maestría, extremos de daño y hielo');
 }
+function journalChecks(){
+  const t=1800000000000,later=t+12*60000;
+  const reload=p=>restoreProfile(JSON.parse(JSON.stringify(p)));
+  const ids=Object.values(orderSlots).flatMap(s=>s.rotation);
+  assert.deepEqual([...ids].sort(),Object.keys(orderBook).sort());
+  for(const id of ids){
+    const q=orderBook[id];
+    assert(q.goal>0&&orderText[q.type](q)&&orderReward(q));
+    for(const key in q.prize)assert(q.prize[key]>0&&exists(orderPrizes[key].icon));
+  }
+  for(const id of journalMaterials)assert(supplies[id]&&exists(id));
+  let p=initRoster(emptyProfile());
+  const hit=mob=>creditBaseQuests(p,{route:'campo',mob});
+  hit({kind:'hornet'});
+  assert.equal(p.baseProgress.archer,1);
+  receive(p,'jelly',8);
+  assert(manageSupply(p,'jelly','deposit',5,true));
+  assert(!settleOrder(p,'gather','samples',t));
+  for(const slot in orderSlots)assert(acceptOrder(p,slot,p.journal.orders[slot].id,t));
+  assert.equal(activeOrders(p).length,3);
+  assert.equal(orderState(p,'hunt').total,0);
+  assert(orderState(p,'gather').ready);
+  assert(spendMaterials(p,{jelly:5}));
+  assert(!settleOrder(p,'gather','samples',t));
+  receive(p,'jelly',3);
+  assert(settleOrder(p,'gather','samples',t));
+  assert.equal(p.jelly,0);
+  assert.equal(p.storage.jelly,1);
+  assert(!settleOrder(p,'gather','samples',t));
+  assert.equal(p.zeny,orderBook.samples.prize.zeny);
+  hit({kind:'hornet',summoned:true});
+  hit({kind:'hornet',elite:true});
+  assert.equal(orderState(p,'hunt').total,1);
+  for(let i=0;i<22;i++)hit({kind:'hornet'});
+  const zones=regions.campo.sectors.map(s=>s.code);
+  assert(creditOrder(p,'area',zones[0]));
+  assert(!creditOrder(p,'area',zones[0]));
+  assert(!creditOrder(p,'area','unknown'));
+  p=reload(p);
+  assert.equal(orderState(p,'hunt').total,20);
+  assert(settleOrder(p,'hunt','wings',later));
+  assert(!acceptOrder(p,'gather','lining',t+orderDelay-1));
+  assert(!acceptOrder(p,'gather','samples',t+orderDelay));
+  assert(acceptOrder(p,'gather','lining',t+orderDelay));
+  assert(!acceptOrder(p,'hunt','garden',t+orderDelay));
+  receive(p,'fluff',4);
+  assert(settleOrder(p,'gather','lining',t+orderDelay));
+  assert(acceptOrder(p,'hunt','garden',later+orderDelay));
+  assert.equal(orderState(p,'hunt').total,0);
+  for(let i=0;i<25;i++)hit({kind:'lunatic'});
+  assert(settleOrder(p,'hunt','garden',later+orderDelay));
+  const day=t+86400000;
+  assert.equal(orderState(p,'travel',day).total,1);
+  for(const code of zones.slice(1,3))creditOrder(p,'area',code);
+  assert(settleOrder(p,'travel','letters',day));
+  assert(acceptOrder(p,'travel','provisions',day+orderDelay));
+  creditOrder(p,'supply');
+  assert(!settleOrder(p,'travel','provisions',day+orderDelay));
+  creditOrder(p,'supply');
+  assert(settleOrder(p,'travel','provisions',day+orderDelay));
+  assert.equal(p.zeny,ids.reduce((sum,id)=>sum+(orderBook[id].prize.zeny||0),0));
+  assert.equal(activeOrders(reload(p)).length,0);
+
+  // Perfil antiguo con un material en Kafra y otro que ya se gastó.
+  delete p.journal;
+  p.bestiary.poring=true;
+  p=reload(p);
+  assert(p.journal.notice&&p.journal.materials.jelly&&!p.journal.materials.fluff);
+  assert(materialSlots(p,'poring').includes(supplies.jelly.name));
+  assert(!materialSlots(p,'poring').includes(supplies.largejelly.name));
+  assert.equal(materialSlots(p,'mastering'),'');
+  const before=journalSnapshot(p);
+  assert(spendMaterials(p,{jelly:1}));
+  p=reload(p);
+  p.bestiary.mastering=true;
+  assert(materialSlots(p,'mastering').includes(supplies.jelly.name));
+  receive(p,'largejelly',1);
+  assert(materialSlots(p,'poring').includes(supplies.largejelly.name));
+  assert(journalSummary(p,before).includes(supplies.largejelly.name));
+  assert(journalSummary(p,before).includes('Materiales · 1'));
+  console.log('OK · Búsquedas, cobro, relojes independientes, guardado y descubrimientos');
+}
+
 function walkChecks(){
   zone='field';
   run={trees:[]};
@@ -1319,5 +1402,5 @@ function pilotChecks(){
   console.log('OK · 240 itinerarios, 14 jefes, '+seen.size+' ataques nuevos y estados');
 }
 module.exports=env;
-if(require.main===module)for(const check of [checks,professionChecks,easyChecks,threatChecks,pilotChecks,arenaChecks14,contactChecks,cadenceChecks,walkChecks])
+if(require.main===module)for(const check of [checks,professionChecks,easyChecks,threatChecks,pilotChecks,arenaChecks14,contactChecks,cadenceChecks,journalChecks,walkChecks])
   vm.runInContext('('+check.toString()+')()',env,{filename:check.name});

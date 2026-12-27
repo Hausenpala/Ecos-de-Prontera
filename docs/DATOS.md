@@ -290,6 +290,15 @@ La ventana smithMenu cotiza una copia. El límite es +10 para piezas refinables,
 
 El fallo consume el coste. En armas hay una segunda tirada del 20 % de rotura. breakWeapon retira la pieza de sus conjuntos y la elimina. La carta queda asignada al personaje. Las armas iniciales se reponen a +0. forge devuelve broken en ese caso. Los demás fallos restan un nivel. Accesorios sin refinado. Una ranura cuesta 6 iron y 2 ore. buyMineral vende Phracon por 100 y Emveretarcon por 600. craftHat usa hatRecipes para los 17 gorros y 5 accesorios de espalda. hasModel valida que no exista ninguna copia, incluso con sufijo o en almacén. El coste se valida con el total de mochila y Kafra.
 
+## Diario del aventurero
+
+[journal.js](../journal.js) mantiene el catálogo y el estado del perfil. [town.js](../town.js) presenta las búsquedas y comprueba la cercanía a Boya. [menus.js](../menus.js) usa el mismo estado en el bestiario y el resumen.
+
+1. Para añadir un encargo, define un ID estable en `orderBook` con título, tipo, meta y premio. Añádelo a la rotación de un puesto de `orderSlots`. Usa `item` con ID de material, `kill` con ID de especie, `area` para zonas distintas o `supply` para cofres de provisiones. Conserva los ID vigentes para respetar pedidos aceptados.
+2. Para ajustar Zeny, cambia solo `prize.zeny`. Una nueva clase de premio requiere icono, etiqueta y función de entrega en `orderPrizes`. El texto de objetivos sale de `orderText`. Regenera la [tabla de encargos](REFERENCIA.md#misiones-y-comercio) con `node docs/indice.cjs --actualizar`.
+3. `initJournal` normaliza `journal.orders` por puesto al cargar un perfil v2. Guarda ID, aceptación, contador, zonas y hora de renovación en milisegundos. `creditOrder` acredita bajas, entradas en zona y cofres. La recolección consulta existencias reales en cada lectura. `settleOrder` vuelve a comprobar la oferta y el saldo, consume lo justo, rota y paga una sola vez. `orderDelay` son 30 minutos desde el cobro según el reloj del dispositivo. El tiempo ausente permite renovar una vez, sin acumular pagos.
+4. `journal.materials` guarda ID de materiales recibidos que figuran en `rewards.misc` o `rewards.special`. Los perfiles antiguos parten de mochila y Kafra y ven un aviso una vez. Lo gastado antes de la actualización se registra cuando se vuelve a obtener. `journalSnapshot` captura el estado al salir y permite calcular el avance al regresar, incluso en una derrota.
+
 ## Desbloqueos permanentes
 
 Las misiones de [catalog.js](../catalog.js) se registran automáticamente. Para clases base, creditBaseQuests recibe {route,mob} en damageMob antes de collectLoot, o {route,won:true} en finish al ganar. Se excluyen invocaciones, clases obtenidas y objetivos ya completos. Los contadores se comparten entre personajes y modos. Los récords antiguos solo reflejan máximos de bajas. Las nuevas misiones empiezan en cero.

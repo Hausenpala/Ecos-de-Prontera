@@ -1,0 +1,79 @@
+/* Boya, postales y hallazgos. Los controles conservan la apariencia elegida. */
+#dialog.wide:has(.guildTabs){width:min(900px,100%)}
+.guildTabs{display:grid;grid-template-columns:1fr 1.6fr auto;gap:6px;margin:8px auto;position:sticky;top:-2px;
+  padding:6px 0;background:var(--paper,#edf4fd);z-index:3}
+#game[data-skin=basic] .guildTabs{top:23px}
+#dialog:has(.guildTabs) .tag{display:none}
+#game #dialog .skinBody :is(.guildTabs button,[data-mode])[aria-pressed=true]{
+  color:#143a73;border-color:#4476b7;background:#d6e8ff;box-shadow:inset 0 -3px #3874b9;text-shadow:none}
+#game[data-night] #dialog .skinBody :is(.guildTabs button,[data-mode])[aria-pressed=true]{color:white;background:#28588e;box-shadow:inset 0 -3px #83cbff}
+#game #dialog .skinBody [data-mode][aria-pressed=true]::before{content:'✓ '}
+#dialog .guildTabs button{font-size:14px;padding:8px 4px}
+#dialog .jobChoices{margin:6px auto;max-width:700px}
+#dialog .jobChoices button{padding:3px 10px}
+#dialog .jobChoices canvas{width:36px;height:49px;image-rendering:pixelated}
+.orderBoard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.orderCard{display:flex;flex-direction:column;text-align:left;gap:7px;padding:12px;min-width:0;
+  font-size:14px;line-height:1.35;color:#253f60;border:1px solid #a7bdd6;border-radius:7px;
+  background:linear-gradient(#fff,#f3f7fc);box-shadow:0 2px 3px #17457212}
+#game[data-skin=basic] .orderCard{border-radius:3px}
+.orderCard header,.recapLine{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px}
+.orderCard header{font-size:12px;color:#385c85;padding-bottom:7px;border-bottom:1px solid #829ab950}
+.orderCard.ready{border-color:#62a78c;background:#eef9f3}
+.orderCard.waiting{background:#e9f0f8}
+.orderCard.ready header b,.journalRecap .met{color:#146541}
+.orderCard .orderName,.orderPrize,.orderMeter,.orderConfirm,.orderWait{display:flex;align-items:center;gap:7px}
+.orderName{min-height:52px}
+.orderName img,.orderName canvas,.orderPrize img,.materialSlots img{image-rendering:pixelated;object-fit:contain}
+.orderName img,.orderName canvas{width:46px;height:46px}
+#dialog .orderCard h3,#dialog .journalRecap h3{font-size:16px;line-height:1.2;margin:0;color:#154880}
+.orderPrize{font-size:13px;font-weight:bold;margin-top:auto}
+.orderPrize img{width:21px;height:21px}
+.orderMeter{font-size:12px;font-weight:bold}
+.orderMeter progress{min-width:0;flex:1;height:11px;accent-color:#248560}
+.orderWait{margin-top:auto;font-size:13px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#dialog .orderCard button{min-height:36px;padding:6px;font-size:14px}
+.orderConfirm button{flex:1}
+.orderWarning{font-size:13px;border-left:3px solid #d19a30;padding-left:8px}
+.orderCard small{font-size:12px}
+.orderCard>small:last-child{text-align:center;font-weight:bold;padding:8px}
+#dialog .materialSlots{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0;font-size:12px}
+.materialSlots b{width:100%}
+.materialSlots span{display:inline-flex;align-items:center;gap:4px;min-height:27px;border:1px solid #7997b866;padding:2px 5px;border-radius:4px}
+.materialSlots img{height:21px;width:21px}
+.materialSlots .unseen{border-style:dashed;color:#566880}
+.journalRecap{text-align:left;font-size:14px;line-height:1.45}
+.journalRecap section{border:1px solid #809cbd66;border-radius:5px;padding:10px 12px;margin:10px auto}
+#dialog .journalRecap h3{margin-bottom:6px}
+.journalRecap summary{cursor:pointer}
+#dialog:has(.destinations) .mapAdvice{line-height:1.4}
+#dialog .milestones{gap:8px;align-items:center;margin:12px auto}
+#game[data-night] .orderCard header{color:#c5d8f3}
+#game[data-night] #dialog .skinBody :is(.orderCard.ready header b,.recapLine.met,.recapLine.met b){color:#98ecc5}
+#game #dialog .destination[aria-pressed=true]{outline:2px solid #3682df;outline-offset:0}
+#game[data-night] #dialog .destination[aria-pressed=true]{outline-color:#8bcaff}
+@media(max-width:720px){
+  .orderBoard{grid-template-columns:1fr;gap:7px}
+  .orderCard{padding:9px 11px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;align-items:center}
+  .orderCard>*{grid-column:1/-1}
+  .orderName{min-height:32px}
+  .orderName img,.orderName canvas{width:32px;height:32px}
+  .orderCard header{padding-bottom:5px}
+  .orderCard .orderPrize{grid-column:1;margin:auto 0}
+  .orderCard>button,.orderCard>small:last-child{grid-column:2;min-width:96px}
+  #game #dialog .orderCard button{min-height:36px;padding:6px 9px}
+  #game #dialog .guildTabs button{padding:7px 3px;font-size:13px}
+  #dialog .jobChoices button{flex:1 1 116px;min-width:0}
+  #dialog .guildTabs{grid-template-columns:1fr 1.4fr auto;margin:4px auto;gap:4px}
+  #dialog .guildTabs button{overflow-wrap:anywhere}
+  #dialog .guildTabs [data-action=album]{min-width:68px}
+  #dialog .jobChoices canvas{width:28px;height:38px}
+  #dialog:has(.journalRecap) .actions:last-child{position:sticky;bottom:-12px;padding:10px 0 14px;background:var(--paper,#edf4fd)}
+  #dialog .milestones{font-size:12px;margin:8px 0;padding:7px 3px}
+  #dialog .milestones b{display:inline;font-size:12px}
+}
+@media(max-width:360px){
+  #game #dialog .orderCard>button{font-size:12px}
+  .orderCard{padding:8px}
+  .orderPrize{gap:3px;font-size:12px}
+}

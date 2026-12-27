@@ -85,7 +85,6 @@ aside { top:calc(var(--inset) + 58px) }
 #dialog.wide:has(.destinations){width:min(940px,100%);max-width:940px}
 #dialog .destinations{grid-template-columns:repeat(4,minmax(0,1fr))}
 .destination .landscape{height:135px}
-.destination .bossPreview{top:29px;width:100px;height:100px;left:calc(50% - 50px)}
 .destination .difficulty{top:6px;left:6px;font-size:11px}
 .destination b{font-size:15px;margin:8px 8px 4px}
 .destination small{margin-inline:8px;font-size:12px}
@@ -95,7 +94,6 @@ aside { top:calc(var(--inset) + 58px) }
   #dialog .destinations{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .destination{padding-bottom:6px}
   .destination .landscape{height:85px}
-  .destination .bossPreview{top:14px;left:calc(50% - 36px);width:72px;height:72px}
   .destination b{font-size:14px;margin-top:5px}
   .destination .difficulty{position:static;align-self:start;padding:2px 5px;margin:4px 8px 0}
   .destination small:not(.difficulty){display:none}
@@ -110,7 +108,6 @@ aside { top:calc(var(--inset) + 58px) }
 }
 @media(max-height:660px) and (min-width:771px){
   .destination .landscape{height:100px}
-  .destination .bossPreview{width:70px;height:70px;left:calc(50% - 35px)}
   #dialog:has(.destinations){padding:12px}
 }
 /* Bestiario compartido entre la plaza y la aventura */

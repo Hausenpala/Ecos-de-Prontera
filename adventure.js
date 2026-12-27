@@ -176,6 +176,7 @@ const supplies = {
   claw:   {name:'Garra de lobo',price:22}
 };
 function receive(p,key,count) {
+  if(count>0&&p.journal?.materials&&journalMaterials.has(key))p.journal.materials[key]=true;
   p[key]=(p[key]||0)+count;
   return count;
 }

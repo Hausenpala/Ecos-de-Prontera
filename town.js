@@ -26,6 +26,7 @@ function speak(npc){
   if(!npc||dialog||!atService(npc.id))return;
   hero.face=direction(npc.x-hero.x,npc.y-hero.y);
   hero.moving=false;hero.vx=hero.vy=0;
+  if(npc.id==='guild'){guildTab='orders';confirmOrder=''}
   npc.open();
 }
 function updateSquare(dt){
@@ -95,24 +96,6 @@ function recordJobPeak(){
 function materialSources(key){
   return Object.keys(rewards).filter(k=>rewards[k].misc===key||rewards[k].special===key);
 }
-// Orientar por zona. Los nombres de fuentes se revelan al descubrir la especie.
-function sourceHint(key){
-  if(key==='ore')return 'Jefes finales, enemigos y cofres.';
-  if(key==='iron')return 'Enemigos y cofres de cualquier región.';
-  const sources=materialSources(key);
-  if(!sources.length)return 'Busca en cofres de provisiones.';
-  const tips=new Set();
-  for(const id of sources){
-    const known=profile.bestiary[id];
-    for(const route of Object.keys(habitats(id,false))){
-      const r=regions[route],featured=r.sectors.find(s=>s.featured.includes(id));
-      const area=featured?featured.name:branchLeaders.includes(id)?'★ Dead Branch':miniPool(r).includes(id)?'Tramos 1–3':r.sectors.find(s=>s.boss===id)?.name;
-      const tip=r.origin+(area?' · '+area:'');
-      tips.add(known?monsters[id].name+' · '+tip:tip);
-    }
-  }
-  return [...tips].slice(0,3).join(' / ');
-}
 function missingLabel(n){
   return n===0?'Completo':n===1?'Falta 1':'Faltan '+n;
 }
@@ -121,6 +104,7 @@ const missionIds=[...baseMissionIds,...Object.keys(guildQuests)];
 function creditBaseQuests(p,event){
   if(event.mob?.summoned)return;
   const kind=event.mob?.kind;
+  if(kind&&!event.mob.king&&!event.mob.huntLeader)creditOrder(p,'kill',kind);
   if(huntGoals[kind])p.hatKills[kind]=Math.min(huntGoals[kind],(p.hatKills[kind]||0)+1);
   for(const id of baseMissionIds){
     const q=baseQuests[id];
@@ -157,14 +141,114 @@ function completeQuest(id) {
   if(!state.from)return guildMenu(jobs[id].name+' disponible. Ya puedes elegirlo aquí.');
   guildMenu('Sello de '+jobs[id].name+' obtenido. Evoluciona desde '+jobs[state.from].name+' en Job '+gates[id].job+'.'+(weapon?' Recibes un '+equipment[weapon].name+' equipado para el ascenso.':''));
 }
-function guildMenu(message=''){
+let guildTab='orders',confirmOrder='',boardSecond=-1,guildBackTop=0;
+function orderCard(slot){
+  const {entry,q,stock,total,wait,ready}=orderState(profile,slot);
+  const {name,rotation}=orderSlots[slot];
+  const tag='data-order="'+slot+'" data-offer="'+entry.id+'"';
+  const button=(op,label,primary=true)=>`<button class="${primary?'primary':'secondary'}" ${tag} data-op="${op}">${label}</button>`;
+  if(wait){
+    const paid=orderBook[rotation[(rotation.indexOf(entry.id)+rotation.length-1)%rotation.length]];
+    return `<article class="orderCard waiting"><header>${name}<b>En espera</b></header>
+      <h3>${paid.title}</h3><div>✓ Recibiste ${orderReward(paid)}</div>
+      <div class="orderWait">Nuevo pedido en <b data-clock="${entry.until}">${formatTime(Math.ceil(wait/1000))}</b></div></article>`;
+  }
+  const state=ready?'✓ Lista':entry.active?'En curso':'Disponible';
+  const goal=orderText[q.type](q),reward=orderReward(q);
+  const visual=q.type==='kill'?`<canvas width="56" height="56" data-monster="${q.target}"></canvas>`:
+    icon(stock?q.target:q.type==='area'?'ico_destination':'pack');
+  const details=stock?`<small>Mochila ${stock.bag} · Kafra ${stock.stored} · ${missingLabel(Math.max(0,q.goal-total))}</small>`:'';
+  const meter=entry.active?`<div class="orderMeter"><progress value="${Math.min(total,q.goal)}" max="${q.goal}"></progress>${total}/${q.goal}</div>`:'';
+  let controls=entry.active?(ready?button('claim',stock?'Entregar ×'+q.goal:'Cobrar '+reward):stock?'':'<small>'+missingLabel(q.goal-total)+'</small>'):button('accept','Aceptar');
+  if(stock&&ready&&confirmOrder===entry.id){
+    const uses=materialUses(profile)[q.target]||[];
+    controls=`<div class="orderWarning">Quedarán ${total-q.goal} × ${supplies[q.target].name}.
+      ${uses.length?'También para '+uses.join(', ')+'.':''}</div>
+      <div class="orderConfirm">${button('cancel','Cancelar',false)}${button('confirm','Entregar')}</div>`;
+  }
+  return `<article class="orderCard ${ready?'ready':''}">
+    <header>${name}<b>${state}</b></header>
+    <div class="orderName">${visual}<h3>${q.title}</h3></div>
+    <div>${goal}</div>${details}${meter}
+    <div class="orderPrize">${Object.keys(q.prize).map(key=>icon(orderPrizes[key].icon)).join('')}${reward}</div>${controls}
+  </article>`;
+}
+function boardContent(){
+  const accepted=activeOrders(profile).length;
+  return `<p class="record">Aceptadas ${accepted}/${Object.keys(orderSlots).length} · Sin vencimiento · Cada puesto se renueva ${orderDelay/60000} min después del cobro.</p>
+    <div class="orderBoard">${Object.keys(orderSlots).map(orderCard).join('')}</div>`;
+}
+function tickBoard(){
+  const second=Math.floor(Date.now()/1000);
+  if(second===boardSecond)return;
+  boardSecond=second;
+  for(const el of $('dialog').querySelectorAll('[data-clock]')){
+    const left=Math.ceil((Number(el.dataset.clock)-Date.now())/1000);
+    if(left<=0)return guildMenu('',true);
+    el.textContent=formatTime(left);
+  }
+}
+function handleBoard(data){
+  if(dialog!=='guild'||!atService('guild'))return;
+  if(['orders','missions'].includes(data.guildTab)){
+    guildTab=data.guildTab;
+    confirmOrder='';
+    return guildMenu();
+  }
+  const {order:slot,offer:id,op}=data;
+  if(guildTab!=='orders'||!Object.hasOwn(orderSlots,slot))return;
+  const {entry,q,ready,stock}=orderState(profile,slot);
+  if(entry.id!==id)return;
+  let message='';
+  if(op==='accept'){
+    if(!acceptOrder(profile,slot,id))return;
+  }else if(op==='cancel'){
+    confirmOrder='';
+    return guildMenu('',true);
+  }else if(ready&&(op==='claim'||op==='confirm')){
+    if(stock&&materialUses(profile)[q.target]?.length){
+      if(op==='claim'){confirmOrder=id;return guildMenu('',true)}
+      if(confirmOrder!==id)return;
+    }
+    if(!settleOrder(profile,slot,id))return;
+    message=q.title+' · +'+orderReward(q);
+    play('st_job_level_up',.15);
+  }else return;
+  confirmOrder='';
+  saveInventory();
+  updateCharacter();
+  guildMenu(message,true);
+}
+function guildMenu(message='',keep=false){
   if(!atService('guild'))return;
+  const top=keep?$('dialog').scrollTop:0;
   const choices=baseJobs.filter(id=>profile.unlocked.includes(id)).map(id=>
     `<button class="secondary" data-character="${id}" aria-pressed="${id===profile.selected}">
       <canvas data-job="${id}" width="50" height="68"></canvas>
       <span><b>${jobs[id].name}</b> · CL ${characterLevel(profile,id)}<small>${id===profile.selected?'En uso':'Elegir'}</small></span>
     </button>`).join('');
-  const bases=baseMissionIds.map(id=>{
+  const ready=activeOrders(profile).filter(o=>o.ready).length;
+  const claims=missionIds.filter(id=>questState(profile,id).ready).length;
+  const tab=(key,label,n)=>`<button class="secondary" data-guild-tab="${key}" aria-pressed="${guildTab===key}">${label}${n?' · ✓ '+n:''}</button>`;
+  showDialog('guild',`
+    ${heading(townMap.name+' · '+resident('guild').name,'Job Changer')}
+    ${message?`<p class="townNotice" role="status">${message}</p>`:''}
+    <div class="jobChoices" aria-label="Cambiar personaje">${choices}</div>
+    <div class="guildTabs">${tab('orders','Búsquedas',ready)}${tab('missions','Misiones de personajes',claims)}${action('album','Bestiario')}</div>
+    ${guildTab==='orders'?boardContent():missionContent()}
+    <div class="actions">${action('roster','Ver profesiones')}${action('close','Volver',true)}</div>`,true);
+  for(const el of $('dialog').querySelectorAll('[data-job]')){
+    sprite(el.getContext('2d'),el.dataset.job,'idle7',0,25,64,.65);
+  }
+  for(const el of $('dialog').querySelectorAll('[data-monster]'))drawPortrait(el.getContext('2d'),el.dataset.monster,56,56);
+  if(keep)$('dialog').scrollTop=top;
+}
+function missionContent(){
+  const priority=id=>{
+    const q=questState(profile,id);
+    return q.ready?0:q.owned?3:q.allowed===false?2:1;
+  };
+  const bases=[...baseMissionIds].sort((a,b)=>priority(a)-priority(b)).map(id=>{
     const q=baseQuests[id],{owned,count,goal,ready}=questState(profile,id);
     return `<article class="quest ${owned?'finished':ready?'ready':''}">
       <div class="questTitle"><canvas data-job="${id}" width="50" height="68"></canvas>
@@ -174,17 +258,13 @@ function guildMenu(message=''){
       ${owned?'':`<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Desbloquear '+jobs[id].name:missingLabel(goal-count)}</button>`}
     </article>`;
   }).join('');
-  const priority=id=>{
-    const q=questState(profile,id);
-    return q.ready?0:q.owned?3:q.allowed?1:2;
-  };
   const ids=Object.keys(guildQuests).sort((a,b)=>priority(a)-priority(b));
   const lines=ids.map(id=>{
     const q=guildQuests[id],{owned,allowed,from,peak,needs,ready}=questState(profile,id);
     const items=needs.map(({key,n,have,bag,stored,missing})=>
       `<div class="need ${missing?'':'met'}">${icon(key)}<span><b>${supplies[key].name} · ${have}/${n}</b>
         <small>Mochila ${bag} · Kafra ${stored}</small>
-        ${missing?'<b>'+missingLabel(missing)+'</b><small>'+sourceHint(key)+'</small>':'✓ Completo'}
+        ${missing?'<b>'+missingLabel(missing)+'</b>':'✓ Completo'}
       </span></div>`).join('');
     return `<article class="quest ${owned?'finished':ready?'ready':''}">
       <div class="questTitle"><canvas data-job="${id}" width="50" height="68"></canvas>
@@ -192,23 +272,14 @@ function guildMenu(message=''){
         ${owned?'<strong>Sello obtenido</strong>':
         allowed?`<span class="${peak>=q.job?'met':''}">${jobs[from].name} · Mejor Job ${peak}/${q.job}${peak<q.job?' · '+missingLabel(q.job-peak):' ✓'}</span>`:
         `<span>Primero consigue ${jobs[from].name}</span>`}</div></div>
-      ${owned?`<small>Evoluciona desde ${jobs[from].name} en Job ${gates[id].job}.</small>`:
-      `${items}<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Entregar y obtener sello':'Faltan requisitos'}</button>`}
+      <small>Ascenso en aventura · ${jobs[from].name} Job ${gates[id].job}</small>
+      ${owned?'':`${items}<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Entregar y obtener sello':'Faltan requisitos'}</button>`}
     </article>`;
   }).join('');
-  showDialog('guild',`
-    ${heading(townMap.name+' · '+resident('guild').name,'Job Changer')}
-    ${message?`<p class="townNotice" role="status">${message}</p>`:''}
-    <h2>Cambiar personaje</h2>
-    <div class="jobChoices">${choices}</div>
-    <h2>Misiones de clase</h2>
-    <p class="record">Las misiones empiezan solas. Tus bajas se suman entre aventuras en Clásico y Rush. Vuelve aquí a reclamar tu clase.</p>
+  return `<h2>Desbloquear personajes</h2>
+    <p class="record">El progreso es automático en Clásico y Rush.</p>
     <div class="questGrid baseGoals">${bases}</div>
-    <h2>Profesiones avanzadas</h2>
-    <p class="record">Busca los materiales y alcanza el Job indicado con la profesión anterior. Se guarda tu récord. La entrega usa primero la mochila y luego Kafra. Con el sello puedes ascender desde Job 15. Novice asciende en Job 10.</p>
-    <div class="questGrid">${lines}</div>
-    <div class="actions">${action('album','Bestiario')}${action('roster','Ver profesiones')}${action('close','Volver',true)}</div>`,true);
-  for(const el of $('dialog').querySelectorAll('[data-job]')){
-    sprite(el.getContext('2d'),el.dataset.job,'idle7',0,25,64,.65);
-  }
+    <h2>Conseguir sellos</h2>
+    <p class="record">Entrega desde la mochila y después desde Kafra. Consulta tus hallazgos en el bestiario.</p>
+    <div class="questGrid">${lines}</div>`;
 }

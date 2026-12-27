@@ -286,7 +286,7 @@ function spendMaterials(p,cost){
 function buyMineral(p,key) {
   if (!Object.hasOwn(mineralPrices,key) || p.zeny<mineralPrices[key]) return false;
   p.zeny -= mineralPrices[key];
-  p[key]++;
+  receive(p,key,1);
   return true;
 }
 const weaponBreakRate=.20;

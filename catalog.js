@@ -18,7 +18,7 @@ const enemyDifficulty=difficultyPresets.easy;
 const regions = {
   campo: {
     difficulty:'I · Inicial',origin:'Prontera',prefix:'prt',music:[12,3,128,7],
-    advice:'Ideal para empezar. Muévete para esquivar y recoge los objetos del suelo.',
+    description:'Al sur de las murallas, el camino real cruza praderas y sigue el curso del río.',
     hp:1,sectorHp:.045,attack:1,density:1,loot:1,
     name:'Campos de Prontera',mobs:['poring','fabre','lunatic','hornet','rocker','roda_frog','creamy'],
     hunt:{leader:'vocal',guard:'rocker'},
@@ -27,7 +27,7 @@ const regions = {
         river:{salt:0},trees:[]},
       {code:'prt_fild07',name:'Senda del trébol',boss:'eclipse',alternate:'dragon_fly',featured:['lunatic','rocker','fabre'],
         tint:'#d1e68118',trees:[[649,620],[839,675],[1312,830],[1326,1015],[1950,675],[2465,1120],[2140,1470],[2260,1640],[1050,1550],[740,1942],[2066,757]]},
-      {code:'prt_fild06',name:'Colina del ángel',boss:'angeling',alternate:'deviling',featured:['hornet','creamy','poring'],
+      {code:'prt_fild06',name:'Colina del ángel',postcard:'Colina del alba',boss:'angeling',alternate:'deviling',featured:['hornet','creamy','poring'],
         tint:'#fff4c329',trees:[[470,870],[580,1010],[715,1120],[1155,650],[1300,675],[2110,905],[2385,770],[2530,750],[1905,1530],[1800,1720],[952,1640],[1100,1830],[824,1564]]},
       {code:'prt_fild05',name:'Camino real',boss:'king',featured:['poring','hornet','lunatic'],
         tint:'#ff893423',trees:[[550,675],[1630,550],[2530,950],[2490,1080],[2470,1250],[1740,890],[1030,1250],[990,1405],[864,1535],[1700,1640],[1810,1790],[2490,1905],[1490,629]]}
@@ -35,7 +35,7 @@ const regions = {
   },
   payon: {
     difficulty:'II · Difícil',origin:'Payon',prefix:'pay',music:[14,105,47,20,99],
-    advice:'Los enemigos resisten más. Recomendamos un arma +3 y una armadura +2.',
+    description:'El sendero se estrecha entre los sauces. En el corazón del bosque apenas entra la luz.',
     hp:1.34,attack:1.14,density:1.1,loot:1.5,
     name:'Bosque de Payon',mobs:['spore','wilow','poporing','wolf','smokie','yoyo','zombie'],
     hunt:{leader:'vagabond_wolf',guard:'wolf'},
@@ -47,15 +47,15 @@ const regions = {
         trees:[[690,560],[1390,732],[2450,560],[819,1645],[1378,1910],[2128,1410],[2540,1750],[455,1136]]},
       {code:'pay_fild02',name:'Sendero de sauces',boss:'elder_wilow',alternate:'savage',featured:['wilow','zombie','poporing'],
         tint:'#127b9824',river:{model:'stone',salt:0x70617902},trees:[]},
-      {code:'pay_fild03',name:'Paso del oso',boss:'bigfoot',alternate:'cat_o_nine_tail',featured:['wolf','spore','yoyo'],
+      {code:'pay_fild03',name:'Paso del oso',postcard:'Paso de montaña',boss:'bigfoot',alternate:'cat_o_nine_tail',featured:['wolf','spore','yoyo'],
         tint:'#4b38772b',trees:[[500,688],[700,725],[920,729],[1110,800],[1880,585],[2010,715],[2140,800],[2490,1290],[2230,1440],[2040,1570],[780,1700],[850,1840],[1575,1605],[1460,1645],[1640,1820],[2390,1408]]},
-      {code:'pay_fild06',name:'Guarida de Eddga',boss:'eddga',featured:['wolf','poporing','wilow'],
+      {code:'pay_fild06',name:'Guarida de Eddga',postcard:'Corazón del bosque',boss:'eddga',featured:['wolf','poporing','wilow'],
         tint:'#a04c2833',trees:[[605,625],[888,745],[1030,690],[1130,775],[730,1340],[815,1480],[945,1520],[1540,850],[2080,980],[2240,850],[2560,850],[2120,1450],[2180,1640],[2470,1610],[1430,1780],[1680,1750],[661,1473],[2336,1602]]}
     ]
   },
   morroc: {
     name:'Desierto de Morroc',difficulty:'III · Experto',origin:'Morroc',prefix:'moc',music:[11,38,106,46],
-    advice:'Usa Agua contra los lobos y Fuego contra los Hode. Deja una salida entre los cactus.',
+    description:'Las caravanas cruzan un mar de arena entre paredes de piedra. Al atardecer, el viento borra sus huellas.',
     hp:1.51,attack:1.22,density:1.14,loot:1.7,
     mobs:['picky','muka','desert_wolf_b','scorpion','pecopeco','hode','sand_man'],
     hunt:{leader:'desert_wolf',guard:'desert_wolf_b'},
@@ -66,24 +66,24 @@ const regions = {
         tint:'#ffad3715',trees:[[571,557],[670,650],[760,770],[1250,920],[1460,970],[2000,920],[2240,580],[2510,960],[1050,1450],[990,1650],[770,1770],[1740,1615],[1940,1780],[2180,1880],[2670,1570]]},
       {code:'moc_fild14',name:'Garganta de piedra',boss:'golem',featured:['hode','muka','scorpion'],
         tint:'#cc682522',trees:[[560,490],[1090,445],[1200,570],[1260,695],[1290,840],[1230,1035],[1940,655],[2050,800],[2250,935],[2510,1020],[810,1690],[1140,1580],[1270,1680],[1370,1810],[1430,1980],[1890,1500],[1980,1650],[2060,1880],[2340,1810]]},
-      {code:'moc_fild17',name:'Nido de Phreeoni',boss:'phreeoni',featured:['sand_man','scorpion','hode','hode'],
+      {code:'moc_fild17',name:'Nido de Phreeoni',postcard:'Cuenca de las dunas',boss:'phreeoni',featured:['sand_man','scorpion','hode','hode'],
         tint:'#c44c3133',trees:[[890,550],[995,685],[710,1085],[920,1560],[975,1680],[1280,1910],[1690,1880],[1870,2010],[2200,1580],[2350,1480],[2540,1030],[1950,880],[1750,655],[1510,595],[1290,875],[410,1610],[2710,650]]}
     ]
   },
   geffen: {
     name:'Tierras de Geffen',difficulty:'IV · Maestro',origin:'Geffen',prefix:'gef',music:[13,125,162,44,48],
-    advice:'Los orcos embisten y disparan a distancia. Busca espacios abiertos y guarda SP para las oleadas.',
+    description:'Más allá de la ciudad de los magos, un camino fronterizo lleva a una vieja aldea entre los árboles.',
     hp:1.68,attack:1.32,density:1.19,loot:1.9,
     mobs:['orc_baby','kobold_1','ork_warrior','orc_archer','orc_lady','orc_zombie','high_orc'],
     hunt:{leader:'kobold_leader',guard:'kobold_1'},
     sectors:[
-      {code:'gef_fild07',name:'Llanura de los kobolds',boss:'orc_lady',featured:['kobold_1','kobold_1','orc_baby'],
+      {code:'gef_fild07',name:'Llanura de los kobolds',postcard:'Llanura occidental',boss:'orc_lady',featured:['kobold_1','kobold_1','orc_baby'],
         tint:'#7dafa816',trees:[[520,540],[760,775],[900,870],[1100,965],[1270,580],[1790,830],[2050,715],[2400,735],[2570,965],[2170,1610],[2315,1760],[1990,1870],[1600,1660],[1310,1855],[680,1790],[520,1500],[623,1649],[2276,696]]},
-      {code:'gef_fild05',name:'Paso de los arqueros',boss:'high_orc',featured:['orc_archer','ork_warrior','orc_archer'],
+      {code:'gef_fild05',name:'Paso de los arqueros',postcard:'Paso fronterizo',boss:'high_orc',featured:['orc_archer','ork_warrior','orc_archer'],
         tint:'#6979cb23',trees:[[480,690],[635,790],[920,1050],[1080,1020],[1250,1060],[1530,685],[1590,540],[1940,830],[2120,920],[2380,1050],[2640,1150],[720,1740],[1010,1470],[1450,1540],[1620,1640],[1800,1560],[1993,697],[840,1680],[2200,1830],[2570,1660]]},
-      {code:'gef_fild12',name:'Bosque del héroe',boss:'ork_hero',featured:['orc_lady','high_orc','orc_zombie'],
+      {code:'gef_fild12',name:'Bosque del héroe',postcard:'Bosque antiguo',boss:'ork_hero',featured:['orc_lady','high_orc','orc_zombie'],
         tint:'#53327726',river:{model:'wood',salt:0x67656612,east:true},trees:[]},
-      {code:'gef_fild10',name:'Aldea de los orcos',boss:'orc_lord',featured:['ork_warrior','high_orc','orc_archer'],
+      {code:'gef_fild10',name:'Aldea de los orcos',postcard:'Aldea del lindero',boss:'orc_lord',featured:['ork_warrior','high_orc','orc_archer'],
         tint:'#ad512933',trees:[[500,460],[750,590],[1070,590],[1300,540],[1500,820],[1680,820],[2200,620],[2510,550],[2710,950],[2250,1050],[2160,1195],[2410,1750],[2070,1630],[1910,1820],[1580,1940],[1200,1670],[1130,1560],[930,1170],[645,1470],[760,1920],[674,1594],[2046,710]]}
     ]
   }
@@ -177,13 +177,13 @@ const drawPools = {
 
 // Las bajas suman entre aventuras. Las victorias se registran solo al finalizar la ruta.
 const baseQuests={
-  archer:{title:'Blancos en vuelo',goal:350,priorGoal:120,objective:'Caza Hornet y Creamy en Prontera. Busca más en la Colina del ángel.',
+  archer:{title:'Blancos en vuelo',goal:350,priorGoal:120,objective:'Derrota Hornet o Creamy en Campos de Prontera.',
     matches:({route,mob})=>route==='campo'&&(mob?.kind==='hornet'||mob?.kind==='creamy')},
-  thief:{title:'Tras la pista',goal:7,priorGoal:3,objective:'Sigue la ★ violeta del radar. Derrota al líder de cada cacería, en cualquier región.',
+  thief:{title:'Tras la pista',goal:7,priorGoal:3,objective:'Derrota líderes de cacería ★ en cualquier región.',
     matches:({mob})=>mob?.huntLeader},
-  mage:{title:'El bosque encantado',goal:900,priorGoal:300,objective:'Caza en el Bosque de Payon. Cualquier especie de los cuatro tramos cuenta.',
+  mage:{title:'El bosque encantado',goal:900,priorGoal:300,objective:'Derrota enemigos en el Bosque de Payon.',
     matches:({route,mob})=>route==='payon'&&!!mob},
-  novice:{title:'Vuelta al origen',goal:2,priorGoal:1,objective:'Vence al jefe final de los Campos de Prontera dos veces.',
+  novice:{title:'Vuelta al origen',goal:2,priorGoal:1,objective:'Vence al jefe final de los Campos de Prontera.',
     matches:({route,won})=>route==='campo'&&won}
 };
 

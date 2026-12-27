@@ -156,6 +156,7 @@ const patrolSight=()=>pressureAt(pressure.sight);
 const treasureSites=[[410,445],[1350,410],[2320,465],[2760,896],[495,1260],
   [910,1970],[1620,2100],[2490,1980],[1900,1050],[1020,1030],[2130,1540],[640,1660]];
 function seedField() {
+  if(creditOrder(profile,'area',currentSector().code))saveInventory();
   run.lastFieldX=hero.x;run.lastFieldY=hero.y;
   run.relayAt=run.time+.25;
   refreshThreat();
@@ -353,6 +354,7 @@ function checkTreasure() {
     revealDraw(true);
   } else {
     play('levelup',.13);
+    if(chest.kind==='supply')creditOrder(profile,'supply');
     giveMaterials();
     if(!berserk())hero.hp=Math.min(hero.maxHp,hero.hp+Math.round(hero.maxHp*.18));
     hero.sp=Math.min(hero.maxSp,hero.sp+12);

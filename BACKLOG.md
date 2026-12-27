@@ -6,7 +6,7 @@
 
 ## Plan propuesto · Sprints 14 a 21
 
-Sprints 14 a 16 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Al retomar, validar el ritmo de Knight en partidas reales y decidir si seguimos con el sprint 17. Los cambios de exploración del 17 pueden adelantarse de forma independiente.
+Sprints 14 a 17 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Quedan para el jugador el ritmo de Knight y la primera experiencia con Boya.
 
 | Sprint | Qué cambia para el jugador | Qué comprobar |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Sprints 14 a 16 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 - [x] Ajustar las oleadas por densidad y aplicar el descuento del 10 %. Calibrar Job en Prontera sin tocar CL. [Simulación de 25 semillas](docs/ECONOMIA.md#sprint-16) con cambio de Warrior a Knight en Job 15. Mediana de Knight 20 en 17:42 sin bono, 16:50 con +10 % y 16:06 con +20 %. Rush sin bono en 8:44.
 - [x] [Kafra por personaje](docs/DATOS.md#desbloqueos-permanentes). EXP +1 % hasta +20 %, 960 fichas en total. Ajustar los otros topes, conservar las cargas y migrar las compras anteriores compensando diferencias una sola vez.
 - [ ] **Jugador** · Probar Prontera con equipo inicial sin refinar, sin bono y sin Lord Knight. Anotar bajas, estrellas, Base y Job por tramo y minuto de Knight 20. Comparar Clásico y Rush, cambio en 15 frente a 20 y una partida con bono. Verificar las compras anteriores al cambiar de dispositivo. La simulación presupone las victorias.
-- [ ] **Al retomar** · Contrastar con `node experiencia.cjs`, revisar Novice y renacidos en partidas y ajustar solo si hace falta. Luego continuar con el sprint 17.
+- [ ] **Al retomar** · Contrastar con `node experiencia.cjs`, revisar Novice y renacidos en partidas y ajustar solo si hace falta.
 
 ### Futuro · Avisos de nivel y puntos pendientes
 
@@ -51,9 +51,11 @@ Sprints 14 a 16 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 
 ### Sprint 17 · Descubrimiento y misiones
 
-- [ ] En la selección de aventura mostrar nombre, paisaje, zonas y una descripción breve inspirada en el lugar de RO. Retirar nombres, retratos, listas de posibles rivales y pistas que adelanten jefes, incluso en rutas fijas. Conservar el selector de modo y el botón de inicio visibles en móvil. Mantener los avisos de combate dentro de la aventura.
-- [ ] En encargos de materiales mostrar objeto, cantidad, existencias en mochila y Kafra, faltante y recompensa. Retirar las pistas de [procedencia](town.js) de los encargos y sus ayudas. Mantener el conocimiento ganado en el bestiario. En misiones de caza nombrar el objetivo necesario para entender la tarea, sin explicar dónde buscarlo.
-- [ ] Proponer encargos adicionales de recolección, caza y exploración con texto breve de NPC. Comprobar con un perfil nuevo que se entiende cómo entregarlos y que los requisitos pueden cumplirse antes de pedir el siguiente desbloqueo.
+- [x] Ur presenta el paisaje y las zonas de cada región. Los encuentros se revelan en la aventura.
+- [x] Boya separa las misiones de personajes de las [seis búsquedas piloto](docs/REFERENCIA.md#misiones-y-comercio). Tres puestos con renovación independiente, encargos persistentes y premios provisionales en Zeny.
+- [x] Mostrar cantidades y usos compartidos antes de gastar materiales. El bestiario recuerda los hallazgos y el resumen recoge los avances incluso al perder.
+- [ ] **Jugador** · En móvil o PC, revisar si se entiende qué aceptar, qué se puede entregar al volver y si vale la pena desviarse por un cofre. Comprobar también una salida sin encargos y una derrota.
+- [ ] **Más adelante** · Definir recompensas, evaluar Old Card Album y revisar la cantidad y variedad de objetos usables. Antes de ampliar el catálogo, valorar cambiar un pedido, seguir uno en combate y añadir historias opcionales o un diario regional.
 
 ### Sprint 18 · Regiones, clases y valor del botín
 

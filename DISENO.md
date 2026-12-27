@@ -36,7 +36,7 @@ Camina por las calles entre los jardines y los mercados. Toca al personaje o su 
 | Dónde | A quién buscar | Servicio |
 |---|---|---|
 | Paseo sur, entre los estandartes | **Ur** | Preparar una aventura y elegir región y modo |
-| Paseo sur, lado este | **Boya** | Job Changer · Cambiar personaje, reclamar clases y sellos |
+| Paseo sur, lado este | **Boya** | Job Changer · Cambiar personaje, aceptar búsquedas y reclamar clases y sellos |
 | A la izquierda de la fuente | **Misty** | Kafra, almacén, introducción, gacha y mejoras permanentes |
 | A la derecha de la fuente | **Hollgrehenn** | Refinar y abrir una ranura por pieza |
 | Mercado oeste | **Príncipe Shammi** | Cambiar peinado y sexo gratis |
@@ -135,6 +135,20 @@ La tercera baja y cada jefe de tramo dejan una poción roja. Se usa al recogerla
 
 ## Evolución durante la partida
 
+### Búsquedas y descubrimientos
+
+Con Ur eliges un destino por su paisaje y sus zonas. Los avisos de enemigos aparecen durante la aventura. Con **Boya → Búsquedas** puedes elegir un encargo de recolección, otro de caza y otro de exploración, en cualquier combinación. Todos los del piloto se pueden cumplir en Prontera.
+
+- **Recolección** cuenta lo que ya tienes. Boya usa primero la mochila y luego Kafra. Si esos materiales sirven para otra entrega, puedes revisar cuánto quedará y cancelar.
+- **Caza** cuenta las bajas normales y de élite de la especie pedida desde que aceptas. Las invocaciones quedan fuera.
+- **Exploración** cuenta zonas distintas o cofres de provisiones según el pedido. Repetir una zona, abrir una caja de sorteo o encontrar un Mimic no suma al objetivo correspondiente.
+
+Puedes cambiar de personaje o perder una aventura sin perder el avance. Cada puesto ofrece otro pedido 30 minutos después de cobrar, aunque cierres el juego. Los encargos aceptados duran hasta la entrega.
+
+**Bestiario (V)** recuerda cada material obtenido y lo muestra en todas las especies conocidas que pueden soltarlo. Los demás quedan ocultos. Al volver verás los descubrimientos, las búsquedas y las clases o sellos que puedes reclamar.
+
+### Misiones de personajes
+
 Las misiones de clase se registran desde la primera baja y se reclaman con **Boya en Job Changer**. Se puede usar cualquier personaje en Clásico o Rush. Las bajas se acumulan entre partidas. Las invocaciones de los jefes quedan excluidas.
 
 | Clase | Objetivo |
@@ -144,7 +158,7 @@ Las misiones de clase se registran desde la primera baja y se reclaman con **Boy
 | Mage | Derrotar 900 enemigos en el Bosque de Payon. |
 | Novice | Completar dos veces los Campos de Prontera. |
 
-Las profesiones avanzadas se consiguen mediante búsquedas de materiales. Knight es el sello inicial de Warrior. Boya separa lo que llevas, lo guardado y lo que falta. Las pistas identifican zonas y revelan nombres conforme completas el bestiario. [Rutas y estimaciones](docs/ECONOMIA.md).
+Las profesiones avanzadas se consiguen mediante búsquedas de materiales. Knight es el sello inicial de Warrior. Boya separa lo que llevas, lo guardado y lo que falta. Para investigar el origen de los materiales, consulta el bestiario. [Rutas y estimaciones](docs/ECONOMIA.md).
 
 Job Changer registra automáticamente tu récord de Job por oficio a partir de esta versión. Para conseguir un sello entrega materiales de la mochila y de Kafra. Super Novice exige Job 10 de Novice. El resto de la primera etapa avanzada exige un récord de Job 17 y la última exige Job 20 en la profesión anterior. Knight es la excepción inicial. [Tabla de misiones](docs/REFERENCIA.md#misiones-y-comercio). Las búsquedas se adaptaron a los objetos locales tomando como referencia las misiones de [Super Novice](https://ratemyserver.net/quest_db.php?qid=60025&type=60000), [Knight](https://ratemyserver.net/quest_db.php?qid=60010&type=60000), [Hunter](https://ratemyserver.net/quest_db.php?qid=60014&type=60000) y [Wizard](https://ratemyserver.net/quest_db.php?qid=60013&type=60000).
 

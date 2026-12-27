@@ -107,7 +107,10 @@ function start(zoneName) {
   initSkills();
   if(!town)grantSignature();
   initEnemies();
-  if(!town){loadSector();[hero.x,hero.y]=arrival;seedField()}
+  if(!town){
+    run.journalStart=journalSnapshot(profile);
+    loadSector();[hero.x,hero.y]=arrival;seedField();
+  }
   recalculate();
   $('toast').hidden = true;
   $('bossBar').hidden = true;
@@ -300,7 +303,7 @@ window.addEventListener('keydown', event => {
     if (!dialog && /^(Arrow|Key[WASD])/.test(code)) keys.add(code);
     return;
   }
-  if(code==='KeyV'&&(!dialog||dialog==='pause'||dialog==='album'))return dialog==='album'?back():album();
+  if(code==='KeyV'&&(!dialog||['pause','album','guild','bag','smith','hats'].includes(dialog)))return dialog==='album'?back():album();
   if (code==='KeyI' || (code==='KeyE' && event.altKey)) {
     event.preventDefault();
     if (!dialog) openBag();
@@ -734,7 +737,7 @@ function updateCharacter() {
   $('skills').innerHTML = skillHUD();
   $('statPoints').hidden = hero.points<2;
   setText('statPoints',hero.points);
-  if(zone==='town')guildReady=missionIds.some(id=>questState(profile,id).ready);
+  if(zone==='town')guildReady=missionIds.some(id=>questState(profile,id).ready)||activeOrders(profile).some(o=>o.ready);
 }
 
 function setText(id,value) {
@@ -1088,6 +1091,7 @@ function draw() {
 
 let lastFrame = 0;
 function animate(now) {
+  if(dialog==='guild'&&guildTab==='orders')tickBoard();
   let time = Math.min(.1,(now-lastFrame)/1000);
   lastFrame = now;
   while (!dialog && time > 1e-9) {

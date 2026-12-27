@@ -70,8 +70,8 @@ table(['Ruta','Dificultad','HP inicial','HP extra por tramo','Daño','Densidad',
 const {miniPool,branchLeaders,roMonsters}=get('({miniPool,branchLeaders,roMonsters})');
 const obstacles=get('sectorObstacles');
 const relief=get('reliefSpans');
-table(['Ruta','Tramo','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos','Celdas de relieve','Puente'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[
-  id,s.name,s.code,s.alternate?miniPool(r).join(' / '):s.boss,r.mobs.join(', '),s.featured.join(', '),s.river?'24 por semilla':obstacles(s).length,
+table(['Ruta','Tramo','Postal de Ur','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos','Celdas de relieve','Puente'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[
+  id,s.name,s.postcard||s.name,s.code,s.alternate?miniPool(r).join(' / '):s.boss,r.mobs.join(', '),s.featured.join(', '),s.river?'24 por semilla':obstacles(s).length,
   relief(s).reduce((n,[,a,b])=>n+b-a,0),s.river?({wood:'Madera',stone:'Piedra'}[s.river.model]||'Variable'):'—'
 ])));
 write('Prontera y Payon sortean tres sin repetir. Dead Branch elige entre '+branchLeaders.join(', ')+'. La vida de jefes se calcula por etapa en spawn.');
@@ -82,6 +82,11 @@ table(['Caja','Zeny','Normal','Raro','Clase','Carta','Cantidades de Zeny'],[
 ].map(([name,w,coins])=>[name,...['zeny','normal','rare','job','card'].map(k=>w[k]+' %'),coins.join(' / ')]));
 write('Al conseguir todas las clases, su probabilidad pasa a equipo raro. Cada caja contiene un premio.','');
 write('Warrior empieza con el sello de Knight. Las misiones de clase se acumulan sin inscripción. Las de ascenso requieren el Job previo y los materiales indicados.','');
+const {orderSlots,orderBook,orderText,orderReward}=get('({orderSlots,orderBook,orderText,orderReward})');
+table(['Puesto','ID','Búsqueda','Objetivo','Premio piloto'],Object.values(orderSlots).flatMap(slot=>slot.rotation.map(id=>{
+  const q=orderBook[id];
+  return [slot.name,id,q.title,orderText[q.type](q),orderReward(q)];
+})));
 table(['Clase base','Misión','Objetivo','Cantidad'],entries(baseQuests).map(([id,q])=>[id,q.title,q.objective,q.goal]));
 table(['Sello','Profesión previa','Job histórico','Entrega','Arma recibida'],entries(guildQuests).map(([id,q])=>[id,jobs[id].from,q.job,compact(q.items),q.weapon]));
 table(['Sombrerería','Cacería','Materiales de mochila y Kafra'],entries(hatRecipes).map(([id,cost])=>{

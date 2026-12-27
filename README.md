@@ -1,5 +1,9 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 17 · El diario del aventurero en `arenas`
+
+Habla con **Boya → Búsquedas** para aceptar hasta tres encargos. Las **Misiones de personajes** avanzan aunque salgas sin encargos. Ur presenta los destinos sin adelantar los rivales. Abre el **Bestiario (V)** para consultar los materiales descubiertos y revisa al volver qué puedes reclamar. [Reglas](DISENO.md#búsquedas-y-descubrimientos) · [Configuración de encargos](docs/DATOS.md#diario-del-aventurero).
+
 ## Sprint 11 · Prontera en `arenas`
 
 **Cuenta (U)** y **Personajes (P)** están en la barra personal. Pasa el cursor, usa Tab o mantén pulsado un icono para ver su función. También puedes hablar con **Boya · Job Changer** y elegir una clase desbloqueada arriba de las misiones. [Plan y pruebas pendientes](BACKLOG.md#próximos-sprints-de-arenas).
@@ -112,6 +116,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [progression.js](progression.js) | initRoster, mejoras permanentes, gacha, selección y ascensos de profesión. |
 | [stylist.js](stylist.js) y [assets/salon.js](assets/salon.js) | Estilista, normalización del aspecto y atlas por sexo. El cuerpo, la cabeza y el arma se combinan en sprite de game.js. |
 | [cities.js](cities.js) | Prontera, límites y obstáculos, distritos, habitantes y radar. [Cómo añadir otra ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad). |
+| [journal.js](journal.js), [journal.css](journal.css) | Encargos, premios, renovación, descubrimientos y presentación del diario. |
 | [town.js](town.js), [streets.js](streets.js), [square.css](square.css) | Servicios, vecinos, recorridos, interfaz de la plaza, misiones y registro de Job. |
 | [terrain.js](terrain.js), [assets/terrain.js](assets/terrain.js) | Fondo por sector a partir de [terrenos.cjs](recursos/terrenos.cjs) y terrain.png. |
 | [landscape.js](landscape.js), [rivers.js](rivers.js), [navigation.js](navigation.js) | Trazado por semilla, dibujo, colisiones y rutas de los 16 tramos. [Verificación geométrica](geografia.cjs). |

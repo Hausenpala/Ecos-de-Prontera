@@ -220,7 +220,6 @@ function slotDetails(slot,selling=false) {
   const {id,count} = slot;
   const item = supplies[id];
   const stored = inStorage(bagTab);
-  const source=sourceHint(id);
   let controls = '';
   if (town && stored) {
     if(count>1)controls+=supplyButton('withdraw','Retirar 1',1);
@@ -231,9 +230,10 @@ function slotDetails(slot,selling=false) {
     if(withKafra && count>1)controls+=supplyButton('deposit','Guardar 1',1);
     if(withKafra)controls+=supplyButton('deposit','Guardar en Kafra ×'+count,count);
   }
-  const uses=materialUses(profile)[id];
-  return title+`<p>${source}</p>
-    ${uses?'<p>Para '+uses.join(' · ')+'</p>':''}
+  const uses=materialUses(profile)[id]||[];
+  for(const {q} of activeOrders(profile))if(q.type==='item'&&q.target===id)uses.push(q.title);
+  return title+`<p>${action('album','Bestiario')}</p>
+    ${uses.length?'<p>Para '+uses.join(' · ')+'</p>':''}
     <p>${stored?'En el almacén':'En tu mochila'} · ${count}</p>
     <div class="itemActions">${controls||'Gestiona tus objetos en Prontera.'}</div>`;
 }
@@ -292,9 +292,9 @@ function renderInventory(mode,html,selected) {
 let withKafra=false;
 function openBag(tab='all',index=0,message='',selling=false) {
   const stored=inStorage(tab);
-  if(!['bag','catalog'].includes(dialog))withKafra=dialog==='kafra'&&atService('kafra');
+  if(!['bag','catalog','album'].includes(dialog))withKafra=dialog==='kafra'&&atService('kafra');
   if(stored?!withKafra||!atService('kafra'):!Object.hasOwn(bagTabs,tab))return;
-  if(tab!==bagTab||!['bag','catalog'].includes(dialog))bagQuery='';
+  if(tab!==bagTab||!['bag','catalog','album'].includes(dialog))bagQuery='';
   bagTab = tab;
   if(tab==='cards')return cardDesk();
   const slots = inventorySlots(tab);
@@ -587,15 +587,12 @@ function hatMenu(tab='head'){
     const cost=hatRecipes[id],[kind,goal]=hatHunts[id]||[];
     const count=huntProgress(profile,id),done=!kind||count>=goal;
     const owned=hasModel(profile,id);
-    const sources=Object.keys(cost||{}).filter(k=>k!=='zeny'&&materialBalance(profile,k).total<cost[k])
-      .map(k=>supplies[k].name+' · '+sourceHint(k));
     return `<article class="${equipment[id].rare?'rarePiece':''}"><b>${icon(id)} ${equipment[id].rare?'★ ':''}${equipment[id].name}</b>
       <canvas width="124" height="116" data-preview="${id}" aria-hidden="true"></canvas>
       <small>CL ${equipment[id].min} · ${gearBonuses(pieceStats(newGear(id)))}</small>
       ${equipment[id].job?'<small>'+gearJobs(id)+'</small>':''}
       ${kind?`<strong>Derrota a ${monsters[kind].name} · ${count}/${goal} · ${missingLabel(Math.max(0,goal-count))}</strong>`:''}
       <div class="price">${cost?forgePrice(cost):'Exclusivo del gacha · Raro'}</div>
-      ${!owned&&sources.length?'<small>'+sources.join('<br>')+'</small>':''}
       <div class="itemActions">${owned?'<strong>En tu colección</strong>':cost?
         gearButton('craft',kind?'Entregar materiales':'Fabricar',id,'',!done||!canPay(profile,cost)):'<small>Consulta a '+resident('kafra').name+' en Kafra</small>'}</div>
     </article>`;
