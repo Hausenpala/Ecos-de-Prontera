@@ -498,7 +498,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   if(element==='poison')mob.poisonedUntil=run.time+2;
   mob.hp -= dealt;
   mob.hit = .14;
-  const impulse = mob.king || mob.endureUntil>run.time ? 0 : force/(dist(hero,mob)||1);
+  const impulse = mob.king || mob.combat?.brace&&mob.intent || mob.endureUntil>run.time ? 0 : force/(dist(hero,mob)||1);
   mob.kx = (mob.x-hero.x)*impulse;
   mob.ky = (mob.y-hero.y)*impulse;
   // Columnas alternadas para mantener legibles los impactos consecutivos.

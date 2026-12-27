@@ -105,7 +105,7 @@ function enemyHit(mob,power,magic=false,slow=0,drain=0,element='neutral',status)
     hero.slow = Math.max(hero.slow,slow);
     floatText('Lento',hero.x,hero.y-116,'#b2ddff',16);
   }
-  if (!status && (mob.kind==='scorpion'&&element==='poison'||mob.kind==='poison_spore'||mob.kind==='poporing'&&(!mob.combat||element==='poison')||mob.kind==='king'&&slow)) hero.poison=4;
+  if (!status && (mob.kind==='scorpion'&&element==='poison'||(mob.kind==='poison_spore'||mob.kind==='poporing')&&(!mob.combat||element==='poison')||mob.kind==='king'&&slow)) hero.poison=4;
   if (drain) {
     const lost = Math.min(Math.floor(hero.sp),drain);
     hero.sp -= lost;
@@ -297,13 +297,11 @@ function releaseSpell(mark) {
   mob.nextHit = Math.max(mob.nextHit,run.time+.55);
   if (!mark.max) floatText(mark.name,mob.x,mob.y-119,'#ffdabe',17);
   if(mob.style){
-    if(mob.style.escort){
-      const more=mob.chain.length>0;
-      mob.restUntil=run.time+(more?.4:mob.stage===4?2:1.7);
-      mob.nextSkill=mob.restUntil+(more?0:1.3);
-      if(!more)mob.exposedUntil=mob.restUntil;
-      if(more)mob.attack.duration=.38;
-    }else mob.restUntil=run.time+(mob.chain.length?.22:mark.power>=1.4?1.04:.68);
+    const more=mob.chain.length>0;
+    mob.restUntil=run.time+(more?.4:mob.kind==='eddga'&&mob.phase===3?2.4:mob.stage===4?2:1.7);
+    mob.nextSkill=mob.restUntil+(more?0:1.3);
+    if(!more)mob.exposedUntil=mob.restUntil;
+    if(more)mob.attack.duration=.38;
     if(mark.art){releaseBossArt(mark);return}
   }
   if (mark.destination) {
@@ -425,7 +423,7 @@ function pickEnemySkill(mob,distance) {
   if(mob.king||mob.huntLeader){
     const b=mob.hunt;
     if(b?.type==='double'&&b.targets.every(t=>t.hp>0)&&b.targets[b.turn]!==mob)return;
-    const list=b?(branchLeaders.includes(mob.kind)?enemyCycles[mob.kind]:
+    const list=b?(mob.kind==='vagabond_wolf'?['charge','pierce','bash']:branchLeaders.includes(mob.kind)?enemyCycles[mob.kind]:
       mob.kind==='orc_archer'?['arrows']:mob.kind==='golem'?['earth','bash']:['bash','pierce']):enemyCycles[mob.kind];
     if(!mob.king&&!classicPermit(list[mob.cycle%list.length]))return;
     if(b?.type==='double'){
@@ -662,7 +660,7 @@ function drawThreats() {
     if(!armed)mark.shown=true;
     const progress = age<0 ? 1+age/mark.max : armed ? 1 : age/mark.arming;
     const poison = mark.art?.status==='poison'||['poison','mist','venom'].includes(key);
-    const edge = poison ? '#f5d2ff' : key==='water' ? '#c1fdff' : '#ffedab';
+    const edge = poison ? '#f5d2ff' : key==='water' ? '#c1fdff' : '#ffb487';
     const color = key==='jellyFan'?'#f448a6':poison ? '#b22ddd' : key==='water' ? '#118edd' : '#f53328';
     ctx.save();
     if (armed && mark.linger<.5) ctx.globalAlpha = 1-age/mark.linger;
@@ -677,7 +675,8 @@ function drawThreats() {
       ctx.restore();continue;
     }
     const field=mark.art?.life||['oil','mist','venom'].includes(key);
-    if(field)ctx.globalAlpha*=.17+.075*Math.sin((age+mark.max)*5);
+    if(mark.art?.shape==='jump')continue;
+    if(field)ctx.globalAlpha*=.29+.07*Math.sin((age+mark.max)*5);
     for(const z of zones){
       if(!z.r&&(mark.destination||mark.art?.shape==='formation')){rushCue(z);continue}
       ctx.save();

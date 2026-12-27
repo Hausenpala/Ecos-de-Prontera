@@ -292,10 +292,10 @@ El ID enlaza al registro. Costes y tiempos base del rango 1 al máximo, antes de
 | campo | Senda del trébol | Senda del trébol | prt_fild07 | eclipse / dragon_fly | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | lunatic, rocker, fabre | 11 | 169 | — |
 | campo | Colina del ángel | Colina del alba | prt_fild06 | angeling / deviling | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | hornet, creamy, poring | 11 | 739 | — |
 | campo | Camino real | Camino real | prt_fild05 | king | poring, fabre, lunatic, hornet, rocker, roda_frog, creamy | poring, hornet, lunatic | 13 | 0 | — |
-| payon | Linde del bosque | Linde del bosque | pay_fild01 | poison_spore / choco / elder_wilow / savage / bigfoot / cat_o_nine_tail | spore, wilow, poporing, wolf, smokie, yoyo, zombie | smokie, spore | 21 | 238 | — |
-| payon | Sendero de sauces | Sendero de sauces | pay_fild02 | poison_spore / choco / elder_wilow / savage / bigfoot / cat_o_nine_tail | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wilow, zombie, poporing | 24 por semilla | 36 | Piedra |
-| payon | Paso del oso | Paso de montaña | pay_fild03 | poison_spore / choco / elder_wilow / savage / bigfoot / cat_o_nine_tail | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wolf, spore, yoyo | 12 | 801 | — |
-| payon | Guarida de Eddga | Corazón del bosque | pay_fild06 | eddga | spore, wilow, poporing, wolf, smokie, yoyo, zombie | wolf, poporing, wilow | 13 | 718 | — |
+| payon | Linde del bosque | Linde del bosque | pay_fild01 | vagabond_wolf | wilow, zombie, spore, smokie, yoyo, wolf, savage, elder_wilow, poison_spore, bigfoot | wilow, zombie, spore | 21 | 238 | — |
+| payon | Sendero de sauces | Sendero de sauces | pay_fild02 | choco | wilow, zombie, spore, smokie, yoyo, wolf, savage, elder_wilow, poison_spore, bigfoot | zombie, smokie, yoyo, spore | 24 por semilla | 36 | Piedra |
+| payon | Paso del oso | Paso de montaña | pay_fild03 | cat_o_nine_tail | wilow, zombie, spore, smokie, yoyo, wolf, savage, elder_wilow, poison_spore, bigfoot | wolf, savage, elder_wilow, poison_spore, bigfoot | 12 | 801 | — |
+| payon | Guarida de Eddga | Corazón del bosque | pay_fild06 | eddga | wilow, zombie, spore, smokie, yoyo, wolf, savage, elder_wilow, poison_spore, bigfoot | bigfoot, wolf, smokie, elder_wilow, yoyo | 13 | 718 | — |
 | morroc | Ruta de las caravanas | Ruta de las caravanas | moc_fild11 | pecopeco | picky, muka, desert_wolf_b, scorpion, pecopeco, hode, sand_man | picky, pecopeco, muka | 12 | 245 | — |
 | morroc | Mar de arena | Mar de arena | moc_fild07 | sand_man | picky, muka, desert_wolf_b, scorpion, pecopeco, hode, sand_man | scorpion, hode, sand_man | 15 | 36 | — |
 | morroc | Garganta de piedra | Garganta de piedra | moc_fild14 | golem | picky, muka, desert_wolf_b, scorpion, pecopeco, hode, sand_man | hode, muka, scorpion | 19 | 0 | — |
@@ -305,7 +305,7 @@ El ID enlaza al registro. Costes y tiempos base del rango 1 al máximo, antes de
 | geffen | Bosque del héroe | Bosque antiguo | gef_fild12 | ork_hero | orc_baby, kobold_1, ork_warrior, orc_archer, orc_lady, orc_zombie, high_orc | orc_lady, high_orc, orc_zombie | 24 por semilla | 613 | Madera |
 | geffen | Aldea de los orcos | Aldea del lindero | gef_fild10 | orc_lord | orc_baby, kobold_1, ork_warrior, orc_archer, orc_lady, orc_zombie, high_orc | ork_warrior, high_orc, orc_archer | 22 | 0 | — |
 
-Prontera sortea uno de dos por tramo. Payon sortea tres de seis sin repetir. Dead Branch usa las tablas de ramas.js. La vida de jefes se calcula por etapa en spawn.
+Prontera sortea uno de dos por tramo. Payon tiene un guardián fijo por tramo. Dead Branch usa las tablas de ramas.js. La vida de jefes se calcula por etapa en spawn.
 
 ## Los caminos de Midgard
 
@@ -520,7 +520,7 @@ Valores previos a spawn. Tiempos en segundos. Las recompensas son candidatas. La
 | smokie | Smokie | Tierra | 18 | 23 | 75 | 44 / 36 | 61–72 | 0 / 10 | 1.58 / 0.23 / 0.27 | Lick | — |
 | yoyo | Yoyo | Tierra | 21 | 26 | 92 | 53 / 45 | 71–82 | 0 / 0 | 1.05 / 0.13 / 0.22 | Piercing Attack | id bash, cast 0.9, chance 0.1, range 140, cooldown 7 |
 | zombie | Zombie | Muerto viviente | 15 | 36 | 33 | 30 / 23 | 67–79 | 0 / 10 | 2.61 / 0.58 / 0.6 | Dark Attack | — |
-| vagabond_wolf | Vagabond Wolf | Tierra | 24 | 245 | 142 | 74 / 69 | 135–159 | 10 / 0 | 1.05 / 0.16 / 0.2 | Piercing Attack | charge → pierce → bash |
+| vagabond_wolf | Vagabond Wolf | Tierra | 24 | 245 | 142 | 74 / 69 | 135–159 | 10 / 0 | 1.05 / 0.16 / 0.2 | Piercing Attack | howl → alphaRush → tusk → returnRush |
 | mimic | Mimic | Neutral | 51 | 85 | 118 | 126 / 126 | 150–200 | 10 / 20 | 1.1 / 0.17 / 0.25 | — | id pierce, cast 0.75, chance 0.32, range 150, cooldown 4 |
 | poring | Poring | Agua | 1 | 12 | 53 | 7 / 2 | 7–10 | 0 / 5 | 1.87 / 0.31 / 0.37 | Water Attack | — |
 | fabre | Fabre | Tierra | 2 | 18 | 36 | 9 / 4 | 8–11 | 0 / 0 | 1.67 / 0.39 / 0.32 | Earth Attack | — |
@@ -533,17 +533,17 @@ Valores previos a spawn. Tiempos en segundos. Las recompensas son candidatas. La
 | toad | Toad | Agua | 10 | por etapa | 68 | 26 / 18 | 24–32 | 3 / 10 | 1.35 / 0.32 / 0.36 | — | toxicBanks → frogLeap → tongue → ripples → splash |
 | dragon_fly | Dragon Fly | Viento | 12 | por etapa | 120 | 40 / 44 | 32–44 | 0 / 20 | 1.22 / 0.18 / 0.29 | — | swarmLines → dive → gust → windFan → gale → buzz |
 | deviling | Deviling | Sombra | 22 | por etapa | 88 | 74 / 56 | 115–170 | 8 / 45 | 1.23 / 0.27 / 0.31 | — | darkBanks → spiral → hex → eclipseRing → shadowBolt |
-| choco | Choco | Fuego | 19 | por etapa | 103 | 51 / 43 | 67–96 | 0 / 10 | 1.34 / 0.22 / 0.31 | — | stone → snare → barrage |
-| savage | Savage | Tierra | 22 | por etapa | 93 | 47 / 37 | 110–145 | 14 / 4 | 1.48 / 0.33 / 0.36 | — | rush → tusk → stomp → returnRush → tremor |
-| cat_o_nine_tail | Cat o' Nine Tails | Fuego | 27 | por etapa | 115 | 69 / 59 | 145–190 | 6 / 18 | 1.17 / 0.21 / 0.28 | — | ambush → fanSlash → mirage → blink |
+| choco | Choco | Fuego | 19 | por etapa | 103 | 51 / 43 | 67–96 | 0 / 10 | 1.34 / 0.22 / 0.31 | — | pitcher → fireball → sideHop → stone → barrage |
+| savage | Savage | Tierra | 22 | 28 | 93 | 47 / 37 | 110–145 | 14 / 4 | 1.48 / 0.33 / 0.36 | — | — |
+| cat_o_nine_tail | Cat o' Nine Tails | Fuego | 27 | por etapa | 115 | 69 / 59 | 145–190 | 6 / 18 | 1.17 / 0.21 / 0.28 | — | ambush → guided → mammonite → fanSlash → blink → mirage |
 | mastering | Mastering | Agua | 2 | por etapa | 73 | 19 / 4 | 18–24 | 0 / 10 | 1.07 / 0.32 / 0.37 | — | court → feast → feastJump → bounce → rebound → ripples |
 | eclipse | Eclipse | Neutral | 6 | por etapa | 125 | 17 / 42 | 20–26 | 0 / 40 | 1.46 / 0.13 / 0.2 | Lick | zigHop → interceptHop → nip → blink |
 | angeling | Angeling | Sagrado | 20 | por etapa | 91 | 88 / 70 | 120–195 | 0 / 70 | 1.07 / 0.24 / 0.25 | — | halo → holyCross → grace → judgment |
 | king | King Poring | Agua | 35 | por etapa | 78 | 85 / 85 | 189–243 | 20 / 20 | 1.63 / 0.35 / 0.3 | — | bounce → royalWave → court → jellyFan → pincer → feast → feastJump → rebound → royalSlam → sticky |
-| poison_spore | Poison Spore | Veneno | 19 | por etapa | 64 | 43 / 38 | 89–101 | 0 / 0 | 1.67 / 0.29 / 0.38 | Poison Attack | mist → poison → puff → sporeTrail |
-| elder_wilow | Elder Willow | Fuego | 20 | por etapa | 56 | 58 / 40 | 58–70 | 10 / 30 | 1.37 / 0.34 / 0.33 | — | bolt → roots → embers → fireRain |
-| bigfoot | Bigfoot | Tierra | 25 | por etapa | 80 | 45 / 50 | 198–220 | 10 / 0 | 1.26 / 0.38 / 0.28 | Earth Attack | hammer → sweep → fissure → aftershock → tremor |
-| eddga | Eddga | Fuego | 65 | por etapa | 109 | 155 / 135 | 1215–1565 | 15 / 15 | 1.34 / 0.21 / 0.28 | Bleeding | claw → bottle → hunt → fireball → backhand → hammer → magnumWave → wildfire |
+| poison_spore | Poison Spore | Veneno | 19 | 18 | 64 | 43 / 38 | 89–101 | 0 / 0 | 1.67 / 0.29 / 0.38 | Poison Attack | — |
+| elder_wilow | Elder Willow | Fuego | 20 | 25 | 56 | 58 / 40 | 58–70 | 10 / 30 | 1.37 / 0.34 / 0.33 | — | — |
+| bigfoot | Bigfoot | Tierra | 25 | 36 | 80 | 45 / 50 | 198–220 | 10 / 0 | 1.26 / 0.38 / 0.28 | Earth Attack | — |
+| eddga | Eddga | Fuego | 65 | por etapa | 109 | 155 / 135 | 1215–1565 | 15 / 15 | 1.34 / 0.21 / 0.28 | Bleeding | claw → bearLeap → backhand → fireBanks → hunt → magnumWave |
 
 | ID | Base / Job | Material | Exclusivo | Recuperación | Equipo | Carta +0 | Posición | Mejora | Efectos |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -587,16 +587,16 @@ Valores previos a spawn. Tiempos en segundos. Las recompensas son candidatas. La
 | toad | 30 / 10 | webfoot | — | potion | mail, angelguard, gladius, poringpack | HP +18 | Capa | +1 % por nivel | hp 18 |
 | dragon_fly | 60 / 55 | sting | — | honey | bow, crossbow, composite | AGI +2 | Calzado | +1 % por nivel | stats {"agi":2} |
 | deviling | 163 / 144 | feather | — | — | rod, angelguard, staff, angeldagger | INT +2 · SP +8 | Capa | +1 % por nivel | stats {"int":2}, sp 8 |
-| choco | 95 / 75 | claw | — | — | bow, gakkung, orcbow, silkrobe | DEX +2 | Accesorio | +1 % por nivel | stats {"dex":2} |
-| savage | 150 / 101 | hide | — | — | mail, grimoire, survivalrod, staff, arcwand | VIT +2 | Armadura | +1 % por nivel | stats {"vit":2} |
-| cat_o_nine_tail | 240 / 155 | claw | — | honey | blade, lance, boots, tidal, mirror | Crítico +3 | Accesorio | +1 % por nivel | crit 3 |
+| choco | 95 / 75 | claw | — | — | bow | DEX +2 | Accesorio | +1 % por nivel | stats {"dex":2} |
+| savage | 13 / 8 | hide | — | — | mail | VIT +2 | Armadura | +1 % por nivel | stats {"vit":2} |
+| cat_o_nine_tail | 240 / 155 | claw | — | honey | blade | Crítico +3 | Accesorio | +1 % por nivel | crit 3 |
 | mastering | 30 / 10 | jelly | — | potion | mail, angelguard, gladius, poringpack | LUK +1 · con Poring, FLEE +18 | Capa | +1 % por nivel | stats {"luck":1}, pair poring |
 | eclipse | 60 / 55 | feather | — | potion | bow, crossbow, composite | VIT +1 · con Lunatic, FLEE +18 | Capa | +1 % por nivel | stats {"vit":1}, pair lunatic |
 | angeling | 163 / 144 | feather | — | — | rod, angelguard, staff, angeldagger | Daño mágico recibido −25 % | Armadura | +1 % por nivel | — |
 | king | 420 / 220 | jelly | — | — | blade, excalibur, katana, gakkung, criticalring | Corte real · +12 % de daño contra jefes | Arma | +1 % por nivel | — |
-| poison_spore | 95 / 75 | spores | — | — | bow, gakkung, orcbow, silkrobe | Concede Envenom 1 · si ya lo tienes, +1 rango | Armadura | +0,2 % de daño físico cada 10 niveles | skill tf_invenom |
-| elder_wilow | 150 / 101 | root | — | — | mail, grimoire, survivalrod, staff, arcwand | INT +2 | Arma o Armadura | +1 % por nivel | stats {"int":2} |
-| bigfoot | 240 / 155 | claw | — | honey | blade, lance, boots, tidal, mirror | −30 % de daño de insectos | Escudo | +1 % por nivel | — |
+| poison_spore | 10 / 6 | spores | — | — | bow, gakkung, orcbow, silkrobe | Concede Envenom 1 · si ya lo tienes, +1 rango | Armadura | +0,2 % de daño físico cada 10 niveles | skill tf_invenom |
+| elder_wilow | 12 / 7 | root | — | — | mail, grimoire, survivalrod, staff, arcwand | INT +2 | Arma o Armadura | +1 % por nivel | stats {"int":2} |
+| bigfoot | 15 / 9 | claw | — | honey | blade, lance, boots, tidal, mirror | −30 % de daño de insectos | Escudo | +1 % por nivel | — |
 | eddga | 650 / 350 | claw | — | honey | rod, excalibur, orcbow, survivalrod, lance, elvenbow, shoes | Endure permanente · inmune a ralentización · HP −20 % | Calzado | +1 HP cada 10 niveles | — |
 
 
@@ -672,19 +672,24 @@ Afinidades originales en % contra Neutral, Agua, Tierra, Fuego, Viento, Veneno, 
 | angeling | orbit | halo + holyCross → grace → judgment | halo + holyCross → judgment → grace | — | poring |
 | deviling | flank | darkBanks + spiral → hex | darkBanks + spiral → eclipseRing → shadowBolt | — | poporing |
 | king | hop | bounce + royalWave → court → jellyFan | pincer + feast + feastJump → jellyFan | bounce + rebound + royalSlam → royalWave + royalWave → sticky | poring |
-| poison_spore | stalk | mist → poison → puff | puff + mist → sporeTrail → poison | — | — |
-| choco | flank | stone → snare → stone | stone + stone → snare → barrage | — | — |
-| elder_wilow | rooted | bolt → roots → embers | embers + bolt → roots → fireRain | — | — |
-| savage | stalk | rush → tusk → stomp | rush + returnRush → tusk → tremor | — | — |
-| bigfoot | pursue | hammer → sweep → fissure | hammer + aftershock → tremor → fissure + sweep | — | — |
-| cat_o_nine_tail | zigzag | ambush → fanSlash → mirage | ambush + fanSlash → mirage → blink + ambush | — | — |
-| eddga | stalk | claw → bottle → hunt → fireball | claw + backhand + hammer → bottle + hunt → magnumWave → wildfire | — | — |
+| vagabond_wolf | stalk | howl + alphaRush → tusk | howl + alphaRush + tusk → returnRush | — | wolf |
+| choco | flank | pitcher + fireball + sideHop → stone | pitcher + fireball + sideHop → barrage | — | yoyo |
+| cat_o_nine_tail | zigzag | ambush + guided + mammonite → fanSlash | ambush + blink + guided + mammonite → mirage | — | — |
+| eddga | stalk | claw + bearLeap → backhand | fireBanks + hunt → bearLeap | bearLeap + claw + fireBanks → fireBanks + hunt → magnumWave | bigfoot |
 
 
 ## Hechizos enemigos
 
 | ID | Nombre | Cast base | Factor | Propiedad |
 | --- | --- | --- | --- | --- |
+| howl | Aullido de manada | 1.05 | 0 | Neutral |
+| alphaRush | Ataque alfa | 1.18 | 1.53 | Neutral |
+| pitcher | Potion Pitcher | 1.05 | 0 | Neutral |
+| sideHop | Salto lateral | 1.08 | 1.4 | Neutral |
+| guided | Guided Attack | 1.12 | 1.48 | Neutral |
+| mammonite | Mammonite | 1.23 | 1.76 | Neutral |
+| bearLeap | Salto del tigre | 1.26 | 1.56 | Neutral |
+| fireBanks | Demonstration | 1.24 | 0.95 | Fuego |
 | bounce | Rebote | 1.12 | 1.12 | Neutral |
 | rebound | Segundo bote | 0.94 | 1.05 | Neutral |
 | splash | Salto de agua | 1.35 | 1.4 | Agua |
@@ -805,19 +810,19 @@ La profesión indicada incluye descendientes. Un guion en esa columna permite cu
 | claymore | Claymore | weapon | 12 | sword | type twoHandSword, weapon 3, attack 17, rare true, stats {"str":3} | desert_wolf, ork_warrior, ork_hero, gacha | [claymore](../assets/claymore.png) |
 | composite | Arco compuesto | weapon | 4 | archer | type bow, weapon 1, attack 7, stats {"agi":2} | pecopeco, rocker, dragon_fly, eclipse, gacha | [composite](../assets/composite.png) |
 | elvenbow | Arco élfico | weapon | 14 | hunter | type bow, weapon 3, attack 15, rare true, crit 3, stats {"agi":3} | orc_archer, vagabond_wolf, eddga, gacha | [elvenbow](../assets/elvenbow.png) |
-| arcwand | Vara arcana | weapon | 6 | mage | type rod, weapon 2, attack 8, sp 12 | muka, wilow, savage, elder_wilow, gacha | [arcwand](../assets/arcwand.png) |
+| arcwand | Vara arcana | weapon | 6 | mage | type rod, weapon 2, attack 8, sp 12 | muka, wilow, elder_wilow, gacha | [arcwand](../assets/arcwand.png) |
 | skullstaff | Báculo de calavera | weapon | 12 | mage | type rod, weapon 3, attack 12, rare true, stats {"dex":4,"int":2} | sand_man, orc_zombie, zombie, gacha | [skullstaff](../assets/skullstaff.png) |
 | assassindagger | Daga del asesino | weapon | 9 | thief | type dagger, weapon 3, attack 13, rare true, crit 3, stats {"agi":2} | scorpion, desert_wolf, kobold_leader, gacha | [assassindagger](../assets/assassindagger.png) |
 | angeldagger | Daga angelical | weapon | 6 | novice | type dagger, weapon 2, attack 10, mdef 3, stats {"int":2} | hode, deviling, angeling, gacha | [angeldagger](../assets/angeldagger.png) |
 | fullplate | Armadura de placas | body | 10 | knight | rare true, hp 25, def 9, stats {"vit":2} | golem, high_orc, orc_lord, gacha | [fullplate](../assets/fullplate.png) |
 | leather | Chaqueta de cuero | body | 2 | — | def 3, hp 10, stats {"agi":1} | desert_wolf_b, orc_baby, vagabond_wolf, lunatic, wolf, gacha | [leather](../assets/leather.png) |
-| silkrobe | Sotana de seda | body | 4 | — | mdef 6, def 2, sp 9 | orc_lady, spore, choco, poison_spore, gacha | [silkrobe](../assets/silkrobe.png) |
+| silkrobe | Sotana de seda | body | 4 | — | mdef 6, def 2, sp 9 | orc_lady, spore, poison_spore, gacha | [silkrobe](../assets/silkrobe.png) |
 | buckler | Rodela | shield | 4 | — | def 3, stats {"dex":2} | hode, golem, ork_warrior, gacha | [buckler](../assets/buckler.png) |
-| mirror | Escudo espejo | shield | 9 | — | rare true, def 4, mdef 8 | golem, kobold_leader, cat_o_nine_tail, bigfoot, gacha | [mirror](../assets/mirror.png) |
+| mirror | Escudo espejo | shield | 9 | — | rare true, def 4, mdef 8 | golem, kobold_leader, bigfoot, gacha | [mirror](../assets/mirror.png) |
 | hood | Capucha de viaje | cloak | 1 | — | def 1, mdef 1, stats {"agi":1} | fabre, gacha | [hood](../assets/hood.png) |
 | sandals | Sandalias | feet | 1 | — | def 1, sp 4 | picky, roda_frog, poring, gacha | [sandals](../assets/sandals.png) |
 | shoes | Zapatos de cuero | feet | 3 | — | hp 10, def 2 | muka, spore, eddga, gacha | [shoes](../assets/shoes.png) |
-| tidal | Botas de marea | feet | 8 | — | rare true, mdef 4, def 3, hp 12 | roda_frog, creamy, cat_o_nine_tail, bigfoot, gacha | [tidal](../assets/tidal.png) |
+| tidal | Botas de marea | feet | 8 | — | rare true, mdef 4, def 3, hp 12 | roda_frog, creamy, bigfoot, gacha | [tidal](../assets/tidal.png) |
 | brooch | Broche de agilidad | ring | 3 | — | stats {"agi":2} | kobold_1, smokie, poporing, gacha | [brooch](../assets/brooch.png) |
 | earring | Pendiente de sabio | ring | 3 | — | stats {"int":2} | sand_man, creamy, wilow, gacha | [earring](../assets/earring.png) |
 | glove | Guante de puntería | ring | 3 | — | stats {"dex":2} | picky, orc_archer, rocker, hornet, gacha | [glove](../assets/glove.png) |
@@ -842,7 +847,7 @@ La profesión indicada incluye descendientes. Un guion en esa columna permite cu
 | shirt | Camisa de algodón | body | 1 | — | hp 8, def 1 | inicial | [shirt](../assets/shirt.png) |
 | blade | Sable | weapon | 1 | sword | type sword, weapon 1, attack 4 | fabre, cat_o_nine_tail, king, bigfoot, inicial | [blade](../assets/blade.png) |
 | katana | Katana | weapon | 6 | sword | type twoHandSword, weapon 1, attack 10, stats {"str":1} | desert_wolf, ork_warrior, vocal, fabre, wolf, king | [katana](../assets/katana.png) |
-| lance | Lanza de caballería | weapon | 13 | knight | type spear, weapon 3, attack 18, stats {"str":2} | pecopeco, high_orc, orc_lord, kobold_leader, zombie, vagabond_wolf, cat_o_nine_tail, bigfoot, eddga | [lance](../assets/lance.png) |
+| lance | Lanza de caballería | weapon | 13 | knight | type spear, weapon 3, attack 18, stats {"str":2} | pecopeco, high_orc, orc_lord, kobold_leader, zombie, vagabond_wolf, bigfoot, eddga | [lance](../assets/lance.png) |
 | mail | Cota de malla | body | 5 | sword | hp 18, def 7, stats {"vit":1} | golem, high_orc, zombie, poporing, toad, savage, mastering, elder_wilow, gacha | [mail](../assets/mail.png) |
 | helm | Yelmo | head | 8 | sword | def 4, stats {"str":1} | encargo | [helm](../assets/helm.png) |
 | bow | Arco largo | weapon | 1 | archer / novice | type bow, weapon 1, attack 4 | hornet, dragon_fly, choco, eclipse, poison_spore, inicial | [longbow](../assets/longbow.png) |
@@ -851,20 +856,20 @@ La profesión indicada incluye descendientes. Un guion en esa columna permite cu
 | whip | Látigo de Comodo | weapon | 1 | dancer | type whip, weapon 2, attack 8, stats {"agi":2} | scorpion, yoyo, gremio | [whip](../assets/whip.png) |
 | rosewhip | Látigo de la reina | weapon | 14 | dancer | type whip, weapon 3, attack 15, rare true, crit 4, stats {"agi":2,"dex":1} | phreeoni, orc_lady | [rosewhip](../assets/rosewhip.png) |
 | crossbow | Ballesta | weapon | 6 | archer | type bow, weapon 2, attack 9, stats {"dex":1} | scorpion, pecopeco, vocal, hornet, dragon_fly, eclipse | [crossbow](../assets/crossbow.png) |
-| gakkung | Arco Gakkung | weapon | 11 | archer | type bow, weapon 3, attack 14 | phreeoni, desert_wolf, orc_lady, high_orc, kobold_leader, vagabond_wolf, wolf, choco, king, poison_spore | [gakkung](../assets/gakkung.png) |
-| orcbow | Arco orco | weapon | 16 | hunter | rare true, type bow, weapon 3, attack 18, stats {"dex":2} | golem, orc_archer, high_orc, ork_hero, orc_lord, choco, poison_spore, eddga | [orcbow](../assets/orcbow.png) |
+| gakkung | Arco Gakkung | weapon | 11 | archer | type bow, weapon 3, attack 14 | phreeoni, desert_wolf, orc_lady, high_orc, kobold_leader, vagabond_wolf, wolf, king, poison_spore | [gakkung](../assets/gakkung.png) |
+| orcbow | Arco orco | weapon | 16 | hunter | rare true, type bow, weapon 3, attack 18, stats {"dex":2} | golem, orc_archer, high_orc, ork_hero, orc_lord, poison_spore, eddga | [orcbow](../assets/orcbow.png) |
 | coat | Manto de cazador | cloak | 5 | archer | hp 16, def 3, stats {"agi":1} | picky, poring, wolf | [coat](../assets/coat.png) |
 | applearcher | Manzana del arquero | head | 9 | archer | stats {"dex":3} | encargo | [applearcher](../assets/applearcher.png) |
 | rod | Vara de fuego | weapon | 1 | mage | type rod, weapon 1, attack 4 | wilow, deviling, angeling, eddga, inicial | [rod](../assets/rod.png) |
 | wand | Varita mágica | weapon | 5 | mage | type rod, weapon 2, attack 7, stats {"int":1} | muka, lunatic, wilow | [wand](../assets/wand.png) |
-| staff | Báculo | weapon | 9 | mage | type rod, weapon 2, attack 10, stats {"int":2} | scorpion, sand_man, desert_wolf, kobold_leader, vocal, wilow, deviling, savage, angeling, elder_wilow | [staff](../assets/staff.png) |
-| grimoire | Grimorio de Juno | weapon | 1 | sage | type book, weapon 2, attack 9, sp 8, stats {"agi":2,"int":1} | savage, elder_wilow, gremio | [grimoire](../assets/grimoire.png) |
-| survivalrod | Vara del superviviente | weapon | 15 | wizard | rare true, type rod, weapon 3, attack 14, hp 18, stats {"int":3} | golem, phreeoni, ork_hero, orc_lord, vagabond_wolf, savage, elder_wilow, eddga | [survivalrod](../assets/survivalrod.png) |
+| staff | Báculo | weapon | 9 | mage | type rod, weapon 2, attack 10, stats {"int":2} | scorpion, sand_man, desert_wolf, kobold_leader, vocal, wilow, deviling, angeling, elder_wilow | [staff](../assets/staff.png) |
+| grimoire | Grimorio de Juno | weapon | 1 | sage | type book, weapon 2, attack 9, sp 8, stats {"agi":2,"int":1} | elder_wilow, gremio | [grimoire](../assets/grimoire.png) |
+| survivalrod | Vara del superviviente | weapon | 15 | wizard | rare true, type rod, weapon 3, attack 14, hp 18, stats {"int":3} | golem, phreeoni, ork_hero, orc_lord, vagabond_wolf, elder_wilow, eddga | [survivalrod](../assets/survivalrod.png) |
 | robe | Túnica de seda | body | 5 | mage | hp 16, def 3, mdef 8 | lunatic, spore | [robe](../assets/robe.png) |
 | circlet | Diadema | head | 8 | mage | def 2, mdef 3, stats {"int":1} | encargo | [circlet](../assets/circlet.png) |
 | angelguard | Protección angelical | body | 7 | novice | hp 24, def 4, mdef 6, stats {"vit":1} | ork_hero, poring, toad, deviling, mastering, angeling | [angelguard](../assets/angelguard.png) |
 | guard | Escudo de mano | shield | 3 | — | def 4 | golem, orc_zombie, roda_frog, mimic, poring, poporing | [guard](../assets/guard.png) |
-| boots | Botas | feet | 4 | — | def 3, stats {"agi":1} | desert_wolf_b, orc_baby, kobold_1, orc_lord, vocal, yoyo, mimic, fabre, spore, cat_o_nine_tail, bigfoot, gacha | [boots](../assets/boots.png) |
+| boots | Botas | feet | 4 | — | def 3, stats {"agi":1} | desert_wolf_b, orc_baby, kobold_1, orc_lord, vocal, yoyo, mimic, fabre, spore, bigfoot, gacha | [boots](../assets/boots.png) |
 | muffler | Bufanda | cloak | 6 | — | def 2, mdef 3 | hode, sand_man, orc_lady, orc_lord, creamy, yoyo, lunatic, poporing, gacha | [muffler](../assets/muffler.png) |
 | clip | Broche | ring | 5 | — | stats {"int":1} | kobold_1, orc_lady, creamy, mimic, poring, spore | [clip](../assets/clip.png) |
 
@@ -1102,7 +1107,7 @@ ID literales en index.html. Las coincidencias de cadenas en JS son pistas, puede
 | [goal](../index.html#L88) | div | [game.js:825](../game.js#L825), [game.js:831](../game.js#L831) |
 | [bossBar](../index.html#L89) | div | [game.js:125](../game.js#L125), [game.js:837](../game.js#L837), [game.js:839](../game.js#L839) |
 | [bossReserve](../index.html#L89) | i | [game.js:843](../game.js#L843) |
-| [ailments](../index.html#L90) | div | [bosses.js:183](../bosses.js#L183), [bosses.js:184](../bosses.js#L184) |
+| [ailments](../index.html#L90) | div | [bosses.js:187](../bosses.js#L187), [bosses.js:188](../bosses.js#L188) |
 | [boostTimers](../index.html#L91) | div | [skills.js:1207](../skills.js#L1207) |
 | [deck](../index.html#L93) | section | [music.js:49](../music.js#L49) |
 | [areaName](../index.html#L94) | div | — |
@@ -1111,7 +1116,7 @@ ID literales en index.html. Las coincidencias de cadenas en JS son pistas, puede
 | [sectorStep](../index.html#L94) | span | [game.js:835](../game.js#L835) |
 | [chestCount](../index.html#L94) | span | [game.js:836](../game.js#L836) |
 | [options](../index.html#L95) | button | [music.js:46](../music.js#L46), [music.js:173](../music.js#L173) |
-| [position](../index.html#L97) | span | [roles.js:67](../roles.js#L67), [roles.js:253](../roles.js#L253), [enemies.js:605](../enemies.js#L605), [music.js:65](../music.js#L65) |
+| [position](../index.html#L97) | span | [roles.js:73](../roles.js#L73), [roles.js:260](../roles.js#L260), [enemies.js:603](../enemies.js#L603), [music.js:65](../music.js#L65) |
 | [song](../index.html#L97) | span | [music.js:33](../music.js#L33), [music.js:40](../music.js#L40), [music.js:43](../music.js#L43), [music.js:171](../music.js#L171) |
 | [prevSong](../index.html#L99) | button | [music.js:175](../music.js#L175) |
 | [playSong](../index.html#L100) | button | [music.js:47](../music.js#L47), [music.js:48](../music.js#L48), [music.js:177](../music.js#L177) |
@@ -1198,11 +1203,11 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [guardianes.js](../guardianes.js)
 
-[royalThreshold 4](../guardianes.js#L4) · [royalTransition 7](../guardianes.js#L7) · [escortGroup 20](../guardianes.js#L20) · [addEscort 23](../guardianes.js#L23) · [rallyEscorts 32](../guardianes.js#L32) · [updateEscorts 46](../guardianes.js#L46) · [clearEscorts 52](../guardianes.js#L52) · [feastTarget 56](../guardianes.js#L56) · [beginFeast 60](../guardianes.js#L60) · [finishFeast 65](../guardianes.js#L65) · [summonCourt 78](../guardianes.js#L78) · [healByEscort 86](../guardianes.js#L86) · [guardianLeap 96](../guardianes.js#L96) · [guardianLanes 105](../guardianes.js#L105) · [guardianExit 116](../guardianes.js#L116) · [spiralPoint 126](../guardianes.js#L126)
+[royalThreshold 4](../guardianes.js#L4) · [royalTransition 7](../guardianes.js#L7) · [escortGroup 20](../guardianes.js#L20) · [addEscort 23](../guardianes.js#L23) · [rallyEscorts 37](../guardianes.js#L37) · [updateEscorts 51](../guardianes.js#L51) · [clearEscorts 57](../guardianes.js#L57) · [feastTarget 61](../guardianes.js#L61) · [beginFeast 65](../guardianes.js#L65) · [finishFeast 70](../guardianes.js#L70) · [summonCourt 83](../guardianes.js#L83) · [healByEscort 91](../guardianes.js#L91) · [guardianLeap 101](../guardianes.js#L101) · [guardianLanes 110](../guardianes.js#L110) · [guardianExit 121](../guardianes.js#L121) · [spiralPoint 131](../guardianes.js#L131)
 
 ### [bosses.js](../bosses.js)
 
-[bossStyles 5](../bosses.js#L5) · [bossArts 40](../bosses.js#L40) · [prepareBoss 103](../bosses.js#L103) · [secondBar 118](../bosses.js#L118) · [bossAilments 136](../bosses.js#L136) · [inflictAilment 140](../bosses.js#L140) · [afflicted 165](../bosses.js#L165) · [updateAilments 168](../bosses.js#L168) · [showAilments 178](../bosses.js#L178) · [steerBoss 188](../bosses.js#L188) · [chooseBossSkill 212](../bosses.js#L212) · [markBossArt 248](../bosses.js#L248) · [releaseBossArt 326](../bosses.js#L326)
+[bossStyles 5](../bosses.js#L5) · [bossArts 36](../bosses.js#L36) · [prepareBoss 107](../bosses.js#L107) · [secondBar 122](../bosses.js#L122) · [bossAilments 140](../bosses.js#L140) · [inflictAilment 144](../bosses.js#L144) · [afflicted 169](../bosses.js#L169) · [updateAilments 172](../bosses.js#L172) · [showAilments 182](../bosses.js#L182) · [steerBoss 192](../bosses.js#L192) · [chooseBossSkill 216](../bosses.js#L216) · [markBossArt 249](../bosses.js#L249) · [releaseBossArt 328](../bosses.js#L328)
 
 ### [oleadas.js](../oleadas.js)
 
@@ -1210,15 +1215,15 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [roles.js](../roles.js)
 
-[fieldPace 4](../roles.js#L4) · [threatBudget 5](../roles.js#L5) · [contactPattern 6](../roles.js#L6) · [bite 10](../roles.js#L10) · [front 11](../roles.js#L11) · [specialAttack 12](../roles.js#L12) · [profileRole 15](../roles.js#L15) · [fieldRoles 18](../roles.js#L18) · [venomPool 63](../roles.js#L63) · [setupRole 64](../roles.js#L64) · [hopSpeed 78](../roles.js#L78) · [attackDirector 88](../roles.js#L88) · [roleLive 91](../roles.js#L91) · [classicCost 95](../roles.js#L95) · [threatLoad 98](../roles.js#L98) · [classicPermit 111](../roles.js#L111) · [jumpWindow 116](../roles.js#L116) · [tellTime 119](../roles.js#L119) · [leapTarget 123](../roles.js#L123) · [jumpExit 133](../roles.js#L133) · [blocksExit 150](../roles.js#L150) · [planLeap 159](../roles.js#L159) · [beginRoleAttack 179](../roles.js#L179) · [endRoleAttack 198](../roles.js#L198) · [tickRoleAttack 215](../roles.js#L215) · [stepRole 250](../roles.js#L250) · [drawRoleMark 271](../roles.js#L271) · [drawRoleOutlines 319](../roles.js#L319)
+[fieldPace 4](../roles.js#L4) · [threatBudget 5](../roles.js#L5) · [contactPattern 6](../roles.js#L6) · [bite 10](../roles.js#L10) · [front 11](../roles.js#L11) · [specialAttack 12](../roles.js#L12) · [profileRole 15](../roles.js#L15) · [fieldRoles 18](../roles.js#L18) · [venomPool 69](../roles.js#L69) · [setupRole 70](../roles.js#L70) · [hopSpeed 84](../roles.js#L84) · [attackDirector 94](../roles.js#L94) · [roleLive 97](../roles.js#L97) · [classicCost 101](../roles.js#L101) · [threatLoad 104](../roles.js#L104) · [classicPermit 117](../roles.js#L117) · [jumpWindow 122](../roles.js#L122) · [tellTime 125](../roles.js#L125) · [leapTarget 129](../roles.js#L129) · [jumpExit 139](../roles.js#L139) · [blocksExit 156](../roles.js#L156) · [planLeap 165](../roles.js#L165) · [beginRoleAttack 185](../roles.js#L185) · [endRoleAttack 204](../roles.js#L204) · [tickRoleAttack 221](../roles.js#L221) · [stepRole 257](../roles.js#L257) · [drawRoleMark 278](../roles.js#L278) · [drawRoleOutlines 305](../roles.js#L305)
 
 ### [patrones.js](../patrones.js)
 
-[steerField 5](../patrones.js#L5) · [validDestination 40](../patrones.js#L40) · [lateralPoint 43](../patrones.js#L43) · [lineZone 53](../patrones.js#L53) · [canReserve 62](../patrones.js#L62) · [planFieldAttack 73](../patrones.js#L73) · [nearbyAlly 94](../patrones.js#L94) · [supportTick 104](../patrones.js#L104) · [inAura 118](../patrones.js#L118) · [fieldImpact 122](../patrones.js#L122) · [moveLine 133](../patrones.js#L133) · [leavePool 148](../patrones.js#L148) · [poolTick 158](../patrones.js#L158) · [shooterCue 167](../patrones.js#L167) · [rushCue 175](../patrones.js#L175) · [drawLineMark 184](../patrones.js#L184)
+[steerField 5](../patrones.js#L5) · [validDestination 40](../patrones.js#L40) · [lateralPoint 43](../patrones.js#L43) · [lineZone 53](../patrones.js#L53) · [canReserve 62](../patrones.js#L62) · [planFieldAttack 73](../patrones.js#L73) · [nearbyAlly 94](../patrones.js#L94) · [supportTick 104](../patrones.js#L104) · [inAura 118](../patrones.js#L118) · [fieldImpact 122](../patrones.js#L122) · [moveLine 133](../patrones.js#L133) · [leavePool 148](../patrones.js#L148) · [poolTick 158](../patrones.js#L158) · [landingCue 168](../patrones.js#L168) · [shooterCue 178](../patrones.js#L178) · [rushCue 186](../patrones.js#L186) · [drawLineMark 197](../patrones.js#L197)
 
 ### [enemies.js](../enemies.js)
 
-[initEnemies 3](../enemies.js#L3) · [spawn 13](../enemies.js#L13) · [enemyFormation 68](../enemies.js#L68) · [enemyHitChance 83](../enemies.js#L83) · [enemyDamage 87](../enemies.js#L87) · [enemyHit 99](../enemies.js#L99) · [meleeProcs 117](../enemies.js#L117) · [meleeImpact 130](../enemies.js#L130) · [enemyCycles 141](../enemies.js#L141) · [enemySpells 150](../enemies.js#L150) · [markGround 190](../enemies.js#L190) · [releaseSpell 292](../enemies.js#L292) · [insideThreat 348](../enemies.js#L348) · [updateMarks 359](../enemies.js#L359) · [fieldSpells 407](../enemies.js#L407) · [pickEnemySkill 421](../enemies.js#L421) · [freezeMob 454](../enemies.js#L454) · [breakIce 462](../enemies.js#L462) · [shiftEnemy 467](../enemies.js#L467) · [distantCommon 474](../enemies.js#L474) · [beyondView 481](../enemies.js#L481) · [returnToField 485](../enemies.js#L485) · [neighborOffsets 499](../enemies.js#L499) · [moveEnemies 500](../enemies.js#L500) · [drawThreats 656](../enemies.js#L656) · [packFrames 735](../enemies.js#L735) · [eclipseSheet 750](../enemies.js#L750) · [prepareEclipse 772](../enemies.js#L772) · [prepareFalls 786](../enemies.js#L786) · [tintedFrames 817](../enemies.js#L817) · [drawMobFrame 853](../enemies.js#L853) · [drawEnemy 876](../enemies.js#L876)
+[initEnemies 3](../enemies.js#L3) · [spawn 13](../enemies.js#L13) · [enemyFormation 68](../enemies.js#L68) · [enemyHitChance 83](../enemies.js#L83) · [enemyDamage 87](../enemies.js#L87) · [enemyHit 99](../enemies.js#L99) · [meleeProcs 117](../enemies.js#L117) · [meleeImpact 130](../enemies.js#L130) · [enemyCycles 141](../enemies.js#L141) · [enemySpells 150](../enemies.js#L150) · [markGround 190](../enemies.js#L190) · [releaseSpell 292](../enemies.js#L292) · [insideThreat 346](../enemies.js#L346) · [updateMarks 357](../enemies.js#L357) · [fieldSpells 405](../enemies.js#L405) · [pickEnemySkill 419](../enemies.js#L419) · [freezeMob 452](../enemies.js#L452) · [breakIce 460](../enemies.js#L460) · [shiftEnemy 465](../enemies.js#L465) · [distantCommon 472](../enemies.js#L472) · [beyondView 479](../enemies.js#L479) · [returnToField 483](../enemies.js#L483) · [neighborOffsets 497](../enemies.js#L497) · [moveEnemies 498](../enemies.js#L498) · [drawThreats 654](../enemies.js#L654) · [packFrames 734](../enemies.js#L734) · [eclipseSheet 749](../enemies.js#L749) · [prepareEclipse 771](../enemies.js#L771) · [prepareFalls 785](../enemies.js#L785) · [tintedFrames 816](../enemies.js#L816) · [drawMobFrame 852](../enemies.js#L852) · [drawEnemy 875](../enemies.js#L875)
 
 ### [menus.js](../menus.js)
 
@@ -1262,7 +1267,7 @@ En orden de carga y declaración. Funciones con nombre, constantes y variables d
 
 ### [midgard.js](../midgard.js)
 
-[routes 4](../midgard.js#L4) · [routeOpen 5](../midgard.js#L5) · [initPassport 6](../midgard.js#L6) · [weighted 28](../midgard.js#L28) · [albumNames 33](../midgard.js#L33) · [miniSpecies 34](../midgard.js#L34) · [albumGroups 35](../midgard.js#L35) · [albumPool 41](../midgard.js#L41) · [albumWeight 44](../midgard.js#L44) · [consumeAlbum 48](../midgard.js#L48) · [albumButtons 56](../midgard.js#L56) · [bookMenu 60](../midgard.js#L60) · [albumOdds 78](../midgard.js#L78) · [mysticalChance 79](../midgard.js#L79) · [victoryEligible 80](../midgard.js#L80) · [recordVictory 84](../midgard.js#L84) · [travelReport 99](../midgard.js#L99) · [archiveReady 108](../midgard.js#L108) · [archiveCard 109](../midgard.js#L109) · [archiveReport 117](../midgard.js#L117) · [advanceArchive 124](../midgard.js#L124) · [handleArchive 132](../midgard.js#L132) · [journeyNotice 137](../midgard.js#L137)
+[routes 4](../midgard.js#L4) · [routeOpen 5](../midgard.js#L5) · [initPassport 6](../midgard.js#L6) · [weighted 28](../midgard.js#L28) · [albumNames 33](../midgard.js#L33) · [miniSpecies 35](../midgard.js#L35) · [albumGroups 38](../midgard.js#L38) · [albumPool 44](../midgard.js#L44) · [albumWeight 47](../midgard.js#L47) · [consumeAlbum 51](../midgard.js#L51) · [albumButtons 59](../midgard.js#L59) · [bookMenu 63](../midgard.js#L63) · [albumOdds 81](../midgard.js#L81) · [mysticalChance 82](../midgard.js#L82) · [victoryEligible 83](../midgard.js#L83) · [recordVictory 87](../midgard.js#L87) · [travelReport 102](../midgard.js#L102) · [archiveReady 111](../midgard.js#L111) · [archiveCard 112](../midgard.js#L112) · [archiveReport 120](../midgard.js#L120) · [advanceArchive 127](../midgard.js#L127) · [handleArchive 135](../midgard.js#L135) · [journeyNotice 140](../midgard.js#L140)
 
 ### [relics.js](../relics.js)
 

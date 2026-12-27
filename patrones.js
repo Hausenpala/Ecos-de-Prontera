@@ -125,7 +125,7 @@ function fieldImpact(m){
   m.hits++;
   run.director?.audit?.('impact',m);
   const hp=hero.hp;
-  enemyHit(m.mob,p.damageFactor,p.element==='water'||p.element==='wind',0,0,p.element);
+  enemyHit(m.mob,p.damageFactor,p.element==='water'||p.element==='wind'||p.element==='fire',0,0,p.element);
   if(hero.hp>=hp)return;
   if(p.venom&&Math.random()<p.venom)hero.poison=Math.max(hero.poison,2);
   if(p.slow&&!hero.stats.cards.has('eddga'))hero.mildSlow=Math.max(hero.mildSlow||0,p.slow);
@@ -164,6 +164,17 @@ function poolTick(m,dt){
   }
   return true;
 }
+// El anillo interior alcanza el radio de daño en el instante de aterrizaje.
+function landingCue(z,progress){
+  ctx.save();
+  ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,TAU);
+  ctx.fillStyle='#b5504010';ctx.fill();
+  ctx.strokeStyle='#542a35a6';ctx.lineWidth=1;ctx.stroke();
+  ctx.beginPath();ctx.arc(z.x,z.y,z.r*clamp(progress,0,1),0,TAU);
+  ctx.strokeStyle='#572738a6';ctx.lineWidth=3;ctx.stroke();
+  ctx.strokeStyle='#ffbc93d4';ctx.lineWidth=1.6;ctx.stroke();
+  ctx.restore();
+}
 function shooterCue(mob,t,color='#ffe1ad'){
   ctx.save();
   ctx.globalAlpha*=.23+.33*t;
@@ -178,7 +189,9 @@ function rushCue(z){
   ctx.beginPath();ctx.moveTo(-w,-h*.55);ctx.lineTo(w-tip,-h*.55);
   ctx.lineTo(w-tip,-h);ctx.lineTo(w,0);ctx.lineTo(w-tip,h);
   ctx.lineTo(w-tip,h*.55);ctx.lineTo(-w,h*.55);ctx.closePath();
-  ctx.fillStyle='#e5ad7132';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#ffdfab63';ctx.stroke();
+  ctx.fillStyle='#ce674c35';ctx.fill();
+  ctx.lineWidth=2.5;ctx.strokeStyle='#49203377';ctx.stroke();
+  ctx.lineWidth=1.2;ctx.strokeStyle='#ffbb91a6';ctx.stroke();
   ctx.restore();
 }
 function drawLineMark(m,z,outline){

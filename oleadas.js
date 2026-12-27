@@ -12,8 +12,8 @@ const fieldWavesByRoute={
   payon:[
     {wilow:60,zombie:25,spore:15},
     {zombie:40,smokie:30,yoyo:15,spore:15},
-    {wolf:35,poporing:25,wilow:20,spore:20},
-    {zombie:25,wolf:25,smokie:15,wilow:20,yoyo:15}
+    {wolf:25,savage:20,elder_wilow:20,poison_spore:20,bigfoot:15},
+    {bigfoot:25,wolf:25,smokie:15,elder_wilow:20,yoyo:15}
   ],
   morroc:[
     {picky:45,desert_wolf_b:25,muka:15,pecopeco:15},

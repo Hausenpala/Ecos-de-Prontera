@@ -74,7 +74,7 @@ table(['Ruta','Tramo','Postal de Ur','Mapa','Jefe','Población','Mayor frecuenci
   id,s.name,s.postcard||s.name,s.code,s.alternate?(id==='campo'?[s.boss,s.alternate]:miniPool(r)).join(' / '):s.boss,r.mobs.join(', '),s.featured.join(', '),s.river?'24 por semilla':obstacles(s).length,
   relief(s).reduce((n,[,a,b])=>n+b-a,0),s.river?({wood:'Madera',stone:'Piedra'}[s.river.model]||'Variable'):'—'
 ])));
-write('Prontera sortea uno de dos por tramo. Payon sortea tres de seis sin repetir. Dead Branch usa las tablas de ramas.js. La vida de jefes se calcula por etapa en spawn.');
+write('Prontera sortea uno de dos por tramo. Payon tiene un guardián fijo por tramo. Dead Branch usa las tablas de ramas.js. La vida de jefes se calcula por etapa en spawn.');
 const {routes,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem}=
   get('({routes,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem})');
 title('Los caminos de Midgard');

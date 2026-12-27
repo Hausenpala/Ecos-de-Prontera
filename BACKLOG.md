@@ -15,7 +15,7 @@ Sprints 14 a 18 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 | 16 | Job 20 de Knight hacia la mitad de Prontera IV y mejoras de Kafra más graduales | Ritmo sin bono y con +10 % y +20 % |
 | 17 | Misiones y mapas que dejan espacio para descubrir | Objetivos claros sin revelar el botín ni los jefes |
 | 18 | Regiones desbloqueables y mejores recompensas por avanzar | Ruta inicial viable, sin bloqueos de clases ni atajos de equipo |
-| 18.1–18.5 · Combate | [Rediseño de monstruos, amenazas, ramas y jefes](docs/PLAN_COMBATE.md) antes de añadir oficios | Probar Dead Branch y revisar los recursos para 18.4 |
+| 18.1–18.5 · Combate | [Rediseño de monstruos, amenazas, ramas y jefes](docs/PLAN_COMBATE.md) antes de añadir oficios | Probar Payon antes de continuar con Morroc |
 | 19 | Acolyte | Supervivencia y daño en solitario |
 | 20 | Merchant | Combate y economía sin depender del saldo permanente |
 | 21 | Gunslinger y Ninja como alternativas de Novice | Tres caminos viables al llegar a Job 10 |
@@ -81,7 +81,9 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 - [ ] **Jugador** · Probar la salida de los combos, los Porings marcados con ◆ a corta y larga distancia, el castigo tras los tres saltos y la victoria con una sola entrega de botín.
 - [x] **18.3 · Dead Branch.** Cinco eventos, objetivos atacables y un premio al suelo. Solo cuentan para Thief y Boya los eventos con líder derrotado. En el 10 % de álbumes, 95 % Old Card Album y 5 % Mystical Card Album.
 - [ ] **Jugador** · Probar las estrellas en ambos modos, el alcance cuerpo a cuerpo en portales, la lectura de proyectiles y la flecha de embestida.
-- [ ] **18.4 · Payon, Morroc y Geffen.** Habilitar y revisar una región a la vez. Integrar las especies nuevas, sus recursos, perfiles, cartas, materiales y encuentros.
+- [x] **18.4a · Payon.** Diez especies comunes, tres guardianes fijos y Eddga en tres fases. Ajuste global de contraste y pulsación de saltos.
+- [ ] **Jugador** · Revisar salto, Warp, pasillo de fuego y premio único de Eddga.
+- [ ] **18.4b–c · Morroc y Geffen.** Habilitar y revisar una región a la vez. Integrar las especies nuevas, sus recursos, perfiles, cartas, materiales y encuentros.
 - [ ] **18.5 · Balance y rendimiento.** Ajustar tiempos de combate, selección de objetivos, daño, EXP y premios en ambos modos. Revisar las partidas del jugador antes de dar el ciclo por aprobado.
 
 ### Después del combate · Propuestas sin implementar

@@ -19,25 +19,29 @@ const bossStyles={
     first:[['bounce','royalWave'],'court','jellyFan'],
     second:[['pincer','feast','feastJump'],'jellyFan'],
     third:[['bounce','rebound','royalSlam'],['royalWave','royalWave'],'sticky']},
-  poison_spore:{move:'stalk',scale:1.52,radius:34,
-    first:['mist','poison','puff'],second:[['puff','mist'],'sporeTrail','poison']},
-  choco:{move:'flank',scale:1.98,radius:31,
-    first:['stone','snare','stone'],second:[['stone','stone'],'snare','barrage']},
-  elder_wilow:{move:'rooted',scale:1.24,radius:39,
-    first:['bolt','roots','embers'],second:[['embers','bolt'],'roots','fireRain']},
-  savage:{move:'stalk',scale:1.66,radius:39,
-    first:['rush','tusk','stomp'],second:[['rush','returnRush'],'tusk','tremor']},
-  bigfoot:{move:'pursue',scale:.97,radius:46,
-    first:['hammer','sweep','fissure'],second:[['hammer','aftershock'],'tremor',['fissure','sweep']]},
+  vagabond_wolf:{move:'stalk',scale:1.46,radius:37,escort:'wolf',
+    first:[['howl','alphaRush'],'tusk'],second:[['howl','alphaRush','tusk'],'returnRush']},
+  choco:{move:'flank',scale:1.98,radius:31,escort:'yoyo',
+    first:[['pitcher','fireball','sideHop'],'stone'],second:[['pitcher','fireball','sideHop'],'barrage']},
   cat_o_nine_tail:{move:'zigzag',scale:1.13,radius:39,
-    first:['ambush','fanSlash','mirage'],second:[['ambush','fanSlash'],'mirage',['blink','ambush']]},
-  eddga:{move:'stalk',scale:1.18,radius:50,
-    first:['claw','bottle','hunt','fireball'],
-    second:[['claw','backhand','hammer'],['bottle','hunt'],'magnumWave','wildfire']}
+    first:[['ambush','guided','mammonite'],'fanSlash'],
+    second:[['ambush','blink','guided','mammonite'],'mirage']},
+  eddga:{move:'stalk',scale:1.18,radius:50,escort:'bigfoot',phases:['Garras','Demonstration','Furia del bosque'],
+    first:[['claw','bearLeap'],'backhand'],
+    second:[['fireBanks','hunt'],'bearLeap'],
+    third:[['bearLeap','claw','fireBanks'],['fireBanks','hunt'],'magnumWave']}
 };
 
 // Distancias en unidades del mundo. El grosor de los pasillos es el ancho completo.
 const bossArts={
+  howl:      {name:'Aullido de manada',shape:'howl',cast:1.05},
+  alphaRush: {name:'Ataque alfa',shape:'rush',cast:1.18,power:1.53,length:328,width:59},
+  pitcher:   {name:'Potion Pitcher',shape:'pitcher',cast:1.05},
+  sideHop:   {name:'Salto lateral',shape:'jump',cast:1.08,power:1.4,r:55,offset:48},
+  guided:    {name:'Guided Attack',shape:'rush',cast:1.12,power:1.48,length:300,width:46},
+  mammonite: {name:'Mammonite',shape:'arc',cast:1.23,power:1.76,r:151,degrees:102},
+  bearLeap:  {name:'Salto del tigre',shape:'jump',cast:1.26,power:1.56,r:69},
+  fireBanks: {name:'Demonstration',shape:'banks',cast:1.24,power:.95,r:56,life:4,element:'fire',magic:true},
   bounce:    {name:'Rebote',shape:'jump',cast:1.12,power:1.12,r:54},
   rebound:   {name:'Segundo bote',shape:'jump',cast:.94,power:1.05,r:43},
   splash:    {name:'Salto de agua',shape:'jump',cast:1.35,power:1.4,r:66,element:'water'},
@@ -113,7 +117,7 @@ function prepareBoss(mob){
   mob.side=mob.stage%2?1:-1;
   mob.restUntil=0;
   mob.chain=[];
-  if(style.escort)mob.escortPending=4;
+  if(style.escort)mob.escortPending=mob.kind==='eddga'?2:4;
 }
 function secondBar(mob){
   mob.phase=2;
@@ -227,22 +231,19 @@ function chooseBossSkill(mob,distance){
   mob.chain=rest;
   mob.side*=-1;
   markGround(mob,key);
-  if(mob.style.escort){
-    if(!guardianExit(mob.cast)){
-      run.marks.pop();
-      mob.cast=null;
-      mob.chain=[];
-      mob.nextSkill=run.time+.65;
-      return;
-    }
-    if(starting&&mob.cycle>1&&mob.style.escort!=='poring'&&escortGroup(mob).length<4)
-      mob.escortPending=3;
-    if(starting&&mob.kind==='angeling'&&escortGroup(mob).length<2)mob.escortPending=2;
-    mob.nextSkill=run.time+mob.cast.max+.4;
+  if(!guardianExit(mob.cast)){
+    run.marks.pop();
+    mob.cast=null;
+    mob.chain=[];
+    mob.nextSkill=run.time+.65;
     return;
   }
-  const gap=rest.length?.28:mob.phase===2?1.25:1.85;
-  mob.nextSkill=run.time+mob.cast.max+gap;
+  if(starting&&mob.cycle>1&&mob.style.escort&&mob.style.escort!=='poring'&&mob.kind!=='vagabond_wolf'){
+    const need=(mob.kind==='eddga'?2:4)-escortGroup(mob).length;
+    if(need>0)mob.escortPending=Math.min(3,need);
+  }
+  if(starting&&mob.kind==='angeling'&&escortGroup(mob).length<2)mob.escortPending=2;
+  mob.nextSkill=run.time+mob.cast.max+.4;
 }
 
 function markBossArt(mob,key,art){
@@ -266,6 +267,7 @@ function markBossArt(mob,key,art){
       disc(p.x,p.y,art.r);
       break;
     }
+    case 'howl':case 'pitcher':break;
     case 'feast':beginFeast(mark);break;
     case 'healEscort':break;
     case 'cross':case 'formation':guardianLanes(mark,a,x,y);break;
@@ -325,6 +327,24 @@ function markBossArt(mob,key,art){
 
 function releaseBossArt(mark){
   const {art,mob,zones,destination}=mark;
+  if(art.shape==='howl'){
+    rallyEscorts(mob,Math.min(3,6-escortGroup(mob).length));
+    ring(mob.x,mob.y,96,'#ddb683',.45);
+    return;
+  }
+  if(art.shape==='pitcher'){
+    const allies=escortGroup(mob);
+    if(allies.some(m=>dist(m,mob)<240)){
+      mob.hp=Math.min(mob.maxHp,mob.hp+Math.ceil(mob.maxHp*.02));
+      ring(mob.x,mob.y,40,'#97e3ab',.35);
+    }
+    const hurt=allies.filter(m=>m.hp<m.maxHp).sort((a,b)=>a.hp-b.hp)[0];
+    if(hurt){
+      hurt.hp=Math.min(hurt.maxHp,hurt.hp+Math.ceil(hurt.maxHp*.22));
+      ring(hurt.x,hurt.y,36,'#97e3ab',.35);
+    }
+    return;
+  }
   if(art.shape==='summon')return summonCourt(mob,zones);
   if(art.shape==='feast')return finishFeast(mark);
   if(art.shape==='healEscort')return healByEscort(mob);
@@ -335,7 +355,7 @@ function releaseBossArt(mark){
     ring(mob.x,mob.y,mob.radius+12,'#ffcc79');
   }
   for(const z of zones){
-    if(art.shape==='disc'||art.shape==='trail'||art.shape==='jump'){
+    if(art.shape==='disc'||art.shape==='trail'||art.shape==='jump'||mark.key==='fireBanks'){
       if(art.element==='fire')effects.push({type:'fire',x:z.x,y:z.y,radius:z.r,life:.32,max:.32});
       else flash('impact',z.x,z.y,z.r,.23);
     }

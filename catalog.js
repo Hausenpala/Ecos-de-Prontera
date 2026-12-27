@@ -37,19 +37,19 @@ const regions = {
     difficulty:'II · Difícil',origin:'Payon',prefix:'pay',music:[14,105,47,20,99],
     description:'El sendero se estrecha entre los sauces. En el corazón del bosque apenas entra la luz.',
     hp:1.34,attack:1.14,density:1.1,loot:1.5,
-    name:'Bosque de Payon',mobs:['spore','wilow','poporing','wolf','smokie','yoyo','zombie'],
+    name:'Bosque de Payon',mobs:['wilow','zombie','spore','smokie','yoyo','wolf','savage','elder_wilow','poison_spore','bigfoot'],
     hunt:{leader:'vagabond_wolf',guard:'wolf'},
     sectors:[
-      {code:'pay_fild01',groves:[[555,645],[749,694],[1275,650],[1505,657],[2320,610],[2505,691],[710,1735],[923,1568],[2050,1512],[2235,1460],[574,1057],[2164,1307],[835,558]],name:'Linde del bosque',boss:'poison_spore',alternate:'choco',featured:['smokie','spore'],
+      {code:'pay_fild01',groves:[[555,645],[749,694],[1275,650],[1505,657],[2320,610],[2505,691],[710,1735],[923,1568],[2050,1512],[2235,1460],[574,1057],[2164,1307],[835,558]],name:'Linde del bosque',boss:'vagabond_wolf',featured:['wilow','zombie','spore'],
         // Los dos riscos superiores están integrados en payon.webp.
         relief:[[0,0,10],[1,0,10],[2,0,10],[3,0,10],[4,0,10],[5,0,10],[6,0,10],[7,0,9],[8,0,9],[9,0,8],[10,0,8],[11,0,7],
           [0,76,88],[1,76,88],[2,76,88],[3,76,88],[4,76,88],[5,76,88],[6,76,88],[7,77,88],[8,78,88],[9,79,88],[10,80,88],[11,83,88]],
         trees:[[690,560],[1390,732],[2450,560],[819,1645],[1378,1910],[2128,1410],[2540,1750],[455,1136]]},
-      {code:'pay_fild02',name:'Sendero de sauces',boss:'elder_wilow',alternate:'savage',featured:['wilow','zombie','poporing'],
+      {code:'pay_fild02',name:'Sendero de sauces',boss:'choco',featured:['zombie','smokie','yoyo','spore'],
         tint:'#127b9824',river:{model:'stone',salt:0x70617902},trees:[]},
-      {code:'pay_fild03',name:'Paso del oso',postcard:'Paso de montaña',boss:'bigfoot',alternate:'cat_o_nine_tail',featured:['wolf','spore','yoyo'],
+      {code:'pay_fild03',name:'Paso del oso',postcard:'Paso de montaña',boss:'cat_o_nine_tail',featured:['wolf','savage','elder_wilow','poison_spore','bigfoot'],
         tint:'#4b38772b',trees:[[500,688],[700,725],[920,729],[1110,800],[1880,585],[2010,715],[2140,800],[2490,1290],[2230,1440],[2040,1570],[780,1700],[850,1840],[1575,1605],[1460,1645],[1640,1820],[2390,1408]]},
-      {code:'pay_fild06',name:'Guarida de Eddga',postcard:'Corazón del bosque',boss:'eddga',featured:['wolf','poporing','wilow'],
+      {code:'pay_fild06',name:'Guarida de Eddga',postcard:'Corazón del bosque',boss:'eddga',featured:['bigfoot','wolf','smokie','elder_wilow','yoyo'],
         tint:'#a04c2833',trees:[[605,625],[888,745],[1030,690],[1130,775],[730,1340],[815,1480],[945,1520],[1540,850],[2080,980],[2240,850],[2560,850],[2120,1450],[2180,1640],[2470,1610],[1430,1780],[1680,1750],[661,1473],[2336,1602]]}
     ]
   },
@@ -249,15 +249,15 @@ const monsters = {
   dragon_fly:{name:'Dragon Fly',size:1.65},
   deviling:{name:'Deviling',size:1.52},
   choco:{name:'Choco',size:1.56},
-  savage:{name:'Savage',size:1.48},
+  savage:{name:'Savage',hp:28,size:1.34,radius:26},
   cat_o_nine_tail:{name:"Cat o' Nine Tails",size:1.36},
   mastering:{name:'Mastering',size:2},
   eclipse:{name:'Eclipse',size:2.5},
   angeling:{name:'Angeling',size:2.35},
   king:{name:'King Poring',size:.95},
-  poison_spore:{name:'Poison Spore',size:1.94},
-  elder_wilow:{name:'Elder Willow',size:1.83},
-  bigfoot:{name:'Bigfoot',size:1.55},
+  poison_spore:{name:'Poison Spore',hp:18,size:1.19,radius:23},
+  elder_wilow:{name:'Elder Willow',hp:25,size:1.1,radius:24},
+  bigfoot:{name:'Bigfoot',hp:36,size:.93,radius:32},
   eddga:{name:'Eddga',size:1.79}
 };
 // RateMyServer mob_db y mob_skill_analysis, pre-Renewal salvo King Poring (3810).
@@ -368,15 +368,15 @@ const rewards = {
   dragon_fly:   {base:60,job:55,misc:'sting',food:'honey',gear:'bow'},
   deviling:     {base:163,job:144,misc:'feather',gear:'rod'},
   choco:        {base:95,job:75,misc:'claw',gear:'bow'},
-  savage:       {base:150,job:101,misc:'hide',gear:'mail'},
+  savage:       {base:13,job:8,misc:'hide',gear:'mail'},
   cat_o_nine_tail:{base:240,job:155,misc:'claw',food:'honey',gear:'blade'},
   mastering:    {base:30,  job:10,  misc:'jelly',   food:'potion',  gear:'mail'},
   eclipse:      {base:60,  job:55,  misc:'feather',  food:'potion', gear:'bow'},
   angeling:     {base:163, job:144, misc:'feather',                gear:'rod'},
   king:         {base:420, job:220, misc:'jelly',                  gear:'blade'},
-  poison_spore: {base:95,  job:75,  misc:'spores',                 gear:'bow'},
-  elder_wilow:  {base:150, job:101, misc:'root',                   gear:'mail'},
-  bigfoot:      {base:240, job:155, misc:'claw',    food:'honey',  gear:'blade'},
+  poison_spore: {base:10,  job:6,  misc:'spores',                 gear:'bow'},
+  elder_wilow:  {base:12, job:7, misc:'root',                   gear:'mail'},
+  bigfoot:      {base:15, job:9, misc:'claw',    food:'honey',  gear:'blade'},
   eddga:        {base:650, job:350, misc:'claw',    food:'honey',  gear:'rod'}
 };
 

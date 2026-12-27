@@ -1,5 +1,9 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 18.4 · Payon
+
+Vagabond Wolf, Choco, Cat O’ Nine Tail y Eddga aparecen en ese orden. En los saltos el círculo interior toca el borde al caer. [Encuentros y pendientes](docs/PLAN_COMBATE.md#184--regiones-y-recursos).
+
 ## Sprint 18.3 · Dead Branch
 
 Acércate a la ★ morada y mantente allí un segundo. El objetivo y el tiempo restante aparecen arriba. Recoge el premio en el suelo. Solo las victorias contra líderes cuentan para Thief y Boya. [Encuentros y premios](docs/PLAN_COMBATE.md#183--dead-branch-y-objetivos).
@@ -34,7 +38,7 @@ En **Opciones → Cuenta y progreso**, crea tu cuenta con usuario o correo y con
 
 ## Sprint 9 · Piloto de jefes y atributos en `arenas`
 
-Prontera tiene ocho itinerarios y Payon conserva sus 120 combinaciones sin repetir minijefes. Elige ruta con Ur y consulta el rival sorteado en el reloj de cada tramo. La segunda barra cambia la forma de atacar. El botín y el Warp se conceden al ganar el combate.
+Prontera tiene ocho itinerarios y Payon tiene un guardián fijo por tramo. Elige ruta con Ur y consulta el rival sorteado en el reloj de cada tramo. La segunda barra cambia la forma de atacar. El botín y el Warp se conceden al ganar el combate.
 
 Prontera prueba campos un 35 % más grandes por eje. Los básicos siguen el ritmo de ASPD al lanzar habilidades. Los enemigos comunes reaccionan más rápido si intentas atravesarlos.
 

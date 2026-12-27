@@ -54,7 +54,7 @@ Las listas de [oleadas.js](../oleadas.js) ya cubren los ocho comunes de Prontera
 | Morroc | Desert Wolf élite | Maya | Ancient Mummy / Scorpion King | Phreeoni |
 | Geffen | Kobold Leader | High Orc élite | Orc Hero | Orc Lord |
 
-La fila de Prontera está activa. Las demás filas indican los objetivos de 18.4. Los básicos conservan alcance, animación y tiempos sin indicadores de suelo en los 16 tramos.
+Prontera y Payon están activos. Morroc y Geffen quedan pendientes. Los básicos conservan alcance, animación y tiempos sin indicadores de suelo en los 16 tramos.
 
 Los ocho perfiles de Prontera ya funcionan en oleadas. Roda Frog dispara una burbuja, Rocker acelera aliados, Creamy se reposiciona, Hornet continúa de largo al fallar y Poporing puede dejar veneno. Cada tramo enseña a responder a una combinación distinta. Los seis guardianes tienen dos barras, una pausa de 0,4 s entre técnicas y una recuperación de 1,7 s después del combo.
 
@@ -83,6 +83,10 @@ Implementado en [ramas.js](../ramas.js). Una ★ por tramo. Acercarse durante 1 
 - Adaptaciones temporales hasta 18.4. Morroc usa escorpiones para la horda y Desert Wolf para la élite. Geffen usa Orc Archer en la dupla. Doble concede un único crédito tras ambas bajas. Los cinco tipos se cierran a los 40 s como máximo, el tesoro a los 25 s. Los miembros de la rama no entregan botín ordinario.
 
 ## 18.4 · Regiones y recursos
+
+**Payon implementado en 18.4a.** Vagabond Wolf llama lobos que flanquean antes de la carga. Choco sana a un Yoyo y recupera hasta 2 % con apoyo cercano. Cat O’ Nine Tail enlaza apariciones, línea fija y Mammonite. Eddga usa garras y salto, dos focos de fuego con embestida y una secuencia final con 2,4 s de recuperación. Probar el Warp, los pasos entre incendios y la entrega única al vencer.
+
+Se reutilizan los recursos locales. Savage, Poison Spore, Elder Willow y Bigfoot pasan a oleadas con vida y EXP estimadas para comunes. Los álbumes conservan sus grupos históricos. El primer tramo conserva la mezcla de Willow, Zombie y Spore. En el tercero aparecen los cuatro perfiles nuevos con Wolf.
 
 Integrar Payon, Morroc y Geffen por separado. Payon combina ocultación, control y curación. Eddga debe dejar un corredor entre los focos de fuego. Morroc introduce colonia, emboscadas y ruinas. Phreeoni permite interrumpir la curación. Geffen diferencia el duelo con Orc Hero del ejército de Orc Lord. Usar las composiciones y secuencias de las secciones 4–10. En cada región, antes de ampliar el catálogo de la siguiente, validar los cuatro tramos, el Warp y que el MVP entregue el progreso y los premios una sola vez.
 

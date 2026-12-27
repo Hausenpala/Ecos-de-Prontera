@@ -38,6 +38,12 @@ const fieldRoles={
     {radius:37,teleport:true})),
   yoyo:profileRole('support','support',.77,bite(.23),specialAttack('heal',248,.62,0,.6,7,0,
     {support:true,radius:158,maxHits:0})),
+  poison_spore:profileRole('control','pursuit',.57,bite(),null,{poolChance:.32}),
+  elder_wilow:profileRole('artillery','ranged',.47,front(),specialAttack('fireBolt',240,.92,0,.66,5.6,1.23,
+    {radius:41,element:'fire'})),
+  savage:profileRole('charger','pursuit',.77,front(),specialAttack('dash',209,.82,.47,.88,6,1.35,
+    {threatCost:2,width:19,pass:42})),
+  bigfoot:profileRole('blocker','compact',.49,front(.42,1.4,2,.8),null,{brace:true}),
   wolf:profileRole('interceptor','lead',.96,bite(.24,1.18,1.5)),
   picky:profileRole('swarm','pursuit',.8,bite(.21)),
   desert_wolf_b:profileRole('pursuer','lead',.93,bite(.29,1.14,1.6)),
@@ -241,7 +247,8 @@ function tickRoleAttack(mob,dt){
   const inside=insideThreat(z)&&(!run.navigation||run.navigation.straight(mob,hero,0));
   if(p.threatCost){
     resolveStep(m,inside);
-    if(p.shape!=='jump')ring(z.x,z.y,z.r,'#ffc17d',.2);
+    if(p.shape==='fireBolt')effects.push({type:'fire',x:z.x,y:z.y,radius:z.r,life:.32,max:.32});
+    else if(p.shape!=='jump')ring(z.x,z.y,z.r,'#ffc17d',.2);
   }
   // Cerrar antes de infligir daño. Un contraataque puede matar al atacante.
   endRoleAttack(mob);
@@ -273,49 +280,34 @@ function drawRoleMark(mark,outline){
   if(!mark.pattern.threatCost||!roleLive(mark))return;
   const z=mark.zones[0],p=mark.pattern,jump=p.shape==='jump';
   if(p.width)return drawLineMark(mark,z,outline);
-  const support=p.support,pool=p.shape==='pool',special=p.threatCost>0;
-  const tint=support?'#7befae':pool?'#c4a2f2':jump?'#ffc581':special?'#ffac76':'#ffd8ac';
+  const support=p.support,pool=p.shape==='pool';
+  const tint=support?'#7befae':pool?'#d1a4ff':'#ffa675';
   if(z.x+z.r<view.x||z.x-z.r>view.x+view.w||z.y+z.r<view.y||z.y-z.r>view.y+view.h)return;
   const amount=clamp((mark.max+mark.age)/(mark.max-p.active*(mark.detached?0:1)),0,1);
-  const a=z.half?z.a-z.half:-Math.PI/2,span=z.half?2*z.half:TAU;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(z.x,z.y,z.r,a,a+span);
-  if(z.half)ctx.lineTo(z.x,z.y);
-  ctx.closePath();
-  if(support||pool||p.shape==='cloud'){
-    const pulse=.5+.5*Math.sin((mark.age+mark.max)*5);
-    if(outline){
-      ctx.globalAlpha*=.12+.09*pulse;
-      ctx.strokeStyle=tint;ctx.lineWidth=1;ctx.stroke();mark.shown=true;
-    }else{
-      ctx.globalAlpha*=.055+.065*pulse;
-      ctx.fillStyle=tint;ctx.fill();
-      ellipse(z.x,z.y,z.r*(.65+.35*pulse)*amount,z.r*(.65+.35*pulse)*amount,tint);
-    }
-    ctx.restore();return;
+  if(jump){
+    if(outline){landingCue(z,(mark.max+mark.age)/mark.max);mark.shown=true}
+    return;
   }
+  ctx.save();
+  const pulse=.5+.5*Math.sin((mark.age+mark.max)*5);
+  ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,TAU);
   if(outline){
-    if(jump)ctx.globalAlpha*=.73;
-    ctx.lineWidth=3;ctx.strokeStyle='#451521a0';ctx.stroke();
-    ctx.lineWidth=jump?1.6:1.4;ctx.strokeStyle=tint;ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(z.x,z.y,z.r,a,a+span*amount);
-    ctx.strokeStyle=support||pool?tint:'#fffbd6';ctx.lineWidth=1.8;ctx.stroke();
-    if(jump){
-      ctx.beginPath();
-      ctx.moveTo(z.x-6,z.y);ctx.lineTo(z.x+6,z.y);
-      ctx.moveTo(z.x,z.y-6);ctx.lineTo(z.x,z.y+6);
-      ctx.lineWidth=2;ctx.stroke();
-    }
-    mark.shown=true;
+    ctx.globalAlpha*=support?.18+.1*pulse:.47+.1*pulse;
+    ctx.lineWidth=2.2;ctx.strokeStyle='#482239';ctx.stroke();
+    ctx.lineWidth=1;ctx.strokeStyle=tint;ctx.stroke();mark.shown=true;
   }else{
-    ctx.fillStyle=support?'#68d9990e':pool?'#9936bc30':jump?'#ef462119':'#d8462629';ctx.fill();
-    ctx.clip();
-    ellipse(z.x,z.y,z.r*amount,z.r*amount,support?'#7befae12':pool?'#ac64dc45':jump?'#ff852831':'#ff533641');
+    ctx.globalAlpha*=.055+.065*pulse;
+    ctx.fillStyle=tint;ctx.fill();
+    ellipse(z.x,z.y,z.r*(.65+.35*pulse)*amount,z.r*(.65+.35*pulse)*amount,tint);
   }
   ctx.restore();
 }
 function drawRoleOutlines(){
-  for(const mark of run.marks)if(mark.pattern)drawRoleMark(mark,true);
+  for(const mark of run.marks){
+    if(mark.pattern)drawRoleMark(mark,true);
+    else if(mark.art?.shape==='jump'&&mark.mob.cast===mark&&mark.mob.hp>0){
+      landingCue(mark.zones[0],1+mark.age/mark.max);
+      mark.shown=true;
+    }
+  }
 }

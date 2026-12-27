@@ -70,7 +70,7 @@ function roleChecks(){
   const full=[{mob:{hp:1},zones:[{x:600,y:600,r:110,inner:0}]}];
   assert(!jumpExit(unit,zone,clear,full,.75));
   assert(jumpExit(unit,zone,{...clear,walkable:(x,y)=>x<548},[],.75));
-  console.log('OK · 28 perfiles, 16 tramos, clips, predicción, límites y salidas');
+  console.log('OK · 32 perfiles, 16 tramos, clips, predicción, límites y salidas');
 }
 function timerChecks(){
   const clear={walkable:()=>true,straight:()=>true};
@@ -336,4 +336,38 @@ function branchChecks(){
     console.log('OK · cinco eventos en cuatro regiones, portales, crédito por líderes y premio único');
   }finally{creditBaseQuests=credit;saveInventory=save}
 }
-for(const fn of [roleChecks,timerChecks,paletteChecks,guardianChecks,branchChecks])vm.runInContext('('+fn.toString()+')()',env,{filename:fn.name});
+function payonChecks(){
+  const ids=['vagabond_wolf','choco','cat_o_nine_tail','eddga'];
+  for(const seed of [0,1,134,2188])assert.deepEqual(itinerary('payon',seed),ids);
+  assert.deepEqual(albumGroups.oca[1].ids,['spore','wilow','poporing','wolf','smokie','yoyo','zombie']);
+  for(const id of ['elder_wilow','bigfoot','savage','poison_spore']){
+    assert(miniSpecies.includes(id)&&rewards[id].job<=9&&monsters[id].hp>0);
+  }
+  const nav={walkable:()=>true,straight:()=>true,safePoint:(x,y)=>({x,y})};
+  hero={x:900,y:900,vx:0,vy:0,traits:{},stats:{affixes:{},hit:100,magicLow:1,magic:1,strikeBonus:1}};
+  run={time:1,route:'payon',sector:3,marks:[],kills:0,cleared:3,navigation:nav};
+  enemies=[];effects=[];numbers=[];
+  for(const [i,kind] of ids.entries()){
+    const b={kind,stage:i+1,route:'payon',king:true,x:800,y:900,mdef:0,hp:1000,maxHp:1000,cycle:0};
+    prepareBoss(b);
+    for(const key of enemyCycles[kind]){
+      run.marks=[];markGround(b,key);
+      assert(b.cast.max>0,key);
+      if(key==='fireBanks'){
+        assert.equal(b.cast.zones.length,2);
+        for(const z of b.cast.zones)assert(!insideThreat({...z,r:z.r+footRadius}));
+      }
+    }
+    if(kind!=='eddga')continue;
+    for(const hp of [650,300]){
+      damageMob(b,1e5,0,true);
+      assert.equal(b.hp,hp);
+      assert.equal(b.guardUntil,run.time+.5);
+      assert.equal(run.cleared,3);
+      assert(!run.portal&&!run.kills&&!run.marks.length);
+      run.time+=.51;
+    }
+  }
+  console.log('OK · Payon, cuatro tramos, álbumes, corredor de fuego y transiciones de Eddga');
+}
+for(const fn of [roleChecks,timerChecks,paletteChecks,guardianChecks,branchChecks,payonChecks])vm.runInContext('('+fn.toString()+')()',env,{filename:fn.name});

@@ -1,6 +1,6 @@
 'use strict';
 
-// Una sola barra para King Poring. El exceso de un impacto no salta una fase.
+// Una sola barra para los MVP de Prontera y Payon. El exceso de un impacto no salta una fase.
 function royalThreshold(mob){
   return Math.round(mob.maxHp*(mob.phase===1?.65:mob.phase===2?.30:0));
 }
@@ -14,7 +14,7 @@ function royalTransition(mob){
   mob.stunUntil=mob.slowUntil=0;
   run.marks=run.marks.filter(m=>m.mob!==mob);
   ring(mob.x,mob.y,mob.radius+34,'#ffe897',.5);
-  notify('King Poring · '+mob.style.phases[mob.phase-1],1.6);
+  notify(monsters[mob.kind].name+' · '+mob.style.phases[mob.phase-1],1.6);
 }
 
 function escortGroup(boss){
@@ -24,6 +24,11 @@ function addEscort(boss,point){
   const unit=spawn(0,0,0,boss.style.escort,point,'summon');
   unit.owner=boss;
   unit.summoned=true;
+  if(boss.kind==='vagabond_wolf'||boss.kind==='eddga'){
+    setupRole(unit,run.time);
+    unit.flank=boss.kind==='vagabond_wolf';
+    unit.side=escortGroup(boss).length%2?1:-1;
+  }
   unit.nextHit=run.time+.85;
   unit.nextSkill=Infinity;
   if(boss.kind==='angeling')unit.healer=true;

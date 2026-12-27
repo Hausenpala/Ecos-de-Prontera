@@ -357,7 +357,7 @@ function checks() {
         damageMob(boss,1e6,0,true);
         if(id==='campo'||id==='payon'){
           assert.equal(boss.phase,2);
-          if(boss.kind==='king')assert.equal(boss.hp,Math.round(firstBar*.65));
+          if(boss.style.phases)assert.equal(boss.hp,Math.round(firstBar*.65));
           else assert.equal(firstBar+boss.hp,boss.totalHp);
           assert.equal(run.kills,kills);
           assert.equal(run.cleared,stage-1);
@@ -366,7 +366,7 @@ function checks() {
           assert.equal(run.boss,boss);
           run.time+=.9;
           damageMob(boss,1e6,0,true);
-          if(boss.kind==='king'){
+          if(boss.style.phases){
             assert.equal(boss.phase,3);
             assert.equal(boss.hp,Math.round(firstBar*.30));
             assert.equal(run.kills,kills);
@@ -1334,7 +1334,7 @@ function pilotChecks(){
       assert.equal(picks[3],r.sectors[3].boss);
       routes.add(picks.join());
     }
-    assert.equal(routes.size,route==='campo'?8:120);
+    assert.equal(routes.size,route==='campo'?8:1);
     start('town');mapId=route;start('field');
     for(const [i,sector] of r.sectors.entries()){
       run.sector=i;run.stage=i+1;loadSector();
@@ -1383,7 +1383,8 @@ function pilotChecks(){
       }
     }
   }
-  assert.equal(seen.size,Object.keys(bossArts).length);
+  const active=new Set(Object.keys(bossStyles).flatMap(k=>enemyCycles[k]).filter(key=>bossArts[key]));
+  assert.deepEqual(seen,active);
   const arc={x:0,y:0,r:120,inner:0,a:0,half:Math.PI/4};
   Object.assign(hero,{x:100,y:0});
   assert(insideThreat(arc));
@@ -1402,7 +1403,7 @@ function pilotChecks(){
     run.time+=5;
     assert(!afflicted(id));
   }
-  console.log('OK · 128 itinerarios, 14 jefes, '+seen.size+' ataques nuevos y estados');
+  console.log('OK · 9 itinerarios, 11 jefes, '+seen.size+' ataques nuevos y estados');
 }
 module.exports=env;
 if(require.main===module)for(const check of [checks,professionChecks,easyChecks,threatChecks,pilotChecks,arenaChecks14,contactChecks,cadenceChecks,journalChecks,walkChecks])
