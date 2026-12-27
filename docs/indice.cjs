@@ -75,11 +75,11 @@ table(['Ruta','Tramo','Postal de Ur','Mapa','Jefe','Población','Mayor frecuenci
   relief(s).reduce((n,[,a,b])=>n+b-a,0),s.river?({wood:'Madera',stone:'Piedra'}[s.river.model]||'Variable'):'—'
 ])));
 write('Prontera y Payon sortean tres sin repetir. Dead Branch elige entre '+branchLeaders.join(', ')+'. La vida de jefes se calcula por etapa en spawn.');
-const {routes,professionRegion,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem}=
-  get('({routes,professionRegion,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem})');
+const {routes,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem}=
+  get('({routes,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem})');
 title('Los caminos de Midgard');
-table(['Destino','Profesiones habilitadas','OCA del MVP','Místico del MVP'],routes.map(id=>[
-  regions[id].origin,keys(jobs).filter(k=>routes[professionRegion[k]]===id).map(k=>jobs[k].name).join(', '),
+table(['Destino','OCA del MVP','Místico del MVP'],routes.map(id=>[
+  regions[id].origin,
   100*albumOdds[id]+' %',id==='geffen'?100*mysticalChance+' %':'—']));
 write('La primera victoria en Geffen sustituye el sorteo por un OCA y habilita el archivo de Boya. Las otras victorias usan una sola tirada de álbum. La carta directa tiene su propia tirada.','');
 table(['Álbum','Grupo','Peso del grupo','Especies y peso individual'],entries(albumGroups).flatMap(([key,groups])=>groups.map(g=>[

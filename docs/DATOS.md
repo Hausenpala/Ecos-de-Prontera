@@ -166,7 +166,7 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | --- | --- |
 | version | Número 2 tras initRoster. La migración también inspecciona la forma del objeto. |
 | soul, zeny | Fichas de Kafra y Zeny. Se conservan las claves, los saldos y los costes anteriores. |
-| Campos con ID de supplies | Cantidades en la raíz, por ejemplo potion, ore o jelly. Ausente equivale a cero para la lectura de existencias. Evitar colisión con nombres estructurales. |
+| Campos con ID de supplies | Cantidades en la raíz, por ejemplo iron, ore o jelly. Ausente equivale a cero para la lectura de existencias. Evitar colisión con nombres estructurales. |
 | storage | Diccionario de cantidades en Kafra, por ID de suministro. |
 | gear | UID → {id, grade, plus, slot, owner, origin?}. id referencia equipment. grade es 0 o 1, plus es 0…10, slot es booleano. Las piezas nuevas pueden carecer temporalmente de owner. |
 | nextUid | Contador opcional para nombres repetidos como coat-2. No representa el total de piezas. |
@@ -235,6 +235,8 @@ damageMob → creditBaseQuests → baseProgress
 | Medallón y concentración | 0,15 % × d cada uno | Ambas piezas garantizadas en la cacería |
 | Poción curativa | 0,8 % o 1,2 % si food es potion | 5 % para élites y ★, 0 % en jefes. La tercera baja con botín da roja salvo jefe. Sin factor de tramo ni Botín. |
 | Miel | 0,8 % × d | Solo si food es honey |
+
+En las dos últimas filas, aplicar el multiplicador de LUK efectiva de `rollLoot` a la probabilidad de caída. No cambia el grado ni el efecto de los objetos.
 
 rollEquipment divide gearSources por equipment[id].rare tras la tirada de equipo. Si hay modelos de ambos grupos, la probabilidad condicional de una pieza rara es 6 % para comunes, 22 % para élites, 33 % para líderes de cacería y minijefes y 60 % para el jefe de ruta. Si solo hay un grupo se usa el disponible. La rareza es propia del modelo. El encuentro, el tramo y la región determinan la calidad de cada copia.
 
@@ -316,9 +318,9 @@ Las misiones de [catalog.js](../catalog.js) se registran automáticamente. Para 
 
 Job Changer de Boya usa questState para mostrar el avance y completeQuest para reclamar. Una misión base lista no cobra nada. El desbloqueo añade el ID a unlocked, prepara el equipo inicial y permite elegir la clase en Personajes (P).
 
-[town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState y entrega el sello una sola vez en completeQuest. El sello de Super Novice y el ascenso con él requieren Job 10. Los demás encargos exigen Job 17 para la segunda profesión y 20 para la última. En esos casos, con el sello se asciende en partida desde Job 15. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
+[town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState sin exigir acceso a una región y entrega el sello una sola vez en completeQuest. El sello de Super Novice y el ascenso con él requieren Job 10. Los demás encargos exigen Job 17 para la segunda profesión y 20 para la última. En esos casos, con el sello se asciende en partida desde Job 15. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
 
-[progression.js](../progression.js) limita possibleJobs a clases base habilitadas por región sin misión lista. Novice se reserva a su misión. El premio de carta entrega un OCA sin abrir. Las compras se hacen con Misty en Kafra. awardDraw cobra 65 fichas de Kafra en ciudad y da un premio por caja. draws.weights y draws.field contienen las probabilidades de [ambas tablas](REFERENCIA.md#misiones-y-comercio). Se usan 10.000 intervalos equiprobables. Si se agotan las clases disponibles, drawTable suma su peso al equipo raro. Las profesiones avanzadas quedan fuera del sorteo.
+[progression.js](../progression.js) limita possibleJobs a Archer, Thief y Mage sin desbloquear ni misión lista, con cualquier pasaporte. Novice se reserva a su misión. El premio de carta entrega un OCA sin abrir. Las compras se hacen con Misty en Kafra. awardDraw cobra 65 fichas de Kafra en ciudad y da un premio por caja. draws.weights y draws.field contienen las probabilidades de [ambas tablas](REFERENCIA.md#misiones-y-comercio). Se usan 10.000 intervalos equiprobables. Si se agotan las clases disponibles, drawTable suma su peso al equipo raro. Las profesiones avanzadas quedan fuera del sorteo.
 
 Sombrerería permite obtener 17 gorros mediante bajas acumuladas de la especie señalada y entrega de ingredientes de mochila y Kafra con Zeny. craftHat valida ambos requisitos. La mochila de Poring conserva su receta simple. La tabla de gacha raro incluye cuatro alas y tres gorros exclusivos (Angeling, Deviling y bruja). Ningún monstruo entrega alas equipables ni gorros directamente. El equipo ya obtenido se conserva.
 

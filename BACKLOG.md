@@ -62,7 +62,8 @@ Sprints 14 a 18 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 **Implementado en `arenas`.** [Reglas](DISENO.md#los-caminos-de-midgard) · [Tablas](docs/REFERENCIA.md#los-caminos-de-midgard) · [Estado técnico](docs/RETOMAR_18.md).
 
 - [x] Pasaporte compartido entre Clásico y Rush. El MVP final abre el destino siguiente en el orden Prontera → Payon → Morroc → Geffen. Al actualizar se vuelve a Prontera una vez. Se conservan personajes, pertenencias, misiones y récords.
-- [x] Sellos por región, ingredientes alcanzables y Novice por victoria en Prontera. Boya reconoce lo conseguido anteriormente.
+- [x] Boya comprueba oficio previo, mejor Job y materiales de mochila y Kafra. El pasaporte solo limita el acceso a mapas. Los ingredientes de sellos avanzados conservan sus fuentes regionales.
+- [x] K con ayuda desplegable. La LUK efectiva aumenta gradualmente la probabilidad de una alternativa extra, pociones y miel.
 - [x] Cuatro calidades, doce afijos, marcas de destreza y elección persistente de una de dos piezas al vencer en Geffen.
 - [x] Old Card Album y Mystical Card Album en Mochila → Cartas. Comisión única en Boya y exclusión de cartas a +100.
 - [x] Consumibles exclusivos del campo, cofres con botín en el suelo, alas acumulables durante la aventura, controles táctiles e informe de victoria.
@@ -309,7 +310,7 @@ Los sprints 4 a 6 que siguen pertenecen al ciclo anterior. Los pendientes vigent
 
 ### Sprint 6 anterior · Gremio y rutas regionales
 
-- [x] Hitos y cupos en K, cuatro alternativas, quinta con LUK 15, elección extra al ascender desde Job 20.
+- [x] Hitos y cupos en K. La quinta opción depende de la suerte y cada nivel ganado de Job otorga un punto.
 - [x] Bases por vale, 60 almas o caja. Ocho misiones del gremio con materiales y récord de Job. Tienda y forja sin bloqueo de CL.
 - [x] Cuatro mapas por región, portales automáticos o por contacto, intervalos en Clásico y Rush. [Ver atlas](recursos/tramos.html).
 

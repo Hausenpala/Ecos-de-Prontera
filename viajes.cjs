@@ -20,12 +20,15 @@ function passChecks(){
   assert(p.gear.boots.slot&&!p.gear.boots.affix);
   assert.deepEqual(reload(p),p);
   assert(p.unlocked.includes('thief'));
-  assert.deepEqual(possibleJobs(p),[]);
+  assert.deepEqual(possibleJobs(p),['mage']);
   assert(!advanceArchive(p.passport));
   assert(!recordVictory(p,'payon'));
-  for(const id of Object.keys(jobs))assert(Number.isInteger(professionRegion[id]));
+  // Comprobar las fuentes de materiales sin introducir un requisito de ruta para cobrar.
+  const suppliesBy=['super','assassin hunter bard dancer wizard sage','lord cross sniper high hyper','clown gypsy professor'];
   for(const [id,q] of Object.entries(guildQuests)){
-    const sources=routes.slice(0,professionRegion[id]+1).flatMap(route=>{
+    const limit=suppliesBy.findIndex(group=>group.split(' ').includes(id));
+    assert(limit>=0,id);
+    const sources=routes.slice(0,limit+1).flatMap(route=>{
       const r=regions[route];
       return [...r.mobs,r.hunt.leader,r.hunt.guard,...r.sectors.flatMap(s=>[s.boss,s.alternate].filter(Boolean))];
     });
@@ -159,6 +162,16 @@ function itemChecks(){
   assert.equal(clean.zeny,p.zeny+80);
   assert.equal(restoreProfile(JSON.parse(JSON.stringify(clean))).zeny,clean.zeny);
   assert.equal(potionHeal(200,5,5),13);
+  assert.equal(draftSize(1,()=>0),4);
+  assert.equal(draftSize(15,()=>.01),5);
+  assert.equal(draftSize(15,()=>.03),4);
+  assert.equal(draftSize(99,()=>.44),5);
+  assert.equal(draftSize(99,()=>.47),4);
+  assert.equal(draftSize(110,()=>.47),5);
+  for(let n=2;n<=130;n++)assert(luckCurve(n)>luckCurve(n-1)&&luckCurve(n)<1);
+  const food=(kind,luck)=>rollLoot({kind,sector:0},()=>.009,false,luck).items;
+  assert(!food('creamy',1).includes('potion')&&food('creamy',99).includes('potion'));
+  assert(!food('hornet',1).includes('honey')&&food('hornet',99).includes('honey'));
   assert.equal(potionHeal(200,15,5),38);
   assert(!healDrop({king:true},'potion',true,()=>0));
   assert(healDrop({},null,true,()=>.9999));

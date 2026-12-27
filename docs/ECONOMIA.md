@@ -2,7 +2,7 @@
 
 ## Sprint 18 · Valor por región
 
-Consulta las [tablas de calidad, álbumes, afijos y consumibles](REFERENCIA.md#los-caminos-de-midgard). Los porcentajes anteriores de suficiencia de materiales solo evalúan existencias. Obtener un sello también requiere apertura regional, oficio y récord de Job.
+Consulta las [tablas de calidad, álbumes, afijos y consumibles](REFERENCIA.md#los-caminos-de-midgard). Los porcentajes anteriores de suficiencia de materiales solo evalúan existencias. Para cobrar un sello cuentan el oficio anterior, el récord de Job y los materiales, cualquiera sea su origen. El acceso regional determina qué enemigos puedes encontrar.
 
 | Origen del equipo compatible | Probabilidad de afijo |
 | --- | --- |
@@ -60,7 +60,7 @@ Cada aventura aporta 375 bajas por tramo y sus cuatro jefes. La muestra aproxima
 | Wizard | 31 % | 42 % | 74 % |
 | Sage | 44 % | 60 % | 72 % |
 
-La receta previa de Lord Knight alcanzaba 0 %, 1 % y 20 % respectivamente en esta muestra. Conviene reservar hierro y Oridecon si se busca ese sello. Para Super Novice, las dos victorias de Prontera que desbloquean Novice también aportan materiales.
+La receta previa de Lord Knight alcanzaba 0 %, 1 % y 20 % respectivamente en esta muestra. Conviene reservar hierro y Oridecon si se busca ese sello. Para Super Novice, las dos victorias que desbloquean Novice también aportan materiales.
 
 Los porcentajes miden existencias. Aún se requiere el oficio anterior y Job 10 para Super Novice, 17 o 20 según la [misión](REFERENCIA.md#misiones-y-comercio). Knight es inicial y Lord Knight exige Job 20 de Knight. Se conservan las recompensas y los encargos de regiones posteriores. La duración real de una aventura, las muertes y los desvíos quedan para las [pruebas del jugador](../BACKLOG.md#sprint-5--misiones-y-economía-de-progresión).
 

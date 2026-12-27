@@ -63,7 +63,7 @@ En las fórmulas siguientes, piso redondea hacia abajo. Los nombres coinciden co
 | SP | gear.sp + piso((job.sp + g × factor) × (1 + INT/100) × bonus.sp). Vara o grimorio usan 2,4, demás 1,55. |
 | Regeneración de SP/s | 3,4 con vara o grimorio, 2,65 para familia archer sin vara y 2,15 para el resto. Sumar piso(INT/6) × 0,42, SP máximo / 100 y bonus.regen. |
 | Alcance | Puño 40, daga 47, una mano 55, dos manos 70 y lanza 82. Látigo 84 + piso(bonus.range/5) con barrido inicial de 126°. Dominio a dos manos añade 3 por rango a la espada. Arco, instrumento, vara y grimorio usan job.range, bonus.range y el aprendizaje aplicable. Cada 10 AGI suman 2 de alcance, hasta 20. |
-| Crítico | min(0,75, (1 + gear.crit + piso(LUK × 0,3))/100 + bonus.crit). Con LUK efectiva ≥ 15 se habilita una quinta alternativa. |
+| Crítico | min(0,75, (1 + gear.crit + piso(LUK × 0,3))/100 + bonus.crit). |
 | Velocidad y cast | Velocidad de marcha 123 × bonus.speed. Multiplicador de cast max(0,2, 1 − DEX/150). |
 
 Cada nivel ganado de Job aporta +0,4 % al daño y cada tres niveles +1 HIT. pastJob conserva lo acumulado al ascender. Perfect Dodge suma piso(LUK/10) puntos porcentuales a la esquiva de cartas con tope del 20 %. Perfect Crit se tira en básicos físicos antes de CRIT con piso(LUK/12) puntos hasta el 8 %. Añade 0,35 al multiplicador crítico. Los [atributos permanentes de Kafra](DATOS.md#desbloqueos-permanentes) se aplican sobre estas reglas. Puntería suma de 0 a 8 HIT a la precisión física según los rangos de la familia del atacante.
@@ -109,7 +109,11 @@ Thief inicia con Double Attack y daga. El sello de Assassin equipa un katar en s
 
 En [skills.js](../skills.js), book registra active, offensive, aura y passive. paths contiene IDs propios por profesión. sections combina ancestros y descendientes y trees aplana sus listas. Algunas condiciones need se sustituyen **después** de definir las habilidades. Consultar [la tabla efectiva](REFERENCIA.md#habilidades). tier busca la primera sección que contiene el ID. currentTier restringe el aprendizaje a la línea ya alcanzada.
 
-jobLimit fija el tope en 10 para Novice, 20 para el resto de la primera etapa y la segunda, y 30 para la tercera. Se empieza en 1. Son 9, 19 y 29 puntos respectivamente. Pasar de 15 a 20 concede cinco. No hay límite de técnicas distintas. Se ofrecen hasta cuatro alternativas o cinco con LUK efectiva de 15. Las firmas son gratuitas.
+jobLimit fija el tope en 10 para Novice, 20 para el resto de la primera etapa y la segunda, y 30 para la tercera. Se empieza en 1. Son 9, 19 y 29 puntos respectivamente. Pasar de 15 a 20 concede cinco. No hay límite de técnicas distintas. Se ofrecen hasta cuatro alternativas y puede salir una quinta si quedan candidatas. Las firmas son gratuitas.
+
+Cada oferta sortea una sola vez el número de opciones. Para LUK efectiva, incluidos bonos por encima de 99, se usa `x = max(0, LUK − 1)²` y `f = x / (x + 6400)`. La probabilidad de quinta opción es `0,75 × f` (2,23 % con 15 y 45,01 % con 99). Consultar K, renovar o excluir conserva el cupo. El menú agrupa las reglas en una ayuda desplegable.
+
+Las tiradas de poción curativa y miel por baja se multiplican por `1 + 0,5 × f`. El efecto es relativo y conserva la roja de la tercera baja, la exclusión de pociones en jefes y la distribución de grados. Las cajas y la probabilidad de +2 o +3 rangos conservan sus tablas.
 
 1. progress incrementa hero.offers una vez por cada nivel ganado y descarta la EXP sobrante al tope. chooseSkill conserva draftOptions al consultar K. Si ya no existen opciones legales, pone offers en cero.
 2. canLearn exige estar en campo, pertenecer al árbol, rango disponible, arma compatible, ausencia de exclusión y desbloqueo. unlocked acepta un rango efectivo existente o todos los requisitos need cumplidos en una etapa alcanzada. rank suma el aprendido y un rango si cardSkills contiene el ID, hasta max.

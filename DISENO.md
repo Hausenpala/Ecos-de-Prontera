@@ -104,14 +104,7 @@ Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una
 
 El pasaporte avanza por perfil y sirve en Clásico y Rush. Al recibir la actualización, todos vuelven a partir desde Prontera una vez y conservan sus pertenencias, récords y profesiones. La primera victoria sobre el MVP final abre el siguiente destino. Reintentar conserva la región actual.
 
-| Región abierta | Nuevos personajes y sellos |
-| --- | --- |
-| Prontera | Warrior y Knight iniciales. Archer y Thief por cacerías. |
-| Payon | Novice, Super Novice, Mage, Assassin, Hunter, Bard, Dancer, Wizard y Sage. |
-| Morroc | Lord Knight, Assassin Cross, Sniper, High Wizard y Expanded Super Novice. |
-| Geffen | Clown, Gypsy y Professor. |
-
-Abrir la región habilita la misión. Boya reconoce el mejor Job y los ingredientes que ya tengas. Para Novice basta volver a vencer en Prontera. La victoria en Payon habilita el pedido original de Lord Knight.
+**Personajes y sellos.** El pasaporte abre rutas. Boya acepta los ingredientes que ya tienes, incluidos los de Kafra, aunque la región donde suelen caer siga cerrada. Solo comprueba que tengas la profesión anterior, el récord de Job y los materiales pedidos. Por ejemplo, un Mage que llegó a Job 17 puede obtener Wizard con todos sus materiales aunque todavía no tenga acceso a Payon.
 
 **Destreza.** En cada uno de los tres primeros tramos, sal caminando de dos ataques anunciados antes del impacto o vence al minijefe sin recibir golpes durante el encuentro. La marca garantiza un afijo en la próxima capa, calzado o accesorio que suelte un enemigo. Un MVP ya lo garantiza y conserva la marca. Consulta la pendiente en pausa. Cada marca sobrante vale 40 Zeny al ganar o perder. Retirarse deja ese pago pendiente sin cobrar.
 
@@ -136,7 +129,7 @@ Los personajes nuevos salen como **Warrior** (sword) y tienen Knight desbloquead
 
 Cada caja contiene un premio. Cuando sale dinero, Kafra entrega 1.800, 2.500 o 4.000 Zeny. La caja gratuita del campo entrega 400, 600 o 1.000. Cada cantidad y cada modelo dentro de su categoría son equiprobables. Se pueden repetir piezas. Los cofres de provisiones siguen dando materiales y minerales.
 
-Las tiradas son independientes. Solo participan Archer, Thief y, al abrir Payon, Mage. Novice requiere la misión de dos victorias en Prontera. Se excluyen las clases disponibles y las que ya puedes reclamar en Job Changer. Al agotar las candidatas la probabilidad pasa al equipo raro. La vía segura para las clases es completar objetivos en Job Changer.
+Las tiradas son independientes. Participan Archer, Thief y Mage desde el inicio. Novice requiere dos victorias en cualquier región. Se excluyen las clases disponibles y las que ya puedes reclamar en Job Changer. Al agotar las candidatas la probabilidad pasa al equipo raro. La vía segura para las clases es completar objetivos en Job Changer.
 
 La tasa de fichas de Kafra parte en 5,5 %, las cartas comunes en 0,10 % y el equipo en 0,11 % para bajas normales o 0,9 % para élites. Los cuatro tramos aplican factores de 1, 0,90, 0,79 y 0,70 para compensar el aumento de densidad. Las élites comparten la tasa de carta común. Para Mimic, líderes de cacería y minijefes la base es 0,08 %. El MVP final tiene una tirada al 0,50 % sin reducción por tramo. Botín mejora todas las tasas de carta. Con 1.500 bajas repartidas por igual, la esperanza es de unas 70 fichas de Kafra. El equipo y los minerales tienen además un factor regional. Hay 18 materiales ligados a especies concretas. Ver [probabilidades y excepciones](docs/DATOS.md#de-la-baja-a-la-mochila).
 
@@ -177,10 +170,10 @@ Las misiones de clase se registran desde la primera baja y se reclaman con **Boy
 
 | Clase | Objetivo |
 | --- | --- |
-| Archer | Derrotar 350 Hornet o Creamy en total en los Campos de Prontera. |
+| Archer | Derrotar 350 Hornet o Creamy en total. |
 | Thief | Vencer a siete líderes de cacería (★ violeta) en cualquier región. |
-| Mage | Derrotar 900 enemigos en el Bosque de Payon. |
-| Novice | Completar dos veces los Campos de Prontera. |
+| Mage | Derrotar 900 enemigos en cualquier región. |
+| Novice | Completar dos aventuras en cualquier región. |
 
 Las profesiones avanzadas se consiguen mediante búsquedas de materiales. Knight es el sello inicial de Warrior. Boya separa lo que llevas, lo guardado y lo que falta. Para investigar el origen de los materiales, consulta el bestiario. [Rutas y estimaciones](docs/ECONOMIA.md).
 
@@ -213,7 +206,7 @@ Las técnicas se adaptan al combate individual. Referencias de [Bragi](https://r
 
 ### Puntos y selección de habilidades
 
-Cada nivel ganado de Job da un punto. Empiezas en 1 y puedes ganar 9, 19 o 29 puntos según el tope. El último nivel también entrega uno. Elige entre hasta cuatro opciones, cinco con LUK 15. Las opciones respetan los requisitos de arma, rangos y oficio. Novice siempre suma un rango. En los demás oficios una elección aporta +1, +2 o +3 rangos según el marco gris, azul o dorado, hasta el máximo de la técnica. Si cruzas varios hitos de golpe, las elecciones se resuelven antes del cambio de oficio. El árbol K permite consultar requisitos y alternar las técnicas automáticas. Volver a la oferta conserva las opciones.
+Cada nivel ganado de Job da un punto. Empiezas en 1 y puedes ganar 9, 19 o 29 puntos según el tope. El último nivel también entrega uno. Normalmente eliges entre hasta cuatro opciones. La LUK efectiva aumenta la posibilidad de una quinta si quedan técnicas disponibles. También favorece encontrar pociones curativas y miel en las bajas. Las opciones respetan los requisitos de arma, rangos y oficio. Novice siempre suma un rango. En los demás oficios una elección aporta +1, +2 o +3 rangos según el marco gris, azul o dorado, hasta el máximo de la técnica. Si cruzas varios hitos de golpe, las elecciones se resuelven antes del cambio de oficio. El árbol K permite consultar requisitos y alternar las técnicas automáticas. Volver a la oferta conserva las opciones.
 
 - Puedes aprender cualquier cantidad de habilidades compatibles. Las firmas siguen siendo gratuitas.
 - Cada salida empieza con dos usos de **Renovar** para renovar la oferta, una **Exclusión** para sustituir una técnica nueva y quitarla del resto de la partida, y un **Salto** que sacrifica esa elección y recupera 25 % de HP y SP. Si se excluye un requisito se bloquea su rama. Si faltan alternativas, una renovación mantiene las opciones imprescindibles.

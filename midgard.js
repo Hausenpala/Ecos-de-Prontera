@@ -2,15 +2,7 @@
 
 // La frontera representa victorias consecutivas. Nunca se infiere de los récords de bajas.
 const routes=['campo','payon','morroc','geffen'];
-const professionRegion={
-  sword:0,knight:0,archer:0,thief:0,
-  novice:1,super:1,mage:1,assassin:1,hunter:1,bard:1,dancer:1,wizard:1,sage:1,
-  lord:2,cross:2,sniper:2,high:2,hyper:2,clown:3,gypsy:3,professor:3
-};
 const routeOpen=(p,id)=>routes.includes(id)&&routes.indexOf(id)<=(p.passport?.wins||0);
-const professionOpen=(p,id)=>routeOpen(p,routes[professionRegion[id]]);
-const regionNeed=(p,id)=>professionOpen(p,id)?'✓ '+regions[routes[professionRegion[id]]].origin:
-  'Falta abrir '+regions[routes[professionRegion[id]]].origin;
 function initPassport(p){
   const old=p.passport||{},a=old.archive||{};
   const count=(n,max=999999)=>Number.isSafeInteger(n)?clamp(n,0,max):0;
@@ -149,7 +141,4 @@ function journeyNotice(){
     (p.news?'Nueva ruta · '+regions[p.news].name:'');
   p.news=null;p.notice=false;saveInventory();
   return '<p class="townNotice">'+text+'</p>';
-}
-function missionAccess(p,id,complete=false){
-  return (complete&&!professionOpen(p,id)?'Pedido completo · ':'')+regionNeed(p,id);
 }

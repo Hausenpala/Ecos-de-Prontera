@@ -6,7 +6,10 @@ const berserk=()=>hero?.buffs?.lk_berserk>run?.time;
 function rollSkillRanks(roll=Math.random()){
   return roll<.002?3:roll<.042?2:1;
 }
-const luckyDraft=15;
+function draftSize(luck,random=Math.random){
+  const chance=.75*luckCurve(luck);
+  return chance>0&&random()<chance?5:4;
+}
 // La lista de intérpretes la aporta el grupo. Cada uno paga sus propias auras.
 const auraRadius=148, auraPeriod=3;
 function auraRanksFor(receiver,party,now){
@@ -630,15 +633,12 @@ const {
     }
   }
   const hasLearned=()=>Object.keys(hero.skills).some(id=>!hero.signatures.has(id));
-  const draftSize=()=>hero.stats.stats.luck>=luckyDraft?5:4;
   function jobSummary() {
     const max=jobLimit(hero.job),next=hero.jobLevel+1;
     const title=hero.offers?'Punto '+(hero.jobLevel-hero.offers)+' de '+(max-1):
       next<=max?'Próximo punto en Job '+next:'Elecciones completadas';
     return `<div class="jobSummary">
-      <div><b>${title}</b><span>${Object.keys(hero.skills).length} habilidades · Sin límite</span></div>
-      <div><span>${hero.offers>1?(hero.offers-1)+' en espera · ':''}Job ${hero.jobLevel}/${max} · 1 punto por nivel ganado</span>
-      <span>${hero.job==='novice'?'Novice · Basic Skill y First Aid':'LUK '+hero.stats.stats.luck+' · '+(draftSize()===5?'Hasta 5 opciones':'5.ª opción con LUK '+luckyDraft)}</span></div>
+      <div><b>${title}</b><span>${hero.offers>1?(hero.offers-1)+' en espera · ':''}Job ${hero.jobLevel}/${max}</span></div>
     </div>`;
   }
   function tier(id) {
@@ -1009,7 +1009,7 @@ const {
   const unlocked=id=>currentTier(id) && (rank(id)>0 || Object.entries(book[id].need).every(([key,min])=>rank(key)>=min));
   const canLearn=id=>zone==='field' && trees[hero.job].includes(id) && !hero.banned.has(id)
     && rank(id)<book[id].max && !weaponNeeded(book[id]) && unlocked(id);
-  function drawOptions(avoid=[],count=draftSize()){
+  function drawOptions(avoid=[],count=draftSize(hero.stats.stats.luck)){
     const legal=trees[hero.job].filter(canLearn);
     const pool=legal.filter(id=>!avoid.includes(id));
     const result=[];
@@ -1112,12 +1112,14 @@ const {
         </div>
         ${zone==='town'?'':jobSummary()}
         ${progress}
-        <p class="pointLine">Daño por impacto principal antes de defensa, elemento y críticos.</p>
-        ${ice?'<p class="pointLine">Congelación · El siguiente golpe con daño rompe el hielo. Dura menos en élites y minijefes. MVP, muertos vivientes y enemigos con Endure son inmunes.</p>':''}
         ${hero.auraSkills.length?`<p class="pointLine">♫ Auras activas ${hero.auraSkills.filter(id=>hero.auras[id]).length}/${hero.auraSkills.length} · Coste de las seleccionadas ${hero.auraSkills.reduce((sum,id)=>sum+(hero.disabledSkills[id]?0:book[id].cost),0)} SP cada ${auraPeriod} s · Regeneración de ${(hero.stats.regen*auraPeriod).toFixed(1)} SP en ese tiempo. Si te falta SP, el aura se reanuda al recuperarlo.</p>`:''}
-        <p class="pointLine">Sin límite de habilidades. Cada nivel de Job ganado da un punto, sin premio extra al final. Novice suma un rango por elección. Los otros oficios suman de 1 a 3, hasta el máximo de cada técnica.</p>
-        <p>${hero.job==='novice'?'Hasta el primer ascenso solo puedes mejorar Basic Skill y First Aid.':'Hasta cuatro opciones o cinco con LUK '+luckyDraft+'.'} Desactiva las automáticas para ahorrar SP.</p>
-        ${options.length>1?'<p class="pointLine">Elige una rama por aventura. '+options.map(({to})=>[to,...descendants(to)].map(id=>jobs[id].name).join(' → ')).join(' · ')+'</p>':''}
+        <details class="skillHelp">
+          <summary>Cómo funcionan las habilidades</summary>
+          <p>Cada nivel ganado de Job da un punto. ${hero.job==='novice'?'Puedes mejorar Basic Skill o First Aid un rango por punto.':'Cada elección suma de 1 a 3 rangos sin superar el máximo de la técnica.'} Puedes desactivar las automáticas para ahorrar SP.</p>
+          <p>El daño se muestra por impacto, antes de aplicar defensa, elemento y críticos.</p>
+          ${ice?'<p>Congelación se rompe al recibir daño. Dura menos en élites y minijefes. Los MVP, muertos vivientes y enemigos con Endure son inmunes.</p>':''}
+          ${options.length>1?'<p>Elige una rama por aventura. '+options.map(({to})=>[to,...descendants(to)].map(id=>jobs[id].name).join(' → ')).join(' · ')+'</p>':''}
+        </details>
         ${section('Concedidas por cartas',extra)}
         ${sections[hero.job].map(job=>section((job===family?'Básicas · ':'Avanzadas · ')+jobs[job].name,paths[job])).join('')}
       </div>`,true);
@@ -1148,7 +1150,7 @@ const {
     const key=ban?'banish':'reroll',old=hero.draftOptions;
     if(dialog!=='level'||!hero.charges[key]||!old.length)return;
     if(ban&&(!old.includes(ban)||rank(ban)))return;
-    const fresh=drawOptions(old,ban?1:draftSize());
+    const fresh=drawOptions(old,ban?1:old.length);
     if(!fresh.some(id=>!old.includes(id)))return;
     hero.charges[key]--;
     if(ban){

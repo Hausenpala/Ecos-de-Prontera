@@ -177,14 +177,14 @@ const drawPools = {
 
 // Las bajas suman entre aventuras. Las victorias se registran solo al finalizar la ruta.
 const baseQuests={
-  archer:{title:'Blancos en vuelo',goal:350,priorGoal:120,objective:'Derrota Hornet o Creamy en Campos de Prontera.',
-    matches:({route,mob})=>route==='campo'&&(mob?.kind==='hornet'||mob?.kind==='creamy')},
+  archer:{title:'Blancos en vuelo',goal:350,priorGoal:120,objective:'Derrota Hornet o Creamy.',
+    matches:({mob})=>mob?.kind==='hornet'||mob?.kind==='creamy'},
   thief:{title:'Tras la pista',goal:7,priorGoal:3,objective:'Derrota líderes de cacería ★ en cualquier región.',
     matches:({mob})=>mob?.huntLeader},
-  mage:{title:'El bosque encantado',goal:900,priorGoal:300,objective:'Derrota enemigos en el Bosque de Payon.',
-    matches:({route,mob})=>route==='payon'&&!!mob},
-  novice:{title:'Vuelta al origen',goal:2,priorGoal:1,objective:'Vence al jefe final de los Campos de Prontera.',
-    matches:({route,won})=>route==='campo'&&won}
+  mage:{title:'El examen de magia',goal:900,priorGoal:300,objective:'Derrota enemigos en cualquier región.',
+    matches:({mob})=>!!mob},
+  novice:{title:'Vuelta al origen',goal:2,priorGoal:1,objective:'Vence al jefe final de cualquier región.',
+    matches:({won})=>!!won}
 };
 
 // Pruebas del gremio. El oficio anterior se obtiene de jobs[id].from.

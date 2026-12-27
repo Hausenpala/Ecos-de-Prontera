@@ -1,7 +1,7 @@
 'use strict';
 
 // Los objetos no existen en el perfil hasta que se recogen. Solo las monedas son automáticas.
-function collectLoot(mob,loot=rollLoot(mob,Math.random,run.paidKills===3)){
+function collectLoot(mob,loot=rollLoot(mob,Math.random,run.paidKills===3,hero.stats.stats.luck)){
   for(const key of ['zeny','soul']){
     profile[key]+=loot[key];
     run.loot[key]+=loot[key];

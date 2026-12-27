@@ -37,7 +37,7 @@ function audit(){
   assert.equal(p.selected,'sword');
   assert.equal(p.loadouts.sword.weapon,'blade');
   assert(!p.gear.training);
-  assert.deepEqual(possibleJobs(p).sort(),['archer','thief']);
+  assert.deepEqual(possibleJobs(p).sort(),['archer','mage','thief']);
   const old=initRoster(loadProfile({unlocked:['novice','super'],selected:'super',soul:87,gear:{training:{plus:5}}}));
   assert.equal(old.selected,'novice');
   assert.equal(old.gear.training.plus,5);
@@ -70,7 +70,7 @@ function audit(){
   assert.deepEqual(migrated.baseProgress,{archer:119,thief:0,mage:900,novice:0});
   assert.deepEqual(initRoster(loadProfile(JSON.parse(JSON.stringify(migrated)))),migrated);
   creditBaseQuests(migrated,{route:'campo',mob:{kind:'creamy',summoned:true}});
-  creditBaseQuests(migrated,{route:'payon',won:true});
+  creditBaseQuests(migrated,{route:'payon',won:false});
   assert(!questState(migrated,'archer').ready&&!questState(migrated,'novice').ready);
   migrated.baseProgress.archer=349;
   creditBaseQuests(migrated,{route:'campo',mob:{kind:'hornet'}});
@@ -79,16 +79,16 @@ function audit(){
   assert.equal(migrated.baseProgress.archer,350);
   assert.equal(migrated.baseProgress.novice,1);
   assert(!questState(initRoster(loadProfile(JSON.parse(JSON.stringify(migrated)))),'novice').ready);
-  creditBaseQuests(migrated,{route:'campo',won:true});
+  creditBaseQuests(migrated,{route:'payon',won:true});
   assert.deepEqual(possibleJobs(migrated),['thief']);
   const progress=initRoster(emptyProfile());
   creditBaseQuests(progress,{route:'payon',mob:{kind:'wolf',hunt:{}}});
   creditBaseQuests(progress,{route:'payon',mob:{kind:'wolf',summoned:true}});
-  assert.equal(progress.baseProgress.mage,1);
+  creditBaseQuests(progress,{route:'campo',mob:{kind:'poring'}});
+  assert.equal(progress.baseProgress.mage,2);
   assert.equal(progress.baseProgress.thief,0);
   for(let i=0;i<7;i++)creditBaseQuests(migrated,{route:'campo',mob:{huntLeader:true}});
-  assert(!questState(migrated,'novice').ready&&!questState(migrated,'mage').ready);
-  recordVictory(migrated,'campo',()=>1);
+  assert.equal(migrated.passport.wins,0);
   for(const id of baseMissionIds)assert(questState(migrated,id).ready);
   for(const free of [false,true]){
     const table=drawTable({...p,misses:6},free);
@@ -128,8 +128,7 @@ function audit(){
     const account=initRoster({...emptyProfile(),unlocked:[from],jobPeak:{[from]:q.job-1},...q.items});
     assert(!questState(account,id).ready,id);
     account.jobPeak[from]++;
-    assert(!questState(account,id).ready,id);
-    account.passport.wins=professionRegion[id];
+    assert.equal(account.passport.wins,0);
     assert(questState(account,id).ready,id);
     moveKafraBatch(account,'misc');
     assert(questState(account,id).ready,id);
@@ -589,9 +588,57 @@ function cardChecks(){
   console.log('OK · colección, rangos, posiciones, intercambio y migración de cartas');
 }
 vm.runInContext('('+cardChecks.toString()+')()',env);
+function skillOfferChecks(){
+  profile=initRoster({...emptyProfile(),selected:'mage',unlocked:['mage']});
+  zone='field';run={time:0,route:'campo',sector:0,startCL:1};
+  hero={job:'mage',level:1,jobLevel:2,powers:{...startingStats('mage'),luck:15},hp:100,maxHp:100,sp:50,maxSp:50};
+  initSkills();grantSignature();recalculate();
+  const original=Math.random;
+  try{
+    for(const [roll,count] of [[.01,5],[.9,4]]){
+      Math.random=()=>roll;
+      hero.offers=1;hero.draftOptions=[];hero.draftRanks={};
+      assert(chooseSkill());
+      assert.equal(hero.draftOptions.length,count);
+      const before=JSON.stringify([hero.draftOptions,hero.draftRanks]);
+      Math.random=()=>1-roll;
+      showSkills();
+      const panel=$('dialog').innerHTML;
+      assert(panel.includes('<details class="skillHelp">')&&!panel.includes('LUK 15'));
+      chooseSkill();
+      assert.equal(before,JSON.stringify([hero.draftOptions,hero.draftRanks]));
+      assert(!$('dialog').innerHTML.includes('LUK 15'));
+      handleSkillMenu({draft:'reroll'});
+      assert.equal(new Set(hero.draftOptions).size,count);
+    }
+  }finally{Math.random=original;closeDialog()}
+  console.log('OK · LUK 15 con cuatro o cinco opciones, sin volver a sortear el cupo en K o Renovar');
+}
+vm.runInContext('('+skillOfferChecks.toString()+')()',env);
+function wizardDelivery(){
+  profile=initRoster({...emptyProfile(),unlocked:['mage'],selected:'mage',jobPeak:{mage:20},
+    root:78,spores:82,fungus:36,wingDust:16,storage:{root:24,spores:40}});
+  zone='town';muted=true;
+  const [x,y]=townMap.spawn;
+  hero={...hero,x,y};
+  Object.assign(hero,cityPath(hero,resident('guild'),true).at(-1));
+  dialog='guild';
+  assert(!routeOpen(profile,'payon'));
+  assert(questState(profile,'wizard').ready);
+  assert.match(missionContent(),/data-quest="wizard"\s*>Entregar y obtener sello/);
+  completeQuest('wizard');completeQuest('wizard');
+  assert(questState(profile,'wizard').owned);
+  assert.equal(profile.unlocked.filter(id=>id==='wizard').length,1);
+  assert.deepEqual([profile.root,profile.spores,profile.fungus,profile.wingDust],[72,73,32,13]);
+  assert.equal(profile.storage.root,24);assert.equal(profile.storage.spores,40);
+  assert(!routeOpen(profile,'payon'));
+  closeDialog();muted=false;
+  console.log('OK · Wizard con Payon cerrado y cobro único desde mochila y Kafra');
+}
+vm.runInContext('('+wizardDelivery.toString()+')()',env);
 function musicalChecks(){
   profile=initRoster(loadProfile({selected:'archer',unlocked:['archer','hunter']}));
-  profile.passport.wins=3;
+  assert(!routeOpen(profile,'payon'));
   const bow=activeGear(profile,'hunter').weapon;
   assert.deepEqual(heirs('archer'),['hunter','bard','dancer']);
   zone='town';
@@ -612,7 +659,7 @@ function musicalChecks(){
   muted=false;
   profile=initRoster(loadProfile(JSON.parse(JSON.stringify(profile))));
   assert.equal(activeGear(profile,'hunter').weapon,bow);
-  zone='field';
+  zone='field';run={time:0,startCL:characterLevel(profile,'archer'),route:'campo',sector:0};
   for(const [job,last,type] of [['bard','clown','instrument'],['dancer','gypsy','whip']]){
     hero={job,level:1,jobLevel:1,powers:startingStats('archer'),x:0,y:0,hp:50,maxHp:100,sp:0,maxSp:30};
     initSkills();grantSignature();recalculate();

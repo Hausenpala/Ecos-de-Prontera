@@ -42,7 +42,7 @@ function checks() {
   assert.equal(profile.loadouts.sword.weapon,'blade');
   assert(!profile.gear.training);
   assert.equal(awardDraw(profile),null);
-  assert.deepEqual(possibleJobs(profile).sort(),['archer','thief']);
+  assert.deepEqual(possibleJobs(profile).sort(),['archer','mage','thief']);
   profile.passport.wins=3;
   profile.soul=2300;
   const prizes=new Set();
@@ -688,9 +688,11 @@ function checks() {
   start('town');
   profile=initRoster({...emptyProfile(),selected:'thief',unlocked:['thief','novice']});
   start('field');
-  hero.powers.luck=luckyDraft;
+  hero.powers.luck=99;
   hero.jobXp=jobXP(2,0);
-  progress();
+  const seeded=Math.random;
+  Math.random=()=>.1;
+  try{progress()}finally{Math.random=seeded}
   assert.equal(hero.draftOptions.length,5);
   handleSkillMenu({draft:'reroll'});
   assert.equal(new Set(hero.draftOptions).size,5);

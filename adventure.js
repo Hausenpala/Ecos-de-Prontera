@@ -38,6 +38,11 @@ function defenseFor(family,gear,bonus,vit,int){
   };
 }
 const dexWeapon=type=>['bow','instrument','whip'].includes(type);
+// La LUK efectiva incluye equipo, cartas y mejoras. Los bonos siguen contando sobre 99.
+function luckCurve(luck=1){
+  const squared=Math.max(0,luck-1)**2;
+  return squared/(squared+80**2);
+}
 function statsFor(hero, profile) {
   const job = jobs[hero.job], gear = gearModifiers(profile,hero.job,hero.level);
   const bonus = skillBonuses(hero,gear);
@@ -231,7 +236,8 @@ function cardChance(mob,scale=lootFactor(mob)){
   const rare=mob.king||mob.huntLeader||mob.kind==='mimic';
   return (rare?dropRates.rareCard:dropRates.card)*scale;
 }
-function rollLoot(mob,random=Math.random,third=false) {
+function rollLoot(mob,random=Math.random,third=false,luck=1) {
+  const recoveryBonus=1+.5*luckCurve(luck);
   const pool=rewards[mob.kind],r=dropRates,scale=lootFactor(mob);
   const earned={soul:0,iron:0,ore:0,gear:null,card:null,items:[]};
   const bonus=regions[mob.route||'campo'].loot*scale;
@@ -244,10 +250,10 @@ function rollLoot(mob,random=Math.random,third=false) {
   if(pool.special && random()<(mob.king?r.bossSpecial:scale*(mob.elite?.09:r.special)))earned.items.push(pool.special);
   if(mob.huntLeader||random()<r.boost*scale)earned.items.push('badge');
   if(mob.huntLeader||random()<r.boost*scale)earned.items.push('concentration');
-  if(pool.food==='honey'&&random()<r.honey*scale)earned.items.push('honey');
+  if(pool.food==='honey'&&random()<r.honey*scale*recoveryBonus)earned.items.push('honey');
   if(random()<r.greenHerb*scale)earned.items.push('greenHerb');
   if(random()<r.flywing*scale)earned.items.push('flywing');
   earned.zeny=mob.king?120*mob.stage:(mob.elite?10:1)+Math.ceil(pool.base/5);
-  if(healDrop(mob,pool.food,third,random))earned.items.push('potion');
+  if(healDrop(mob,pool.food,third,random,recoveryBonus))earned.items.push('potion');
   return earned;
 }

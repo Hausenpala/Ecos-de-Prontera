@@ -117,7 +117,7 @@ function questState(p,id) {
   const owned=p.unlocked.includes(id);
   if(Object.hasOwn(baseQuests,id)){
     const count=p.baseProgress[id],goal=baseQuests[id].goal;
-    return {owned,count,goal,ready:!owned&&professionOpen(p,id)&&count>=goal,needs:[]};
+    return {owned,count,goal,ready:!owned&&count>=goal,needs:[]};
   }
   const {job,items}=guildQuests[id],from=jobs[id].from;
   const allowed=p.unlocked.includes(from);
@@ -126,7 +126,7 @@ function questState(p,id) {
     const {bag,stored,total}=materialBalance(p,key);
     return {key,n,bag,stored,have:total,missing:Math.max(0,n-total)};
   });
-  return {owned,allowed,from,peak,needs,ready:!owned&&professionOpen(p,id)&&allowed&&peak>=job&&needs.every(t=>t.have>=t.n)};
+  return {owned,allowed,from,peak,needs,ready:!owned&&allowed&&peak>=job&&needs.every(t=>t.have>=t.n)};
 }
 function completeQuest(id) {
   if(!atService('guild')||dialog!=='guild'||!missionIds.includes(id))return;
@@ -255,9 +255,9 @@ function missionContent(){
     return `<article class="quest ${owned?'finished':ready?'ready':''}">
       <div class="questTitle"><canvas data-job="${id}" width="50" height="68"></canvas>
         <div><b>${jobs[id].name}</b><small>${q.title}</small>
-        ${owned?'<strong>Clase disponible</strong>':`<strong>${count} / ${goal}</strong><small>${regionNeed(profile,id)}</small>`}</div></div>
+        ${owned?'<strong>Clase disponible</strong>':`<strong>${count} / ${goal}</strong>`}</div></div>
       ${q.objective}
-      ${owned?'':`<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Desbloquear '+jobs[id].name:!professionOpen(profile,id)?'Ruta cerrada':missingLabel(goal-count)}</button>`}
+      ${owned?'':`<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Desbloquear '+jobs[id].name:missingLabel(goal-count)}</button>`}
     </article>`;
   }).join('');
   const ids=Object.keys(guildQuests).sort((a,b)=>priority(a)-priority(b));
@@ -274,10 +274,8 @@ function missionContent(){
         ${owned?'<strong>Sello obtenido</strong>':
         allowed?`<span class="${peak>=q.job?'met':''}">${jobs[from].name} · Mejor Job ${peak}/${q.job}${peak<q.job?' · '+missingLabel(q.job-peak):' ✓'}</span>`:
         `<span>Primero consigue ${jobs[from].name}</span>`}</div></div>
-      ${owned?'':`<strong>${missionAccess(profile,id,needs.every(t=>!t.missing))}</strong>`}
-      ${id==='lord'&&!owned?'<small>La orden reconoce tu victoria en Payon al abrir Morroc.</small>':''}
       <small>Ascenso en aventura · ${jobs[from].name} Job ${gates[id].job}</small>
-      ${owned?'':`${items}<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Entregar y obtener sello':'Faltan requisitos'}</button>`}
+      ${owned?'':`${items}<button class="secondary" data-quest="${id}" ${ready?'':'disabled'}>${ready?'Entregar y obtener sello':!allowed?'Requiere '+jobs[from].name:peak<q.job?'Requiere Job '+q.job:'Faltan materiales'}</button>`}
     </article>`;
   }).join('');
   return `<h2>Desbloquear personajes</h2>

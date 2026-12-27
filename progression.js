@@ -86,7 +86,7 @@ function gachaMenu(){
       ${Object.entries(labels).map(([k,label])=>
         '<tr><td>'+label+'</td><td>'+percent(paid[k])+'</td><td>'+percent(field[k])+'</td></tr>').join('')}
     </tbody></table>
-    <p class="record">${pool.length?'Clases posibles · '+pool.map(id=>jobs[id].name).join(', ')+'. Cada caja es independiente.':'Sin personajes elegibles en las rutas abiertas. Su probabilidad pasa al equipo raro.'}</p>
+    <p class="record">${pool.length?'Clases posibles · '+pool.map(id=>jobs[id].name).join(', ')+'. Cada caja es independiente.':'Sin personajes pendientes en el sorteo. Su probabilidad pasa al equipo raro.'}</p>
     <details class="poolInfo"><summary>Ver todos los premios</summary>
       <p>Zeny en Kafra · ${draws.coins.map(zenyLabel).join(' / ')}<br>Zeny en campo · ${draws.fieldCoins.map(zenyLabel).join(' / ')}</p>
       ${Object.entries(drawGear).map(([k,list])=>'<p><b>'+labels[k]+'</b> · '+list.map(id=>equipment[id].name).join(' · ')+'</p>').join('')}
@@ -147,7 +147,7 @@ function initRoster(p) {
 }
 function possibleJobs(p) {
   // Una clase lista para reclamar en el Gremio ya está ganada.
-  return baseMissionIds.filter(id=>id!=='novice'&&professionOpen(p,id)&&!p.unlocked.includes(id)&&(p.baseProgress?.[id]||0)<baseQuests[id].goal);
+  return baseMissionIds.filter(id=>id!=='novice'&&!p.unlocked.includes(id)&&(p.baseProgress?.[id]||0)<baseQuests[id].goal);
 }
 function drawTable(p,free=false) {
   const weights = {...(free?draws.field:draws.weights)};

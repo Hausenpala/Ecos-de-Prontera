@@ -28,6 +28,9 @@
 .skillDraft .choice b { line-height:1.2 }
 #dialog:has(.skillBook) { padding:16px 18px 22px; background:#edf3fa }
 .skillBook { text-align:left }
+.skillHelp { margin:8px 0;font-size:13px;line-height:1.4 }
+.skillHelp summary { cursor:pointer;font-weight:600;padding:6px 2px }
+.skillHelp summary:hover { text-decoration:underline }
 .skillHead {
   display:flex; justify-content:space-between; align-items:center; padding:4px 3px 8px;
   background:#edf3fa; position:sticky; top:-16px; z-index:1; border-bottom:1px solid #c4d4e7;

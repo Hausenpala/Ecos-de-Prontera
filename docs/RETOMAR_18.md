@@ -6,6 +6,7 @@ Implementación en `arenas`, desde `01187aa` y el avance `51d2874`. Queda la [pr
 
 - [Diseño](../DISENO.md#los-caminos-de-midgard) y [tablas vigentes](REFERENCIA.md#los-caminos-de-midgard). Los originales del jugador siguen fuera de Git en `../Survivors/docs/SPRINT_18.md` y `../Survivors/docs/SPRINT_18_TABLAS.md`.
 - `midgard.js` gestiona el pasaporte, la comisión y los álbumes. Al migrar un perfil v2 se abre solo Prontera una vez. Conservar las victorias posteriores, sin deducirlas de los récords.
+- El pasaporte limita solo los destinos. `questState` permite cobrar sellos con oficio, Job y materiales de cualquier origen. `possibleJobs` permite Mage desde el inicio. `luckCurve` en `adventure.js` rige el cupo extra por elección y la caída de pociones y miel.
 - `relics.js` gestiona calidad, afijos, marcas y premio pendiente. Mantener `grade` del equipo antiguo y `quality` de las piezas nuevas. Orc Lord puede soltar Muffler, Critical Ring y Boots. Si Archer comparte su arco inicial, dispone de un arma de reserva.
 - `provisions.js` y `adventure.js` gestionan los consumibles del campo. Q habilidad, F ala, Alt+E mochila y R Warp. La corrección del jugador sustituye la tienda y las cargas iniciales del documento original. `drops.js` dispersa el contenido de los cofres en el mapa.
 - Ajustes a evaluar en partida. Escorpión considera 2 s de veneno tras el daño. Las tasas base por baja son 0,06 % para el ala y 0,2 % para la hierba verde. Los cofres de suministros usan 4 % y 20 %, respectivamente.

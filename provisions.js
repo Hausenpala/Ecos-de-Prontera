@@ -14,11 +14,11 @@ function fieldItem(id,grade=1){
   return {name,grade,value,icon:group.icons[i],duration:pickups[id].duration,
     bonus:id==='badge'?'Movimiento +'+value+' %':id==='concentration'?'Intervalo −'+value+' %':'HP +'+value+' %'};
 }
-function healDrop(mob,food,third,random){
+function healDrop(mob,food,third,random,recoveryBonus=1){
   if(mob.king)return false;
   if(third)return true;
   const chance=(mob.elite||mob.huntLeader) ? .05 : food==='potion' ? .012 : dropRates.potion;
-  return random()<chance;
+  return random()<chance*recoveryBonus;
 }
 function rollGrade(mob,id,random=Math.random,third=false){
   if(id==='potion'&&third)return 1;
