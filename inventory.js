@@ -8,7 +8,7 @@ const inStorage=tab=>Object.hasOwn(storageTabs,tab);
 function storageType(slot,p=profile){
   if(slot.kind==='supply')return ['iron','ore','elunium','phracon','emveretarcon'].includes(slot.id)?'metals':'materials';
   const place=equipment[p.gear[slot.id].id].place;
-  return place==='weapon'?'weapons':['ring','head','cloak'].includes(place)?'wear':'armor';
+  return place==='weapon'?'weapons':['ring',...headPlaces,'cloak'].includes(place)?'wear':'armor';
 }
 const bagOutfit=()=>zone==='field'?activeGear(profile,hero.job):outfit(profile,hero.job);
 let bagTab = 'all';
@@ -47,7 +47,7 @@ function sortItems(slots,p,job,order,query=''){
     else priority=uses[slot.id]?4:['iron','ore','elunium','phracon','emveretarcon'].includes(slot.id)?5:6;
     return {slot,name,group,priority,qty:item?1:slot.count,rare:Number(!!info?.rare),
       grade:item?.quality||0,plus:item?.plus||0,socket:Number(!!item?.slot),
-      tags:info?gearSlots[info.place]+' '+(jobs[info.job]?.name||'')+' '+pieceLabel(item):(uses[slot.id]||[]).join(' ')};
+      tags:info?modelText(item)+' '+gearSlots[info.place]+' '+(jobs[info.job]?.name||'')+' '+pieceLabel(item):(uses[slot.id]||[]).join(' ')};
   }).filter(row=>!needle||bagText(row.name+' '+row.tags).includes(needle));
   return rows.sort((a,b)=>{
     if(order==='refine'&&a.plus!==b.plus)return b.plus-a.plus;
@@ -112,21 +112,21 @@ function bagGrid(slots,selected,smith=false) {
     const rare=piece&&equipment[profile.gear[slot.id].id].rare;
     const it=piece&&profile.gear[slot.id];
     const quality=it?`<span class="gearQuality">${['','I','II','III','IV'][it.quality]}${it.affix?' ◆':''}</span>`:'';
-    const title = (rare?'Raro · ':'')+slot.name+(it?' · '+pieceLabel(it):'')+(slot.active?' · En tu conjunto':'')+(gear?' · '+gearJobs(profile.gear[slot.id].id):'');
+    const title = (rare?'Raro · ':'')+slot.name+(it?' · '+(regions[it.origin]?.origin||'Prontera')+' · '+modelText(it)+' · '+pieceLabel(it):'')+(slot.active?' · En tu conjunto':'')+(gear?' · '+gearJobs(profile.gear[slot.id].id):'');
     return `<button title="${title}" aria-label="${title}" ${attrs} ${drag} aria-pressed="${i===selected}"
       class="${rare?'rarePiece ':''}${slot.compatible===false && !smith?'otherJob':''}">${icon(slot.icon)}${active}${quality}<b>${badge}</b></button>`;
   }).join('');
   return `<div class="slots" data-drop="bag" aria-label="Objetos">${grid}</div>`;
 }
 function gearBonuses(bonus) {
-  const values = {attack:'ATQ',hp:'HP',sp:'SP',def:'DEF',mdef:'MDEF',crit:'CRIT',pickup:'radio de recogida'};
+  const values = {attack:'ATQ',hp:'HP',sp:'SP',def:'DEF',mdef:'MDEF',crit:'CRIT',flee:'FLEE',pickup:'radio de recogida'};
   const labels = [];
   for (const [key,name] of Object.entries(values)) if (bonus[key]) labels.push('+'+Number(bonus[key].toFixed(2))+' '+name);
   for (const [key,n] of Object.entries(bonus.stats)) if (n) labels.push('+'+Number(n.toFixed(2))+' '+attributes[key].name);
   return labels.join(' · ') || 'Sin bonificaciones';
 }
 function pieceType(info) {
-  if (!info.weapon) return info.place==='ring' ? 'Accesorio' : gearSlots[info.place];
+  if (!info.weapon) return info.place==='ring' ? 'Accesorio' : occupies(info).map(k=>gearSlots[k]).join(' + ');
   return 'Arma Nv. '+info.weapon+' · '+(twoHanded(info)?'2 manos':'1 mano');
 }
 function placeFor(uid) {
@@ -250,14 +250,14 @@ function mannequin(slot) {
   const selected = slot?.kind==='gear' && gearInfo(profile,slot.id);
   const cells = Object.entries(gearSlots).map(([place,title])=>{
     const uid = set[place], item = profile.gear[uid];
-    const locked = place==='shield' && twoHanded(gearInfo(profile,set.weapon));
+    const locked=!uid&&occupying(profile,set,place);
     const pending = item && equipment[item.id].min>gearLevel(profile,hero.job);
     const accepts = selected && matchesPlace(selected,place) && !equipBlock(slot.id);
-    const hint = locked ? 'Arma de dos manos' : item ? itemLabel(uid) : 'Vacío';
+    const hint = locked ? 'Ocupado por '+itemLabel(locked) : item ? itemLabel(uid)+' · '+modelText(item) : 'Vacío';
     const drag = item ? `draggable="true" data-uid="${uid}"` : '';
     return `<button data-drop="${place}" data-gear-action="place" data-place="${place}" ${drag}
       title="${title} · ${hint}" aria-label="${title} · ${hint}" class="${accepts?'accepts':''} ${pending?'planned':''}">
-      <span class="partLabel">${title}</span>${item?`<span class="partName">${equipment[item.id].name}</span>`:''}${item ? icon(gearIcon(item)) : `<strong>${locked?'2 manos':'+'}</strong>`}
+      <span class="partLabel">${title}</span>${item?`<span class="partName">${equipment[item.id].name}</span>`:''}${item ? icon(gearIcon(item)) : `<strong>${locked?(place==='shield'?'2 manos':'Ocupado'):'+'}</strong>`}
       ${item?`<b>${pending?'CL'+equipment[item.id].min:'+'+item.plus}</b>`:''}</button>`;
   }).join('');
   const bonus = gearModifiers(profile,hero.job,hero.level);
@@ -540,14 +540,14 @@ function forgeDetails(uid) {
   const rule=refineRules[info.weapon||0];
   return `<div class="forgeTarget" data-drop="anvil">${icon(gearIcon(item))}
     <b>${itemLabel(uid)}</b><small>${pieceType(info)} · Para equipar desde CL ${info.min}</small>
-    <small>${gearBonuses(pieceStats(item))}</small><small>Calidad ${qualities[item.quality]} · ${affixLabel(item)}</small></div>
+    <small>${gearBonuses(pieceStats(item))}</small><small>${modelText(item)} · ${affixLabel(item)}</small></div>
     ${cost?`<div class="quote">
       <b>Refinar a +${item.plus+1} · Éxito ${chance} %</b>
-      <p>${gearBonuses(pieceStats({...item,plus:item.plus+1}))}</p>
+      <p>${gearBonuses(pieceStats({...item,plus:item.plus+1}))} · ${modelText({...item,plus:item.plus+1})}</p>
       <div class="price">${forgePrice(cost)}</div>
       <p>${chance===100?'Refinado seguro hasta +'+rule.safe+'.':'Si falla, baja a +'+(item.plus-1)+'.'+(info.weapon?' En el '+weaponBreakRate*100+' % de los fallos el arma se rompe ('+Number(((100-chance)*weaponBreakRate).toFixed(2))+' % por intento). Conservas la carta en tu colección.'+(Object.values(starterWeapons).includes(uid)?' Se repone el arma inicial sin mejoras.':''):' Conservas la pieza y la ranura.')}</p>
-      <div class="itemActions">${gearButton('upgrade',chance===100?'Refinar':'Intentar refinado · '+chance+' %',uid,'',!canPay(profile,cost))}</div></div>`
-      :'<p>'+(info.place==='ring'?'Los accesorios no admiten refinado.':'Refinado máximo +10.')+'</p>'}
+      <div class="itemActions">${gearButton('upgrade',chance===100?'Refinar':'Intentar refinado · '+chance+' %',uid,'',!canPay(profile,cost))}${chance<100?gearButton('protected','Proteger · 1 sello ('+materialBalance(profile,'protection').total+')',uid,'',!canPay(profile,smithCost(item,'protected'))):''}</div>${chance<100?'<small>Con protección se consume un sello y conservas pieza y nivel si falla.</small>':''}</div>`
+      :'<p>'+(!info.refineProfile?'Esta posición no admite refinado.':'Refinado máximo +10.')+'</p>'}
     <div class="quote">
     ${slot?`<b>Abrir una ranura</b><div class="price">${forgePrice(slot)}</div><div class="itemActions">${gearButton('slot','Crear ranura',uid,'',!canPay(profile,slot))}</div>`:
       '<b>Ranura abierta</b><p>Elige la carta en Mochila → Cartas.</p>'}
@@ -571,7 +571,7 @@ function catalogMenu(filter='all'){
     if(filter==='gacha')return gacha.has(id);
     if(filter==='rare')return m.rare;
     if(filter==='armor')return ['body','feet','shield'].includes(m.place);
-    return filter==='all'||m.place===filter;
+    return filter==='all'||m.place===filter||filter==='head'&&headPlaces.includes(m.place);
   }).sort((a,b)=>a[1].min-b[1].min||a[1].name.localeCompare(b[1].name,'es'));
   const tiles=rows.map(([id,m])=>{
     const where=[(Object.values(starterWeapons).includes(id)||id==='shirt')&&'Inicial',hatHunts[id]?'Encargo · Sombrerería':hatRecipes[id]&&'Sombrerería',
@@ -579,7 +579,7 @@ function catalogMenu(filter='all'){
     return `<article class="${m.rare?'rarePiece':''}">
       ${icon(gearIcon({id}))}<div><b>${m.rare?'★ ':''}${m.name}</b>
       <small>${pieceType(m)} · CL ${m.min} · ${gearJobs(id)}</small>
-      <small>${gearBonuses(pieceStats(newGear(id)))}</small>
+      <small>${gearBonuses(pieceStats(newGear(id)))} · ${modelText(newGear(id))}</small>
       <small class="catalogSource">${where.join(' · ')||'???'}</small></div>
       ${owned.has(id)?'<strong title="En tu colección" aria-label="En tu colección">✓</strong>':''}</article>`;
   }).join('');
@@ -593,15 +593,15 @@ let workshopTab='head';
 function hatMenu(tab='head'){
   if(!atService('hats'))return;
   workshopTab=tab==='cloak'?'cloak':'head';
-  const models=Object.keys(equipment).filter(id=>equipment[id].place===workshopTab&&
+  const models=Object.keys(equipment).filter(id=>(equipment[id].place===workshopTab||workshopTab==='head'&&headPlaces.includes(equipment[id].place))&&
     (workshopTab==='head'||workshopFrames.cloaks[id]));
   const hats=models.map(id=>{
     const cost=hatRecipes[id],[kind,goal]=hatHunts[id]||[];
     const count=huntProgress(profile,id),done=!kind||count>=goal;
     const owned=hasModel(profile,id);
-    return `<article class="${equipment[id].rare?'rarePiece':''}"><b>${icon(id)} ${equipment[id].rare?'★ ':''}${equipment[id].name}</b>
+    return `<article class="${equipment[id].rare?'rarePiece':''}"><b>${icon(gearIcon({id}))} ${equipment[id].rare?'★ ':''}${equipment[id].name}</b>
       <canvas width="124" height="116" data-preview="${id}" aria-hidden="true"></canvas>
-      <small>CL ${equipment[id].min} · ${gearBonuses(pieceStats(newGear(id)))}</small>
+      <small>${pieceType(equipment[id])} · CL ${equipment[id].min} · ${gearBonuses(pieceStats(newGear(id)))} · ${modelText(newGear(id))}</small>
       ${equipment[id].job?'<small>'+gearJobs(id)+'</small>':''}
       ${kind?`<strong>Derrota a ${monsters[kind].name} · ${count}/${goal} · ${missingLabel(Math.max(0,goal-count))}</strong>`:''}
       <div class="price">${cost?forgePrice(cost):'Exclusivo del gacha · Raro'}</div>
@@ -686,6 +686,10 @@ function onGearClick(data) {
   const name=itemLabel(uid);
   const result=forge(profile,uid,op);
   if(!result)return;
+  if(result==='protected'){
+    saveGear();
+    return smithMenu(uid,'Falló el refinado. Protección consumida. Conservas '+name+'.');
+  }
   if(result==='broken'){
     saveGear();
     play('king_poring_die',.16);

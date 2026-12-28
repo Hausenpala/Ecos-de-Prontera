@@ -126,13 +126,16 @@ function gearChecks(){
     assert(entry.weight>0);
   }
   const state={route:'campo',sector:0,dexMark:true};
-  assert(!makePrize('blade',{},state).affix&&state.dexMark);
-  const feet=makePrize('boots',{},state,()=>0);
-  assert(feet.affix.tier===4&&!state.dexMark);
+  const marked=makePrize('blade',{},state,()=>0);
+  assert.equal(marked.quality,2);assert(marked.affix&&!state.dexMark);
+  const feet=makePrize('boots',{king:true},state,()=>0);
+  assert.equal(feet.affix.tier,3);
   assert(!makePrize('boots',{},state,()=>0).affix);
-  const elite=makePrize('boots',{elite:true},state,()=>.09);
-  assert(elite.affix);
-  assert(!makePrize('boots',{elite:true},state,()=>.10).affix);
+  for(const id of Object.keys(equipment))for(const route of routes){
+    const it=makePrize(id,{king:true,stage:4,route},state,()=>.85);
+    assert(it.quality>=3&&it.affix);
+    assert.deepEqual(normalizeLoot(it),it);
+  }
   const uid=storeEquipment(p,'boots','campo',feet);
   assert.deepEqual(JSON.parse(JSON.stringify(reload().gear[uid])),p.gear[uid]);
   const final={kind:'orc_lord',route:'geffen',stage:4,king:true};
@@ -152,7 +155,7 @@ function gearChecks(){
   assert.equal(claimGeffen(saved,0).id,p.passport.choice[0].id);
   assert(!claimGeffen(saved,1));
   assert.deepEqual(restoreProfile(JSON.parse(JSON.stringify(saved))).passport.choice,[]);
-  console.log('OK · calidades, marca, 12 afijos, armas compartidas y elección persistente');
+  console.log('OK · calidades, marca, afijos regionales, armas compartidas y elección persistente');
 }
 function itemChecks(){
   const p=initRoster(emptyProfile());

@@ -90,9 +90,13 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 - [x] Tras el MVP final se guarda la victoria y el mapa queda abierto sin oleadas ni temporizador. Ver resumen o R cierra la ruta. El recuento excluye el tiempo de recogida.
 - [ ] **18.5 · Balance y rendimiento.** Ajustar tiempos de combate, selección de objetivos, daño, EXP y premios en ambos modos. Revisar las partidas del jugador antes de dar el ciclo por aprobado.
 
-### Después del combate · Propuestas sin implementar
+### Sprint 18.6 · Equipamiento
 
-- [ ] **Calidad y afijos.** [Propuesta de balance](docs/PLAN_COMBATE.md#equipo-y-hechizos-para-después). Calidad discreta en el nombre, estadísticas propias mejoradas y afijo distinguible en el suelo, mochila, comparación y elección de Geffen. Coordinar con el diseño local de inventario y Kafra.
+- [x] [Modelos y rasgos, afijos regionales, posiciones múltiples, refinado protegido y compatibilidad](docs/EQUIPAMIENTO.md). Comparación automatizada de 189 configuraciones.
+- [ ] Medir el aporte de los efectos secundarios en partidas reales junto con 18.5. Revisar legibilidad al combinar varias piezas de cabeza.
+
+### Propuestas pendientes
+
 - [ ] **Hechizos.** Revisar sprites locales. Animar al lanzador y marcar con un círculo el objetivo o el suelo durante el casteo. Distinguirlo de los avisos enemigos y retirarlo al interrumpir.
 - [ ] **Bloody Branch.** Dejar para después del piloto de eventos. Incorporar visitantes sin otorgar victorias de ruta ni botín exclusivo de regiones posteriores.
 

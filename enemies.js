@@ -97,16 +97,16 @@ function enemyDamage(mob,multiplier=1) {
 
 // Los estados se aplican sólo si conectó el golpe. Dormir/aturdir ralentiza
 // en lugar de retirar el control del personaje en medio de la horda.
-function enemyHit(mob,power,magic=false,slow=0,drain=0,element='neutral',status) {
+function enemyHit(mob,power,magic=false,slow=0,drain=0,element='neutral',status,shape) {
   const hp = hero.hp;
-  hurt(enemyDamage(mob,power),mob,magic,false,element);
+  hurt(enemyDamage(mob,power),mob,magic,false,element,shape);
   if (hero.hp>=hp) return;
   if(status)inflictAilment(status);
   if (slow && !hero.stats.cards.has('eddga')) {
     hero.slow = Math.max(hero.slow,slow);
     floatText('Lento',hero.x,hero.y-116,'#b2ddff',16);
   }
-  if (!status && (mob.kind==='scorpion'&&element==='poison'||(mob.kind==='poison_spore'||mob.kind==='poporing')&&(!mob.combat||element==='poison')||mob.kind==='king'&&slow)) hero.poison=4;
+  if (!status && (mob.kind==='scorpion'&&element==='poison'||(mob.kind==='poison_spore'||mob.kind==='poporing')&&(!mob.combat||element==='poison')||mob.kind==='king'&&slow)) hero.poison=4*(1-(hero.stats.traits?.poisonRes||0)/100);
   if (drain) {
     const lost = Math.min(Math.floor(hero.sp),drain);
     hero.sp -= lost;
@@ -402,7 +402,7 @@ function updateMarks(dt) {
     const inside=zones.some(z=>insideThreat(z));
     resolveStep(mark,inside);
     if (inside) {
-      enemyHit(mob,mark.power,magic,slow,art?.drain,art?.element||enemyElements[key],art?.status||(key==='stun'?'stagger':undefined));
+      enemyHit(mob,mark.power,magic,slow,art?.drain,art?.element||enemyElements[key],art?.status||(key==='stun'?'stagger':undefined),art?.shape||key);
       mark.nextCheck = art?.life||['oil','mist','venom'].includes(key) ? mark.age+1 : Infinity;
     }
     // Las zonas de impacto breve no hacen daño si entras después del golpe.
@@ -542,6 +542,7 @@ function moveEnemies(dt) {
       elapsedStep=mob.farDt;
     }
     mob.farDt=0;
+    if(mob.gearVenom){tickGearVenom(mob);if(mob.hp<=0)continue}
     // Las patrullas lejanas ya existen al entrar. Solo cuenta verlas en cámara.
     if(!profile.bestiary[mob.kind] && mob.x>=view.x && mob.x<=view.x+view.w &&
        mob.y>=view.y && mob.y<=view.y+view.h){
@@ -618,7 +619,7 @@ function moveEnemies(dt) {
       (!mob.combat||mob.phaseAI==='position') && (distance>reach-5||mob.stepUntil>run.time||mob.combat&&target!==hero);
     // El jefe recupera distancia al quedar rezagado. En contacto conserva su velocidad propia.
     const pursuit = mob.king ? clamp((distance-mob.radius-45)/100,0,1)*100 : 0;
-    let speed = walking ? (mob.speed+pursuit)*(mob.slowUntil>run.time ? .45 : 1) : 0;
+    let speed = walking ? (mob.speed+pursuit)*(mob.slowUntil>run.time ? .45 : mob.gearSlowUntil>run.time?1-mob.gearSlow:1) : 0;
     if(mob.combat?.movement==='intercept'){
       if(walking)speed*=hopSpeed(mob,elapsedStep);
       else mob.hopHeight=0;

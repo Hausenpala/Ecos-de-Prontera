@@ -449,7 +449,7 @@ function checks() {
   }
   // La misma sesión de prueba permite comparar tiempos sin depender de la GPU.
   for(const [id,m] of Object.entries(enemyBook)){
-    assert(m.speed>0 && m.windup>0 && m.recovery>0 && m.windup+m.recovery<m.delay,id);
+    assert((fieldRoles[id]?.movement==='stationary'?m.speed===0:m.speed>0) && m.windup>0 && m.recovery>0 && m.windup+m.recovery<m.delay,id);
   }
   assert(enemyBook.fabre.speed<enemyBook.poring.speed&&enemyBook.poring.speed<enemyBook.lunatic.speed);
   assert(enemyBook.hornet.speed>hero.stats.speed);
@@ -861,7 +861,7 @@ function checks() {
       const uid=Object.keys(profile.gear).find(id=>!before.has(id));
       assert.equal(profile.gear[uid].origin,route);
       assert(qualityOdds[route][2][profile.gear[uid].quality-1]>0);
-      if(route!=='campo')assert(itemLabel(uid).includes(regions[route].origin));
+      assert(itemLabel(uid).includes(qualities[profile.gear[uid].quality]));
       assert(piece.piece.quality>=2);
       if(sector<3){openPortal(sector+1);crossMap()}
     }
@@ -1109,7 +1109,7 @@ function journalChecks(){
 
 function walkChecks(){
   zone='field';
-  run={trees:[]};
+  run={trees:[],marks:[]};
   hero={vx:180,vy:0,x:1000,y:1000,stats:{speed:180},step:0};
   keys.add('KeyD');
   let distance=0;
@@ -1230,6 +1230,9 @@ function arenaChecks14(){
   const mob=spawn(0,0,0,'poring',{x:hero.x-1820,y:hero.y});
   mob.hp--;
   const hp=mob.hp;
+  mob.nextHit=run.time+.5;
+  assert(!distantCommon(mob));
+  run.time=mob.nextHit;
   assert(distantCommon(mob));
   for(const key of ['king','elite','hunt','summoned','cast','attack','frozenUntil','hit']){
     const old=mob[key];mob[key]=true;assert(!distantCommon(mob),key);mob[key]=old;

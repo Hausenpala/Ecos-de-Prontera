@@ -1,5 +1,9 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 18.6 · Equipamiento
+
+Cada modelo tiene un rasgo. El símbolo ◆ distingue las piezas con afijo. La forja admite protección y la mochila separa las tres posiciones de cabeza. [Reglas, compatibilidad y pruebas](docs/EQUIPAMIENTO.md).
+
 ## Sprint 18.4c · Geffen
 
 Kobold Leader y High Orc custodian los primeros pasos. Orc Hero pelea solo. Orc Lord forma dos filas con un pasillo central. Cada arquero que derrotes antes del aviso elimina un círculo de la siguiente descarga de Cold Bolt.

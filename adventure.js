@@ -45,7 +45,9 @@ function luckCurve(luck=1){
 }
 function statsFor(hero, profile) {
   const job = jobs[hero.job], gear = gearModifiers(profile,hero.job,hero.level);
-  const bonus = skillBonuses(hero,gear);
+  const bonus = skillBonuses(hero,gear),t=gear.traits;
+  const rate=k=>1+(t[k]||0)/100;
+  const cdr=(base,k)=>base+(1-base)*Math.min(20,(t.cdr||0)+(t[k]||0))/100;
   const stats = {...hero.powers};
   for (const key of Object.keys(stats)) stats[key] += gear.stats[key] + (bonus[key] || 0);
   const {str,agi,vit,int,dex,luck} = stats;
@@ -74,39 +76,39 @@ function statsFor(hero, profile) {
   const learning = hero.job==='novice' ? Math.max(0,(15-hero.level)/14) : 0;
   const delay = (job.delay+.23*learning) * ({spear:1.13,twoHandSword:1.09,dagger:.87,katar:.95}[weaponType] || 1);
   const buffs=fieldModifiers(hero,gear.affixes);
-  const rawDelay=delay*(1-.004*agi)*(bonus.interval??1)/(1+soulBonus(profile,'haste',hero.job));
+  const rawDelay=delay/rate('haste')*(1-.004*agi)*(bonus.interval??1)/(1+soulBonus(profile,'haste',hero.job));
   const interval=Math.max(.2,rawDelay*buffs.interval),beforePotion=Math.max(.2,rawDelay*buffs.base);
   // El componente de nivel de combate se comprime para BL 99.
   const growth = Math.min(24,(hero.level-1)*.30);
-  const hp = Math.floor(((job.hp-12*learning+growth*(job.family==='sword'?4.25:3.8))*(1+vit/100)+gear.hp)*(bonus.hp ?? 1)*(gear.cards.has('eddga')?.8:1));
-  const sp = Math.floor(gear.sp+(job.sp+growth*(rod?2.4:1.55))*(1+int/100)*(bonus.sp ?? 1));
+  const hp = Math.floor(rate('hp')*((job.hp-12*learning+growth*(job.family==='sword'?4.25:3.8))*(1+vit/100)+gear.hp)*(bonus.hp ?? 1)*(gear.cards.has('eddga')?.8:1));
+  const sp = Math.floor(rate('sp')*(gear.sp+(job.sp+growth*(rod?2.4:1.55))*(1+int/100)*(bonus.sp ?? 1)));
   const melee=!ranged&&!rod;
   const reachBonus=2*Math.min(10,tens(agi));
   const angle=melee?(weaponType==='dagger'?118:weaponType==='whip'?126:154)+5*Math.min(10,tens(str)):0;
   const agiCDR=Math.min(.20,agi*.002);
-  const physicalCDR=agiCDR+(1-agiCDR)*bonus.bragi;
+  const physicalCDR=cdr(agiCDR+(1-agiCDR)*bonus.bragi,'physicalCdr');
   const dexCDR=Math.min(.32,dex*.0025+tens(dex)*.01);
-  const magicCDR=dexCDR+(1-dexCDR)*bonus.bragi;
+  const magicCDR=cdr(dexCDR+(1-dexCDR)*bonus.bragi,'magicCdr');
   return {
-    physicalCDR,magicCDR,reachBonus,angle,atkStep,spDiscount:bonus.spDiscount,auraGuard:bonus.auraGuard,
+    traits:t,physicalCDR,magicCDR,reachBonus,angle,atkStep,spDiscount:bonus.spDiscount+(1-bonus.spDiscount)*(t.efficiency||0)/100,auraGuard:bonus.auraGuard,
     weaponElement:hero.buffs?.as_enchantpoison>run?.time?'poison':gear.weaponElement,
     armorElement:gear.armorElement,
     stats,affixes:gear.affixes,cards:gear.cards,magicGuard:gear.magicGuard,insectGuard:gear.insectGuard,
     bossDamage:gear.bossDamage,treasure:gear.treasure,weaponType,hp,sp,power,powerLow,magic,magicLow,interval,beforePotion,mastery,
-    dodge:Math.min(.2,(gear.dodge+tens(luck))/100),
+    dodge:Math.min(.2,(gear.dodge+(t.dodge||0)+tens(luck))/100),
     perfectCrit:Math.min(.08,Math.floor(luck/12)/100),
     strikeBonus:1+soulBonus(profile,'force',hero.job)+.004*mastery,
-    criticalFactor:1.4*(1+soulBonus(profile,'critical',hero.job)),ward:soulBonus(profile,'ward',hero.job),
-    pickup:(gear.affixes.walk||0)+(63+gear.pickup)*(1+soulBonus(profile,'reach',hero.job)),
+    criticalFactor:1.4*rate('critPower')*(1+soulBonus(profile,'critical',hero.job)),ward:soulBonus(profile,'ward',hero.job),
+    pickup:(gear.affixes.walk||0)+rate('pickup')*(63+gear.pickup)*(1+soulBonus(profile,'reach',hero.job)),
     aspd:Math.floor(200-50*interval),hit:1+Math.floor(growth)+Math.floor(mastery/3)+dex+(bonus.hit||0)+soulBonus(profile,'hit',hero.job),flee:1+Math.floor(growth)+agi+gear.flee+(bonus.flee||0),
-    range:reachBonus+(ranged||rod ? job.range+(bonus.range||0)-(ranged?24*learning:0) :
+    range:rate('range')*(ranged?rate('shotRange'):weaponType==='spear'?rate('line'):1)*(reachBonus+(ranged||rod ? job.range+(bonus.range||0)-(ranged?24*learning:0) :
       weaponType==='whip'?84+Math.floor((bonus.range||0)/5):
-      weaponType==='fist'?40:twoHanded({type:weaponType})?(weaponType==='spear'?82:70)+(bonus.range||0):weaponType==='dagger'?47:55),
-    crit:Math.min(.75,((1+gear.crit+Math.floor(luck*.3))/100+(bonus.crit||0))*(weaponType==='katar'?2:1)),
+      weaponType==='fist'?40:twoHanded({type:weaponType})?(weaponType==='spear'?82:70)+(bonus.range||0):weaponType==='dagger'?47:55)),
+    crit:Math.min(.75,((1+Math.min(25,gear.crit+(t.crit||0))+Math.floor(luck*.3))/100+(bonus.crit||0))*(weaponType==='katar'?2:1)),
     ...defenseFor(job.family,gear,bonus,vit,int),
-    speed:123*buffs.speed*(bonus.speed ?? 1)*(1+soulBonus(profile,'stride',hero.job)), cast:Math.max(.2,(1-dex/150)*(1-bonus.bragi)),
-    regen:(rod?3.4:job.family==='archer'?2.65:2.15)+Math.floor(int/6)*.42+sp/100+(bonus.regen||0),
-    recovery:Math.max(1,1+Math.floor(hp/100)+Math.floor(vit/7)-Math.round(2*learning))+Math.ceil(hp*bonus.idun)
+    speed:123*rate('speed')*buffs.speed*(bonus.speed ?? 1)*(1+soulBonus(profile,'stride',hero.job)), cast:Math.max(.2,(1-dex/150)*(1-bonus.bragi)),
+    regen:rate('mana')*((rod?3.4:job.family==='archer'?2.65:2.15)+Math.floor(int/6)*.42+sp/100+(bonus.regen||0)),
+    recovery:Math.ceil(rate('regen')*rate('healing')*(Math.max(1,1+Math.floor(hp/100)+Math.floor(vit/7)-Math.round(2*learning))+Math.ceil(hp*bonus.idun)))
   };
 }
 // Costes incrementales a partir de las curvas acumuladas de la propuesta.
@@ -227,12 +229,15 @@ function manageSupply(p,key,operation,count,inTown) {
 
 // El factor de tramo reduce la renta por baja cuando las oleadas crecen.
 const sectorLoot=[1,.9,.79,.7];
+function equipmentLoot(){
+  return 1+(hero?.stats?.traits?.loot||0)/100;
+}
 function lootFactor(mob){
-  return sectorLoot[mob.sector??0]*(1+soulBonus(profile,'fortune'));
+  return equipmentLoot()*sectorLoot[mob.sector??0]*(1+soulBonus(profile,'fortune'));
 }
 function cardChance(mob,scale=lootFactor(mob)){
   // Un único MVP por ruta. El factor de densidad solo afecta a las demás bajas.
-  if(mob.king&&mob.stage===4)return dropRates.mvpCard*(1+soulBonus(profile,'fortune'));
+  if(mob.king&&mob.stage===4)return equipmentLoot()*dropRates.mvpCard*(1+soulBonus(profile,'fortune'));
   const rare=mob.king||mob.huntLeader||mob.kind==='mimic';
   return (rare?dropRates.rareCard:dropRates.card)*scale;
 }
@@ -245,6 +250,7 @@ function rollLoot(mob,random=Math.random,third=false,luck=1) {
   if(random()<r.iron*bonus)earned.iron++;
   if(random()<r.ore*bonus||mob.stage===4)earned.ore++;
   rollEquipment(mob,earned,random,bonus);
+  if(mob.king&&random()<(mob.stage===4?.18:.06))earned.items.push('protection');
   if(random()<cardChance(mob,scale))earned.card=mob.kind;
   if(random()<(mob.king?r.bossMisc:scale*(mob.elite?.12:r.misc)))earned.items.push(pool.misc);
   if(pool.special && random()<(mob.king?r.bossSpecial:scale*(mob.elite?.09:r.special)))earned.items.push(pool.special);

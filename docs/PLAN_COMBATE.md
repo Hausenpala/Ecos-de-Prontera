@@ -112,10 +112,7 @@ King Poring tiene objetivos propios según avance: 75–100 s inicial, 45–65 s
 
 ## Equipo y hechizos para después
 
-Propuesta, sin cambiar el botín durante el rediseño. Usar el nombre para la calidad y una línea separada con ◆ y el efecto para el afijo especial. Permitir filtrar por afijo y comparar valores finales, también al elegir en Geffen. Sin texto sobre cómo se calcula la calidad. Un nombre como «Pendiente magistral de sabio» se entiende aunque no lleve un afijo especial.
+Actualización 18.6. El [manual de equipamiento](EQUIPAMIENTO.md) sustituye el ensayo de atributos de esta sección. La calidad de una pieza nueva fija su afijo. Los ejemplares antiguos conservan su valor.
 
-Ensayo inicial para piezas con atributos: repartir un máximo de dos puntos adicionales entre sus atributos originales. Superior añade uno, magistral dos. Con varios atributos, el segundo punto mejora otro atributo. Para valores grandes como ATQ, HP o SP, probar 0/5/10/15 % sobre la base del modelo redondeando una vez. Escogida conserva una mejora secundaria pequeña si el valor se redondea a cero. Sustituir el bono fijo previo, preservar la utilidad de modelos sin atributos y evitar multiplicar cartas, refino, afijos, críticos o porcentajes. Mantener probabilidades de caída. Comparar un conjunto completo contra otro idéntico común y revisar los saltos por decena antes de aprobar.
-
-Ejemplo para el pendiente de +2 INT: común +2 INT, escogido +2 INT y +1 SP como desempate, superior +3 INT, magistral +4 INT. Si se conserva el SP de desempate en las dos calidades mayores, mantenerlo en +1. Probar un límite inicial del 10 % de aumento de daño sostenido entre conjuntos completos de igual modelo, refino, cartas y afijos, comprobando también la supervivencia. Si se supera, reducir antes el presupuesto de atributos que la frecuencia del botín.
 
 Revisar luego los sprites de hechizos, la postura de casteo y el círculo sobre la unidad o sobre el punto de suelo fijado, según la habilidad. Conservar la prioridad visual del peligro.

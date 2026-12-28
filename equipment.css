@@ -31,7 +31,7 @@
 .paperDoll button img { width:32px }
 .paperDoll button.accepts { border-color:#208b68; color:#127452; box-shadow:inset 0 0 0 1px #89cdb6 }
 .paperDoll button.planned { background:#fff3d9 }
-.gearAvatar { grid-column:2; grid-row:1/span 4; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse 50% 5% at 50% 69%,#97b0c9cc,transparent) }
+.gearAvatar { grid-column:2; grid-row:1/span 5; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse 50% 5% at 50% 69%,#97b0c9cc,transparent) }
 .gearAvatar canvas { max-width:100%; image-rendering:pixelated }
 .gearSummary,.quote { margin-top:8px; padding:9px; background:#eaf2fb; font-size:13px; border-radius:6px }
 #dialog .gearWindow p { font-size:12px; margin:6px 0 }

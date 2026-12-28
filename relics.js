@@ -2,7 +2,7 @@
 
 // Por región, probabilidades de las calidades I..IV en inicio, profundidad, encuentro especial y MVP.
 const qualityOdds={
-  campo:[[100],[80,20],[50,50],[0,100]],
+  campo:[[100],[80,20],[0,100],[0,0,100]],
   payon:[[50,50],[0,80,20],[0,60,40],[0,0,100]],
   morroc:[[0,50,50],[0,0,90,10],[0,0,70,30],[0,0,0,100]],
   geffen:[[0,0,100],[0,0,65,35],[0,0,40,60],[0,0,0,100]]
@@ -47,15 +47,55 @@ const affixCatalog=[
   ['duelist','Del Duelista','geffen','cloak ring',2,'duel',[3,5,7,9]],
   ['watch','Del Vigía','geffen','feet',2,'watch',[2,3,4,5]]
 ].map(([id,name,route,slots,weight,effect,values])=>({id,name,route,slots:slots.split(' '),weight,effect,values}));
-const affixable=place=>['ring','feet','cloak'].includes(place);
+// Los doce originales continúan siendo válidos para copias guardadas.
+const newAffixes=[
+  ['elite','Brutal','geffen','weapon ring',6,12],
+  ['sustain','Voraz','campo','body feet ring',1,3],
+  ['pierce','Penetrante','morroc','weapon ring',5,12],
+  ['crit','Preciso','payon','weapon ring head',3,6],
+  ['haste','Veloz','payon','weapon feet ring',4,8],
+  ['area','Devastador','campo','weapon cloak ring',6,12],
+  ['magicCdr','Canalizador','geffen','weapon cloak ring',3,6],
+  ['physicalCdr','Marcial','geffen','weapon feet ring',3,6],
+  ['shotGuard','Protector','morroc','shield body cloak',5,10],
+  ['speed','Ligero','payon','*',3,6],
+  ['elemental','Elemental','morroc geffen','*',6,12],
+  ['loot','Afortunado','campo','*',5,10],
+  ['reflect','Espinoso','morroc','shield body',30,60],
+  ['chill','Glacial','payon','weapon cloak',10,20]
+].map(([effect,name,route,slots,min,max])=>({effect,name,route,slots:slots.split(' '),weight:slots==='*'?1:2,
+  values:[min,Math.round((min+max)/2),max],label:Array.from(name,c=>c.charCodeAt(0))}));
+const affixable=place=>Object.hasOwn(gearSlots,place);
 function optionsFor(route,place){
-  return affixCatalog.filter(a=>a.weight>0&&a.route===route&&affixable(place)&&(a.slots.includes('*')||a.slots.includes(place)));
+  return newAffixes.filter(a=>a.route.split(' ').includes(route)&&(a.slots.includes('*')||a.slots.includes(place)));
+}
+function imprintLoot(id,quality,origin,random,forced){
+  const piece={id,quality,imprint:true};
+  if(quality===1)return piece;
+  const place=equipment[id].place;
+  const local=optionsFor(origin,place);
+  const pool=local.length&&random()<.7?local:newAffixes.filter(a=>!local.includes(a)&&(a.slots.includes('*')||a.slots.includes(place)));
+  const a=forced||weighted(pool,k=>k.weight,random);
+  piece.affix={effect:a.effect,tier:5-quality,value:a.values[quality-2],label:a.label};
+  return piece;
+}
+function newLootCopy(id,origin,prize){
+  const clean=normalizeLoot({...prize,id});
+  if(clean.affix||prize.legacy)return clean;
+  return imprintLoot(id,clean.quality,origin,Math.random);
+}
+function gearName(item){
+  return equipment[item.id].name+' '+qualities[item.quality||1]+(item.affix?' · ◆ '+String.fromCharCode(...item.affix.label).replace(/[^a-zA-ZÀ-ÿ -]/g,''):'');
 }
 // El perfil solo admite identificadores ASCII. Conservar el nombre original incluso si se retira su fila.
 function normalizeLoot(it){
   const quality=Number.isInteger(it.quality)?clamp(it.quality,1,4):1;
   const result={id:it.id,quality};
   const a=it.affix;
+  if(it.imprint===true){
+    const def=newAffixes.find(k=>k.effect===a?.effect&&(k.slots.includes('*')||k.slots.includes(equipment[it.id].place)));
+    return imprintLoot(it.id,quality,it.origin||'campo',()=>0,def);
+  }
   if(a&&Object.hasOwn(effectText,a.effect)&&affixable(equipment[it.id].place)&&
     Number.isInteger(a.tier)&&a.tier>=1&&a.tier<=4&&Number.isInteger(a.value)&&a.value>0&&a.value<=25&&
     Array.isArray(a.label)&&a.label.length<=48&&a.label.every(n=>Number.isInteger(n)&&n>=32&&n<256)){
@@ -66,21 +106,17 @@ function normalizeLoot(it){
 function makePrize(id,mob,state,random=Math.random){
   const route=mob.route||state.route,sector=mob.sector??state.sector;
   const source=mob.stage===4?'mvp':mob.king||mob.huntLeader?'special':mob.elite?'elite':'normal';
-  const quality=rollQuality(route,sector,source,random);
-  const piece={id,quality};
-  const candidates=optionsFor(route,equipment[id].place);
-  if(!candidates.length)return piece;
-  const odds=source==='mvp'?1:source==='special'?.30:(sector>=2?.1:0)+(mob.elite?.1:0);
-  if(!state.dexMark&&random()>=odds)return piece;
-  const a=weighted(candidates,k=>k.weight,random);
-  const tier=5-rollBand(tierOdds[quality-1],random);
-  piece.affix={effect:a.effect,tier,value:a.values[4-tier],label:Array.from(a.name,c=>c.charCodeAt(0))};
-  if(source!=='mvp')state.dexMark=false;
-  return piece;
+  let quality=rollQuality(route,sector,source,random);
+  if(state.dexMark&&source!=='mvp'){
+    quality=Math.min(4,quality+1);
+    state.dexMark=false;
+  }
+  return imprintLoot(id,quality,route,random);
 }
 function affixLabel(item){
   const a=item?.affix;
   if(!a)return '';
+  if(item.imprint)return String.fromCharCode(...a.label)+' · '+describeEffects({[a.effect]:a.value});
   const name=String.fromCharCode(...a.label).replace(/[^a-zA-ZÀ-ÿ -]/g,'');
   return name+' · T'+a.tier+' · '+['','máximo','excepcional','mejorado','inicial'][a.tier]+' · +'+a.value+' '+effectText[a.effect];
 }
@@ -92,7 +128,13 @@ function pieceLabel(item,full=true){
 }
 function equipmentComparison(item,place){
   const set=activeGear(profile,hero.job);
-  const list=['Calidad '+qualities[item.quality],affixLabel(item)];
+  const info=equipment[item.id];
+  const list=[modelText(item),occupies(info).map(k=>gearSlots[k]).join(' + '),
+    [regions[item.origin]?.origin,qualities[item.quality],affixLabel(item)||'Sin afijo'].filter(Boolean).join(' · ')];
+  for(const k of occupies(info,place)){
+    const uid=occupying(profile,set,k);
+    if(uid&&uid!==set[place]&&profile.gear[uid]!==item)list.push('Retira '+itemLabel(uid));
+  }
   const both=equipment[item.id].place==='ring'&&set.ring&&set.ring2&&![set.ring,set.ring2].some(uid=>profile.gear[uid]===item);
   for(const slot of both?['ring','ring2']:[place]){
     const old=profile.gear[set[slot]];
@@ -115,7 +157,7 @@ function geffenOptions(id,mob,random=Math.random,job=hero.job,state=run){
 function showGeffenChoice(selected=-1){
   const options=profile.passport.choice.map((item,i)=>{
     const info=equipment[item.id];
-    return `<article class="archiveCard">${icon(gearIcon(item))}<h2>${info.name}</h2>CL ${info.min} · ${gearJobs(item.id)}
+    return `<article class="archiveCard">${icon(gearIcon(item))}<h2>${gearName(item)}</h2>CL ${info.min} · ${gearJobs(item.id)}
       <p>${gearBonuses(pieceStats({...item,plus:0}))}</p>${equipmentComparison(item,info.place)}
       ${i===selected?`<button data-prize="${i}" class="primary">Confirmar ${info.name}</button>`:
         `<button data-select-prize="${i}" class="secondary">Elegir ${info.name}</button>`}</article>`;
@@ -144,7 +186,7 @@ function earnMark(){
   run.markEarned=true;
   if(run.dexMark)run.spareMarks=(run.spareMarks||0)+1;
   run.dexMark=true;
-  notify('Destreza · Próxima pieza compatible con afijo',2);
+  notify('Destreza · Mejora la calidad del siguiente hallazgo',2);
 }
 function cashMarks(){
   const coins=40*((run.spareMarks||0)+Number(!!run.dexMark));

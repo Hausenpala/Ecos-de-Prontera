@@ -80,7 +80,7 @@ const {
   };
   const heal = n => {
     if(berserk())return;
-    const amount = Math.min(Math.ceil(n),hero.maxHp-hero.hp);
+    const amount = Math.min(Math.ceil(n*(1+(hero.stats.traits?.healing||0)/100)),hero.maxHp-hero.hp);
     hero.hp += amount;
     floatText('+'+amount,hero.x,hero.y-55,'#98ff92');
     ring(hero.x,hero.y,48,'#a1ffcf');
@@ -136,7 +136,12 @@ const {
       });
     });
   }
+  function gearRadius(r,magic,control){
+    const t=hero.stats.traits;
+    return !t?r:r*(1+Math.min(30,(t.area||0)+(magic?0:t.physicalArea||0)+(control?t.controlArea||0:0))/100);
+  }
   function pulse(center,r,damage,magic,color,force=120,slow=0,control=false) {
+    if(!center.gearArea)r=gearRadius(r,magic,control||slow);
     if (color==='fire') fire(center,r);
     else ring(center.x,center.y,r,color);
     for(const mob of around(center,r)) {
@@ -152,7 +157,7 @@ const {
   function field(center,r,color,count,interval,trigger,trap=false) {
     const {x,y} = center;
     if(trap&&hero.fields.filter(f=>f.trap).length>=4)hero.fields.splice(hero.fields.findIndex(f=>f.trap),1);
-    const effect={x,y,r,cast:hero.damageCast,element:currentElement,magic:matk(),color,count,interval,trigger,trap,next:run.time,expiry:run.time+8};
+    const effect={x,y,gearArea:true,r:gearRadius(r,!hero.damageCast?.physical,trap||hero.damageCast?.control),cast:hero.damageCast,element:currentElement,magic:matk(),color,count,interval,trigger,trap,next:run.time,expiry:run.time+8};
     hero.fields.push(effect);
   }
   function meteors(m,count,interval,radius,damage,stun=0) {
@@ -356,7 +361,8 @@ const {
   passive('ht_steelcrow','Steel Crow',5,r=>'Daño del halcón +'+10*r+' %.',{ht_blitzbeat:1});
   function falconHit() {
     const {dex,int}=hero.stats.stats;
-    const high=(9+.7*int+.35*dex+.35*hero.level)*(1+.1*rank('ht_steelcrow'));
+    if(hero.damageCast)hero.damageCast.falcon=true;
+    const high=(1+(hero.stats.traits?.summon||0)/100)*(9+.7*int+.35*dex+.35*hero.level)*(1+.1*rank('ht_steelcrow'));
     return {low:high*hero.stats.powerLow/hero.stats.power,high};
   }
   function blitz(m,r) {
@@ -817,6 +823,10 @@ const {
     hero.spellFactor=amplified?hero.amplify:1;
     if(amplified)hero.amplify=0;
     withElement(skillElements[skill.id]||hero.stats.weaponElement,()=>{
+      hero.damageCast.physical=physicalAttacks.has(skill.id);
+      hero.damageCast.control=/trap|freeze|quagmire|stormgust|frost|venom|invenom/.test(skill.id);
+      hero.damageCast.projectile=/^(ac_|sn_|ba_musical|dc_throw|tf_throw|as_venomknife|kn_spearboom)/.test(skill.id);
+      hero.damageCast.summon=/falcon|blitz/.test(skill.id);
       skill.use(target,r);
       const echo=rank('pf_doublecasting');
       if(echo&&bolts[skill.id]&&Math.random()<.1+.1*echo)later(.175*(r+1),()=>{
@@ -827,6 +837,7 @@ const {
       });
     });
     hero.spellFactor=1;
+    gearCast(target);
     if(!skill.perHitSound)skillVisual(skill.id,target);
     floatText(skill.name,hero.x,hero.y-91,'#cff7ff',15);
     if(!skill.perHitSound)play(skill.sound||jobs[hero.job].sound,.15);

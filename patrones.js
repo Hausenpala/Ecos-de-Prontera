@@ -131,9 +131,9 @@ function fieldImpact(m){
   m.hits++;
   run.director?.audit?.('impact',m);
   const hp=hero.hp;
-  enemyHit(m.mob,p.damageFactor,p.element==='water'||p.element==='wind'||p.element==='fire',0,0,p.element);
+  enemyHit(m.mob,p.damageFactor,p.element==='water'||p.element==='wind'||p.element==='fire',0,0,p.element,null,p.shape);
   if(hero.hp>=hp)return;
-  if(p.venom&&Math.random()<p.venom)hero.poison=Math.max(hero.poison,2);
+  if(p.venom&&Math.random()<p.venom)hero.poison=Math.max(hero.poison,2*(1-(hero.stats.traits?.poisonRes||0)/100));
   if(p.slow&&!hero.stats.cards.has('eddga'))hero.mildSlow=Math.max(hero.mildSlow||0,p.slow);
 }
 function moveLine(m,t){

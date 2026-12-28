@@ -67,22 +67,27 @@ function startBranch(b,type){
   ring(b.x,b.y,75,'#d6aaff',.45);
   notify('★ '+branchNames[type],2);
 }
-function branchPrize(route,random=Math.random){
+function branchPrize(route,random=Math.random,type='elite'){
   const roll=random(),pick=arr=>arr[Math.floor(random()*arr.length)],region=regions[route];
-  if(roll<.35){
-    const id=pick(region.mobs.flatMap(gearSources));
-    const piece=makePrize(id,{route,huntLeader:true},run,random);
-    piece.quality=Math.max(2,piece.quality);
-    return {kind:'gear',id,piece,name:equipment[id].name,icon:gearIcon({id}),n:1};
-  }
   if(roll>=.8&&roll<.9){
     const id=random()<.95?'oca':'mystic';
     return {kind:'album',id,icon:id,name:albumNames[id],n:1};
   }
-  const id=roll<.6?pick(['ore','elunium','emveretarcon']):roll<.8?
-    pick(region.mobs.flatMap(k=>speciesMaterials[k]).filter(id=>Object.values(guildQuests).some(q=>id in q.items))):pick(['honey','badge','concentration']);
-  const field=fieldItem(id,3);
-  return {kind:'supply',id,n:field?1:2,grade:3,icon:field?.icon||id,name:(field||supplies[id]).name};
+  const supply=(id,n=1)=>({kind:'supply',id,n,icon:id,name:supplies[id].name});
+  if(roll>=.96)return supply('protection');
+  if(type==='treasure'&&roll<.35)return {kind:'coin',n:300+150*run.sector,icon:'zenybag',name:'Zeny'};
+  if(type!=='horde'&&(roll<.35||type==='gates'||type==='double')){
+    const models=region.mobs.flatMap(gearSources);
+    const pool=models.filter(id=>type==='double'?equipment[id].place==='ring':
+      type!=='elite'||!equipment[id].job||jobs[equipment[id].job].family===jobs[hero?.job]?.family);
+    const id=pick(pool.length?pool:models);
+    let piece=makePrize(id,{route,huntLeader:true},run,random);
+    if(type==='gates')piece=imprintLoot(id,piece.quality,route,random,newAffixes.find(a=>a.effect==='elemental'));
+    return {kind:'gear',id,piece,name:gearName(piece),icon:gearIcon({id}),n:1};
+  }
+  const id=roll<.6||roll>=.9?pick(['ore','elunium','emveretarcon']):
+    pick(region.mobs.flatMap(k=>speciesMaterials[k]).filter(id=>Object.values(guildQuests).some(q=>id in q.items)));
+  return supply(id,2);
 }
 function endBranch(b,won){
   if(run.branch!==b)return;
@@ -93,7 +98,8 @@ function endBranch(b,won){
   if(b.type==='elite'||b.type==='double')creditBaseQuests(profile,{route:run.route,mob:{kind:b.targets[0].kind,huntLeader:true}});
   const source=b.lastKill||b;
   const point=run.navigation.safePoint(source.x,source.y);
-  run.drops.push({...branchPrize(run.route),x:point.x,y:point.y,route:run.route,at:run.time,color:'#ffdb86',chest:point});
+  const count=Math.random()<(hero.stats?.traits?.branch||0)/100?2:1;
+  for(let i=0;i<count;i++)run.drops.push({...branchPrize(run.route,Math.random,b.type),x:point.x,y:point.y,route:run.route,at:run.time,color:'#ffdb86',chest:point});
   saveInventory();
   notify('★ Completado · Recoge el premio',2);
 }

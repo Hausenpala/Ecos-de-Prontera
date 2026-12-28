@@ -11,10 +11,10 @@ const cardPlaces={
   ring:['kobold_2','kobold_3','vitata','scorpion_king','choco','cat_o_nine_tail','kobold_1','smokie','yoyo','lunatic','mimic']
 };
 function cardFits(id,place){
-  return cardPlaces[place==='ring2'?'ring':place]?.includes(id)===true;
+  return cardPlaces[place==='ring2'?'ring':headPlaces.includes(place)?'head':place]?.includes(id)===true;
 }
 function cardPosition(id){
-  return Object.keys(cardPlaces).filter(k=>cardFits(id,k)).map(k=>k==='ring'?'Accesorio':gearSlots[k]).join(' o ');
+  return Object.keys(cardPlaces).filter(k=>cardFits(id,k)).map(k=>k==='ring'?'Accesorio':k==='head'?'Cabeza':gearSlots[k]).join(' o ');
 }
 // Una especie ocupa una entrada. 1 representa desbloqueada, 101 da el bono máximo.
 const maxCardRank=100;
@@ -105,6 +105,8 @@ function cardEffect(id,p=profile){
   if(c.treasure)lines.push('Materiales extra · '+Number((100*c.treasure).toFixed(3))+' % base');
   if(data.pair)lines.push('Con '+monsters[data.pair].name+', FLEE +'+c.flee);
   if(armorCards.has(id))lines.push('Elemento '+elements[mobElements[id]]);
+  if(data.effects)lines.push(describeEffects(data.effects));
+  for(const [a,b,v] of cardLinks)if(a===id||b===id)lines.push('Con '+monsters[a===id?b:a].name+' · '+describeEffects(v));
   return lines.join(' · ');
 }
 function cardGrowth(id){
@@ -129,7 +131,8 @@ function cardDesk(place,message=''){
   const current=choices[cardPlace],item=profile.gear[set[cardPlace]],available=open(cardPlace);
   const positions=Object.entries(gearSlots).map(([k,label])=>{
     const id=choices[k],gear=profile.gear[set[k]];
-    const state=!gear?'Sin equipo':!gear.slot?'Sin ranura':id?'Activa':'Libre';
+    const occupied=!gear&&occupying(profile,set,k);
+    const state=occupied?'Ocupado por '+equipment[profile.gear[occupied].id].name:!gear?'Sin equipo':!gear.slot?'Sin ranura':id?'Activa':'Libre';
     return `<button data-card-place="${k}" aria-pressed="${cardPlace===k}">
       <b>${label}</b><span>${id?monsters[id].name+' +'+cardRank(profile,id):gear?equipment[gear.id].name:'—'}</span>
       <small class="${id&&open(k)?'met':''}">${id&&!open(k)?'Inactiva · ':''}${state}</small></button>`;

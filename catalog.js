@@ -461,7 +461,7 @@ const rewards = {
 
 // Equipo. min = CL mínimo, job = familia o profesión, weapon = nivel de arma.
 const gearSlots = {
-  weapon:'Arma', shield:'Escudo', head:'Cabeza', body:'Armadura',
+  weapon:'Arma', shield:'Escudo', head:'Cabeza alta', headMid:'Cabeza media', headBottom:'Cabeza baja', body:'Armadura',
   cloak:'Capa', feet:'Calzado', ring:'Accesorio I', ring2:'Accesorio II'
 };
 const starterWeapons = {novice:'training', sword:'blade', archer:'bow', mage:'rod', thief:'knife'};

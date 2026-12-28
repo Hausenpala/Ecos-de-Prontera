@@ -241,10 +241,10 @@ function habitats(id,includeSummons=true){
   for(const [key,r] of Object.entries(regions)){
     const clues=[];
     if(id==='mimic')clues.push('Dentro de cofres');
-    if(r.mobs.includes(id))clues.push('Nv. base '+enemyBook[id].level);
+    if(r.mobs.includes(id)||fieldWavesByRoute[key].some(group=>Object.hasOwn(group,id)))clues.push('Nv. base '+enemyBook[id].level);
     if(miniPool(r).includes(id))clues.push(key==='campo'||key==='morroc'?
       'Guardián · tramo '+(1+r.sectors.findIndex(s=>s.boss===id||s.alternate===id)):'Minijefe · tramos 1–3');
-    if(branchLeaders.includes(id))clues.push('★ Dead Branch');
+    if(branchPools[key].elite.includes(id)||branchPools[key].pair.includes(id))clues.push('★ Dead Branch');
     if(id===r.hunt.guard)clues.push('★ Escolta');
     r.sectors.forEach((s,i)=>{
       const area=(i+1)+' · '+s.name;

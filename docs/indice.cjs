@@ -75,8 +75,8 @@ table(['Ruta','Tramo','Postal de Ur','Mapa','Jefe','Población','Mayor frecuenci
   relief(s).reduce((n,[,a,b])=>n+b-a,0),s.river?({wood:'Madera',stone:'Piedra'}[s.river.model]||'Variable'):'—'
 ])));
 write('Prontera sortea uno de dos por tramo. Payon tiene un guardián fijo por tramo. Dead Branch usa las tablas de ramas.js. La vida de jefes se calcula por etapa en spawn.');
-const {routes,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem}=
-  get('({routes,qualityOdds,tierOdds,affixCatalog,effectText,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem})');
+const {routes,qualityOdds,newAffixes,traitLabels,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem}=
+  get('({routes,qualityOdds,newAffixes,traitLabels,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem})');
 title('Los caminos de Midgard');
 table(['Destino','OCA del MVP','Místico del MVP'],routes.map(id=>[
   regions[id].origin,
@@ -87,10 +87,9 @@ table(['Álbum','Grupo','Peso del grupo','Especies y peso individual'],entries(a
 const pct=weights=>Array.from({length:4},(_,i)=>(weights[i]||0)+' %').join(' / ');
 write('Cada celda de calidad sigue el orden I / II / III / IV. Las columnas de encuentro prevalecen sobre las de tramo.','');
 table(['Región','I–II','III–IV','Minijefe o ★','MVP'],routes.map(id=>[regions[id].origin,...qualityOdds[id].map(pct)]));
-table(['Calidad','T4','T3','T2','T1'],tierOdds.map((row,i)=>[i+1,...Array.from({length:4},(_,j)=>(row[j]||0)+' %')]));
-table(['Afijo','Origen','Posiciones','Peso','Efecto','T4','T3','T2','T1'],affixCatalog.map(a=>[
-  a.name,regions[a.route].origin,a.slots.join(', '),a.weight,effectText[a.effect],...a.values]));
-write('El asterisco admite capa, calzado o accesorio. La magnitud se toma del tier obtenido.','');
+write('Q1 sin afijo. Q2, Q3 y Q4 determinan su valor. El 70 % procede de la región y el resto de las demás regiones compatibles. El asterisco permite cualquier posición.','');
+table(['Afijo','Origen','Posiciones','Peso','Efecto','Q2','Q3','Q4'],newAffixes.map(a=>[
+  a.name,a.route.split(' ').map(k=>regions[k].origin).join(' / '),a.slots.join(', '),a.weight,traitLabels[a.effect],...a.values]));
 table(['Tramo','Grado 1','Grado 2','Grado 3','Grado 4'],fieldOdds.map((row,i)=>[i+1,...row.map(n=>n+' %')]));
 table(['Grado','Curación','Intervalo','Movimiento'],[1,2,3,4].map(n=>[n,...['potion','concentration','badge'].map(k=>{
   const it=fieldItem(k,n);
@@ -152,13 +151,14 @@ table(['ID','Nombre','Cast base','Factor','Propiedad'],entries(enemySpells).map(
 title('Equipo');
 write('La profesión indicada incluye descendientes. Un guion en esa columna permite cualquier familia. Fuentes por monstruo según gearSources.','');
 table(['Modelo','Nombre','Lugar','CL','Profesión','Propiedades del modelo','Fuente','Icono'],entries(equipment).map(([id,item])=>{
-  const {name,place,min,job,icon:ignored,...stats}=item;
+  const {name,min,job,icon:ignored,id:key,place:slot,requires,occupies,refineProfile,effects,roles,...stats}=item;
+  const place=occupies.join(' + ');
   const sources=keys(rewards).filter(k=>gearSources(k).includes(id));
   if(hatRecipes[id]) sources.push(hatHunts[id]?'encargo':'receta');
   if(drawGear.normal.includes(id)||drawGear.rare.includes(id))sources.push('gacha');
   if(Object.values(guildQuests).some(q=>q.weapon===id))sources.push('gremio');
   if(Object.values(starterWeapons).includes(id)||id==='shirt') sources.push('inicial');
-  return [id,name,place,min,['stiletto','bow'].includes(id)?job+' / novice':job,compact(stats),sources.join(', '),icon(gearIcon({id}))];
+  return [id,name,place,min,['stiletto','bow'].includes(id)?job+' / novice':job,compact(stats)+' · '+get(`modelText(newGear("${id}"))`),sources.join(', '),icon(gearIcon({id}))];
 }));
 title('Suministros');
 table(['ID e icono','Nombre','Precio de venta','Propiedades'],entries(supplies).map(([id,s])=>{

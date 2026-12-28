@@ -52,7 +52,7 @@ function takeFieldItem(d,quiet){
   }
   const honey=id==='honey';
   const heal=potionHeal(hero.maxHp,honey?item.hpPercent:item.value,honey?0:hero.skills.tf_pickstone||0);
-  const hp=berserk()?0:Math.min(hero.maxHp-hero.hp,heal);
+  const hp=berserk()?0:Math.min(hero.maxHp-hero.hp,Math.round(heal*(1+(hero.stats.traits?.healing||0)/100)));
   const sp=honey?Math.min(hero.maxSp-hero.sp,Math.round(hero.maxSp*item.spPercent/100)):0;
   if(!hp&&!sp)return false;
   hero.hp+=hp;hero.sp+=sp;

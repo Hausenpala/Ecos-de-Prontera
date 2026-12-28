@@ -1,6 +1,6 @@
 # Sprint 18 · Los caminos de Midgard
 
-18.4a Payon publicado en `main` (`e651007`). Morroc y Geffen integrados en `arenas`. Pendientes las [pruebas del jugador](../BACKLOG.md) en ambos mapas. Seguir con [18.5 · Balance y rendimiento](PLAN_COMBATE.md#185--criterios-de-balance). Mantener `main` en Payon hasta nueva aprobación.
+18.4b Morroc, 18.4c Geffen, recogida tras el MVP y [18.6 · Equipamiento](EQUIPAMIENTO.md) integrados. Continuar con [18.5 · Balance y rendimiento](PLAN_COMBATE.md#185--criterios-de-balance) y las [pruebas del jugador](../BACKLOG.md). Conservar el equipo antiguo sin volver a sortear afijos.
 
 ## Dónde continuar
 

@@ -208,7 +208,7 @@ function inflictAilment(id){
     return;
   }
   if(id==='poison'){
-    hero.poison=Math.max(hero.poison,5);
+    hero.poison=Math.max(hero.poison,5*(1-(hero.stats.traits?.poisonRes||0)/100));
     return;
   }
   if(id==='stagger'&&hero.staggerGuard>run.time)return;

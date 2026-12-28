@@ -32,7 +32,9 @@ function collectLoot(mob,loot=rollLoot(mob,Math.random,run.paidKills===3,hero.st
     if(mob.stage===4&&run.route==='geffen')run.prizeOptions=geffenOptions(loot.gear,mob);
     else{
       drop('gear',loot.gear);
-      run.drops.at(-1).piece=makePrize(loot.gear,mob,run);
+      const d=run.drops.at(-1);
+      d.piece=makePrize(loot.gear,mob,run);
+      d.name=gearName(d.piece);
     }
   }
   if(loot.card)drop('card',loot.card);
@@ -130,7 +132,10 @@ function updateDrops(){
   let kept=0,changed=false;
   for(const d of run.drops){
     if(run.time-d.at<(d.chest ? .55 : .28)||dist(hero,d)>radius||takeDrop(d)===false)run.drops[kept++]=d;
-    else if(d.kind!=='supply'||!pickups[d.id])changed=true;
+    else{
+      gearReward('findMana',4);
+      if(d.kind!=='supply'||!pickups[d.id])changed=true;
+    }
   }
   run.drops.length=kept;
   if(changed)saveInventory();
@@ -148,6 +153,10 @@ function lootIcon(g,d,x,y,size){
   g.beginPath();g.arc(x,y,r+1,0,TAU);g.fill();
   g.strokeStyle=d.color;g.lineWidth=size>=18?1.6:1.2;
   g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();
+  if(d.piece?.affix){
+    g.fillStyle='#fff2a0';g.strokeStyle='#492756';g.lineWidth=2;
+    g.strokeText('◆',x+size*.45,y-size*.28);g.fillText('◆',x+size*.45,y-size*.28);
+  }
   const image=images[d.icon];
   if(image)g.drawImage(image,Math.round(x-size/2),Math.round(y-size/2),size,size);
   else {g.fillStyle=d.color;g.fillRect(x-2,y-2,4,4)}

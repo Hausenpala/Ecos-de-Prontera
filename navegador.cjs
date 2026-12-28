@@ -188,6 +188,7 @@ async function check(){
       await js("document.querySelector('[data-tab=gear]').click();closeDialog()");
       await call('Emulation.clearDeviceMetricsOverride');
       await visit('guild');
+      await js("document.querySelector('[data-guild-tab=missions]').click()");
       assert(await js("document.querySelector('.need').textContent.includes('Kafra')"));
       if(process.argv.includes('--cartas'))await capture();
       await js("closeDialog()");
@@ -196,7 +197,7 @@ async function check(){
         await visit('kafra');
         assert.equal(await js("document.querySelector('.kafraServices button').dataset.action"),'upgrades');
         await js("document.querySelector('[data-action=upgrades]').click();document.querySelector('[data-talent=hit]').click()");
-        assert(await js("dialog==='upgrades'&&profile.soul===470&&document.getElementById('soulCount').textContent==='470'&&soulRank(profile,'hit','knight')===1&&!soulRank(profile,'hit','mage')"));
+        assert(await js("dialog==='upgrades'&&profile.soul===482&&document.getElementById('soulCount').textContent==='482'&&soulRank(profile,'hit','knight')===1&&!soulRank(profile,'hit','mage')"));
         await capture();
         await js("document.querySelector('#dialog [data-action=close]').click();document.querySelector('[data-action=deposit]').click();document.getElementById('bagUsable').click()");
         assert(await js("document.querySelectorAll('.batchActions button:disabled').length===2"));
@@ -214,19 +215,29 @@ async function check(){
           await js("document.querySelector('[data-gear-action=sort]').click()");
           assert.equal(await js("smithUid==='blade'&&smithOrder"),order);
         }
+        await js("profile.gear.blade.plus=9;profile.zeny+=500;profile.phracon=2;profile.storage.protection=1;smithMenu('blade')");
+        assert(await js(`(()=>{
+          const old=Math.random;
+          try{
+            Math.random=()=>.999;
+            document.querySelector('[data-gear-action=protected]').click();
+            return profile.gear.blade.plus===9&&profile.storage.protection===0&&profile.phracon===1;
+          }finally{Math.random=old}
+        })()`));
         await js("closeDialog();selectCharacter('mage');closeDialog()");
         await visit('kafra');
         await js("document.querySelector('[data-action=upgrades]').click();document.querySelector('[data-talent=reroll]').click()");
-        assert(await js("hero.job==='mage'&&!soulRank(profile,'hit')&&soulRank(profile,'reroll')===1&&profile.soul===420"));
+        assert(await js("hero.job==='mage'&&!soulRank(profile,'hit')&&soulRank(profile,'reroll')===1&&profile.soul===432"));
         await js("closeDialog();profile=initRoster(loadProfile(JSON.parse(localStorage.getItem(saveKey))));selectCharacter('sword');closeDialog()");
-        assert(await js("soulRank(profile,'hit')===1&&!soulRank(profile,'reroll')&&soulRank(profile,'reroll','mage')===1&&profile.soul===420"));
+        assert(await js("soulRank(profile,'hit')===1&&!soulRank(profile,'reroll')&&soulRank(profile,'reroll','mage')===1&&profile.soul===432"));
       }
       // Componer fotogramas estáticos sin crear una partida, enemigos ni recompensas.
+      await js("Promise.all(Object.values(routeSheets).map(loadRouteSheet))");
       const draws=await js(`(()=>{
         let frames=0;
         const image=ctx.drawImage;
         ctx.drawImage=function(source,...args){
-          if(source===images.falls||source===run.fallAtlas?.sheet)frames++;
+          if([images.falls,images.desierto,images.geffen,run.fallAtlas?.sheet,eclipseFalls?.sheet].includes(source))frames++;
           return image.call(this,source,...args);
         };
         run.chests=[];
@@ -248,6 +259,7 @@ async function check(){
       console.log('Plaza OK · 6 servicios, 3 resoluciones, cartera, apariencia, mezcla y '+draws[0]+' caídas');
       return;
     }
+    await js("profile.passport.wins=4;profile.passport.notice=false");
     await visit('expedition');
     if(errors.length)throw Error(errors.join('\n'));
     assert.equal(await js("document.querySelectorAll('[data-map]').length"),4);
@@ -262,9 +274,7 @@ async function check(){
     await capture();
     await js(`document.querySelector('[data-map="payon"]').click();
       document.querySelector('[data-action="start"]').click();hero.invincible=90`);
-    console.log('Payon',await js("({zona:zone,ruta:mapId,reloj:run.time,objetivo:run.quarry.kind})"));
-    await js(`(()=>{const m=enemies.find(m=>m.hunt&&!m.huntLeader);
-      hero.x=m.x+(m.x<arrival[0]?470:-470);hero.y=m.y;follow(1);})()`);
+    assert(await js("zone==='field'&&run.route==='payon'"));
     for(let i=0;i<130;i++){
       await wait(200);
       if(errors.length)throw Error(errors.join('\n'));
@@ -283,12 +293,15 @@ async function check(){
         document.querySelector('[data-map="${id}"]').click();
         document.querySelector('[data-action="start"]').click();
         hero.invincible=run.duration+90;`);
+      for(let i=0;i<100&&await js("zone!=='field'");i++)await wait(50);
+      assert.equal(await js("run.route"),id);
+      await js("hero.invincible=run.duration+90;while(dialog==='level')document.querySelector('[data-learn]').click()");
       if(id==='geffen'||id==='morroc')await capture();
       const seen=[];
       for(let n=0;n<4;n++){
         const step=await js(`(()=>{
           if(dialog||run.sector!==${n})throw Error('Tramo inesperado '+run.sector+' '+dialog);
-          const q=run.quarry;
+          const q=run.branch||hero;
           hero.x=q.x+(q.x<arrival[0]?430:-430);hero.y=q.y;follow(1);
           draw();
           [hero.x,hero.y]=arrival;follow(1);
@@ -302,14 +315,22 @@ async function check(){
         if(n===3&&(id==='geffen'||id==='morroc'))await capture();
         await js(`(()=>{
           damageMob(run.boss,1e6,0,true);
-          if(run.boss?.phase===2){
+          for(let i=0;run.boss&&i<2;i++){
             run.time+=.9;
             damageMob(run.boss,1e6,0,true);
           }
           if(run.portal)useWarp();
           update(.02);
           for(let i=0;i<20&&dialog==='level';i++)document.querySelector('[data-learn]').click();
-          if(dialog==='tally')showSummary();
+          if(run.completedAt!=null){
+            run.time+=35;update(.01);updateHUD();
+            if(dialog||run.finished||$('warp').hidden||enemies.length)throw Error('Cierre prematuro o zona insegura');
+            if(run.route==='campo'||run.route==='geffen')$('warp').click();
+            else window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR'}));
+            if(dialog!=='tally')throw Error('Falta recuento');
+            showSummary();
+            if(dialog==='prize')chooseGeffenPrize(0);
+          }
           draw();
         })()`);
       }

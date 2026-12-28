@@ -412,7 +412,9 @@ function moveHero(dt) {
   }
   const length = Math.hypot(dx,dy);
   const castingSpeed=hero.cast ? .78+.22*(hero.skills.sa_freecast||0)/3 : 1;
-  const speed = zone === 'town' ? 155 : hero.stats.speed * castingSpeed * (hero.slow>0 ? .72 : hero.mildSlow>0 ? .85 : 1);
+  const t=hero.stats.traits,boost=t?.hasteHit&&gearState('hasteHit').until>run.time?Math.min(20-(t.speed||0),t.hasteHit):0;
+  const resist=1-(t?.slowRes||0)/100;
+  const speed = zone === 'town' ? 155 : hero.stats.speed * castingSpeed * (1+boost/(100+(t?.speed||0))) * (1-(hero.slow>0?.28:hero.mildSlow>0?.15:0)*resist);
   const weight = 1 - Math.exp(-dt * (length ? 21 : 29));
   if (length) hero.face = direction(dx,dy);
   hero.vx += (speed * dx / (length || 1) - hero.vx) * weight;
@@ -464,7 +466,7 @@ function rollAttack(low,high,crit=false){
 function defenseFactor(target,magic){
   return 1-(magic?target.mdef:target.def)/100;
 }
-function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
+function hurt(damage,mob,magic=false,guaranteed=false,element='neutral',shape='') {
   if (run.completedAt!=null || hero.invincible>0 || hero.hp<=0) return;
   const s = hero.stats;
   if (!magic && !guaranteed && (Math.random()<s.dodge || Math.random()*100>=enemyHitChance(mob,effectiveFlee(s)))) {
@@ -473,6 +475,7 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   }
   const affinity=elementRate(element,s.armorElement);
   if(!affinity){floatText('Inmune',hero.x,hero.y-76,'#adcfff',15);return}
+  const heavy=damage>=hero.maxHp*.15;
   if(magic && s.magicGuard)damage*=1-s.magicGuard/100;
   if (s.insectGuard && ['dragon_fly','hornet','fabre','rocker','creamy','vocal','scorpion','scorpion_king','andre','piere','deniro','vitata','metaller','maya'].includes(mob.kind))damage*=1-s.insectGuard/100;
   if(element!=='neutral')damage*=1-s.ward;
@@ -480,9 +483,11 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   if(mob.king||mob.elite||mob.huntLeader)damage*=1-(s.affixes.guard||0)/100;
   damage = skillGuard(Math.max(1,damage*defenseFactor(s,magic)*affinity));
   if (!damage) return;
+  damage=Math.max(1,Math.round(damage*gearDefense(mob,magic,heavy,shape)));
   hero.traits.lastHit=run.time;
   if(run.boss)run.boss.hitPlayer=true;
   hero.hp = Math.max(0,hero.hp-damage);
+  gearHurt(mob,heavy);
   hero.invincible = .16;
   run.shake = .12;
   floatText('−'+damage,hero.x,hero.y-92,'#ff8980',24);
@@ -497,11 +502,12 @@ function damageRange(low,high,bonus){
   return n(low)+'–'+n(high);
 }
 // El coeficiente de la habilidad se mantiene al tirar entre ATQ mínimo y máximo.
-function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,element=magic?'neutral':hero.stats.weaponElement) {
+function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,element=magic?'neutral':hero.stats.weaponElement,source=null) {
   if (run.completedAt!=null||mob.hp<=0||mob.guardUntil>run.time) return;
   const s = hero.stats;
   const perfect=!skill&&!magic&&Math.random()<s.perfectCrit;
-  const crit=perfect||((!skill||allowCrit)&&!magic&&Math.random()<Math.min(.75,s.crit+(!skill?hero.traits.critical||0:0)/100));
+  const streak=!skill&&s.traits?.streak?gearState('streak').count:0;
+  const crit=perfect||((!skill||allowCrit)&&!magic&&Math.random()<Math.min(.75,s.crit+Math.min(Math.max(0,25-(s.traits?.crit||0)),streak+(!skill?hero.traits.critical||0:0))/100));
   const accuracy = physicalChance(effectiveHit(s),mob.flee,(skill?10:0)-(afflicted('blind')?18:afflicted('confuse')?10:0),mob.king?58:52,100);
   if (!crit && !magic && Math.random()*100>=accuracy) {
     floatText('MISS',mob.x,mob.y-56,'#e6e5d8',15);
@@ -513,12 +519,16 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const high=mixed?base.high:base;
   const low=mixed?base.low:high*(magic?s.magicLow/s.magic:s.powerLow/s.power);
   const rolled=rollAttack(low,high,crit);
-  const amount = Math.max(1,Math.round(rolled*traitDamage(mob,skill)*(skill?1:basicFactor())*s.strikeBonus*(afflicted('curse')?.8:1)*affinity*(crit?1:defenseFactor(mob,magic))*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
+  const primary=source?.canTriggerProc!==false;
+  const factor=gearDamage(mob,magic,skill,element);
+  const defense=defenseFactor(mob,magic);
+  const amount = Math.max(1,Math.round(rolled*factor*(primary?traitDamage(mob,skill):1)*(skill?1:basicFactor())*s.strikeBonus*(afflicted('curse')?.8:1)*affinity*(crit?1:defense+(magic?0:(1-defense)*(s.traits?.pierce||0)/100))*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
   if(mob.frozenUntil>run.time)breakIce(mob);
   const royal=!!mob.style?.phases;
   const dealt=royal?Math.min(amount,mob.hp-royalThreshold(mob)):mob.phase===1?Math.min(mob.hp,amount):amount;
   if(element==='poison')mob.poisonedUntil=run.time+2;
   mob.hp -= dealt;
+  if(primary&&dealt>0)gearHit(mob,skill,crit);
   if(mob.cast?.key==='desertHeal'&&mob.hp>0){
     mob.cast.remaining-=dealt;
     if(mob.cast.remaining<=0){
@@ -552,6 +562,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
     return;
   }
   profile.bestiary[mob.kind]=true;
+  if(primary)gearKill(mob);
   run.kills++;
   run.tally[mob.kind]=(run.tally[mob.kind]||0)+1;
   if(!mob.summoned){
@@ -564,6 +575,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   if (mob.king) {
     if(mob.style?.escort)clearEscorts(mob);
     run.cleared++;
+    gearReward('clearHeal');
     if(run.cleared===run.bosses.length)secureVictory();
     else openPortal(mob.stage);
     const heal=berserk()?0:Math.ceil(hero.maxHp*.38);
@@ -624,6 +636,7 @@ function drawWindup(){
   ctx.fill();ctx.stroke();ctx.restore();
 }
 function basicStrike(target,arc=meleeArc(target)) {
+  hero.basicConfirmed=false;
   basicTraits(target);
   try{return resolveBasic(target,arc)}finally{afterBasic()}
 }
@@ -682,7 +695,8 @@ function autoAttack(dt) {
   if (!target) return;
   swing(target,meleeArc(target));
   if(!hero.attack.arc)basicStrike(target);
-  hero.cooldown=hero.stats.interval+Math.max(-.05,remainder);
+  const t=hero.stats.traits,extra=t?.stride?Math.min(25-(t.haste||0),Math.floor(gearState('stride').count)):0;
+  hero.cooldown=hero.stats.interval/(1+extra/(100+(t?.haste||0)))+Math.max(-.05,remainder);
 }
 
 function clearFinalBattle(){
@@ -717,6 +731,7 @@ function update(dt) {
   run.shake = Math.max(0,run.shake-dt);
   hero.invincible = Math.max(0,hero.invincible-dt);
   updateAilments();
+  if(hero.stats.traits?.pipe&&run.time-(hero.traits.lastHit||0)>=5)hero.sp+=hero.stats.regen*dt*hero.stats.traits.pipe/100;
   hero.sp = Math.min(hero.maxSp,hero.sp+hero.stats.regen*dt);
   if(hero.poison>0) {
     hero.poison-=dt;
@@ -752,6 +767,7 @@ function update(dt) {
   updateMarks(dt);
   if (hero.hp <= 0) return finish(false);
   autoAttack(dt);
+  if(run.completedAt==null)tickGear(dt);
   enemies = enemies.filter(mob=>mob.hp>0);
   if(run.completedAt!=null)return clearFinalBattle();
   soundscape.score(dt);
@@ -805,7 +821,8 @@ function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false, prev
     Math.round(w*scale),Math.round(h*scale));
   if(pose&&backFacing)drawCloak(context,pose,anchorX,anchorY,scale,cloak);
   if (gear) {
-    const head=preview?.head||profile.gear[gear.head]?.id;
+    const id=preview?.head||profile.gear[gear.head]?.id||profile.gear[gear.headMid]?.id||profile.gear[gear.headBottom]?.id;
+    const head=equipment[id]?.icon||id;
     const hat=atlasFrames.headgear[head]?.[action]?.[frame];
     const custom=head&&workshopFrames.hats[head+suffix];
     if(custom){

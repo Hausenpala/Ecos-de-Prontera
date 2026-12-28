@@ -3,6 +3,7 @@
 // Requisitos Base y atributos adaptados a las expediciones. Una pieza puede
 // figurar en varios conjuntos, pero solo se aplica el del personaje en juego.
 Object.assign(supplies,{
+  protection:{name:'Protección de forja',price:100},
   phracon:{name:'Phracon',price:100},
   emveretarcon:{name:'Emveretarcon',price:500},
   elunium:{name:'Elunium',price:100}
@@ -17,21 +18,25 @@ const refineRules = [
   {ore:'ore', zeny:5000, safe:5, odds:[60,50,20,20,20]},
   {ore:'ore', zeny:20000, safe:4, odds:[60,40,40,20,20,10]}
 ];
-const mineralPrices = {phracon:100,emveretarcon:600};
+const mineralPrices = {phracon:100,emveretarcon:supplies.emveretarcon.price};
 function gearSources(kind) {
   return [rewards[kind].gear,...(extraDrops[kind]||[])].filter(id=>equipment[id]);
 }
 function fitsJob(info,job) {
-  return !info.job||lineage(job).includes(info.job)||
-    jobs[job].family==='novice'&&(info===equipment.bow||info===equipment.stiletto);
+  if(!info||!jobs[job])return false;
+  const req=info.requires||{},legacy=req.lineage||info.job;
+  if(legacy&&!lineage(job).includes(legacy)&&!families[jobs[job].family]?.share?.includes(info.id))return false;
+  if(!req.anyTags&&!req.allTags)return true;
+  const tags=capabilities(job);
+  return (!req.anyTags||req.anyTags.some(k=>tags.has(k)))&&(!req.allTags||req.allTags.every(k=>tags.has(k)));
 }
 function gearJobs(id) {
   const info = equipment[id];
-  if (!info.job) return 'Todos los oficios';
+  if (!info.job&&!info.requires?.anyTags&&!info.requires?.allTags) return 'Todos los oficios';
   return Object.keys(jobs).filter(job=>fitsJob(info,job)).map(job=>jobs[job].name).join(' · ');
 }
 function twoHanded(info) {
-  return ['bow','twoHandSword','spear','katar'].includes(info?.type);
+  return info?.occupies?info.place==='weapon'&&info.occupies.includes('shield'):weaponProfiles[info?.type]===2;
 }
 function gearIcon(item) {
   return equipment[item.id].icon || item.id;
@@ -42,21 +47,23 @@ function gearInfo(p,uid) {
 }
 function itemLabel(uid) {
   const item = profile.gear[uid];
-  return (equipment[item.id].rare?'★ ':'')+'+'+item.plus+' '+equipment[item.id].name+(item.quality>1&&regions[item.origin]?' de '+(regions[item.origin]?.origin||'Payon'):'');
+  return (equipment[item.id].rare?'★ ':'')+(item.plus?'+'+item.plus+' ':'')+gearName(item);
 }
 function newGear(id,grade=0) {
   return {id,grade,quality:grade?4:1,plus:0,slot:false};
 }
 function starterWeapon(job) {
-  return starterWeapons[jobs[job].family || job];
+  const family=jobs[job].family||job;
+  return families[family]?.starter||jobs[family].starter||starterWeapons[family];
 }
 // Hay un solo arco de reserva para Archer si Novice lleva el arco inicial.
 function spareWeapon(p,family,exclude){
   const uid=starterWeapon(family);
   if(uid!==exclude&&(!p.gear[uid]?.owner||p.gear[uid].owner===family))return uid;
-  if(family==='archer'){
-    p.gear.archerSpare??=newGear('bow');
-    return 'archerSpare';
+  const reserve=families[family]?.reserve||jobs[family].reserve;
+  if(reserve&&reserve!==exclude){
+    p.gear[reserve]??=newGear(uid);
+    return reserve;
   }
 }
 function prepareWeapon(p,family){
@@ -78,6 +85,25 @@ function shareWeapon(p,uid,to,from){
 }
 function matchesPlace(info,place) {
   return info.place===place || info.place==='ring' && place==='ring2';
+}
+function occupies(info,place=info.place){
+  return info.place==='ring'?[place]:info.occupies||[place];
+}
+function occupying(p,set,place){
+  for(const [key,uid] of Object.entries(set)){
+    const m=gearInfo(p,uid);
+    if(m&&occupies(m,key).includes(place))return uid;
+  }
+}
+function removeConflicts(p,set,info,place){
+  if(info.occupies.length===1&&!headPlaces.includes(place)&&place!=='shield'){
+    delete set[place];
+    return;
+  }
+  for(const k of occupies(info,place)){
+    const uid=occupying(p,set,k);
+    if(uid)for(const old in set)if(set[old]===uid)delete set[old];
+  }
 }
 function ensureEquipment(p) {
   p.gear ||= {};
@@ -118,10 +144,18 @@ function ensureEquipment(p) {
       if(!p.unlocked.includes(job))continue;
       const base=job===family;
       const set=p.loadouts[job] ||= base?{weapon:spareWeapon(p,family),body:shirt}:{};
-      const unique=new Set();
-      for(const [place,uid] of Object.entries(set)){
+      if(p.gear[set.head]?.id==='thiefscarf'){
+        set.headBottom??=set.head;
+        if(p.cardSets?.[family]?.head&&!p.cardSets[family].headBottom){
+          p.cardSets[family].headBottom=p.cardSets[family].head;
+          delete p.cardSets[family].head;
+        }
+        delete set.head;
+      }
+      const unique=new Set(),busy=new Set();
+      for(const [place,uid] of Object.entries(set).sort((a,b)=>Number(b[0]==='weapon')-Number(a[0]==='weapon'))){
         const info=gearInfo(p,uid);
-        if(!info||!fitsJob(info,job)||!matchesPlace(info,place)||unique.has(uid)||
+        if(!info||!fitsJob(info,job)||!matchesPlace(info,place)||unique.has(uid)||occupies(info,place).some(k=>busy.has(k))||
            (!base&&info.job!==job)){
           delete set[place];continue;
         }
@@ -129,6 +163,7 @@ function ensureEquipment(p) {
           p.transfers.push({uid,from:family,to:used.get(uid)});
           delete set[place];continue;
         }
+        for(const key of occupies(info,place))busy.add(key);
         unique.add(uid);used.set(uid,family);
       }
       if(base && p.version!==2){
@@ -162,7 +197,7 @@ function storeEquipment(p,id,origin='campo',prize={quality:1}) {
   // Cada hallazgo conserva su propio refinado, ranura y procedencia.
   let uid=id;
   while(p.gear[uid])uid=id+'-'+(p.nextUid=(p.nextUid||1)+1);
-  p.gear[uid]={...newGear(id),...normalizeLoot({...prize,id}),origin,owner:null,grade:prize.quality===4?1:0};
+  p.gear[uid]={...newGear(id),...newLootCopy(id,origin,prize),origin,owner:null,grade:prize.quality===4?1:0};
   return uid;
 }
 function refreshOwners(p){
@@ -173,7 +208,12 @@ function refreshOwners(p){
   }
 }
 function outfit(p,job){
-  return Object.assign({},...lineage(job).map(id=>p.loadouts[id]||{}));
+  const set={};
+  for(const tier of lineage(job))for(const [place,uid] of Object.entries(p.loadouts[tier]||{})){
+    const info=gearInfo(p,uid);
+    if(info){removeConflicts(p,set,info,place);set[place]=uid}
+  }
+  return set;
 }
 function gearLevel(p,job){
   return zone==='field'&&p===profile ? run.startCL : characterLevel(p,job);
@@ -184,7 +224,10 @@ function activeGear(p,job){
     for(const [place,uid] of Object.entries(p.loadouts[tier]||{})){
       const info=gearInfo(p,uid);
       if(!info || !fitsJob(info,job) || p.gear[uid].owner!==family)continue;
-      if(info.min<=level)result[place]=uid;
+      if(info.min<=level){
+        removeConflicts(p,result,info,place);
+        result[place]=uid;
+      }
       else if(place==='weapon'&&!result.weapon)result.weapon=spareWeapon(p,family);
       else if(place==='body'&&!result.body){
         const fallback=p.starters[family];
@@ -200,8 +243,8 @@ function equipGear(p,job,level,uid,place,plan=false){
   if(!info||!set||!fitsJob(info,job)||!matchesPlace(info,place)||(!plan&&gearLevel(p,job)<info.min))return false;
   if(uid==='archerSpare'&&family!=='archer')return false;
   if(p.gear[uid].owner&&p.gear[uid].owner!==family)return false;
-  if(place==='shield'&&twoHanded(gearInfo(p,set.weapon)))return false;
-  if(twoHanded(info))delete set.shield;
+  if(place==='shield'&&twoHanded(gearInfo(p,outfit(p,job).weapon)))return false;
+  removeConflicts(p,set,info,place);
   for(const key in set)if(set[key]===uid)delete set[key];
   set[place]=uid;
   refreshOwners(p);
@@ -227,8 +270,7 @@ function changeFieldGear(p,job,uid,place,remove=false){
     if(!equipGear(p,tier,gearLevel(p,job),uid,place))return false;
     for(const j of chain.slice(chain.indexOf(tier)+1)){
       const set=p.loadouts[j];
-      const override=gearInfo(p,set?.[place]);
-      if(override&&override.min<=gearLevel(p,job))delete set[place];
+      if(set)removeConflicts(p,set,info,place);
     }
   }
   refreshOwners(p);
@@ -239,14 +281,15 @@ function pieceStats(item) {
   const stats = {...info.stats};
   // El ATQ clásico se reduce para la escala de daño del juego. La defensa
   // suma 2 puntos cada 3 niveles y el HP aumenta incluso al redondear DEF.
-  const quality=(item.quality??(item.grade?4:1))-1;
+  const quality=item.imprint?0:(item.quality??(item.grade?4:1))-1;
   const armor = !info.weapon && info.place!=='ring';
   const refineAttack = info.weapon ? Math.ceil(item.plus*[0,1,1.2,1.6,2][info.weapon]) : 0;
   return {
     refineAttack,
     attack:info.weapon ? info.attack+quality+refineAttack : 0,
-    hp:(info.hp||0)+(armor ? 2*quality+2*item.plus : 0),
-    def:(info.def||0)+(armor ? Math.round(item.plus*2/3) : 0),
+    hp:(info.hp||0)+(armor ? 2*quality+(item.imprint&&['shield','cloak'].includes(info.place)?0:2*item.plus) : 0),
+    def:(info.def||0)+(armor ? Math.round(item.plus*(item.imprint&&info.place==='shield'?1:2/3)) : 0),
+    flee:info.place==='cloak'?item.plus:0,
     mdef:info.mdef||0,sp:(info.sp||0)+(info.place==='ring'&&!item.legacyRing?quality:0),crit:info.crit||0,pickup:info.pickup||0,stats
   };
 }
@@ -263,8 +306,9 @@ function gearModifiers(p,job,level) {
   };
   for(const [place,uid] of Object.entries(equipped)){
     const bonus=pieceStats(p.gear[uid]);
+    total.flee+=bonus.flee;
     const a=p.gear[uid].affix;
-    if(a)total.affixes[a.effect]=Math.max(total.affixes[a.effect]||0,a.value);
+    if(a&&!p.gear[uid].imprint)total.affixes[a.effect]=Math.max(total.affixes[a.effect]||0,a.value);
     const id=activeCard(p,job,place,equipped);
     if(id&&!total.cards.has(id)){
       total.cards.add(id);
@@ -276,13 +320,14 @@ function gearModifiers(p,job,level) {
     for (const [key,n] of Object.entries(bonus.stats)) total.stats[key] += n;
   }
   for(const key of total.cards)if(total.cards.has(cardTable[key].pair))total.flee+=cardPowers(p,key).flee;
+  total.traits=buildTraits(p,equipped,total.cards);
   return total;
 }
 function gearPrice(p,uid) {
   const item = p.gear[uid], info = gearInfo(p,uid);
   if (!info || uid==='archerSpare' || [...Object.values(p.starters),...Object.values(starterWeapons)].includes(uid)) return 0;
   if (Object.values(p.loadouts).some(set=>Object.values(set).includes(uid))) return 0;
-  return 100+info.min*40+(item.quality-1)*50+item.plus*20;
+  return Math.round((100+info.min*40+(item.quality-1)*50+item.plus*20)*(info.rare?1.3:1))+(item.slot?100:0);
 }
 function sellGear(p,uid) {
   const price = gearPrice(p,uid);
@@ -294,7 +339,11 @@ function sellGear(p,uid) {
 function smithCost(item,action='upgrade') {
   if (action==='slot') return item.slot ? null : {iron:6,ore:2};
   const info = equipment[item.id];
-  if (action!=='upgrade' || info.place==='ring' || item.plus>=10) return null;
+  if(action==='protected'){
+    const cost=smithCost(item);
+    return cost&&refineChance(item)<100?{...cost,protection:1}:null;
+  }
+  if (action!=='upgrade' || !info.refineProfile || item.plus>=10) return null;
   const rule = refineRules[info.weapon||0];
   // Una camisa de aprendiz debe poder competir con el coste del arma inicial.
   return {[rule.ore]:1, zeny:info.weapon?rule.zeny:Math.min(rule.zeny,100*info.min)};
@@ -349,6 +398,7 @@ function forge(p,uid,action,random=Math.random) {
   else {
     const chance=refineChance(item);
     if(chance===100 || random()*100<chance)item.plus++;
+    else if(action==='protected')return 'protected';
     else if(equipment[item.id].weapon && random()<weaponBreakRate){
       breakWeapon(p,uid);
       return 'broken';
