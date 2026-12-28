@@ -116,7 +116,8 @@ if(process.argv.includes('--hielo')){
   require('./exportar.cjs')(out,'freeze.js','const freezeFrames='+JSON.stringify({boxes,block,shards})+';\n');
   process.exit(0);
 }
-const width=4096,buf=Buffer.alloc(width*4096*4),clips={},boxes=[];
+const desert=process.argv.includes('--morroc');
+const width=desert?2048:4096,buf=Buffer.alloc(width*4096*4),clips={},boxes=[];
 let u=1,v=1,rowHeight=0;
 function paint(layers){
   const left=Math.min(...layers.map(l=>l.x)),top=Math.min(...layers.map(l=>l.y));
@@ -130,6 +131,10 @@ function paint(layers){
   }
   boxes.push([u,v,w,h,regionsOnly?3:2]);u+=w+2;rowHeight=Math.max(rowHeight,h);
   return [boxes.length-1,left,top];
+}
+if(desert){
+  require('./morroc.cjs')({files,read,paint,boxes,png,root,out,buf,width});
+  process.exit(0);
 }
 if(process.argv.includes('--plaza')){
   require('./plaza.cjs')({files,read,paint,boxes,png,icon,exportBitmap,itemsDir,root,out,buf,width});

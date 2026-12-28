@@ -26,6 +26,18 @@ const bossStyles={
   cat_o_nine_tail:{move:'zigzag',scale:1.13,radius:39,
     first:[['ambush','guided','mammonite'],'fanSlash'],
     second:[['ambush','blink','guided','mammonite'],'mirage']},
+  desert_wolf:{move:'stalk',scale:1.53,radius:37,
+    first:[['predator','sandCone','rebound'],'nip'],second:[['predator','sandCone','predator'],'tusk']},
+  maya:{move:'stalk',scale:.83,radius:47,escort:'andre',
+    first:[['colony','mandibles'],'queenWave'],second:[['colony','queenWave','mandibles'],'queenRush']},
+  ancient_mummy:{move:'pursue',scale:1.28,radius:37,escort:'mummy',
+    first:[['tomb','graveSlam'],'curseRing'],second:[['tomb','graveSlam','tremor'],'hammer']},
+  scorpion_king:{move:'flank',scale:1.91,radius:38,escort:'scorpion',
+    first:[['toxicBanks','stingers'],'stingRush'],second:[['stingers','toxicBanks','stingRush'],'stingers']},
+  phreeoni:{move:'stalk',scale:1.35,radius:55,phases:['Lengua voraz','Bajo la arena','Regeneración'],
+    first:[['longTongue','crater'],'longTongue'],
+    second:[['duneBanks','burrow','longTongue'],'crater'],
+    third:[['crater','aftershock','desertHeal'],['burrow','longTongue']]},
   eddga:{move:'stalk',scale:1.18,radius:50,escort:'bigfoot',phases:['Garras','Demonstration','Furia del bosque'],
     first:[['claw','bearLeap'],'backhand'],
     second:[['fireBanks','hunt'],'bearLeap'],
@@ -34,6 +46,22 @@ const bossStyles={
 
 // Distancias en unidades del mundo. El grosor de los pasillos es el ancho completo.
 const bossArts={
+  predator:  {name:'Salto depredador',shape:'jump',cast:1.13,power:1.44,r:60,predict:.4},
+  sandCone:  {name:'Ráfaga de arena',shape:'arc',cast:1.08,power:1.29,r:168,degrees:96,status:'blind',element:'earth'},
+  colony:    {name:'Llamado de la colonia',shape:'reinforce',cast:1.1},
+  mandibles: {name:'Mandíbulas',shape:'arc',cast:1.18,power:1.56,r:168,degrees:118},
+  queenWave: {name:'Pulso de la reina',shape:'wave',cast:1.2,power:1.43,r:224,width:27,element:'earth'},
+  queenRush: {name:'Carga real',shape:'rush',cast:1.22,power:1.55,length:315,width:72},
+  tomb:      {name:'Despertar de la tumba',shape:'reinforce',cast:1.17},
+  graveSlam: {name:'Sello de la tumba',shape:'selfDisc',cast:1.26,power:1.63,r:101,element:'shadow'},
+  curseRing: {name:'Maldición antigua',shape:'ring',cast:1.24,power:1.23,r:195,inner:91,status:'curse'},
+  stingers:  {name:'Abanico de aguijones',shape:'fan',cast:1.13,power:1.32,count:5,speed:210,element:'poison',status:'poison'},
+  stingRush: {name:'Aguijón real',shape:'rush',cast:1.14,power:1.54,length:329,width:54},
+  longTongue:{name:'Lengua voraz',shape:'lane',cast:1.02,power:1.42,length:375,width:50,drain:5},
+  crater:    {name:'Cráter',shape:'disc',cast:1.28,power:1.65,r:77,status:'fracture'},
+  duneBanks: {name:'Arenas movedizas',shape:'banks',cast:1.25,power:.74,r:56,life:4,status:'slow',element:'earth'},
+  burrow:    {name:'Emerger',shape:'blink',cast:1.2,power:1.45,r:68,element:'earth'},
+  desertHeal:{name:'Regeneración · ¡Ataca!',shape:'channel',cast:2.8},
   howl:      {name:'Aullido de manada',shape:'howl',cast:1.05},
   alphaRush: {name:'Ataque alfa',shape:'rush',cast:1.18,power:1.53,length:328,width:59},
   pitcher:   {name:'Potion Pitcher',shape:'pitcher',cast:1.05},
@@ -106,7 +134,7 @@ const bossArts={
 // El máximo se reparte una vez. El golpe que rompe la primera barra no atraviesa la segunda.
 function prepareBoss(mob){
   const style=bossStyles[mob.kind];
-  if(!style||!['campo','payon'].includes(mob.route))return;
+  if(!style||!['campo','payon','morroc'].includes(mob.route))return;
   mob.style=style;
   mob.phase=1;
   mob.radius=style.radius;
@@ -138,6 +166,7 @@ function secondBar(mob){
 }
 
 const bossAilments={
+  fracture:['Armadura débil',3,'vit'],
   stagger:['Aturdido',.4,'vit'],silence:['Silencio',1.5,'int'],curse:['Maldición',4,'luck'],blind:['Ceguera',4,'luck'],
   bleed:['Sangrado',4,'vit'],confuse:['Confusión',3,'int']
 };
@@ -154,7 +183,7 @@ function inflictAilment(id){
   if(id==='stagger'&&hero.staggerGuard>run.time)return;
   const [name,duration,stat]=bossAilments[id];
   hero.ailments??={};
-  const time=duration*(1-Math.min(.55,hero.stats.stats[stat]*.006));
+  const time=id==='fracture'?duration:duration*(1-Math.min(.55,hero.stats.stats[stat]*.006));
   if(hero.ailments[id]>run.time)return;
   hero.ailments[id]=run.time+time;
   if(id==='bleed')hero.bleedTick=run.time+.85;
@@ -218,7 +247,7 @@ function chooseBossSkill(mob,distance){
   const turn=mob.chain.length?mob.chain:cycle[mob.cycle%cycle.length];
   const [key,...rest]=Array.isArray(turn)?turn:[turn];
   const art=bossArts[key];
-  const range=art?.shape==='arc'?art.r-12:art?.shape==='ring'?art.r-12:
+  const range=art?.shape==='selfDisc'?art.r-5:art?.shape==='arc'?art.r-12:art?.shape==='ring'?art.r-12:
     art?.shape==='wave'?art.r-18:art?.length?art.length-14:
     mob.kind==='king'?490:mob.stage===4?305:mob.style.move==='rooted'?305:250;
   if(distance>range){
@@ -238,7 +267,7 @@ function chooseBossSkill(mob,distance){
     mob.nextSkill=run.time+.65;
     return;
   }
-  if(starting&&mob.cycle>1&&mob.style.escort&&mob.style.escort!=='poring'&&mob.kind!=='vagabond_wolf'){
+  if(starting&&mob.cycle>1&&mob.style.escort&&mob.style.escort!=='poring'&&!['vagabond_wolf','maya','ancient_mummy'].includes(mob.kind)){
     const need=(mob.kind==='eddga'?2:4)-escortGroup(mob).length;
     if(need>0)mob.escortPending=Math.min(3,need);
   }
@@ -261,13 +290,17 @@ function markBossArt(mob,key,art){
   switch(art.shape){
     case 'jump':case 'blink':{
       const side=art.shape==='blink'?mob.side*32:0;
-      const p=mob.style.escort&&art.shape==='jump'?guardianLeap(mob,art,a,safe):
+      const p=art.shape==='jump'?guardianLeap(mob,art,a,safe):
         safe(x-Math.sin(a)*side,y+Math.cos(a)*side);
       mark.destination=p;
       disc(p.x,p.y,art.r);
       break;
     }
-    case 'howl':case 'pitcher':break;
+    case 'howl':case 'pitcher':case 'reinforce':break;
+    case 'selfDisc':disc(mob.x,mob.y,art.r);break;
+    case 'channel':
+      mark.remaining=Math.ceil(mob.maxHp*.022);
+      break;
     case 'feast':beginFeast(mark);break;
     case 'healEscort':break;
     case 'cross':case 'formation':guardianLanes(mark,a,x,y);break;
@@ -327,6 +360,17 @@ function markBossArt(mob,key,art){
 
 function releaseBossArt(mark){
   const {art,mob,zones,destination}=mark;
+  if(art.shape==='channel'){
+    const gain=Math.min(mob.maxHp-mob.hp,Math.ceil(mob.maxHp*.04));
+    mob.hp+=gain;
+    floatText('+'+gain,mob.x,mob.y-95,'#99f6ae',17);
+    ring(mob.x,mob.y,78,'#99f6ae',.45);
+    return;
+  }
+  if(art.shape==='reinforce'){
+    rallyEscorts(mob,3);
+    return;
+  }
   if(art.shape==='howl'){
     rallyEscorts(mob,Math.min(3,6-escortGroup(mob).length));
     ring(mob.x,mob.y,96,'#ddb683',.45);

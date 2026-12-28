@@ -39,7 +39,7 @@ function loadSector(){
   if(run.fallAtlas?.route!==run.route)run.fallAtlas=prepareFalls(run.route);
   const template=regions[run.route].sectors[run.sector];
   run.landSeed??=globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??fallbackLandSeed++>>>0;
-  if(template.alternate&&(run.sector===0||!run.bosses)){
+  if(run.sector===0||!run.bosses){
     run.bosses=itinerary(run.route,run.landSeed);
   }
   if(template.river){

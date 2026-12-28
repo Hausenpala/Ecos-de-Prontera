@@ -225,6 +225,10 @@ function applyStats() {
   closeDialog();
 }
 function drawPortrait(context,id,w,h){
+  if(desertFrames.clips[id]&&!images.desierto&&typeof Image!=='undefined'){
+    loadDesert().then(()=>{if(context.canvas.isConnected)drawPortrait(context,id,w,h)}).catch(()=>{});
+    return;
+  }
   const atlas=spriteAtlas(id),pose=atlas.clips[id].idle?'idle':'idle0';
   const [index,dx,dy]=atlas.clips[id][pose][0];
   const [,,width,height]=atlas.boxes[index];
@@ -237,7 +241,7 @@ function habitats(id,includeSummons=true){
     const clues=[];
     if(id==='mimic')clues.push('Dentro de cofres');
     if(r.mobs.includes(id))clues.push('Nv. base '+enemyBook[id].level);
-    if(miniPool(r).includes(id))clues.push(key==='campo'?
+    if(miniPool(r).includes(id))clues.push(key==='campo'||key==='morroc'?
       'Guardián · tramo '+(1+r.sectors.findIndex(s=>s.boss===id||s.alternate===id)):'Minijefe · tramos 1–3');
     if(branchLeaders.includes(id))clues.push('★ Dead Branch');
     if(id===r.hunt.guard)clues.push('★ Escolta');
@@ -257,7 +261,7 @@ function monsterDetails(id){
   const size={Small:'Pequeño',Medium:'Mediano',Large:'Grande'}[r.size];
   return `<details><summary>Nv. ${b.level} · ${race} · ${size}</summary>
     <small>Base · ATQ ${b.min}–${b.max} · DEF ${b.def} · MDEF ${b.mdef} · HIT ${b.hitRate} · FLEE ${b.flee}</small>
-    <small>RO #${r.id} · Nv. ${r.level} · ${elements[r.element]} ${r.grade} · STR ${r.str} · AGI ${r.agi} · VIT ${r.vit} · INT ${r.int} · DEX ${r.dex} · LUK ${r.luk}</small></details>`;
+    <small>${r.variant?'Variante local · referencia ':''}RO #${r.id} · Nv. ${r.level} · ${elements[r.element]} ${r.grade} · STR ${r.str} · AGI ${r.agi} · VIT ${r.vit} · INT ${r.int} · DEX ${r.dex} · LUK ${r.luk}</small></details>`;
 }
 function materialSlots(p,id){
   if(!p.bestiary[id])return '';

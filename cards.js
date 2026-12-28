@@ -2,13 +2,13 @@
 
 // Las afinidades existentes conservan sus posiciones. Los dos accesorios comparten catálogo.
 const cardPlaces={
-  weapon:[...weaponCards,'wolf','scorpion','phreeoni','high_orc','orc_lady','orc_lord','king','vagabond_wolf'],
-  shield:['bigfoot','golem','ork_warrior','orc_zombie'],
-  head:['wilow','orc_archer','desert_wolf_b','ork_hero','vocal'],
-  body:['savage',...armorCards,'picky','pecopeco','rocker'],
-  cloak:['toad','deviling','hode','orc_baby','mastering','eclipse'],
-  feet:['dragon_fly','eddga','muka','spore','poporing'],
-  ring:['choco','cat_o_nine_tail','kobold_1','smokie','yoyo','lunatic','mimic']
+  weapon:['drops','andre','side_winder','mummy',...weaponCards,'wolf','scorpion','phreeoni','high_orc','orc_lady','orc_lord','king','vagabond_wolf'],
+  shield:['deniro','ant_egg','ancient_mummy','maya','bigfoot','golem','ork_warrior','orc_zombie'],
+  head:['metaller','wilow','orc_archer','desert_wolf_b','ork_hero','vocal'],
+  body:['piere','savage',...armorCards,'picky','pecopeco','rocker'],
+  cloak:['frilldora','toad','deviling','hode','orc_baby','mastering','eclipse'],
+  feet:['verit','dragon_fly','eddga','muka','spore','poporing'],
+  ring:['vitata','scorpion_king','choco','cat_o_nine_tail','kobold_1','smokie','yoyo','lunatic','mimic']
 };
 function cardFits(id,place){
   return cardPlaces[place==='ring2'?'ring':place]?.includes(id)===true;

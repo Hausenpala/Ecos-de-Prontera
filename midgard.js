@@ -34,10 +34,10 @@ const albumNames={oca:'Old Card Album',mystic:'Mystical Card Album'};
 // Los álbumes mantienen sus grupos aunque cambien las funciones en combate.
 const miniSpecies=['mastering','toad','eclipse','dragon_fly','angeling','deviling',
   'poison_spore','choco','elder_wilow','savage','bigfoot','cat_o_nine_tail',
-  'pecopeco','sand_man','golem','orc_lady','high_orc','ork_hero'];
+  'pecopeco','sand_man','golem','maya','ancient_mummy','scorpion_king','orc_lady','high_orc','ork_hero'];
 const albumGroups={
   oca:routes.map((id,i)=>({label:regions[id].origin,weight:[50,30,15,5][i],
-    ids:id==='payon'?['spore','wilow','poporing','wolf','smokie','yoyo','zombie']:regions[id].mobs.filter(k=>!miniSpecies.includes(k))})),
+    ids:id==='payon'?['spore','wilow','poporing','wolf','smokie','yoyo','zombie']:regions[id].mobs.filter(k=>!miniSpecies.includes(k)&&!branchLeaders.includes(k))})),
   mystic:[{label:'Minijefe',weight:90,ids:miniSpecies},
           {label:'MVP',weight:10,ids:routes.map(id=>regions[id].sectors.at(-1).boss)}]
 };

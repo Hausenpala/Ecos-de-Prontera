@@ -97,6 +97,12 @@ Desde data, `node Survivors/recursos/profesiones.cjs --piel` convierte nueve BMP
 
 [Cómo preparar una ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad). El fondo prontera.webp se reutiliza también en el radar, con el mismo espacio de coordenadas que [cities.js](cities.js). prontera-map.png muestra la ciudad completa y se conserva como referencia.
 
+### Morroc · 18.4b
+
+Ejecutar `node recursos/profesiones.cjs --morroc` y repetir con `--verificar`. Versionar juntos `assets/desierto.js` y `assets/desierto.png`. La imagen se carga al entrar en Morroc o solicitar un retrato. Las animaciones incluyen las caídas. La caché de color recicla las variantes menos recientes para respetar 48 MiB.
+
+Los pares SPR/ACT locales incluyen `piere` para Pierre. Verit usa `mutant_verit` y Scorpion King adapta la escala y el color de Scorpion. Sus fichas usan [datos pre-Renewal de rAthena](https://github.com/rathena/rathena/tree/master/db/pre-re). Scorpion King comparte el ID de Scorpion. El balance de combate y las recompensas se ajustan localmente.
+
 ### Criaturas regionales
 
 Eclipse usa sus poses originales. `prepareEclipse` y `prepareFalls` en [enemies.js](enemies.js) reúnen sus recortes, multiplican por `#87d5ff` y restauran la transparencia. Combate y bestiario comparten la hoja celeste. La de caída se prepara al cargar la región. No modificar el atlas compartido con Lunatic. Al regenerar, comprobar con `node piloto.cjs` los encuadres y revisar el color en el juego.

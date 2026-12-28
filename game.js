@@ -10,6 +10,20 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const direction = (dx, dy) => (Math.round(Math.atan2(-dx, dy) * 4 / Math.PI) + 8) % 8;
 const formatTime = s => [Math.floor(s / 60), Math.floor(s % 60)].map(n => String(n).padStart(2, '0')).join(':');
 const images = {};
+// Solo se solicita el PNG al entrar al desierto o ver una de sus fichas.
+let desertLoading;
+function loadDesert(){
+  if(!desertLoading){
+    const img=new Image();
+    img.src='assets/desierto.png';
+    desertLoading=img.decode().then(()=>{images.desierto=img}).catch(error=>{
+      desertLoading=null;
+      notify('No se pudo cargar Morroc. Vuelve a intentarlo.',3);
+      throw error;
+    });
+  }
+  return desertLoading;
+}
 const keys = new Set();
 const view = {x:0, y:0, w:0, h:0, scale:1};
 let mapId = 'campo', modeId = 'normal';
@@ -78,6 +92,13 @@ function recalculate() {
 function start(zoneName) {
   if (!ready) return;
   if(zoneName==='field'&&(!routeOpen(profile,mapId)||profile.passport.choice.length))return;
+  if(zoneName==='field'&&mapId==='morroc'&&!images.desierto&&typeof Image!=='undefined'){
+    const from=dialog,origin=zone;
+    loadDesert().then(()=>{
+      if(dialog===from&&origin===zone&&mapId==='morroc'&&['expedition','end'].includes(dialog))start(zoneName);
+    }).catch(()=>{});
+    return;
+  }
   const returning=zone==='field'&&zoneName==='town';
   const square=zone==='town'&&hero ? [hero.x,hero.y] : townMap.spawn;
   if(zone==='field') mapId=run.route;
@@ -146,7 +167,7 @@ function baseWaveFactor(mob) {
 // Corrección de densidad por tramo de Prontera, antes del descuento común de oleadas.
 const waveDensity=[1.05,1.12,1.10,1.03];
 function earnExperience(mob) {
-  const reward=rewards[mob.kind],p=mapProgress();
+  const reward=mob.king&&mob.kind==='desert_wolf'?{base:260,job:185}:rewards[mob.kind],p=mapProgress();
   const rate=modes[modeId].xp*(mob.elite ? 3 : 1)*(1+soulBonus(profile,'wisdom'));
   const tranche=p<.1?3:p<.25?8:p<.5?13:p<.75?9:6;
   const wave=!mob.king&&!mob.hunt&&!mob.huntLeader&&mob.kind!=='mimic';
@@ -453,8 +474,9 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   const affinity=elementRate(element,s.armorElement);
   if(!affinity){floatText('Inmune',hero.x,hero.y-76,'#adcfff',15);return}
   if(magic && s.magicGuard)damage*=1-s.magicGuard/100;
-  if (s.insectGuard && ['dragon_fly','hornet','fabre','rocker','creamy','vocal','scorpion'].includes(mob.kind))damage*=1-s.insectGuard/100;
+  if (s.insectGuard && ['dragon_fly','hornet','fabre','rocker','creamy','vocal','scorpion','scorpion_king','andre','piere','deniro','vitata','metaller','maya'].includes(mob.kind))damage*=1-s.insectGuard/100;
   if(element!=='neutral')damage*=1-s.ward;
+  if(afflicted('fracture'))damage*=1.08;
   if(mob.king||mob.elite||mob.huntLeader)damage*=1-(s.affixes.guard||0)/100;
   damage = skillGuard(Math.max(1,damage*defenseFactor(s,magic)*affinity));
   if (!damage) return;
@@ -497,8 +519,17 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const dealt=royal?Math.min(amount,mob.hp-royalThreshold(mob)):mob.phase===1?Math.min(mob.hp,amount):amount;
   if(element==='poison')mob.poisonedUntil=run.time+2;
   mob.hp -= dealt;
+  if(mob.cast?.key==='desertHeal'&&mob.hp>0){
+    mob.cast.remaining-=dealt;
+    if(mob.cast.remaining<=0){
+      mob.cast=null;mob.chain=[];
+      mob.restUntil=mob.exposedUntil=run.time+2;
+      mob.nextSkill=mob.restUntil+1.3;
+      floatText('Interrumpido',mob.x,mob.y-115,'#ffe294',16);
+    }
+  }
   mob.hit = .14;
-  const impulse = mob.king || mob.combat?.brace&&mob.intent || mob.endureUntil>run.time ? 0 : force/(dist(hero,mob)||1);
+  const impulse = mob.king || mob.kind==='ant_egg' || mob.combat?.brace&&mob.intent || mob.endureUntil>run.time ? 0 : force/(dist(hero,mob)||1);
   mob.kx = (mob.x-hero.x)*impulse;
   mob.ky = (mob.y-hero.y)*impulse;
   // Columnas alternadas para mantener legibles los impactos consecutivos.
@@ -711,12 +742,13 @@ function update(dt) {
 }
 
 function spriteSource(extra){
-  return extra===3?images.regional:extra===2?images.advanced:extra?images.field:images.sprites;
+  return extra===4?images.desierto:extra===3?images.regional:extra===2?images.advanced:extra?images.field:images.sprites;
 }
 function spriteAtlas(name,look){
   if(name==='eclipse'&&eclipseAtlas)return eclipseAtlas;
   if(jobs[name])return avatarAtlases[(look||appearanceOf(name)).sex];
   if(name==='stylist')return avatarAtlases.m;
+  if(desertFrames.clips[name])return desertFrames;
   return regionalFrames.clips[name]?regionalFrames:advancedFrames.clips[name]?advancedFrames:atlasFrames;
 }
 function drawCloak(context,pose,x,y,scale,id){
@@ -1050,7 +1082,7 @@ function drawEffect(e) {
     const [x,y,w,h]=falls.boxes[id];
     const atlas=e.eclipse&&eclipseFalls?eclipseFalls:run.fallAtlas;
     const pos=atlas?.boxes.get(id);
-    ctx.drawImage(pos?atlas.sheet:images.falls,pos?pos[0]:x,pos?pos[1]:y,w,h,
+    ctx.drawImage(pos?atlas.sheet:falls.boxes[id][4]===4?images.desierto:images.falls,pos?pos[0]:x,pos?pos[1]:y,w,h,
       e.x+dx*e.scale,e.y+dy*e.scale,w*e.scale,h*e.scale);
   } else if (e.type === 'level') {
     ctx.drawImage(images.angel,e.x-48,e.y-172-60*t,96,79);

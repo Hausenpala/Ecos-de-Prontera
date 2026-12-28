@@ -22,6 +22,9 @@ function steerField(mob,distance,reach,ux,uy,speed,dt){
       ux=(hero.x-mob.x)/distance;uy=(hero.y-mob.y)/distance;
       forward=1;lateral=0;
     }
+  }else if(movement==='serpentine'&&distance>reach+12){
+    lateral=mob.side*.64*Math.sin(run.time*5+mob.step*.1);
+    forward=Math.sqrt(1-lateral*lateral);
   }else if(movement==='lead'&&distance>reach+10&&distance<266){
     const lead=Math.min(.34,(distance-reach)/fieldPace);
     const x=hero.x-mob.x+hero.vx*lead,y=hero.y-mob.y+hero.vy*lead;

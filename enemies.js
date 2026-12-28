@@ -71,7 +71,8 @@ function enemyFormation() {
   if (run.boss || enemies.length>mobLimit()-10) return;
   const angle = Math.random()*TAU, pattern = run.formation++%3;
   const count = 6+Math.floor(4*progress);
-  const kind=waveSpecies(run.threat,Math.random());
+  const draw=waveSpecies(run.threat,Math.random());
+  const kind=draw==='ant_egg'?'andre':draw;
   for (let i=0;i<count;i++) {
     const offset = i-(count-1)/2;
     const bearing = [angle+offset*TAU/(count+2),angle+offset*.115,angle+offset*.064+(i%2)*Math.PI][pattern];
@@ -423,7 +424,7 @@ function pickEnemySkill(mob,distance) {
   if(mob.king||mob.huntLeader){
     const b=mob.hunt;
     if(b?.type==='double'&&b.targets.every(t=>t.hp>0)&&b.targets[b.turn]!==mob)return;
-    const list=b?(mob.kind==='vagabond_wolf'?['charge','pierce','bash']:branchLeaders.includes(mob.kind)?enemyCycles[mob.kind]:
+    const list=b?(mob.kind==='desert_wolf'?['charge','pierce','bash']:mob.kind==='vagabond_wolf'?['charge','pierce','bash']:branchLeaders.includes(mob.kind)?enemyCycles[mob.kind]:
       mob.kind==='orc_archer'?['arrows']:mob.kind==='golem'?['earth','bash']:['bash','pierce']):enemyCycles[mob.kind];
     if(!mob.king&&!classicPermit(list[mob.cycle%list.length]))return;
     if(b?.type==='double'){
@@ -581,7 +582,7 @@ function moveEnemies(dt) {
       if (attack.age>=attack.duration) mob.attack = null;
     } else if (!mob.cast&&!resting) {
       mob.face = direction(dx,dy);
-      if (['phreeoni','orc_lord'].includes(mob.kind) && !mob.enraged && mob.hp<mob.maxHp*.3) {
+      if (mob.kind==='orc_lord' && !mob.enraged && mob.hp<mob.maxHp*.3) {
         mob.enraged = true;
         mob.speed *= 1.18;
         floatText('Power Up',mob.x,mob.y-130,'#ffd08d',21);
@@ -599,7 +600,7 @@ function moveEnemies(dt) {
         mob.nextHit = run.time+mob.delay;
       }
     }
-    const walking = !stunned && !resting && !mob.cast && !mob.attack &&
+    const walking = mob.kind!=='ant_egg' && !stunned && !resting && !mob.cast && !mob.attack &&
       (!mob.combat||mob.phaseAI==='position') && (distance>reach-5||mob.stepUntil>run.time||mob.combat&&target!==hero);
     // El jefe recupera distancia al quedar rezagado. En contacto conserva su velocidad propia.
     const pursuit = mob.king ? clamp((distance-mob.radius-45)/100,0,1)*100 : 0;
@@ -633,10 +634,10 @@ function moveEnemies(dt) {
         const apart = Math.hypot(ax,ay) || .01;
         if (apart>=gap) continue;
         const push = (gap-apart)*.34/apart;
-        if (!mob.cast&&!mob.intent) {
+        if (!mob.cast&&!mob.intent&&mob.kind!=='ant_egg') {
           shiftEnemy(mob,ax*push,ay*push);
         }
-        if (!other.cast&&!other.intent) {
+        if (!other.cast&&!other.intent&&other.kind!=='ant_egg') {
           shiftEnemy(other,-ax*push,-ay*push);
         }
       }
@@ -782,6 +783,16 @@ function prepareEclipse(){
 
 // El primer uso del PNG de 41 MiB durante una baja puede detener el dibujo.
 // Preparar solo las especies de la ruta y retener los píxeles entre tramos.
+// Las caídas de Morroc comparten sus propios recortes sin alterar falls.png.
+{
+  const ids=new Map();
+  for(const [kind,poses] of Object.entries(desertFrames.deaths)){
+    falls.deaths[kind]=poses.map(seq=>seq.map(([id,x,y])=>{
+      if(!ids.has(id))ids.set(id,falls.boxes.push(desertFrames.boxes[id])-1);
+      return [ids.get(id),x,y];
+    }));
+  }
+}
 function prepareFalls(route){
   const region=regions[route];
   const kinds=new Set([...region.mobs,...branchLeaders,region.hunt.guard,'mimic']);
@@ -806,13 +817,31 @@ function prepareFalls(route){
   g.imageSmoothingEnabled=false;
   for(const [id,[x,y]] of boxes){
     const [sx,sy,w,h]=falls.boxes[id];
-    g.drawImage(images.falls,sx,sy,w,h,x,y,w,h);
+    g.drawImage(falls.boxes[id][4]===4?images.desierto:images.falls,sx,sy,w,h,x,y,w,h);
   }
   return {route,sheet,boxes};
 }
 
 // El atlas original comparte poses entre orientaciones. Reunir cada recorte
 // una vez permite aplicar el filtro de color a la hoja entera, a escala nativa.
+function reserveTint(cache,bytes){
+  const limit=48*1024*1024;
+  if(bytes>limit)return false;
+  while((run.tintBytes||0)+bytes>limit){
+    let oldest=Infinity,owner,key;
+    for(const entry of cache.values())for(const k in entry.sheets){
+      const age=entry.used[k];
+      if(age<oldest&&!(run.time!=null&&age>run.time-.5)){
+        oldest=age;owner=entry;key=k;
+      }
+    }
+    if(!owner)return false;
+    run.tintBytes-=owner.width*owner.height*4;
+    owner.sheets[key].width=0;
+    delete owner.sheets[key];delete owner.used[key];
+  }
+  return true;
+}
 function tintedFrames(kind,atlas,hue){
   const cache=run.tints??=new Map();
   let entry=cache.get(kind);
@@ -821,7 +850,7 @@ function tintedFrames(kind,atlas,hue){
   if(!entry){
     const ids=new Set();
     for(const clip of Object.values(atlas.clips[kind]))for(const frame of clip)ids.add(frame[0]);
-    entry={...packFrames(ids,atlas.boxes,768),sheets:{}};
+    entry={...packFrames(ids,atlas.boxes,768),sheets:{},used:{}};
     cache.set(kind,entry);
   }
   if(!entry.sheets[hue]){
@@ -829,7 +858,7 @@ function tintedFrames(kind,atlas,hue){
     // Limitar el coste de futuras especies grandes. Fuera del presupuesto se
     // conserva la ruta de dibujo original con filtro por fotograma.
     const bytes=width*height*4;
-    if(height>4096 || (run.tintBytes||0)+bytes>48*1024*1024)return null;
+    if(height>4096||!reserveTint(cache,bytes))return null;
     const raw=document.createElement('canvas'),sheet=document.createElement('canvas');
     raw.width=sheet.width=width;raw.height=sheet.height=height;
     const from=raw.getContext('2d'),to=sheet.getContext('2d');
@@ -846,6 +875,7 @@ function tintedFrames(kind,atlas,hue){
     run.tintBuilt=true;
     run.tintBytes=(run.tintBytes||0)+bytes;
   }
+  entry.used[hue]=run.time||0;
   return entry;
 }
 
@@ -855,8 +885,8 @@ function drawMobFrame(mob,atlas,frames,tick){
   const {elite,variant,scale}=mob;
   let source=atlas.sheet||spriteSource(extra),left=sx,top=sy,filtered=false;
   const golden=mob.branchRole==='runner'&&mob.kind==='poring';
-  if(elite||variant||golden){
-    const hue=golden?67:elite?52:variant==='swift'?129:263;
+  if(elite||variant||golden||mob.kind==='scorpion_king'){
+    const hue=mob.kind==='scorpion_king'?312:golden?67:elite?52:variant==='swift'?129:263;
     const entry=tintedFrames(mob.kind,atlas,hue);
     if(entry){
       source=entry.sheets[hue];
@@ -920,7 +950,7 @@ function drawEnemy(mob) {
   } else {
     // Wolf solo tiene la pose compartida idle. Rocker y los líderes tienen ocho.
     const idle=clips['idle'+mob.face]?'idle'+mob.face:'idle';
-    const pose=mob.frozenUntil>run.time||mob.phaseAI==='recovery'||mob.exposedUntil>run.time?idle:mob.hit?'hit'+mob.face:mob.hunt&&!mob.hunt.awake?idle:'walk'+mob.face;
+    const pose=mob.kind==='ant_egg'||mob.frozenUntil>run.time||mob.phaseAI==='recovery'||mob.exposedUntil>run.time?idle:mob.hit?'hit'+mob.face:mob.hunt&&!mob.hunt.awake?idle:'walk'+mob.face;
     drawMobFrame(mob,atlas,clips[pose],mob.step);
   }
   if(raised)ctx.restore();

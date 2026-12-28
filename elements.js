@@ -23,6 +23,7 @@ function elementRate(attack='neutral',defense='neutral'){
   return elementChart[attack][elementIndex[defense]]/100;
 }
 const mobElements={
+  drops:'fire',andre:'earth',piere:'earth',deniro:'earth',vitata:'earth',ant_egg:'neutral',frilldora:'fire',metaller:'fire',side_winder:'poison',mummy:'undead',verit:'undead',ancient_mummy:'undead',maya:'earth',scorpion_king:'fire',
   picky:'fire',desert_wolf_b:'fire',muka:'earth',scorpion:'fire',pecopeco:'fire',
   hode:'earth',sand_man:'earth',golem:'neutral',phreeoni:'neutral',desert_wolf:'fire',
   orc_baby:'earth',kobold_1:'wind',ork_warrior:'earth',orc_lady:'earth',orc_archer:'earth',

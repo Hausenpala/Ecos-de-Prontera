@@ -15,7 +15,7 @@ Sprints 14 a 18 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 | 16 | Job 20 de Knight hacia la mitad de Prontera IV y mejoras de Kafra más graduales | Ritmo sin bono y con +10 % y +20 % |
 | 17 | Misiones y mapas que dejan espacio para descubrir | Objetivos claros sin revelar el botín ni los jefes |
 | 18 | Regiones desbloqueables y mejores recompensas por avanzar | Ruta inicial viable, sin bloqueos de clases ni atajos de equipo |
-| 18.1–18.5 · Combate | [Rediseño de monstruos, amenazas, ramas y jefes](docs/PLAN_COMBATE.md) antes de añadir oficios | Probar Payon antes de continuar con Morroc |
+| 18.1–18.5 · Combate | [Rediseño de monstruos, amenazas, ramas y jefes](docs/PLAN_COMBATE.md) antes de añadir oficios | Probar Morroc antes de continuar con Geffen |
 | 19 | Acolyte | Supervivencia y daño en solitario |
 | 20 | Merchant | Combate y economía sin depender del saldo permanente |
 | 21 | Gunslinger y Ninja como alternativas de Novice | Tres caminos viables al llegar a Job 10 |
@@ -83,7 +83,9 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 - [ ] **Jugador** · Probar las estrellas en ambos modos, el alcance cuerpo a cuerpo en portales, la lectura de proyectiles y la flecha de embestida.
 - [x] **18.4a · Payon.** Diez especies comunes, tres guardianes fijos y Eddga en tres fases. Ajuste global de contraste y pulsación de saltos.
 - [ ] **Jugador** · Revisar salto, Warp, pasillo de fuego y premio único de Eddga.
-- [ ] **18.4b–c · Morroc y Geffen.** Habilitar y revisar una región a la vez. Integrar las especies nuevas, sus recursos, perfiles, cartas, materiales y encuentros.
+- [x] **18.4b · Morroc.** Colonia, 20 especies de oleada, cuatro tramos y Phreeoni en tres fases.
+- [ ] **Jugador** · Probar eclosión, Warp, interrupción de Regeneración y premio único de Phreeoni.
+- [ ] **18.4c · Geffen.** Integrar especies, recursos, perfiles, cartas y encuentros. Diferenciar el duelo con Orc Hero del ejército de Orc Lord.
 - [ ] **18.5 · Balance y rendimiento.** Ajustar tiempos de combate, selección de objetivos, daño, EXP y premios en ambos modos. Revisar las partidas del jugador antes de dar el ciclo por aprobado.
 
 ### Después del combate · Propuestas sin implementar

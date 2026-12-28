@@ -45,6 +45,26 @@ const fieldRoles={
     {threatCost:2,width:19,pass:42})),
   bigfoot:profileRole('blocker','compact',.49,front(.42,1.4,2,.8),null,{brace:true}),
   wolf:profileRole('interceptor','lead',.96,bite(.24,1.18,1.5)),
+  drops:profileRole('swarm','pursuit',.76,bite(.22)),
+  andre:profileRole('infantry','compact',.68,bite(.24)),
+  piere:profileRole('skirmisher','flank',.81,front(.27,1.1)),
+  deniro:profileRole('vanguard','compact',.59,front(.35,1.31,1.9)),
+  vitata:profileRole('support','support',.69,bite(),specialAttack('heal',232,.68,0,.65,7,0,
+    {support:true,radius:155,maxHits:0})),
+  ant_egg:profileRole('nest','stationary',0,bite(),specialAttack('hatch',204,1.55,0,0,4,0,
+    {support:true,radius:40,maxHits:0})),
+  golem:profileRole('blocker','compact',.42,front(.51,1.4,2,.8),
+    specialAttack('quake',126,.93,0,.83,6,1.26,{radius:60,element:'earth'}),{brace:true}),
+  desert_wolf:profileRole('interceptor','lead',.95,bite(.23,1.14),
+    specialAttack('jump',165,.82,.3,.8,5,1.4,{radius:45,predict:.4,threatCost:2})),
+  frilldora:profileRole('ambush','flank',.73,bite(),specialAttack('ambush',174,1.08,0,.75,6,1.3,
+    {radius:40,teleport:true})),
+  metaller:profileRole('harasser','ranged',.7,bite(),specialAttack('shot',191,.55,.68,.5,5,1.1,
+    {element:'wind',width:13,color:'#c1efaa'})),
+  side_winder:profileRole('precision','serpentine',.89,front(.28,1.14),specialAttack('dash',178,.73,.35,.8,5,1.23,
+    {threatCost:2,width:12,pass:32,element:'poison',venom:.24})),
+  mummy:profileRole('blocker','compact',.48,front(.41,1.38,2,.75)),
+  verit:profileRole('pursuer','lead',.91,bite(.26,1.15,1.4,.48)),
   picky:profileRole('swarm','pursuit',.8,bite(.21)),
   desert_wolf_b:profileRole('pursuer','lead',.93,bite(.29,1.14,1.6)),
   muka:profileRole('blocker','compact',.51,front(.31)),
@@ -76,7 +96,7 @@ function setupRole(mob,now,random=Math.random){
   mob.holdUntil=0;
   mob.side=random()<.5?-1:1;
   mob.flank=role.movement==='flank'||mob.kind==='wolf'&&random()<1/3;
-  mob.canLeap=role.special?.shape==='jump'&&random()<.5;
+  mob.canLeap=role.special?.shape==='jump'&&(mob.kind==='desert_wolf'||random()<.5);
   if(role.movement==='intercept')mob.hopClock=random()*.42;
 }
 
@@ -236,6 +256,14 @@ function tickRoleAttack(mob,dt){
     mob.x=m.fromX+(z.x-m.fromX)*t;
     mob.y=m.fromY+(z.y-m.fromY)*t;
   }
+  if(p.shape==='hatch'){
+    endRoleAttack(mob);
+    mob.hp=0;
+    const ant=spawn(0,0,0,'andre',mob);
+    ant.nextHit=run.time+.55;
+    ring(mob.x,mob.y,36,'#ffd594',.3);
+    return;
+  }
   if(p.support)supportTick(m);
   if(p.width)moveLine(m,clamp(1+m.age/p.active,0,1));
   if(mob.intent!==m||m.age<0)return;
@@ -260,6 +288,12 @@ function stepRole(mob,distance,reach,dt){
   mob.phaseAI='position';
   const basic=mob.combat.basic;
   mob.face=direction(hero.x-mob.x,hero.y-mob.y);
+  if(mob.combat.movement==='stationary'){
+    const p=mob.combat.special;
+    if(distance<=p.range&&run.time>=mob.nextSkill&&canReserve(p))
+      beginRoleAttack(mob,p,{x:mob.x,y:mob.y,r:p.radius,inner:0});
+    return;
+  }
   if(distance<=reach&&run.time>=mob.nextHit){
     if(run.navigation&&!run.navigation.straight(mob,hero,0))return;
     const a=Math.atan2(hero.y-mob.y,hero.x-mob.x);

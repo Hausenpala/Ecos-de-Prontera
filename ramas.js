@@ -4,7 +4,7 @@
 const branchPools={
   campo:{elite:['vocal','vagabond_wolf'],pair:['vocal','hornet'],wave:'poring',gate:['roda_frog'],runner:'poring'},
   payon:{elite:['choco','vagabond_wolf'],pair:['smokie','yoyo'],wave:'wolf',gate:['spore','zombie'],runner:'mimic'},
-  morroc:{elite:['desert_wolf'],pair:['golem','sand_man'],wave:'scorpion',gate:['hode'],runner:'mimic'},
+  morroc:{elite:['desert_wolf','ancient_mummy','scorpion_king'],pair:['golem','sand_man'],wave:'andre',gate:['hode'],runner:'mimic'},
   geffen:{elite:['kobold_leader','high_orc'],pair:['high_orc','orc_archer'],wave:'ork_warrior',gate:['orc_baby','ork_warrior'],runner:'mimic'}
 };
 const branchNames={elite:'Derrota al líder',horde:'Horda maldita',double:'Derrota a ambos',gates:'Destruye los portales',treasure:'Atrapa al tesoro'};

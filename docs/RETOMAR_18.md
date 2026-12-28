@@ -1,6 +1,6 @@
 # Sprint 18 · Los caminos de Midgard
 
-Implementación en `arenas`, desde `01187aa` y el avance `51d2874`. Queda la [prueba del jugador](../BACKLOG.md#sprint-18--regiones-clases-y-valor-del-botín). Mantener `main` sin cambios hasta su aprobación. Antes de Acolyte se prioriza el [rediseño de monstruos y jefes](PLAN_COMBATE.md), con 18.1 extendido a las oleadas de los 16 tramos. 18.2 implementado en Prontera, pendientes la prueba del jugador y el ajuste de dificultad. Ver [guardianes y tres fases de King Poring](PLAN_COMBATE.md#182--prontera-completa). 18.3 integrado en `arenas`. Probar los cinco eventos y los avisos suavizados. 18.4a integrado en Payon. Pendiente prueba de jugabilidad, Warp y premio final. Seguir con Morroc y luego Geffen en [18.4](PLAN_COMBATE.md#184--regiones-y-recursos).
+18.4a Payon publicado en `main` (`e651007`). 18.4b Morroc en `arenas`. Queda la [prueba del jugador](../BACKLOG.md) en los cuatro tramos de Morroc, incluido Warp, curación y premio final. Seguir con Geffen en [18.4c](PLAN_COMBATE.md#184--regiones-y-recursos) y después balance en 18.5. Mantener `main` en Payon hasta nueva aprobación.
 
 ## Dónde continuar
 

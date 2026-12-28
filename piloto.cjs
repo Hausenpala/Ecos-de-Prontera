@@ -47,8 +47,8 @@ function roleChecks(){
     const mob={kind};
     setupRole(mob,42,()=>.3);
     assert.equal(mob.nextHit,42.3);
-    assert.equal(mob.canLeap,kind==='lunatic');
-    if(mob.canLeap){
+    assert.equal(mob.canLeap,kind==='lunatic'||kind==='desert_wolf');
+    if(kind==='lunatic'){
       assert(hopSpeed(mob,.02)>0&&mob.hopHeight>0);
       assert.equal(hopSpeed(mob,.20),0);
       assert.equal(mob.hopHeight,0);
@@ -70,7 +70,7 @@ function roleChecks(){
   const full=[{mob:{hp:1},zones:[{x:600,y:600,r:110,inner:0}]}];
   assert(!jumpExit(unit,zone,clear,full,.75));
   assert(jumpExit(unit,zone,{...clear,walkable:(x,y)=>x<548},[],.75));
-  console.log('OK · 32 perfiles, 16 tramos, clips, predicción, límites y salidas');
+  console.log('OK · 45 perfiles, 16 tramos, clips, predicción, límites y salidas');
 }
 function timerChecks(){
   const clear={walkable:()=>true,straight:()=>true};
@@ -160,13 +160,13 @@ function timerChecks(){
     Object.assign(view,{x:200,y:300,w:800,h:600});
     for(const [kind,role] of Object.entries(fieldRoles)){
       for(const p of [role.special,role.alternate]){
-        if(!p||p.shape==='jump')continue;
+        if(!p||p.shape==='jump'||p.shape==='hatch')continue;
         fresh();
-        const mob=dummy(kind,470),ally=dummy('poring',510);
+        const mob=dummy(kind,480),ally=dummy('poring',510);
         ally.hp=5;ally.maxHp=10;
         enemies=[mob,ally];
         mob.alternate=p===role.alternate;
-        stepRole(mob,130,52,0);
+        stepRole(mob,120,52,0);
         const m=mob.intent;
         assert(m,kind+' '+p.shape);
         assert.equal(m.pattern,p);
@@ -370,4 +370,29 @@ function payonChecks(){
   }
   console.log('OK · Payon, cuatro tramos, álbumes, corredor de fuego y transiciones de Eddga');
 }
-for(const fn of [roleChecks,timerChecks,paletteChecks,guardianChecks,branchChecks,payonChecks])vm.runInContext('('+fn.toString()+')()',env,{filename:fn.name});
+function morrocChecks(){
+  const paths=new Set();
+  for(let s=0;s<512;s++){
+    const ids=itinerary('morroc',s);
+    assert.deepEqual([ids[0],ids[1],ids[3]],['desert_wolf','maya','phreeoni']);
+    paths.add(ids[2]);
+  }
+  assert.deepEqual([...paths].sort(),['ancient_mummy','scorpion_king']);
+  const nav={walkable:()=>true,straight:()=>true,safePoint:(x,y)=>({x,y})};
+  hero={x:900,y:900,vx:0,vy:0,traits:{},stats:{affixes:{},hit:100,magicLow:1,magic:1,strikeBonus:1}};
+  run={time:10,route:'morroc',sector:1,sectorStart:0,bosses:itinerary('morroc'),director:attackDirector('morroc'),duration:1200,marks:[],kills:0,cleared:1,order:0,navigation:nav};
+  enemies=[];effects=[];numbers=[];
+  const egg=spawn(0,0,0,'ant_egg',{x:800,y:900});
+  egg.nextSkill=0;stepRole(egg,100,45,0);
+  assert.equal(egg.intent.pattern.shape,'hatch');tickRoleAttack(egg,2);
+  assert.equal(egg.hp,0);assert.equal(enemies.at(-1).kind,'andre');assert.equal(run.kills,0);
+  for(const k of regions.morroc.mobs)assert(cardPosition(k)&&gearSources(k).length);
+  const b={kind:'phreeoni',stage:4,route:'morroc',king:true,x:800,y:900,mdef:0,hp:1000,maxHp:1000,cycle:0};
+  prepareBoss(b);run.boss=b;
+  const hit=n=>damageMob(b,n,0,true);
+  hit(10000);assert.equal(b.hp,650);run.time+=.51;hit(10000);assert.equal(b.hp,300);run.time+=.51;
+  markGround(b,'desertHeal');hit(21);assert(b.cast);hit(1);assert(!b.cast);assert.equal(b.hp,278);
+  markGround(b,'desertHeal');releaseSpell(b.cast);assert.equal(b.hp,318);assert.equal(b.phase,3);assert(!run.kills&&!run.portal);
+  console.log('OK · Morroc, guardianes, eclosión y curación interrumpible de Phreeoni');
+}
+for(const fn of [roleChecks,timerChecks,paletteChecks,guardianChecks,branchChecks,payonChecks,morrocChecks])vm.runInContext('('+fn.toString()+')()',env,{filename:fn.name});

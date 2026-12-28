@@ -16,10 +16,10 @@ const fieldWavesByRoute={
     {bigfoot:25,wolf:25,smokie:15,elder_wilow:20,yoyo:15}
   ],
   morroc:[
-    {picky:45,desert_wolf_b:25,muka:15,pecopeco:15},
-    {muka:30,desert_wolf_b:25,picky:20,scorpion:25},
-    {muka:20,hode:25,sand_man:20,pecopeco:15,scorpion:20},
-    {hode:30,muka:20,desert_wolf_b:15,sand_man:25,scorpion:10}
+    {picky:22.5,drops:22.5,desert_wolf_b:25,muka:15,pecopeco:15},
+    {andre:30,piere:20,deniro:20,vitata:10,ant_egg:10,scorpion:10},
+    {golem:20,hode:20,sand_man:20,frilldora:15,side_winder:15,metaller:10},
+    {mummy:25,verit:20,golem:15,desert_wolf:15,sand_man:15,scorpion:10}
   ],
   geffen:[
     {orc_baby:40,ork_warrior:35,orc_zombie:25},

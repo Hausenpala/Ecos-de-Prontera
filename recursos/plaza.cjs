@@ -18,6 +18,7 @@ module.exports=({files,read,paint,boxes,png,icon,exportBitmap,itemsDir,root,out,
   const catalog=fs.readFileSync(path.join(out,'../catalog.js'),'utf8');
   const deaths={};
   for(const id of Object.keys(vm.runInNewContext(catalog+';monsters'))){
+    if(require('./morroc.cjs').sources[id])continue;
     files.set(id,path.join(root,'sprite','Monstruos y Pjs',(id==='king'?'king_poring':id)+'.spr'));
     const actions=read(id),cache=new Map();
     deaths[id]=Array.from({length:8},(_,d)=>{

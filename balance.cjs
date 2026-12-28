@@ -499,6 +499,7 @@ function performanceChecks(){
         run.tintBuilt=false;
         const e=tintedFrames(kind,atlas,hue),bytes=run.tintBytes;
         assert(e,kind);
+        assert(bytes<=48*1024*1024);
         assert.equal(tintedFrames(kind,atlas,hue).sheets[hue],e.sheets[hue]);
         assert.equal(run.tintBytes,bytes);
         for(const clip of Object.values(atlas.clips[kind]))for(const [id] of clip){

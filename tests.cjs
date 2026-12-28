@@ -355,7 +355,7 @@ function checks() {
         }
         const kills=run.kills,firstBar=boss.hp;
         damageMob(boss,1e6,0,true);
-        if(id==='campo'||id==='payon'){
+        if(boss.style){
           assert.equal(boss.phase,2);
           if(boss.style.phases)assert.equal(boss.hp,Math.round(firstBar*.65));
           else assert.equal(firstBar+boss.hp,boss.totalHp);
@@ -1243,7 +1243,7 @@ function arenaChecks14(){
 }
 function threatChecks(){
   assert.deepEqual(Object.keys(roMonsters).sort(),Object.keys(enemyBook).sort());
-  assert.equal(new Set(Object.values(roMonsters).map(r=>r.id)).size,51);
+  assert.equal(new Set(Object.values(roMonsters).map(r=>r.id)).size,64);
   for(const [id,r] of Object.entries(roMonsters)){
     const b=enemyBook[id];
     assert.equal(b.hitRate,b.level+b.dex);
@@ -1321,11 +1321,11 @@ function threatChecks(){
     run.time+=2;inflictAilment('stagger');
     assert(afflicted('stagger'));
   }finally{Math.random=random}
-  console.log('OK · 51 fichas, amenaza, densidad, cofres, Dead Branch, golpe doble y protección');
+  console.log('OK · 65 fichas, amenaza, densidad, cofres, Dead Branch, golpe doble y protección');
 }
 function pilotChecks(){
   const seen=new Set();
-  for(const route of ['campo','payon']){
+  for(const route of ['campo','payon','morroc']){
     const r=regions[route],routes=new Set();
     for(let seed=0;seed<4096;seed++){
       const picks=itinerary(route,seed);
@@ -1334,7 +1334,7 @@ function pilotChecks(){
       assert.equal(picks[3],r.sectors[3].boss);
       routes.add(picks.join());
     }
-    assert.equal(routes.size,route==='campo'?8:1);
+    assert.equal(routes.size,route==='campo'?8:route==='morroc'?2:1);
     start('town');mapId=route;start('field');
     for(const [i,sector] of r.sectors.entries()){
       run.sector=i;run.stage=i+1;loadSector();
@@ -1403,7 +1403,7 @@ function pilotChecks(){
     run.time+=5;
     assert(!afflicted(id));
   }
-  console.log('OK · 9 itinerarios, 11 jefes, '+seen.size+' ataques nuevos y estados');
+  console.log('OK · 11 itinerarios, 16 jefes, '+seen.size+' ataques nuevos y estados');
 }
 module.exports=env;
 if(require.main===module)for(const check of [checks,professionChecks,easyChecks,threatChecks,pilotChecks,arenaChecks14,contactChecks,cadenceChecks,journalChecks,walkChecks])

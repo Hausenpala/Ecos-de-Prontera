@@ -149,7 +149,7 @@ cooldownFor aplica al lanzar la reducción de ataques físicos de physicalAttack
 
 ### Referencia y combate
 
-Las [51 fichas originales](REFERENCIA.md#fichas-de-referencia-de-ro) provienen de mob-data.js. enemyBook conserva los niveles y valores adaptados. Personajes y monstruos usan rollAttack, physicalChance y defenseFactor con límites propios. mobAffinity mantiene el grado 1 como base y promedia con la afinidad del grado superior cuando coincide la propiedad, limitando absorciones a cero antes de promediar. King Poring conserva Agua. El bestiario muestra la afinidad efectiva. Los ejemplos de botín original se mantienen separados de rewards.
+Las [65 fichas de referencia](REFERENCIA.md#fichas-de-referencia-de-ro) provienen de mob-data.js. enemyBook conserva los niveles y valores adaptados. Personajes y monstruos usan rollAttack, physicalChance y defenseFactor con límites propios. mobAffinity mantiene el grado 1 como base y promedia con la afinidad del grado superior cuando coincide la propiedad, limitando absorciones a cero antes de promediar. King Poring conserva Agua. El bestiario muestra la afinidad efectiva. Los ejemplos de botín original se mantienen separados de rewards.
 
 ### Cacerías opcionales
 
@@ -209,9 +209,11 @@ pickEnemySkill usa fieldSpells, distancia, probabilidad y recarga para comunes. 
 
 [El itinerario](../world.js) usa una secuencia independiente derivada de la semilla de la aventura. Prontera elige entre boss y alternate por tramo (8 itinerarios). Payon tiene tres guardianes fijos. El cuarto tramo conserva su MVP. El HUD, las apariciones y el registro de la aventura deben consultar la selección de esa partida. Ver [perfiles y técnicas](REFERENCIA.md#jefes-del-piloto).
 
-[prepareBoss](../bosses.js) separa el radio de contacto de la escala del sprite. Salvo King Poring y Eddga, la primera barra recibe el 55 % redondeado de la vida del encuentro y la segunda recibe el resto. El golpe que rompe la primera se limita a la vida restante. secondBar cancela el ataque y sus marcas, limpia el control, cambia el patrón y protege al jefe durante 0,85 s. Solo al agotar la segunda barra se resuelven la baja, el botín y el avance.
+[prepareBoss](../bosses.js) separa el radio de contacto de la escala del sprite. Salvo King Poring, Eddga y Phreeoni, la primera barra recibe el 55 % redondeado de la vida del encuentro y la segunda recibe el resto. El golpe que rompe la primera se limita a la vida restante. secondBar cancela el ataque y sus marcas, limpia el control, cambia el patrón y protege al jefe durante 0,85 s. Solo al agotar la segunda barra se resuelven la baja, el botín y el avance.
 
 [guardianes.js](../guardianes.js) gestiona los encuentros de Prontera. Las escoltas empiezan con cuatro unidades si hay espacio, se refuerzan hasta tres a la vez y no superan ocho. Los absorbidos y retirados desaparecen sin crédito. La prioridad del autoataque durante la absorción usa la distancia al borde del objetivo. Los ataques encadenados tienen pausas de 0,4 s y dejan 1,7 s de recuperación (2 s para King Poring). King Poring conserva una barra. `royalThreshold` limita el daño en las transiciones al 65 % y 30 %. `royalTransition` cancela el combo y protege durante 0,5 s sin pasar por la baja. Ver [fases y patrones](PLAN_COMBATE.md#182--prontera-completa).
+
+Phreeoni cambia de fase al 65 % y 30 % de vida. Regeneración tarda 2,8 s y recupera un 4 % de la vida máxima. Recibir un 2,2 % de la vida máxima en daño efectivo durante el lanzamiento interrumpe la cura y lo deja expuesto 2 s.
 
 En Payon los guardianes usan dos fases y Eddga comparte la barra continua de King Poring. Su fase final deja una recuperación de 2,4 s. Los avisos de salto usan `landingCue`. El radio interior crece según el tiempo completo hasta el impacto, incluido el vuelo. El contraste de campos y flechas se regula por separado.
 

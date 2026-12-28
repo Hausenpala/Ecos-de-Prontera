@@ -21,12 +21,14 @@ function escortGroup(boss){
   return enemies.filter(m=>m.owner===boss&&m.hp>0);
 }
 function addEscort(boss,point){
-  const unit=spawn(0,0,0,boss.style.escort,point,'summon');
+  const kind=boss.kind==='maya'?['andre','piere','deniro'][boss.colonyIndex||0]:boss.style.escort;
+  if(boss.kind==='maya')boss.colonyIndex=((boss.colonyIndex||0)+1)%3;
+  const unit=spawn(0,0,0,kind,point,'summon');
   unit.owner=boss;
   unit.summoned=true;
-  if(boss.kind==='vagabond_wolf'||boss.kind==='eddga'){
+  if(boss.kind==='vagabond_wolf'||boss.kind==='eddga'||boss.route==='morroc'){
     setupRole(unit,run.time);
-    unit.flank=boss.kind==='vagabond_wolf';
+    unit.flank=unit.flank||boss.kind==='vagabond_wolf';
     unit.side=escortGroup(boss).length%2?1:-1;
   }
   unit.nextHit=run.time+.85;
