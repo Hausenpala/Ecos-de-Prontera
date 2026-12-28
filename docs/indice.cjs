@@ -168,10 +168,10 @@ table(['ID e icono','Nombre','Precio de venta','Propiedades'],entries(supplies).
 table(['Recogida inmediata','Nombre','Efecto'],entries(pickups).map(([id,{name,...rest}])=>[icon(id),name,compact(rest)]));
 title('Animaciones');
 write('Grupos de clips por atlas. Los intervalos de fotogramas indican el mínimo y máximo entre orientaciones, el multiplicador indica cuántas variantes existen.','');
-const {atlasFrames,advancedFrames,regionalFrames,desertFrames,salonFrames,avatarAtlases}=get('({atlasFrames,advancedFrames,regionalFrames,desertFrames,salonFrames,avatarAtlases})');
+const {atlasFrames,advancedFrames,regionalFrames,desertFrames,geffenFrames,salonFrames,avatarAtlases}=get('({atlasFrames,advancedFrames,regionalFrames,desertFrames,geffenFrames,salonFrames,avatarAtlases})');
 write('Para los personajes jugables prevalece salon.js. Los cuerpos m y f usan los cortes SPR '+salonFrames.cuts.join(', ')+'. Expanded Super Novice comparte el cuerpo de Super Novice.','');
 for(const [f,atlas,label] of [['salon.js',avatarAtlases.m,'Hombre'],['salon.js',avatarAtlases.f,'Mujer'],
-  ['frames.js',atlasFrames],['advanced.js',advancedFrames],['regional.js',regionalFrames],['desierto.js',desertFrames]]){
+  ['frames.js',atlasFrames],['advanced.js',advancedFrames],['regional.js',regionalFrames],['desierto.js',desertFrames],['geffen.js',geffenFrames]]){
   write('### '+(label?label+' · ':'')+'[assets/'+f+'](../assets/'+f+') · '+atlas.boxes.length+' cajas','');
   table(['ID','Clips y fotogramas'],entries(atlas.clips).map(([id,clips])=>{
     const groups=new Map();

@@ -116,7 +116,7 @@ if(process.argv.includes('--hielo')){
   require('./exportar.cjs')(out,'freeze.js','const freezeFrames='+JSON.stringify({boxes,block,shards})+';\n');
   process.exit(0);
 }
-const desert=process.argv.includes('--morroc');
+const geffen=process.argv.includes('--geffen'),desert=geffen||process.argv.includes('--morroc');
 const width=desert?2048:4096,buf=Buffer.alloc(width*4096*4),clips={},boxes=[];
 let u=1,v=1,rowHeight=0;
 function paint(layers){
@@ -133,7 +133,7 @@ function paint(layers){
   return [boxes.length-1,left,top];
 }
 if(desert){
-  require('./morroc.cjs')({files,read,paint,boxes,png,root,out,buf,width});
+  require('./morroc.cjs')({files,read,paint,boxes,png,root,out,buf,width,geffen});
   process.exit(0);
 }
 if(process.argv.includes('--plaza')){

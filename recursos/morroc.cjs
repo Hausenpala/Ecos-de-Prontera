@@ -2,9 +2,11 @@
 // node recursos/profesiones.cjs --morroc [--verificar]
 const path=require('node:path'),output=require('./exportar.cjs');
 const sources={"drops":"drops","andre":"andre","piere":"piere","deniro":"deniro","vitata":"vitata","ant_egg":"ant_egg","frilldora":"frilldora","metaller":"metaller","side_winder":"side_winder","mummy":"mummy","verit":"mutant_verit","ancient_mummy":"ancient_mummy","maya":"maya","scorpion_king":"scorpion"};
-module.exports=({files,read,paint,boxes,png,root,out,buf,width})=>{
+const geffenSources={"kobold_2":"kobold_2","kobold_3":"kobold_3","kobold_archer":"kobold_archer","orc_skeleton":"orc_skeleton","steel_chonchon":"steel_chocho","argos":"argos","argiope":"argiope","poison_toad":"poison_toad","hunter_fly":"hunter_fly","ghoul":"ghoul","nightmare":"nightmare"};
+module.exports=({files,read,paint,boxes,png,root,out,buf,width,geffen})=>{
+  const sheet=geffen?'geffen':'desierto';
   const clips={},deaths={},poses=new Map();
-  for(const [kind,file] of Object.entries(sources)){
+  for(const [kind,file] of Object.entries(geffen?geffenSources:sources)){
     files.set(kind,path.join(root,'sprite','Monstruos y Pjs',file+'.spr'));
     const actions=read(kind);
     clips[kind]={};deaths[kind]=[];
@@ -45,10 +47,10 @@ module.exports=({files,read,paint,boxes,png,root,out,buf,width})=>{
     pose.h=Math.max(...pose.parts.map(l=>l.frame.h));
   }
   for(const {box,parts} of [...poses.values()].sort((a,b)=>b.h-a.h))box.push(...paint(parts));
-  for(const box of boxes)box[4]=4;
+  for(const box of boxes)box[4]=geffen?5:4;
   const height=1+Math.max(...boxes.map(([,y,,h])=>y+h));
-  png('desierto',width,height,buf);
-  output(out,'desierto.js','const desertFrames='+JSON.stringify({clips,boxes,deaths})+';\n');
-  console.log('Morroc',boxes.length,width,height);
+  png(sheet,width,height,buf);
+  output(out,sheet+'.js','const '+(geffen?'geffenFrames':'desertFrames')+'='+JSON.stringify({clips,boxes,deaths})+';\n');
+  console.log(sheet,boxes.length,width,height);
 };
-module.exports.sources=sources;
+module.exports.sources={...sources,...geffenSources};

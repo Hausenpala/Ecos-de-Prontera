@@ -70,7 +70,7 @@ function roleChecks(){
   const full=[{mob:{hp:1},zones:[{x:600,y:600,r:110,inner:0}]}];
   assert(!jumpExit(unit,zone,clear,full,.75));
   assert(jumpExit(unit,zone,{...clear,walkable:(x,y)=>x<548},[],.75));
-  console.log('OK · 45 perfiles, 16 tramos, clips, predicción, límites y salidas');
+  console.log('OK · 56 perfiles, 16 tramos, clips, predicción, límites y salidas');
 }
 function timerChecks(){
   const clear={walkable:()=>true,straight:()=>true};
@@ -395,4 +395,55 @@ function morrocChecks(){
   markGround(b,'desertHeal');releaseSpell(b.cast);assert.equal(b.hp,318);assert.equal(b.phase,3);assert(!run.kills&&!run.portal);
   console.log('OK · Morroc, guardianes, eclosión y curación interrumpible de Phreeoni');
 }
-for(const fn of [roleChecks,timerChecks,paletteChecks,guardianChecks,branchChecks,payonChecks,morrocChecks])vm.runInContext('('+fn.toString()+')()',env,{filename:fn.name});
+function geffenChecks(){
+  const ids=['kobold_leader','high_orc','ork_hero','orc_lord'];
+  assert.deepEqual(itinerary('geffen',365),ids);
+  const nav={walkable:()=>true,straight:()=>true,safePoint:(x,y)=>({x,y})};
+  hero={x:900,y:900,vx:0,vy:0,traits:{},stats:{affixes:{},hit:100,magicLow:1,magic:1,strikeBonus:1}};
+  run={time:10,route:'geffen',sector:0,sectorStart:0,bosses:ids,director:attackDirector('geffen'),duration:1200,marks:[],kills:0,cleared:0,order:0,navigation:nav};
+  enemies=[];effects=[];numbers=[];
+  for(const k of regions.geffen.mobs)assert(cardPosition(k)&&gearSources(k).length);
+  for(const [i,kind] of ids.entries()){
+    run.sector=i;
+    const b={kind,stage:i+1,route:'geffen',king:true,x:770,y:900,mdef:0,hp:1000,maxHp:1000,cycle:0};
+    prepareBoss(b);run.boss=b;
+    assert(b.style);
+    for(const key of enemyCycles[kind]){
+      run.marks=[];markGround(b,key);
+      assert(b.cast.max>0&&guardianExit(b.cast),key);
+      if(key==='coldVolley')assert.equal(b.cast.zones.length,1);
+    }
+    if(kind==='ork_hero')assert(!b.style.escort);
+    const hit=()=>damageMob(b,1e5,0,true);
+    if(i===3){hit();assert.equal(b.hp,650);run.time+=.51}
+    if(b.style.formation){
+      for(let j=0;j<2;j++){
+        markGround(b,i?'battalion':'ranks');releaseSpell(b.cast);
+      }
+      const units=escortGroup(b);
+      assert.equal(units.length,4);
+      assert(units.every(u=>u.summoned&&Math.abs(u.y-b.y)>=83));
+      if(i){
+        assert.equal(units.filter(u=>u.kind==='orc_archer').length,2);
+        markGround(b,'coldVolley');assert.equal(b.cast.zones.length,3);
+        units.find(u=>u.kind==='orc_archer').hp=0;
+        assert.equal(b.cast.zones.length,3);
+        markGround(b,'coldVolley');assert.equal(b.cast.zones.length,2);
+        hit();assert.equal(b.hp,300);assert.equal(b.phase,3);
+        assert.equal(escortGroup(b).length,0);
+      }else clearEscorts(b);
+    }
+  }
+  run.boss=null;run.marks=[];run.sector=1;
+  const archer=spawn(0,0,0,'kobold_archer',{x:750,y:900},'branch');
+  archer.huntLeader=true;archer.nextSkill=0;
+  archer.hunt={type:'double',turn:1,targets:[{hp:1},archer]};
+  for(const key of ['bowShot','bowShot','bowRain']){
+    pickEnemySkill(archer,150);
+    assert.equal(archer.cast?.key,key);
+    run.time+=archer.cast.max;releaseSpell(archer.cast);
+  }
+  assert.equal(archer.hunt.turn,0);assert.equal(archer.restUntil,run.time+1.5);
+  console.log('OK · Geffen, duelo, filas con corredor, transiciones y dupla de arquería');
+}
+for(const fn of [roleChecks,timerChecks,paletteChecks,guardianChecks,branchChecks,payonChecks,morrocChecks,geffenChecks])vm.runInContext('('+fn.toString()+')()',env,{filename:fn.name});

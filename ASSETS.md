@@ -97,6 +97,10 @@ Desde data, `node Survivors/recursos/profesiones.cjs --piel` convierte nueve BMP
 
 [Cómo preparar una ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad). El fondo prontera.webp se reutiliza también en el radar, con el mismo espacio de coordenadas que [cities.js](cities.js). prontera-map.png muestra la ciudad completa y se conserva como referencia.
 
+### Geffen · 18.4c
+
+Generar con `node recursos/profesiones.cjs --geffen` y repetir con `--verificar`. El exportador compartido en `recursos/morroc.cjs` incluye las caídas. Versionar `assets/geffen.js` y `assets/geffen.png` juntos. Se usan 11 pares SPR/ACT locales, incluido `steel_chocho` para Steel Chonchon. El PNG se solicita al entrar o consultar un retrato. Las fichas usan [rAthena pre-Renewal](https://github.com/rathena/rathena/tree/master/db/pre-re) y el combate conserva los niveles adaptados del manual.
+
 ### Morroc · 18.4b
 
 Ejecutar `node recursos/profesiones.cjs --morroc` y repetir con `--verificar`. Versionar juntos `assets/desierto.js` y `assets/desierto.png`. La imagen se carga al entrar en Morroc o solicitar un retrato. Las animaciones incluyen las caídas. La caché de color recicla las variantes menos recientes para respetar 48 MiB.

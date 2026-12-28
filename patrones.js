@@ -86,6 +86,9 @@ function planFieldAttack(mob,p){
   }
   let z;
   if(p.width)z=lineZone(mob,p,nav);
+  else if(p.half){
+    if(nav.straight(mob,hero,0))z={x:mob.x,y:mob.y,a:Math.atan2(hero.y-mob.y,hero.x-mob.x),half:p.half,r:p.radius+footRadius,inner:0};
+  }
   else{
     const point=p.teleport?lateralPoint(mob,p,nav):{x:hero.x,y:hero.y};
     if(point&&validDestination(point,nav)&&nav.straight(mob,point,footRadius))

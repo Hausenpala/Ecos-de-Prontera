@@ -1,6 +1,6 @@
 # Sprint 18 · Los caminos de Midgard
 
-18.4a Payon publicado en `main` (`e651007`). 18.4b Morroc en `arenas`. Queda la [prueba del jugador](../BACKLOG.md) en los cuatro tramos de Morroc, incluido Warp, curación y premio final. Seguir con Geffen en [18.4c](PLAN_COMBATE.md#184--regiones-y-recursos) y después balance en 18.5. Mantener `main` en Payon hasta nueva aprobación.
+18.4a Payon publicado en `main` (`e651007`). Morroc y Geffen integrados en `arenas`. Pendientes las [pruebas del jugador](../BACKLOG.md) en ambos mapas. Seguir con [18.5 · Balance y rendimiento](PLAN_COMBATE.md#185--criterios-de-balance). Mantener `main` en Payon hasta nueva aprobación.
 
 ## Dónde continuar
 

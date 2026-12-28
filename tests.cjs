@@ -1243,7 +1243,7 @@ function arenaChecks14(){
 }
 function threatChecks(){
   assert.deepEqual(Object.keys(roMonsters).sort(),Object.keys(enemyBook).sort());
-  assert.equal(new Set(Object.values(roMonsters).map(r=>r.id)).size,64);
+  assert.equal(new Set(Object.values(roMonsters).map(r=>r.id)).size,75);
   for(const [id,r] of Object.entries(roMonsters)){
     const b=enemyBook[id];
     assert.equal(b.hitRate,b.level+b.dex);
@@ -1321,11 +1321,11 @@ function threatChecks(){
     run.time+=2;inflictAilment('stagger');
     assert(afflicted('stagger'));
   }finally{Math.random=random}
-  console.log('OK · 65 fichas, amenaza, densidad, cofres, Dead Branch, golpe doble y protección');
+  console.log('OK · 76 fichas, amenaza, densidad, cofres, Dead Branch, golpe doble y protección');
 }
 function pilotChecks(){
   const seen=new Set();
-  for(const route of ['campo','payon','morroc']){
+  for(const route of ['campo','payon','morroc','geffen']){
     const r=regions[route],routes=new Set();
     for(let seed=0;seed<4096;seed++){
       const picks=itinerary(route,seed);
@@ -1403,7 +1403,7 @@ function pilotChecks(){
     run.time+=5;
     assert(!afflicted(id));
   }
-  console.log('OK · 11 itinerarios, 16 jefes, '+seen.size+' ataques nuevos y estados');
+  console.log('OK · 12 itinerarios, 20 jefes, '+seen.size+' ataques nuevos y estados');
 }
 module.exports=env;
 if(require.main===module)for(const check of [checks,professionChecks,easyChecks,threatChecks,pilotChecks,arenaChecks14,contactChecks,cadenceChecks,journalChecks,walkChecks])

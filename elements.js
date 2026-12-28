@@ -26,6 +26,7 @@ const mobElements={
   drops:'fire',andre:'earth',piere:'earth',deniro:'earth',vitata:'earth',ant_egg:'neutral',frilldora:'fire',metaller:'fire',side_winder:'poison',mummy:'undead',verit:'undead',ancient_mummy:'undead',maya:'earth',scorpion_king:'fire',
   picky:'fire',desert_wolf_b:'fire',muka:'earth',scorpion:'fire',pecopeco:'fire',
   hode:'earth',sand_man:'earth',golem:'neutral',phreeoni:'neutral',desert_wolf:'fire',
+  kobold_2:'poison',kobold_3:'fire',kobold_archer:'fire',orc_skeleton:'undead',steel_chonchon:'wind',argos:'poison',argiope:'poison',poison_toad:'poison',hunter_fly:'wind',ghoul:'undead',nightmare:'ghost',
   orc_baby:'earth',kobold_1:'wind',ork_warrior:'earth',orc_lady:'earth',orc_archer:'earth',
   orc_zombie:'undead',high_orc:'fire',ork_hero:'earth',orc_lord:'earth',kobold_leader:'wind',
   poring:'water',fabre:'earth',lunatic:'neutral',hornet:'wind',mimic:'neutral',

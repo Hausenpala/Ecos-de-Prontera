@@ -54,7 +54,7 @@ Las listas de [oleadas.js](../oleadas.js) ya cubren los ocho comunes de Prontera
 | Morroc | Desert Wolf élite | Maya | Ancient Mummy / Scorpion King | Phreeoni |
 | Geffen | Kobold Leader | High Orc élite | Orc Hero | Orc Lord |
 
-Prontera, Payon y Morroc están activos. Queda Geffen. Los básicos conservan alcance, animación y tiempos sin indicadores de suelo en los 16 tramos.
+Las cuatro regiones están activas en `arenas`. Los básicos conservan alcance, animación y tiempos sin indicadores de suelo en los 16 tramos.
 
 Los ocho perfiles de Prontera ya funcionan en oleadas. Roda Frog dispara una burbuja, Rocker acelera aliados, Creamy se reposiciona, Hornet continúa de largo al fallar y Poporing puede dejar veneno. Cada tramo enseña a responder a una combinación distinta. Los seis guardianes tienen dos barras, una pausa de 0,4 s entre técnicas y una recuperación de 1,7 s después del combo.
 
@@ -80,7 +80,7 @@ Implementado en [ramas.js](../ramas.js). Una ★ por tramo. Acercarse durante 1 
 - La horda usa tres oleadas. Doble alterna ataques mayores. Cada portal admite seis invocaciones vivas como máximo. Tesoro da 25 s para perseguir. Limitar escoltas e invocaciones dentro del presupuesto de población. Evitar recompensas repetidas de invocaciones, créditos por desaparición y pagos dobles al resolver.
 - Un premio principal por éxito, con 35 % equipo, 25 % refinamiento, 20 % material de misión local, 10 % álbum y 10 % EXP o consumibles. Preservar el botín físico de [drops.js](../drops.js). Una rama nunca abre destinos. Al terminar o abandonar, retirar unidades, peligros y objetivos del evento sin borrar lo ya ganado.
 - Los portales usan el recurso de casteo y son objetivos de básicos, áreas y habilidades. Los ataques de prioridad conservan sus excepciones. El tesoro emplea un Poring con cambio de tono en Prontera y Mimic en otras regiones. Suelta monedas al huir. Los materiales se eligen entre los pedidos de oficio y los recursos de la región. El último 10 % entrega consumibles.
-- Morroc usa Andre para la horda y sortea la élite entre Desert Wolf, Ancient Mummy y Scorpion King. Geffen usa Orc Archer en la dupla. Doble concede un único crédito tras ambas bajas. Los cinco tipos se cierran a los 40 s como máximo, el tesoro a los 25 s. Los miembros de la rama no entregan botín ordinario.
+- Morroc usa Andre para la horda y sortea la élite entre Desert Wolf, Ancient Mummy y Scorpion King. Geffen usa Kobold Archer en la dupla. Doble concede un único crédito tras ambas bajas. Los cinco tipos se cierran a los 40 s como máximo, el tesoro a los 25 s. Los miembros de la rama no entregan botín ordinario.
 
 ## 18.4 · Regiones y recursos
 
@@ -90,7 +90,9 @@ Se reutilizan los recursos locales. Savage, Poison Spore, Elder Willow y Bigfoot
 
 **Morroc implementado en 18.4b.** Los huevos eclosionan en Andre sin otorgar bajas. Vitata cura a la colonia. Desert Wolf encadena saltos, Maya llama hormigas y el tercer guardián se fija por semilla. Phreeoni alterna lengua, cráter, zonas de arena y curación interrumpible. Probar los cuatro tramos, el Warp, la interrupción y el premio único.
 
-Integrar Payon, Morroc y Geffen por separado. Payon combina ocultación, control y curación. Eddga debe dejar un corredor entre los focos de fuego. Morroc introduce colonia, emboscadas y ruinas. Phreeoni permite interrumpir la curación. Geffen diferencia el duelo con Orc Hero del ejército de Orc Lord. Usar las composiciones y secuencias de las secciones 4–10. En cada región, antes de ampliar el catálogo de la siguiente, validar los cuatro tramos, el Warp y que el MVP entregue el progreso y los premios una sola vez.
+**Geffen implementado en 18.4c.** Kobold Leader coordina flancos y High Orc enlaza escudo, carga y contraataque. Orc Hero propone un duelo. Orc Lord depende de sus arqueros para ampliar Cold Bolt. Validar los huecos, el cambio de fase y la elección de botín.
+
+Criterio de integración por región. Payon combina ocultación, control y curación. Eddga debe dejar un corredor entre los focos de fuego. Morroc introduce colonia, emboscadas y ruinas. Phreeoni permite interrumpir la curación. Geffen diferencia el duelo con Orc Hero del ejército de Orc Lord. Usar las composiciones y secuencias de las secciones 4–10. En cada región, antes de ampliar el catálogo de la siguiente, validar los cuatro tramos, el Warp y que el MVP entregue el progreso y los premios una sola vez.
 
 Inventario preliminar en `sprite/Monstruos y Pjs`. De 25 claves nuevas de Morroc y Geffen, 21 tienen par SPR/ACT homónimo. Dos candidatos usan nombres distintos, `piere` y `steel_chocho`. Morroc usa `mutant_verit` para Verit y una variante de `scorpion` para Scorpion King. Validar visualmente escala, pies, direcciones, ataque y caída antes de aceptar cualquier equivalencia. Para el Poring dorado revisar la paleta de su familia. Poison Toad tiene par propio. Conciliar la clave de Elder Willow con `elder_wilow` en los guardados. Evitar dibujos de sustitución.
 

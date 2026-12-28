@@ -22,10 +22,10 @@ const fieldWavesByRoute={
     {mummy:25,verit:20,golem:15,desert_wolf:15,sand_man:15,scorpion:10}
   ],
   geffen:[
-    {orc_baby:40,ork_warrior:35,orc_zombie:25},
-    {kobold_1:45,orc_archer:15,orc_lady:20,orc_zombie:20},
-    {ork_warrior:25,orc_lady:20,kobold_1:20,orc_zombie:15,orc_archer:20},
-    {high_orc:25,ork_warrior:25,orc_archer:20,kobold_1:15,orc_lady:15}
+    {orc_baby:35,ork_warrior:35,orc_zombie:20,steel_chonchon:10},
+    {kobold_1:15,kobold_2:15,kobold_3:15,kobold_archer:15,orc_lady:20,orc_skeleton:20},
+    {argos:15,argiope:15,poison_toad:10,hunter_fly:15,ghoul:15,nightmare:15,orc_archer:15},
+    {high_orc:20,ork_warrior:25,orc_archer:20,kobold_1:20/3,kobold_2:20/3,kobold_3:20/3,orc_lady:15}
   ]
 };
 

@@ -297,6 +297,17 @@ function releaseSpell(mark) {
   mob.attack = {age:0,duration:.42,melee:false};
   mob.nextHit = Math.max(mob.nextHit,run.time+.55);
   if (!mark.max) floatText(mark.name,mob.x,mob.y-119,'#ffdabe',17);
+  if(mob.huntLeader&&mark.art){
+    releaseBossArt(mark);
+    if(key==='bowShot'){
+      mob.nextSkill=run.time;
+      mob.attack=null;
+    }else if(key==='bowRain'){
+      mob.restUntil=mob.nextSkill=run.time+1.5;
+      mob.kx=-Math.sin(mark.angle)*180;mob.ky=Math.cos(mark.angle)*180;
+    }
+    return;
+  }
   if(mob.style){
     const more=mob.chain.length>0;
     mob.restUntil=run.time+(more?.4:mob.kind==='eddga'&&mob.phase===3?2.4:mob.stage===4?2:1.7);
@@ -424,14 +435,17 @@ function pickEnemySkill(mob,distance) {
   if(mob.king||mob.huntLeader){
     const b=mob.hunt;
     if(b?.type==='double'&&b.targets.every(t=>t.hp>0)&&b.targets[b.turn]!==mob)return;
-    const list=b?(mob.kind==='desert_wolf'?['charge','pierce','bash']:mob.kind==='vagabond_wolf'?['charge','pierce','bash']:branchLeaders.includes(mob.kind)?enemyCycles[mob.kind]:
+    const list=b?(mob.kind==='kobold_archer'?['bowShot','bowShot','bowRain']:
+      mob.kind==='kobold_leader'?['shieldRush','hammerArc']:mob.kind==='high_orc'?['shieldBash','shieldRush','riposte']:
+      mob.kind==='desert_wolf'?['charge','pierce','bash']:mob.kind==='vagabond_wolf'?['charge','pierce','bash']:branchLeaders.includes(mob.kind)?enemyCycles[mob.kind]:
       mob.kind==='orc_archer'?['arrows']:mob.kind==='golem'?['earth','bash']:['bash','pierce']):enemyCycles[mob.kind];
     if(!mob.king&&!classicPermit(list[mob.cycle%list.length]))return;
     if(b?.type==='double'){
       if(b.targets.some(m=>m!==mob&&m.hp>0&&m.cast))return;
-      b.turn=1-b.turn;
+      if(mob.kind!=='kobold_archer'||mob.cycle%3===2)b.turn=1-b.turn;
     }
     markGround(mob,list[mob.cycle++%list.length]);
+    if(b&&mob.kind==='kobold_archer')return;
     mob.nextSkill=run.time+(mob.enraged?2.25:5-mob.stage*.46)+Math.random()*.75;
     return;
   }
@@ -582,7 +596,7 @@ function moveEnemies(dt) {
       if (attack.age>=attack.duration) mob.attack = null;
     } else if (!mob.cast&&!resting) {
       mob.face = direction(dx,dy);
-      if (mob.kind==='orc_lord' && !mob.enraged && mob.hp<mob.maxHp*.3) {
+      if (mob.kind==='orc_lord' && !mob.style && !mob.enraged && mob.hp<mob.maxHp*.3) {
         mob.enraged = true;
         mob.speed *= 1.18;
         floatText('Power Up',mob.x,mob.y-130,'#ffd08d',21);
@@ -661,8 +675,9 @@ function drawThreats() {
     if(!armed)mark.shown=true;
     const progress = age<0 ? 1+age/mark.max : armed ? 1 : age/mark.arming;
     const poison = mark.art?.status==='poison'||['poison','mist','venom'].includes(key);
-    const edge = poison ? '#f5d2ff' : key==='water' ? '#c1fdff' : '#ffb487';
-    const color = key==='jellyFan'?'#f448a6':poison ? '#b22ddd' : key==='water' ? '#118edd' : '#f53328';
+    const water=key==='water'||key==='coldVolley';
+    const edge = poison ? '#f5d2ff' : water ? '#c1fdff' : '#ffb487';
+    const color = key==='jellyFan'?'#f448a6':poison ? '#b22ddd' : water ? '#118edd' : '#f53328';
     ctx.save();
     if (armed && mark.linger<.5) ctx.globalAlpha = 1-age/mark.linger;
     const shot=key==='fire'||key==='spray'||key==='jellyFan'||mark.art?.shape==='fan';
@@ -676,7 +691,7 @@ function drawThreats() {
       ctx.restore();continue;
     }
     const field=mark.art?.life||['oil','mist','venom'].includes(key);
-    if(mark.art?.shape==='jump')continue;
+    if(mark.art?.shape==='jump'){ctx.restore();continue}
     if(field)ctx.globalAlpha*=.29+.07*Math.sin((age+mark.max)*5);
     for(const z of zones){
       if(!z.r&&(mark.destination||mark.art?.shape==='formation')){rushCue(z);continue}
@@ -783,12 +798,16 @@ function prepareEclipse(){
 
 // El primer uso del PNG de 41 MiB durante una baja puede detener el dibujo.
 // Preparar solo las especies de la ruta y retener los píxeles entre tramos.
-// Las caídas de Morroc comparten sus propios recortes sin alterar falls.png.
-{
+// Cada atlas regional mantiene su propia numeración de recortes.
+function fallSheet(id){
+  const extra=falls.boxes[id][4];
+  return extra===5?images.geffen:extra===4?images.desierto:images.falls;
+}
+for(const atlas of [desertFrames,geffenFrames]){
   const ids=new Map();
-  for(const [kind,poses] of Object.entries(desertFrames.deaths)){
+  for(const [kind,poses] of Object.entries(atlas.deaths)){
     falls.deaths[kind]=poses.map(seq=>seq.map(([id,x,y])=>{
-      if(!ids.has(id))ids.set(id,falls.boxes.push(desertFrames.boxes[id])-1);
+      if(!ids.has(id))ids.set(id,falls.boxes.push(atlas.boxes[id])-1);
       return [ids.get(id),x,y];
     }));
   }
@@ -817,7 +836,7 @@ function prepareFalls(route){
   g.imageSmoothingEnabled=false;
   for(const [id,[x,y]] of boxes){
     const [sx,sy,w,h]=falls.boxes[id];
-    g.drawImage(falls.boxes[id][4]===4?images.desierto:images.falls,sx,sy,w,h,x,y,w,h);
+    g.drawImage(fallSheet(id),sx,sy,w,h,x,y,w,h);
   }
   return {route,sheet,boxes};
 }

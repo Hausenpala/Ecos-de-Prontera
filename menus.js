@@ -225,8 +225,9 @@ function applyStats() {
   closeDialog();
 }
 function drawPortrait(context,id,w,h){
-  if(desertFrames.clips[id]&&!images.desierto&&typeof Image!=='undefined'){
-    loadDesert().then(()=>{if(context.canvas.isConnected)drawPortrait(context,id,w,h)}).catch(()=>{});
+  const sheet=geffenFrames.clips[id]?'geffen':desertFrames.clips[id]?'desierto':null;
+  if(sheet&&!images[sheet]&&typeof Image!=='undefined'){
+    loadRouteSheet(sheet).then(()=>{if(context.canvas.isConnected)drawPortrait(context,id,w,h)}).catch(()=>{});
     return;
   }
   const atlas=spriteAtlas(id),pose=atlas.clips[id].idle?'idle':'idle0';

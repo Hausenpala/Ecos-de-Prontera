@@ -76,9 +76,9 @@ function passChecks(){
 function albumChecks(){
   const p=initRoster(emptyProfile());
   const common=albumGroups.oca.flatMap(g=>g.ids),special=albumGroups.mystic.flatMap(g=>g.ids);
-  assert.deepEqual(albumGroups.oca.map(g=>g.ids.length),[7,7,16,5]);
+  assert.deepEqual(albumGroups.oca.map(g=>g.ids.length),[7,7,16,16]);
   assert.deepEqual(albumGroups.mystic.map(g=>g.ids.length),[21,4]);
-  assert.deepEqual(albumGroups.oca.map(g=>g.ids.reduce((n,id)=>n+albumWeight(id),0)),[33,21,36,9]);
+  assert.deepEqual(albumGroups.oca.map(g=>g.ids.reduce((n,id)=>n+albumWeight(id),0)),[33,21,36,20]);
   assert.deepEqual([...common,...special,...branchLeaders,'mimic'].sort(),Object.keys(monsters).sort());
   p.passport.oca=3;p.passport.mystic=2;
   const first=consumeAlbum(p,'oca',()=>.999);
@@ -94,7 +94,7 @@ function albumChecks(){
   for(const id of special)p.cards[id]=101;
   assert(!consumeAlbum(p,'mystic'));
   assert.equal(p.passport.mystic,1);
-  console.log('OK · 35 comunes, 21 especiales y 4 MVP, topes y redistribución');
+  console.log('OK · 46 comunes, 21 especiales y 4 MVP, topes y redistribución');
 }
 function gearChecks(){
   const p=initRoster({...emptyProfile(),unlocked:['novice','archer','thief']});

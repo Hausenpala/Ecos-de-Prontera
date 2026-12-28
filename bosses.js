@@ -3,6 +3,17 @@
 // Un turno puede contener una secuencia corta. Se vuelve a apuntar solo al comenzar
 // el aviso de cada golpe. La recuperación empieza después del último impacto.
 const bossStyles={
+  kobold_leader:{move:'stalk',scale:1.52,radius:38,escort:'kobold_1',formation:true,
+    first:[['ranks','shieldRush'],'hammerArc'],second:[['ranks','shieldRush','hammerArc'],'hammerArc']},
+  high_orc:{move:'pursue',scale:1.63,radius:39,
+    first:[['shieldBash','shieldRush'],'riposte'],second:[['shieldBash','shieldRush','riposte'],'shieldRush']},
+  ork_hero:{move:'stalk',scale:1.46,radius:44,
+    first:[['armorCut','earthCross','heroLeap'],'shieldRush'],second:[['armorCut','earthCross','shieldRush'],'heroLeap']},
+  orc_lord:{move:'pursue',scale:1.57,radius:54,escort:'ork_warrior',formation:true,
+    phases:['Falla sísmica','Batallón','Última orden'],
+    first:[['faults','shieldBreak'],'hammerArc'],
+    second:[['battalion','coldVolley'],'shieldBreak'],
+    third:[['earthCross','shieldRush','sideVolley'],['shieldBreak','sideVolley']]},
   mastering:{move:'hop',scale:1.5,radius:36,escort:'poring',
     first:[['court','feast','feastJump'],'bounce'],second:[['court','feast','feastJump'],['bounce','rebound'],'ripples']},
   toad:{move:'hop',scale:1.36,radius:35,escort:'roda_frog',
@@ -46,6 +57,21 @@ const bossStyles={
 
 // Distancias en unidades del mundo. El grosor de los pasillos es el ancho completo.
 const bossArts={
+  ranks:      {name:'Adrenaline Rush',shape:'ranks',cast:1.12},
+  shieldRush: {name:'Carga de escudo',shape:'rush',cast:1.09,power:1.52,length:342,width:57},
+  hammerArc:  {name:'Martillazo',shape:'arc',cast:1.16,power:1.56,r:173,degrees:115},
+  shieldBash: {name:'Golpe de escudo',shape:'arc',cast:1.04,power:1.24,r:151,degrees:89},
+  riposte:    {name:'Contraataque',shape:'arc',cast:1.08,power:1.62,r:164,degrees:114},
+  armorCut:   {name:'Break Armor',shape:'arc',cast:1.2,power:1.64,r:184,degrees:108,status:'fracture'},
+  earthCross: {name:'Cruz sísmica',shape:'cross',cast:1.31,power:1.52,length:440,width:51,element:'earth'},
+  heroLeap:   {name:'Salto del héroe',shape:'jump',cast:1.2,power:1.5,r:69,status:'agility'},
+  faults:     {name:'Fallas de tierra',shape:'formation',cast:1.36,power:1.49,length:429,width:49,element:'earth'},
+  shieldBreak:{name:'Break Shield',shape:'arc',cast:1.23,power:1.61,r:190,degrees:112,status:'shieldBreak'},
+  battalion:  {name:'Formar filas',shape:'ranks',cast:1.15},
+  coldVolley: {name:'Cold Bolt',shape:'trail',cast:1.23,power:1.39,r:46,magic:true,element:'water'},
+  sideVolley: {name:'Descarga lateral',shape:'formation',cast:1.24,power:1.45,length:416,width:43},
+  bowShot:    {name:'Flecha',shape:'fan',count:1,speed:312,cast:.6,power:.93},
+  bowRain:    {name:'Lluvia de flechas',shape:'disc',cast:1.1,r:61.5,power:1.27},
   predator:  {name:'Salto depredador',shape:'jump',cast:1.13,power:1.44,r:60,predict:.4},
   sandCone:  {name:'Ráfaga de arena',shape:'arc',cast:1.08,power:1.29,r:168,degrees:96,status:'blind',element:'earth'},
   colony:    {name:'Llamado de la colonia',shape:'reinforce',cast:1.1},
@@ -134,7 +160,7 @@ const bossArts={
 // El máximo se reparte una vez. El golpe que rompe la primera barra no atraviesa la segunda.
 function prepareBoss(mob){
   const style=bossStyles[mob.kind];
-  if(!style||!['campo','payon','morroc'].includes(mob.route))return;
+  if(!style||!routes.includes(mob.route))return;
   mob.style=style;
   mob.phase=1;
   mob.radius=style.radius;
@@ -145,7 +171,7 @@ function prepareBoss(mob){
   mob.side=mob.stage%2?1:-1;
   mob.restUntil=0;
   mob.chain=[];
-  if(style.escort)mob.escortPending=mob.kind==='eddga'?2:4;
+  if(style.escort&&!style.formation)mob.escortPending=mob.kind==='eddga'?2:4;
 }
 function secondBar(mob){
   mob.phase=2;
@@ -166,11 +192,16 @@ function secondBar(mob){
 }
 
 const bossAilments={
+  shieldBreak:['Escudo débil',3,'vit'],
   fracture:['Armadura débil',3,'vit'],
   stagger:['Aturdido',.4,'vit'],silence:['Silencio',1.5,'int'],curse:['Maldición',4,'luck'],blind:['Ceguera',4,'luck'],
   bleed:['Sangrado',4,'vit'],confuse:['Confusión',3,'int']
 };
 function inflictAilment(id){
+  if(id==='agility'){
+    if(!hero.stats.cards.has('eddga')&&!hero.mildSlow)hero.mildSlow=3;
+    return;
+  }
   if(id==='slow'){
     if(hero.stats.cards.has('eddga'))return;
     hero.slow=Math.max(hero.slow,2);
@@ -183,7 +214,7 @@ function inflictAilment(id){
   if(id==='stagger'&&hero.staggerGuard>run.time)return;
   const [name,duration,stat]=bossAilments[id];
   hero.ailments??={};
-  const time=id==='fracture'?duration:duration*(1-Math.min(.55,hero.stats.stats[stat]*.006));
+  const time=id==='fracture'||id==='shieldBreak'?duration:duration*(1-Math.min(.55,hero.stats.stats[stat]*.006));
   if(hero.ailments[id]>run.time)return;
   hero.ailments[id]=run.time+time;
   if(id==='bleed')hero.bleedTick=run.time+.85;
@@ -267,7 +298,7 @@ function chooseBossSkill(mob,distance){
     mob.nextSkill=run.time+.65;
     return;
   }
-  if(starting&&mob.cycle>1&&mob.style.escort&&mob.style.escort!=='poring'&&!['vagabond_wolf','maya','ancient_mummy'].includes(mob.kind)){
+  if(starting&&!mob.style.formation&&mob.cycle>1&&mob.style.escort&&mob.style.escort!=='poring'&&!['vagabond_wolf','maya','ancient_mummy'].includes(mob.kind)){
     const need=(mob.kind==='eddga'?2:4)-escortGroup(mob).length;
     if(need>0)mob.escortPending=Math.min(3,need);
   }
@@ -296,7 +327,7 @@ function markBossArt(mob,key,art){
       disc(p.x,p.y,art.r);
       break;
     }
-    case 'howl':case 'pitcher':case 'reinforce':break;
+    case 'ranks':case 'howl':case 'pitcher':case 'reinforce':break;
     case 'selfDisc':disc(mob.x,mob.y,art.r);break;
     case 'channel':
       mark.remaining=Math.ceil(mob.maxHp*.022);
@@ -337,6 +368,15 @@ function markBossArt(mob,key,art){
       mark.linger=2.1;
       break;
     case 'trail':
+      if(key==='coldVolley'){
+        disc(x,y,art.r);
+        for(const ally of escortGroup(mob)){
+          if(ally.kind!=='orc_archer')continue;
+          const d=ally.rankSlot===2?-135:135;
+          disc(x-Math.sin(a)*d,y+Math.cos(a)*d,art.r);
+        }
+        break;
+      }
       for(const d of [-135,0,135])disc(x-Math.sin(a)*d,y+Math.cos(a)*d,art.r);
       break;
     case 'wave':
@@ -360,6 +400,7 @@ function markBossArt(mob,key,art){
 
 function releaseBossArt(mark){
   const {art,mob,zones,destination}=mark;
+  if(art.shape==='ranks')return formRanks(mob,mark.angle);
   if(art.shape==='channel'){
     const gain=Math.min(mob.maxHp-mob.hp,Math.ceil(mob.maxHp*.04));
     mob.hp+=gain;
@@ -400,7 +441,8 @@ function releaseBossArt(mark){
   }
   for(const z of zones){
     if(art.shape==='disc'||art.shape==='trail'||art.shape==='jump'||mark.key==='fireBanks'){
-      if(art.element==='fire')effects.push({type:'fire',x:z.x,y:z.y,radius:z.r,life:.32,max:.32});
+      if(mark.key==='coldVolley')flash('frost',z.x,z.y,z.r,.42);
+      else if(art.element==='fire')effects.push({type:'fire',x:z.x,y:z.y,radius:z.r,life:.32,max:.32});
       else flash('impact',z.x,z.y,z.r,.23);
     }
   }

@@ -2,13 +2,13 @@
 
 // Las afinidades existentes conservan sus posiciones. Los dos accesorios comparten catálogo.
 const cardPlaces={
-  weapon:['drops','andre','side_winder','mummy',...weaponCards,'wolf','scorpion','phreeoni','high_orc','orc_lady','orc_lord','king','vagabond_wolf'],
-  shield:['deniro','ant_egg','ancient_mummy','maya','bigfoot','golem','ork_warrior','orc_zombie'],
-  head:['metaller','wilow','orc_archer','desert_wolf_b','ork_hero','vocal'],
-  body:['piere','savage',...armorCards,'picky','pecopeco','rocker'],
-  cloak:['frilldora','toad','deviling','hode','orc_baby','mastering','eclipse'],
-  feet:['verit','dragon_fly','eddga','muka','spore','poporing'],
-  ring:['vitata','scorpion_king','choco','cat_o_nine_tail','kobold_1','smokie','yoyo','lunatic','mimic']
+  weapon:['hunter_fly','orc_skeleton','drops','andre','side_winder','mummy',...weaponCards,'wolf','scorpion','phreeoni','high_orc','orc_lady','orc_lord','king','vagabond_wolf'],
+  shield:['argiope','deniro','ant_egg','ancient_mummy','maya','bigfoot','golem','ork_warrior','orc_zombie'],
+  head:['nightmare','ghoul','metaller','wilow','orc_archer','desert_wolf_b','ork_hero','vocal'],
+  body:['steel_chonchon','piere','savage',...armorCards,'picky','pecopeco','rocker'],
+  cloak:['poison_toad','argos','frilldora','toad','deviling','hode','orc_baby','mastering','eclipse'],
+  feet:['kobold_archer','verit','dragon_fly','eddga','muka','spore','poporing'],
+  ring:['kobold_2','kobold_3','vitata','scorpion_king','choco','cat_o_nine_tail','kobold_1','smokie','yoyo','lunatic','mimic']
 };
 function cardFits(id,place){
   return cardPlaces[place==='ring2'?'ring':place]?.includes(id)===true;

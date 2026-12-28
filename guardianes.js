@@ -6,6 +6,7 @@ function royalThreshold(mob){
 }
 function royalTransition(mob){
   mob.phase++;
+  if(mob.kind==='orc_lord'&&mob.phase===3)clearEscorts(mob);
   mob.cycle=0;
   mob.chain=[];
   mob.attack=mob.cast=null;
@@ -20,13 +21,13 @@ function royalTransition(mob){
 function escortGroup(boss){
   return enemies.filter(m=>m.owner===boss&&m.hp>0);
 }
-function addEscort(boss,point){
-  const kind=boss.kind==='maya'?['andre','piere','deniro'][boss.colonyIndex||0]:boss.style.escort;
+function addEscort(boss,point,forced){
+  const kind=forced||(boss.kind==='maya'?['andre','piere','deniro'][boss.colonyIndex||0]:boss.style.escort);
   if(boss.kind==='maya')boss.colonyIndex=((boss.colonyIndex||0)+1)%3;
   const unit=spawn(0,0,0,kind,point,'summon');
   unit.owner=boss;
   unit.summoned=true;
-  if(boss.kind==='vagabond_wolf'||boss.kind==='eddga'||boss.route==='morroc'){
+  if(boss.kind==='vagabond_wolf'||boss.kind==='eddga'||boss.route==='morroc'||boss.route==='geffen'){
     setupRole(unit,run.time);
     unit.flank=unit.flank||boss.kind==='vagabond_wolf';
     unit.side=escortGroup(boss).length%2?1:-1;
@@ -35,6 +36,24 @@ function addEscort(boss,point){
   unit.nextSkill=Infinity;
   if(boss.kind==='angeling')unit.healer=true;
   return unit;
+}
+// Cuatro puestos en los flancos. El centro queda libre incluso con ambas filas completas.
+function formRanks(boss,a){
+  const nav=run.navigation;
+  if(!nav)return;
+  const lord=boss.kind==='orc_lord',alive=escortGroup(boss);
+  const c=Math.cos(a),s=Math.sin(a);
+  for(const [slot,d] of [-83,83,-153,153].entries()){
+    if(alive.some(m=>m.rankSlot===slot)||enemies.length>=mobLimit())continue;
+    const rear=slot>=2,advance=rear?-68:12;
+    const point={x:boss.x+c*advance-s*d,y:boss.y+s*advance+c*d};
+    if(!validDestination(point,nav)||dist(point,hero)<96||!nav.straight(boss,point,footRadius))continue;
+    const kind=lord?(rear?'orc_archer':'ork_warrior'):['kobold_2','kobold_3','kobold_1','kobold_1'][slot];
+    const unit=addEscort(boss,point,kind);
+    unit.rankSlot=slot;
+    unit.restUntil=run.time+(lord&&rear?3:1.5);
+  }
+  if(!lord)for(const ally of escortGroup(boss))ally.rushUntil=run.time+5;
 }
 function rallyEscorts(boss,count){
   const capacity=Math.min(count,8-escortGroup(boss).length,mobLimit()-enemies.length);

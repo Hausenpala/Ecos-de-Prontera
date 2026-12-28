@@ -1,5 +1,9 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 18.4c · Geffen
+
+Kobold Leader y High Orc custodian los primeros pasos. Orc Hero pelea solo. Orc Lord forma dos filas con un pasillo central. Cada arquero que derrotes antes del aviso elimina un círculo de la siguiente descarga de Cold Bolt.
+
 ## Sprint 18.4b · Morroc
 
 Cuatro tramos con 20 especies de oleada. Desert Wolf y Maya custodian los dos primeros. El tercero sortea Ancient Mummy o Scorpion King al iniciar la aventura. En la fase final de Phreeoni, sigue atacando durante Regeneración para interrumpirla.
@@ -46,7 +50,7 @@ Prontera tiene ocho itinerarios y Payon tiene un guardián fijo por tramo. Elige
 
 Prontera prueba campos un 35 % más grandes por eje. Los básicos siguen el ritmo de ASPD al lanzar habilidades. Los enemigos comunes reaccionan más rápido si intentas atravesarlos.
 
-☠ marca la amenaza (1–6). Las oleadas incorporan especies y refuerzan las anteriores. ◆ cuenta los tesoros que aparecen mientras exploras. ★ señala un evento Dead Branch opcional por tramo. El bestiario permite comparar los valores de combate con las [65 fichas de referencia](docs/REFERENCIA.md#fichas-de-referencia-de-ro).
+☠ marca la amenaza (1–6). Las oleadas incorporan especies y refuerzan las anteriores. ◆ cuenta los tesoros que aparecen mientras exploras. ★ señala un evento Dead Branch opcional por tramo. El bestiario permite comparar los valores de combate con las [76 fichas de referencia](docs/REFERENCIA.md#fichas-de-referencia-de-ro).
 
 **C** permite repartir hasta diez niveles por clic. Base concede puntos al subir cada nivel, con 1225 ganados hasta 99 y 48 iniciales. [Diseño](DISENO.md#atributos-experiencia-y-daño) · [Jefes](docs/COMBATE.md#piloto-de-prontera-y-payon) · [Pruebas del jugador](BACKLOG.md#sprint-9--jefes-y-música).
 

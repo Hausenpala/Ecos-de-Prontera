@@ -10,19 +10,19 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const direction = (dx, dy) => (Math.round(Math.atan2(-dx, dy) * 4 / Math.PI) + 8) % 8;
 const formatTime = s => [Math.floor(s / 60), Math.floor(s % 60)].map(n => String(n).padStart(2, '0')).join(':');
 const images = {};
-// Solo se solicita el PNG al entrar al desierto o ver una de sus fichas.
-let desertLoading;
-function loadDesert(){
-  if(!desertLoading){
+// Compartir la petición entre retratos y entrada al mapa. Reintentar si falla.
+const routeSheets={morroc:'desierto',geffen:'geffen'},sheetLoads=new Map();
+function loadRouteSheet(sheet){
+  if(!sheetLoads.has(sheet)){
     const img=new Image();
-    img.src='assets/desierto.png';
-    desertLoading=img.decode().then(()=>{images.desierto=img}).catch(error=>{
-      desertLoading=null;
-      notify('No se pudo cargar Morroc. Vuelve a intentarlo.',3);
+    img.src='assets/'+sheet+'.png';
+    sheetLoads.set(sheet,img.decode().then(()=>{images[sheet]=img}).catch(error=>{
+      sheetLoads.delete(sheet);
+      notify('No se pudieron cargar las criaturas. Vuelve a intentarlo.',3);
       throw error;
-    });
+    }));
   }
-  return desertLoading;
+  return sheetLoads.get(sheet);
 }
 const keys = new Set();
 const view = {x:0, y:0, w:0, h:0, scale:1};
@@ -92,10 +92,10 @@ function recalculate() {
 function start(zoneName) {
   if (!ready) return;
   if(zoneName==='field'&&(!routeOpen(profile,mapId)||profile.passport.choice.length))return;
-  if(zoneName==='field'&&mapId==='morroc'&&!images.desierto&&typeof Image!=='undefined'){
-    const from=dialog,origin=zone;
-    loadDesert().then(()=>{
-      if(dialog===from&&origin===zone&&mapId==='morroc'&&['expedition','end'].includes(dialog))start(zoneName);
+  if(zoneName==='field'&&routeSheets[mapId]&&!images[routeSheets[mapId]]&&typeof Image!=='undefined'){
+    const from=dialog,origin=zone,route=mapId;
+    loadRouteSheet(routeSheets[route]).then(()=>{
+      if(dialog===from&&origin===zone&&mapId===route&&['expedition','end'].includes(dialog))start(zoneName);
     }).catch(()=>{});
     return;
   }
@@ -476,7 +476,7 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
   if(magic && s.magicGuard)damage*=1-s.magicGuard/100;
   if (s.insectGuard && ['dragon_fly','hornet','fabre','rocker','creamy','vocal','scorpion','scorpion_king','andre','piere','deniro','vitata','metaller','maya'].includes(mob.kind))damage*=1-s.insectGuard/100;
   if(element!=='neutral')damage*=1-s.ward;
-  if(afflicted('fracture'))damage*=1.08;
+  if(afflicted('fracture')||afflicted('shieldBreak'))damage*=1.08;
   if(mob.king||mob.elite||mob.huntLeader)damage*=1-(s.affixes.guard||0)/100;
   damage = skillGuard(Math.max(1,damage*defenseFactor(s,magic)*affinity));
   if (!damage) return;
@@ -742,12 +742,13 @@ function update(dt) {
 }
 
 function spriteSource(extra){
-  return extra===4?images.desierto:extra===3?images.regional:extra===2?images.advanced:extra?images.field:images.sprites;
+  return extra===5?images.geffen:extra===4?images.desierto:extra===3?images.regional:extra===2?images.advanced:extra?images.field:images.sprites;
 }
 function spriteAtlas(name,look){
   if(name==='eclipse'&&eclipseAtlas)return eclipseAtlas;
   if(jobs[name])return avatarAtlases[(look||appearanceOf(name)).sex];
   if(name==='stylist')return avatarAtlases.m;
+  if(geffenFrames.clips[name])return geffenFrames;
   if(desertFrames.clips[name])return desertFrames;
   return regionalFrames.clips[name]?regionalFrames:advancedFrames.clips[name]?advancedFrames:atlasFrames;
 }
@@ -1082,7 +1083,7 @@ function drawEffect(e) {
     const [x,y,w,h]=falls.boxes[id];
     const atlas=e.eclipse&&eclipseFalls?eclipseFalls:run.fallAtlas;
     const pos=atlas?.boxes.get(id);
-    ctx.drawImage(pos?atlas.sheet:falls.boxes[id][4]===4?images.desierto:images.falls,pos?pos[0]:x,pos?pos[1]:y,w,h,
+    ctx.drawImage(pos?atlas.sheet:fallSheet(id),pos?pos[0]:x,pos?pos[1]:y,w,h,
       e.x+dx*e.scale,e.y+dy*e.scale,w*e.scale,h*e.scale);
   } else if (e.type === 'level') {
     ctx.drawImage(images.angel,e.x-48,e.y-172-60*t,96,79);

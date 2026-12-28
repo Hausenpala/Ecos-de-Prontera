@@ -76,6 +76,24 @@ const fieldRoles={
   sand_man:profileRole('control','compact',.59,front(.32),specialAttack('cloud',189,.84,0,.7,6,1,
     {radius:51,slow:1.4,element:'earth'})),
 
+  kobold_2:profileRole('infantry','compact',.65,{...front(.39,1.4,2,.68),half:1.44}),
+  kobold_3:profileRole('skirmisher','flank',.9,{...front(.26,.87,1.9,.29),follow:front(.23,.75,1.7,.72)}),
+  kobold_archer:profileRole('artillery','ranged',.68,bite(),specialAttack('shot',291,.72,.59,.63,4.7,1.2,
+    {width:8,color:'#ffc887'})),
+  orc_skeleton:profileRole('blocker','compact',.52,front(.4,1.33,1.9,.74)),
+  steel_chonchon:profileRole('harrier','sidestep',.89,bite(.24),specialAttack('dash',190,.69,.38,.72,5,1.13,
+    {threatCost:2,width:12,pass:62})),
+  argos:profileRole('control','ranged',.67,bite(),specialAttack('web',202,.89,0,.75,6,.79,
+    {radius:51,slow:1.8})),
+  argiope:profileRole('control','compact',.54,front(.35),specialAttack('cone',120,1.29,0,.8,6,1.19,
+    {radius:115,half:.76,element:'poison',venom:.48})),
+  poison_toad:profileRole('harrier','sidestep',.8,bite(),specialAttack('shot',221,.8,.89,.66,5.3,1.04,
+    {width:13,color:'#d2aaf5',element:'poison',venom:.42})),
+  hunter_fly:profileRole('interceptor','flank',1,bite(.22),specialAttack('dash',227,.69,.3,.92,5.2,1.32,
+    {threatCost:2,width:14,pass:43})),
+  ghoul:profileRole('pursuer','lead',.77,{...front(.31,1.34,1.8,.86),venom:.16}),
+  nightmare:profileRole('ambush','flank',.88,front(.29),specialAttack('dash',248,1.08,.46,.92,6,1.41,
+    {threatCost:2,width:19,pass:49,element:'ghost'})),
   orc_baby:profileRole('swarm','pursuit',.81,bite(.22)),
   ork_warrior:profileRole('infantry','pursuit',.78,front(.3)),
   orc_zombie:profileRole('blocker','compact',.47,front(.41,1.4,2,.8)),
@@ -217,7 +235,7 @@ function beginRoleAttack(mob,pattern,zone){
     mob.nextSkill=run.time+pattern.cooldown;
     if(mob.combat.alternate)mob.alternate=!mob.alternate;
     if(zone.from&&!pattern.teleport)mob.face=direction(zone.to.x-zone.from.x,zone.to.y-zone.from.y);
-  }else mob.nextHit=run.time+pattern.cooldown*(inAura(mob)?.8:1);
+  }else mob.nextHit=run.time+pattern.cooldown*(inAura(mob)||mob.rushUntil>run.time?.8:1);
   run.marks.push(mark);
   run.director?.audit?.('start',mark);
 }
@@ -232,6 +250,10 @@ function endRoleAttack(mob,cancelled=false){
   mob.attack=null;
   mob.phaseAI='recovery';
   mob.restUntil=run.time+mark.pattern.recovery;
+  if(!cancelled&&mark.pattern.follow){
+    mob.followUntil=mob.restUntil+.32;
+    mob.nextHit=mob.restUntil;
+  }
   if(!cancelled&&mob.combat.movement==='sidestep'){
     mob.stepUntil=mob.restUntil+.34;
     mob.side*=-1;
@@ -286,7 +308,7 @@ function stepRole(mob,distance,reach,dt){
   if(mob.intent)return tickRoleAttack(mob,dt);
   if(mob.restUntil>run.time)return;
   mob.phaseAI='position';
-  const basic=mob.combat.basic;
+  const basic=mob.followUntil>run.time?mob.combat.basic.follow:mob.combat.basic;
   mob.face=direction(hero.x-mob.x,hero.y-mob.y);
   if(mob.combat.movement==='stationary'){
     const p=mob.combat.special;
@@ -297,6 +319,7 @@ function stepRole(mob,distance,reach,dt){
   if(distance<=reach&&run.time>=mob.nextHit){
     if(run.navigation&&!run.navigation.straight(mob,hero,0))return;
     const a=Math.atan2(hero.y-mob.y,hero.x-mob.x);
+    mob.followUntil=0;
     beginRoleAttack(mob,basic,{x:mob.x,y:mob.y,r:reach+footRadius,inner:0,a,half:basic.half});
   }else if(distance>reach){
     const p=mob.alternate?mob.combat.alternate:mob.combat.special;
@@ -324,7 +347,11 @@ function drawRoleMark(mark,outline){
   }
   ctx.save();
   const pulse=.5+.5*Math.sin((mark.age+mark.max)*5);
-  ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,TAU);
+  ctx.beginPath();
+  if(z.half){
+    ctx.moveTo(z.x,z.y);ctx.arc(z.x,z.y,z.r,z.a-z.half,z.a+z.half);ctx.closePath();
+    ctx.clip();
+  }else ctx.arc(z.x,z.y,z.r,0,TAU);
   if(outline){
     ctx.globalAlpha*=support?.18+.1*pulse:.47+.1*pulse;
     ctx.lineWidth=2.2;ctx.strokeStyle='#482239';ctx.stroke();
