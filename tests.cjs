@@ -410,7 +410,16 @@ function checks() {
         }else{
           assert.equal(run.portal,null);
           assert(spawn(0,0,320,regular).hp>initial);
+          const wonAt=run.completedAt,stamps=profile.passport.wins;
+          assert.equal(wonAt,run.time);
           update(.02);
+          run.time+=35;
+          update(.02);
+          updateHUD();
+          assert(!dialog&&!run.finished&&!enemies.length&&!run.marks.length);
+          assert.equal(run.completedAt,wonAt);
+          useWarp();
+          assert.equal(profile.passport.wins,stamps);
           assert.equal(dialog,'tally');
           showSummary();
           if(id==='geffen'){

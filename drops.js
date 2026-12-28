@@ -135,7 +135,7 @@ function updateDrops(){
   run.drops.length=kept;
   if(changed)saveInventory();
 }
-// La transición y la victoria son automáticas y pueden cortar el camino al premio.
+// Al viajar o confirmar el resumen se conservan las cartas, equipos y materiales del jefe pendientes.
 function recoverDrops(){
   for(const d of run.drops)if(!d.chest&&(d.kind!=='supply'||(d.boss&&!pickups[d.id])))takeDrop(d,true);
   run.drops=[];

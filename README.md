@@ -28,7 +28,7 @@ Los 16 tramos usan perfiles para las 28 especies comunes. Fabre rodea y ataca de
 
 **La primera carga reinicia solo el acceso regional.** Conservas personajes, objetos, mejoras, misiones y récords. Vence al MVP de cada región para abrir el siguiente destino con todo el perfil.
 
-Los consumibles se recogen en el mapa y duran solo esa aventura. Usa **Q** para la habilidad manual, **F** para gastar un ala recogida y **R** para el Warp. En **Mochila → Cartas** se abren los álbumes. [Reglas de viaje](DISENO.md#los-caminos-de-midgard) · [Tablas](docs/REFERENCIA.md#los-caminos-de-midgard) · [Pruebas del jugador](BACKLOG.md#sprint-18--regiones-clases-y-valor-del-botín).
+Los consumibles se recogen en el mapa y duran solo esa aventura. Usa **Q** para la habilidad manual, **F** para gastar un ala recogida y **R** para el Warp. Tras vencer al último MVP puedes recorrer el mapa sin límite de tiempo. Pulsa **Ver resumen** o **R** cuando termines de recoger el botín. En **Mochila → Cartas** se abren los álbumes. [Reglas de viaje](DISENO.md#los-caminos-de-midgard) · [Tablas](docs/REFERENCIA.md#los-caminos-de-midgard) · [Pruebas del jugador](BACKLOG.md#sprint-18--regiones-clases-y-valor-del-botín).
 
 ## Sprint 17 · El diario del aventurero en `arenas`
 

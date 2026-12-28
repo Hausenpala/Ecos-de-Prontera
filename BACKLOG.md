@@ -87,6 +87,7 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 - [ ] **Jugador** · Probar eclosión, Warp, interrupción de Regeneración y premio único de Phreeoni.
 - [x] **18.4c · Geffen.** 18 especies de oleada, guardianes por tramo, dupla con Kobold Archer y tres fases de Orc Lord.
 - [ ] **Jugador** · Probar el duelo con Orc Hero, eliminar un arquero antes de Cold Bolt, revisar el pasillo central y comprobar la entrega única de la elección final.
+- [x] Tras el MVP final se guarda la victoria y el mapa queda abierto sin oleadas ni temporizador. Ver resumen o R cierra la ruta. El recuento excluye el tiempo de recogida.
 - [ ] **18.5 · Balance y rendimiento.** Ajustar tiempos de combate, selección de objetivos, daño, EXP y premios en ambos modos. Revisar las partidas del jugador antes de dar el ciclo por aprobado.
 
 ### Después del combate · Propuestas sin implementar

@@ -68,7 +68,9 @@ const sectorLength=()=>run.duration/run.bosses.length;
 const sectorTime=()=>clamp(run.time-run.sectorStart,0,sectorLength());
 const routeTime=()=>run.sector*sectorLength()+sectorTime();
 function useWarp(){
-  if(zone!=='field'||dialog||!run.portal||hero.hp<=0)return;
+  if(zone!=='field'||dialog||hero.hp<=0||run.finished)return;
+  if(run.completedAt!=null)return finish(true);
+  if(!run.portal)return;
   crossMap();
   updateHUD();
 }
@@ -293,7 +295,7 @@ function checkTreasure() {
   const [chest]=run.chests.splice(index,1);
   run.opened++;
   ring(chest.x,chest.y,96,'#ffe195');
-  if(chest.kind==='mimic'&&!run.portal) {
+  if(chest.kind==='mimic'&&!run.portal&&run.completedAt==null) {
     const mob=spawn(0,0,130,'mimic');
     const angle=Math.atan2(chest.y-hero.y,chest.x-hero.x);
     mob.x=hero.x+76*Math.cos(angle);

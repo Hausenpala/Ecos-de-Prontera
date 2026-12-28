@@ -320,26 +320,33 @@ function pause() {
   showDialog('pause',`
     ${heading(regions[mapId].name+' · '+modes[modeId].name,'Pausa')}
     ${run.landSeed!=null?'<p>'+currentSector().name+' · Semilla '+run.landSeed+'</p>':''}
-    <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel} · ${formatTime(run.time)}</p>
+    <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel} · ${formatTime(run.completedAt??run.time)}</p>
     <p class="record">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
     ${run.dexMark?'<p>✓ Próxima pieza compatible con afijo</p>':''}
     <p>F · Ala de mosca ×${run.wings} · Q · Habilidad · R · Warp</p>
     ${bag(run.loot)}
-    <div class="actions">${action('close','Continuar',true)}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat','Volver a Prontera')}</div>`);
+    <div class="actions">${action('close','Continuar',true)}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat',run.completedAt!=null?'Ver resumen':'Volver a Prontera')}</div>`);
+}
+// Acreditar la ruta al vencer, incluso si se cierra la pestaña antes del resumen.
+function secureVictory(){
+  if(run.completedAt!=null||!victoryEligible(run,true))return;
+  run.completedAt=run.time;
+  if(run.prizeOptions)profile.passport.choice=run.prizeOptions;
+  run.victory=recordVictory(profile,run.route);
+  if(run.victory?.book)run.loot.books.push(run.victory.book);
+  creditBaseQuests(profile,{route:run.route,won:true});
+  cashMarks();
+  saveInventory();
 }
 function finish(won) {
   if(run.finished)return;
   run.finished=true;
   run.wings=0;
   won=victoryEligible(run,won);
-  cashMarks();
   if(won){
-    if(run.prizeOptions)profile.passport.choice=run.prizeOptions;
-    run.victory=recordVictory(profile,run.route);
-    if(run.victory?.book)run.loot.books.push(run.victory.book);
-    creditBaseQuests(profile,{route:run.route,won:true});
+    secureVictory();
     recoverDrops();
-  }
+  }else cashMarks();
   const record = run.route+'-'+modeId;
   profile.records[record] = Math.max(profile.records[record] || 0,run.kills);
   saveInventory();
@@ -353,7 +360,7 @@ function finish(won) {
     <canvas data-species="${id}" width="80" height="70" aria-hidden="true"></canvas>
     <strong>×${n}</strong><small>${bosses.includes(id)?'★ ':''}${monsters[id].name}</small></div>`).join('');
   showDialog('tally',`
-    ${heading(regions[mapId].name+' · '+formatTime(run.time),won?'¡Ruta completada!':'Fin de la aventura')}
+    ${heading(regions[mapId].name+' · '+formatTime(run.completedAt??run.time),won?'¡Ruta completada!':'Fin de la aventura')}
     <div class="results">${run.kills} bajas · ${rows.length} especies · ${run.cleared} / ${run.bosses.length} jefes</div>
     <div class="huntTally">${tiles||'<p>Sin bajas en esta aventura.</p>'}</div>
     <div class="actions">${action('summary','Ver resumen',true)}</div>`,true);
@@ -397,7 +404,7 @@ function showSummary(){
     ${archiveReport(profile.passport)}
     ${run.markCoins?`<p>Destreza · +${run.markCoins} Zeny</p>`:''}
     ${journalSummary(profile,run.journalStart)}
-    <div class="results"><span>${formatTime(run.time)}</span><span>${run.kills} bajas</span><span>${run.cleared} / ${run.bosses.length} jefes</span></div>
+    <div class="results"><span>${formatTime(run.completedAt??run.time)}</span><span>${run.kills} bajas</span><span>${run.cleared} / ${run.bosses.length} jefes</span></div>
     ${bag(run.loot)}<p>Cofres abiertos · ${run.opened}</p>
     <p class="record">Récord de este mapa y modo · ${profile.records[record]} bajas</p>
     <div class="actions">${action('start','Reintentar',true)}${action('town','Volver a Prontera')}</div>`);
@@ -509,6 +516,7 @@ function onMenuClick(event) {
     case 'inventory': openBag(); break;
     case 'album': album(); break;
     case 'retreat':
+      if(run.completedAt!=null)return finish(true);
       showDialog('retreat',`<h1 id="heading">¿Volver a Prontera?</h1>
         <p>Conservas lo recogido y tu nivel de personaje. Pierdes el botín del suelo, las habilidades de esta aventura y los niveles Base y Job.</p>
         <div class="actions">${action('close','Cancelar',true)}${action('town','Terminar aventura')}</div>`);

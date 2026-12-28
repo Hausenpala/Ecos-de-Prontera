@@ -465,7 +465,7 @@ function defenseFactor(target,magic){
   return 1-(magic?target.mdef:target.def)/100;
 }
 function hurt(damage,mob,magic=false,guaranteed=false,element='neutral') {
-  if (hero.invincible>0 || hero.hp<=0) return;
+  if (run.completedAt!=null || hero.invincible>0 || hero.hp<=0) return;
   const s = hero.stats;
   if (!magic && !guaranteed && (Math.random()<s.dodge || Math.random()*100>=enemyHitChance(mob,effectiveFlee(s)))) {
     floatText('MISS',hero.x,hero.y-76,'#bceaff',16);
@@ -498,7 +498,7 @@ function damageRange(low,high,bonus){
 }
 // El coeficiente de la habilidad se mantiene al tirar entre ATQ mínimo y máximo.
 function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,element=magic?'neutral':hero.stats.weaponElement) {
-  if (mob.hp<=0||mob.guardUntil>run.time) return;
+  if (run.completedAt!=null||mob.hp<=0||mob.guardUntil>run.time) return;
   const s = hero.stats;
   const perfect=!skill&&!magic&&Math.random()<s.perfectCrit;
   const crit=perfect||((!skill||allowCrit)&&!magic&&Math.random()<Math.min(.75,s.crit+(!skill?hero.traits.critical||0:0)/100));
@@ -564,13 +564,14 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   if (mob.king) {
     if(mob.style?.escort)clearEscorts(mob);
     run.cleared++;
-    openPortal(mob.stage);
+    if(run.cleared===run.bosses.length)secureVictory();
+    else openPortal(mob.stage);
     const heal=berserk()?0:Math.ceil(hero.maxHp*.38);
     hero.hp=Math.min(hero.maxHp,hero.hp+heal);
     hero.sp=hero.maxSp;
     if(!berserk())hero.invincible=Math.max(hero.invincible,.85);
     play('king_poring_die',.23);
-    notify(monsters[mob.kind].name+' derrotado'+(run.portal?' · Warp listo (R)':'')+(heal?' · +'+heal+' HP':''),4);
+    notify(monsters[mob.kind].name+' derrotado'+(run.completedAt!=null?' · Recoge el botín o pulsa R para ver el resumen':run.portal?' · Warp listo (R)':'')+(heal?' · +'+heal+' HP':''),4);
     run.boss = enemies.find(enemy=>enemy.king && enemy.hp>0) || null;
   } else if (mob.kind === 'poring' || mob.kind === 'poporing') play('poring_die',.1);
   const poses=falls.deaths[mob.kind]?.[mob.face]||falls.deaths[mob.kind]?.[0];
@@ -684,8 +685,20 @@ function autoAttack(dt) {
   hero.cooldown=hero.stats.interval+Math.max(-.05,remainder);
 }
 
+function clearFinalBattle(){
+  run.fieldCleared=true;
+  enemies=[];
+  run.marks=[];
+  run.branch=run.quarry=null;
+  hero.fields=[];hero.strikes=[];hero.wall=null;
+  hero.cast=hero.attack=hero.skillPose=hero.falcon=null;
+  hero.poison=hero.slow=hero.mildSlow=0;
+  hero.ailments={};
+  run.shake=0;
+}
 function update(dt) {
   elapsed += dt;
+  if(run.completedAt!=null&&!run.fieldCleared)clearFinalBattle();
   moveHero(dt);
   follow(dt);
   soundscape.update();
@@ -723,6 +736,10 @@ function update(dt) {
   for (const n of numbers) { n.life -= dt; n.y -= (n.vy||61)*dt; }
   effects = effects.filter(e=>e.life>0);
   numbers = numbers.filter(n=>n.life>0);
+  if(run.completedAt!=null){
+    checkTreasure();
+    return;
+  }
   if (run.stage===run.sector && !run.boss && sectorTime()+1e-7 >= sectorLength()) {
     run.stage++;
     spawn(run.stage,Math.random()*TAU,421,run.bosses[run.stage-1]);
@@ -736,7 +753,7 @@ function update(dt) {
   if (hero.hp <= 0) return finish(false);
   autoAttack(dt);
   enemies = enemies.filter(mob=>mob.hp>0);
-  if (run.cleared===run.bosses.length) return finish(true);
+  if(run.completedAt!=null)return clearFinalBattle();
   soundscape.score(dt);
   progress();
 }
@@ -854,12 +871,18 @@ function updateHUD() {
   if(town)return setText('district',districtAt(townMap,hero.x,hero.y));
   setText('time',formatTime(Math.floor(sectorTime()+1e-7)));
   travelHUD();
-  setHidden('warp',!run.portal);
-  $('goal').classList.toggle('warpReady',!!run.portal);
+  const complete=run.completedAt!=null,ready=complete||!!run.portal;
+  setHidden('warp',!ready);
+  if(ready){
+    setText('warp',complete?'Ver resumen (R)':'Warp listo · Viajar (R)');
+    const hint=complete?'Ver resumen (R)':'Viajar (R)';
+    if($('warp').title!==hint)$('warp').title=hint;
+  }
+  $('goal').classList.toggle('warpReady',ready);
   setText('kills',run.kills);
   const next = sectorLength();
   const upcoming = run.bosses[run.stage];
-  const title = run.portal ? 'Viaje automático en '+Math.ceil(Math.max(0,run.portal.deadline-run.time))+' s' : run.boss ? monsters[run.boss.kind].name+' · '+elements[mobElements[run.boss.kind]] :
+  const title = complete?'Ruta completada · Recoge el botín':run.portal ? 'Viaje automático en '+Math.ceil(Math.max(0,run.portal.deadline-run.time))+' s' : run.boss ? monsters[run.boss.kind].name+' · '+elements[mobElements[run.boss.kind]] :
     monsters[upcoming]?.name+' en '+formatTime(Math.max(0,Math.ceil(next-sectorTime())));
   setText('goal',run.branch?.awake?branchTitle(run.branch):title+(run.boss?.style?.phases?' · '+run.boss.style.phases[run.boss.phase-1]:run.boss?.phase===1?' · I / II':run.boss?.phase===2?' · II / II':''));
   showAilments();
