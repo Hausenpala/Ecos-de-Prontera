@@ -180,7 +180,7 @@ function earnExperience(mob) {
   const earlyTarget=Math.min(10,1+Math.floor((routeTime()-(run.stepAt||0))*40/run.duration));
   const help=hero.jobLevel<earlyTarget ? 1.25 : 1;
   const pace=lineage(hero.job).length===1 ? (p<.06 ? 2.5 : p<.25 ? 1.4 : 1) : .86;
-  const job=reward.job*rate*help*pace*scale*(pilot?2.03:1)+(run.jobFraction||0);
+  const job=reward.job*jobs[hero.job].expFactor*rate*help*pace*scale*(pilot?2.03:1)+(run.jobFraction||0);
   hero.jobXp+=Math.floor(job)+(mob.stage===1?300:0);
   run.jobFraction=job%1;
   // Se paga una sola vez por baja. Los periodos sin actividad no dan EXP de personaje.
@@ -470,6 +470,7 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral',shape=''
   if (run.completedAt!=null || hero.invincible>0 || hero.hp<=0) return;
   const s = hero.stats;
   if (!magic && !guaranteed && (Math.random()<s.dodge || Math.random()*100>=enemyHitChance(mob,effectiveFlee(s)))) {
+    school.evade(mob);
     floatText('MISS',hero.x,hero.y-76,'#bceaff',16);
     return;
   }
@@ -481,7 +482,7 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral',shape=''
   if(element!=='neutral')damage*=1-s.ward;
   if(afflicted('fracture')||afflicted('shieldBreak'))damage*=1.08;
   if(mob.king||mob.elite||mob.huntLeader)damage*=1-(s.affixes.guard||0)/100;
-  damage = skillGuard(Math.max(1,damage*defenseFactor(s,magic)*affinity));
+  damage = skillGuard(Math.max(1,damage*defenseFactor(s,magic)*affinity),mob,magic,element,shape);
   if (!damage) return;
   damage=Math.max(1,Math.round(damage*gearDefense(mob,magic,heavy,shape)));
   hero.traits.lastHit=run.time;
@@ -519,16 +520,26 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const high=mixed?base.high:base;
   const low=mixed?base.low:high*(magic?s.magicLow/s.magic:s.powerLow/s.power);
   const rolled=rollAttack(low,high,crit);
-  const primary=source?.canTriggerProc!==false;
-  const factor=gearDamage(mob,magic,skill,element);
-  const defense=defenseFactor(mob,magic);
+  const primary=source?.canTriggerProc!==false&&!hero.damageCast?.secondary;
+  const factor=gearDamage(mob,magic,skill,element)*(primary||hero.damageCast?.secondary?school.factor(mob,skill,element,magic):1);
+  const bypass=magic?0:Math.min(.6,(mob.stripped>run.time?mob.stripDef:0)+(skill?hero.damageCast?.pierce||0:0)+.02*(hero.skills?.bs_research||0));
+  const defense=defenseFactor(mob,magic)*(1-bypass)+bypass;
   const amount = Math.max(1,Math.round(rolled*factor*(primary?traitDamage(mob,skill):1)*(skill?1:basicFactor())*s.strikeBonus*(afflicted('curse')?.8:1)*affinity*(crit?1:defense+(magic?0:(1-defense)*(s.traits?.pierce||0)/100))*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
   if(mob.frozenUntil>run.time)breakIce(mob);
   const royal=!!mob.style?.phases;
   const dealt=royal?Math.min(amount,mob.hp-royalThreshold(mob)):mob.phase===1?Math.min(mob.hp,amount):amount;
   if(element==='poison')mob.poisonedUntil=run.time+2;
   mob.hp -= dealt;
-  if(primary&&dealt>0)gearHit(mob,skill,crit);
+  if(primary&&dealt>0){
+    const first=!skill&&!hero.basicConfirmed;
+    const cast=skill&&hero.damageCast;
+    if(!cast||!cast.gearApplied){
+      if(cast)cast.gearApplied=true;
+      gearHit(mob,skill,crit);
+    }
+    if(first)school.basic(mob);
+    school.onImpact(mob,skill,crit,element,magic);
+  }
   if(mob.cast?.key==='desertHeal'&&mob.hp>0){
     mob.cast.remaining-=dealt;
     if(mob.cast.remaining<=0){
@@ -562,7 +573,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
     return;
   }
   profile.bestiary[mob.kind]=true;
-  if(primary)gearKill(mob);
+  if(primary){gearKill(mob);school.kill(mob)}
   run.kills++;
   run.tally[mob.kind]=(run.tally[mob.kind]||0)+1;
   if(!mob.summoned){
@@ -642,7 +653,7 @@ function basicStrike(target,arc=meleeArc(target)) {
 }
 function resolveBasic(target,arc){
   const {power,weaponType} = hero.stats;
-  if (weaponType==='bow') {
+  if (weaponType==='bow'||gunTypes.includes(weaponType)||weaponType==='huuma') {
     arrow(target,0);
     damageMob(target,power,75,false,false);
     play('attack_bow',.11);
@@ -668,7 +679,7 @@ function resolveBasic(target,arc){
     target=struck;
     play(weaponType==='whip'?'attack_whip':'_hit_dagger',.1);
   }
-  skillOnBasic(target);
+  if(hero.basicConfirmed)skillOnBasic(target);
 }
 function swing(target,arc=null,skill=false) {
   const face = direction(target.x-hero.x,target.y-hero.y);
@@ -1244,7 +1255,7 @@ function animate(now) {
   requestAnimationFrame(animate);
 }
 async function init() {
-  const files = ['falls.png','freeze.png','ico_location.png','ico_destination.png','icon_list_npc.png','terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','salon.png','field.png','icicle.png','ice.png','bolt.png'];
+  const files = ['falls.png','freeze.png','ico_location.png','ico_destination.png','icon_list_npc.png','terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','salon.png','salon2.png','field.png','icicle.png','ice.png','bolt.png'];
   const icons=['card','oca','mystic','zenybag','kafraCoin',...Object.values(fieldItems).flatMap(g=>g.icons),...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
   files.push(...icons.map(id=>id+'.png'));
   const pending=[...new Set(files)];

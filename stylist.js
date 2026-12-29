@@ -13,8 +13,8 @@ function appearanceOf(job){
   return career(profile,job).look;
 }
 function drawSalonTile(context,[id,dx,dy],x,y,scale){
-  const [sx,sy,w,h]=salonFrames.boxes[id];
-  context.drawImage(images.salon,sx,sy,w,h,Math.round((x+dx)*scale),Math.round((y+dy)*scale),
+  const [sx,sy,w,h,page]=salonFrames.boxes[id];
+  context.drawImage(page?images.salon2:images.salon,sx,sy,w,h,Math.round((x+dx)*scale),Math.round((y+dy)*scale),
     Math.round(w*scale),Math.round(h*scale));
 }
 

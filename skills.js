@@ -24,18 +24,19 @@ function auraRanksFor(receiver,party,now){
   return ranks;
 }
 // La recarga de utilidades y mejoras queda fija. Los ataques se clasifican por su fuente.
+const cooldownTypes={};
 const physicalAttacks=new Set(['tf_throwstone','tf_invenom','as_sonicblow','as_grimtooth','as_venomknife',
   'asc_meteorassault','doubleBash','sm_bash','sm_magnum','kn_bowlingbash','kn_pierce','kn_brandishspear',
   'kn_spearboomerang','lk_spiralpierce','lk_headcrush','lk_jointbeat','ac_double','ac_shower','ac_chargearrow',
   'ht_phantasmic','ht_blitzbeat','sn_falconassault','sn_sharpshooting','ba_musicalstrike','dc_throwarrow','cg_arrowvulcan']);
 function cooldownFor(skill,stats){
-  const magical=/^(mg_|wz_|hw_|sa_|pf_|al_)|^(sanctuary|buster|nova)$/.test(skill.id);
-  const reduction=magical?stats.magicCDR:physicalAttacks.has(skill.id)?stats.physicalCDR:0;
+  const kind=skill.cooldownType||cooldownTypes[skill.id];
+  const reduction=kind==='magic'?stats.magicCDR:kind==='physical'?stats.physicalCDR:0;
   return skill.delay*(1-reduction);
 }
 const {
   initSkills, manualSkill, grantSignature, syncSkills, chooseSkill, showSkills, handleSkillMenu, skillHUD, updateSkillHUD,
-  skillBonuses, skillOnBasic, skillGuard, updateSkills, drawSkillEffects
+  skillBonuses, skillOnBasic, skillGuard, updateSkills, drawSkillEffects, school
 } = (() => {
   const book = {};
   const aura=(id,name,max,describe,cost,need={})=>{
@@ -56,8 +57,9 @@ const {
   function offensive(id,name,max,describe,cost,delay,cast,damage,use,options){
     active(id,name,max,describe,cost,delay,cast,(target,r)=>use(target,r,damage(r)),{...options,damage});
   }
-  const rank = id => Math.min(book[id]?.max||5,(hero.skills[id]||0)+(hero.cardSkills?.has(id)?1:0));
-  const activeBuff = id => hero.buffs[id] > run.time;
+  const cap=id=>id===hero.copySkill?Math.min(3,book[id].max):book[id]?.max||5;
+  const rank = id => Math.min(cap(id),(hero.skills?.[id]||0)+(hero.cardSkills?.has(id)?1:0));
+  const activeBuff = id => hero.buffs?.[id] > run.time;
   const percent = n => Math.round(100*n)+' %';
   const matk = () => hero.stats.magic*(hero.spellFactor||1);
   // Un golpe diferido o una trampa conserva la propiedad del lanzamiento.
@@ -80,7 +82,9 @@ const {
   };
   const heal = n => {
     if(berserk())return;
-    const amount = Math.min(Math.ceil(n*(1+(hero.stats.traits?.healing||0)/100)),hero.maxHp-hero.hp);
+    const total=Math.ceil(n*(1+(hero.stats.traits?.healing||0)/100+.04*rank('hp_meditation')+.05*rank('am_learning')));
+    const amount=Math.min(total,hero.maxHp-hero.hp);
+    school.overflow(total-amount);
     hero.hp += amount;
     floatText('+'+amount,hero.x,hero.y-55,'#98ff92');
     ring(hero.x,hero.y,48,'#a1ffcf');
@@ -157,6 +161,7 @@ const {
   function field(center,r,color,count,interval,trigger,trap=false) {
     const {x,y} = center;
     if(trap&&hero.fields.filter(f=>f.trap).length>=4)hero.fields.splice(hero.fields.findIndex(f=>f.trap),1);
+    if(['sa_volcano','sa_deluge','sa_violentgale'].includes(hero.damageCast?.id))count+=rank('pf_echo');
     const effect={x,y,gearArea:true,r:gearRadius(r,!hero.damageCast?.physical,trap||hero.damageCast?.control),cast:hero.damageCast,element:currentElement,magic:matk(),color,count,interval,trigger,trap,next:run.time,expiry:run.time+8};
     hero.fields.push(effect);
   }
@@ -174,7 +179,7 @@ const {
   }
   function trap(mob,color,trigger) {
     const d = Math.max(1,dist(hero,mob)), ratio = Math.max(.28,1-67/d);
-    field({x:hero.x+(mob.x-hero.x)*ratio,y:hero.y+(mob.y-hero.y)*ratio},40,color,1,0,trigger,true);
+    field({x:hero.x+(mob.x-hero.x)*ratio,y:hero.y+(mob.y-hero.y)*ratio},40+4*rank('ht_expert'),color,1,0,trigger,true);
   }
   function tickFields() {
     hero.fields = hero.fields.filter(f=>{
@@ -186,8 +191,7 @@ const {
     });
   }
 
-  // Hasta el primer ascenso solo se entrenan resistencia y primeros auxilios.
-  passive('nv_basic','Basic Skill',9,r=>'VIT +'+2*r+' · ATQ y MATK +'+4*r+' %.');
+  passive('nv_basic','Basic Skill',5,r=>'VIT +'+r+' · ATQ y MATK +'+2*r+' %.');
   active('nv_firstaid','First Aid',5,r=>'Con menos de 75 % de HP recuperas '+(4+3*r)+' HP.',3,8,0,
     (_,r)=>heal(4+3*r),{ready:()=>hero.hp<hero.maxHp*.75,sound:'_heal_effect'});
   active('nv_trickdead','Play Dead',3,r=>'Pulsa Q o toca el icono para evitar el daño por '+(1+.5*r)+' s.',5,25,0,
@@ -208,8 +212,8 @@ const {
     (_,r)=>{hero.invincible=Math.max(hero.invincible,.6+.2*r);ring(hero.x,hero.y,65,'#a6a4ff');},
     {ready:()=>hero.invincible<=0&&around(hero,83).length>=3});
   passive('as_katar','Katar Mastery',5,r=>'Con katar, ATQ +'+6*r+' %. El katar duplica la probabilidad de crítico.');
-  offensive('as_sonicblow','Sonic Blow',5,r=>'Ocho cortes de '+(40+9*r)+' % de ATQ. El primero aturde.',r=>8+r,4.6,0,
-    r=>bounds(.40+.09*r),
+  offensive('as_sonicblow','Sonic Blow',5,r=>'Ocho cortes de '+(31.25+6.25*r)+' % de ATQ. El primero aturde.',r=>8+r,4.6,0,
+    r=>bounds(.3125+.0625*r),
     (m,r,damage)=>barrage([m],8,damage,'impact',170,true),{range:103,perHitSound:true});
   offensive('as_grimtooth','Grimtooth',5,r=>'Espinas en línea a 235 de alcance. '+(125+35*r)+' % de ATQ y lentitud.',9,3.9,.18,
     r=>bounds(1.25+.35*r),
@@ -239,8 +243,8 @@ const {
       hit(m,physical,55);flash('impact',m.x,m.y-18,40,.22);
       later(.22,()=>{if(m.hp>0){ring(m.x,m.y,70,'#dbb9ff');damageMob(m,magic,210,true,true,false,'neutral');}});
     },{range:230});
-  active('asc_edp','Enchant Deadly Poison',5,r=>'Potencia el daño físico un '+(25+10*r)+' % durante 9 s sin cambiar el elemento.',16,17,.24,
-    ()=>buff('asc_edp',9),{need:{as_enchantpoison:1}});
+  active('asc_edp','Enchant Deadly Poison',5,r=>'Potencia el daño físico un '+(5+5*r)+' % durante 8 s sin cambiar el elemento.',16,17,.24,
+    ()=>buff('asc_edp',8),{need:{as_enchantpoison:1}});
   offensive('asc_meteorassault','Meteor Assault',5,r=>'Tres ondas de '+(80+23*r)+' % de ATQ a tu alrededor. Aturde al primer impacto.',14,5,.22,
     r=>bounds(.8+.23*r),
     (_,r,damage)=>{ring(hero.x,hero.y,158,'#d581ff');barrage(around(hero,158),3,damage,'impact',260,true);},
@@ -282,9 +286,9 @@ const {
   passive('sm_sword','Sword Mastery',5,r=>'Espada o daga equipada. ATQ +'+5*r+' %.');
   passive('sm_twohand','Two-Handed Sword Mastery',5,r=>'Con espada a dos manos, ATQ +'+8*r+' % y alcance +'+3*r+'.',{sm_sword:1});
   passive('sm_recovery','Increase HP Recovery',5,r=>'Recuperas '+r+' % de HP cada 5 s al quedarte quieto.');
-  offensive('sm_bash','Bash',5,r=>'Golpe de '+(100+30*r)+' % de ATQ con fuerte empuje.'+(r>=2?' La onda golpea a los vecinos al 45 %.':' Desde Nv. 2 alcanza a los vecinos.'),8,2,0,
+  offensive('sm_bash','Bash',5,r=>'Golpe de '+(100+30*r)+' % de ATQ con fuerte empuje.'+(r>=3?' Onda frontal al 45 %.':' Onda frontal desde Nv. 3.'),8,2,0,
     r=>bounds(1+.3*r),
-    (m,r,damage)=>{hit(m,damage,340);const radius=34+7*r;ring(m.x,m.y,radius,'#ffe591');if(r>=2)for(const t of around(m,radius))if(t!==m)hit(t,scaledHit(damage,.45),150);if(rank('sm_fatalblow'))cc(m,1,true);},
+    (m,r,damage)=>{hit(m,damage,340);const radius=34+7*r;ring(m.x,m.y,radius,'#ffe591');if(r>=3)for(const t of around(m,radius))if(t!==m&&(t.x-hero.x)*(m.x-hero.x)+(t.y-hero.y)*(m.y-hero.y)>0)hit(t,scaledHit(damage,.45),150);if(rank('sm_fatalblow'))cc(m,1,true);},
     {sound:'ef_bash'});
   passive('sm_fatalblow','Fatal Blow',1,()=>'Bash también aturde durante 1 s.',{sm_bash:2});
   offensive('sm_magnum','Magnum Break',5,r=>'Explosión cercana por '+(120+30*r)+' % de ATQ que empuja al grupo.',14,4,0,
@@ -292,8 +296,8 @@ const {
     (_,r,damage)=>pulse(hero,153,damage,false,'fire',510),{range:126,need:{sm_bash:1},sound:'ef_bash'});
   active('sm_provoke','Provoke',5,r=>'Durante 6 s infliges '+(15+5*r)+' % más daño y recibes 10 % más.',5,10,0,
     ()=>buff('sm_provoke',6),{range:170});
-  active('sm_endure','Endure',4,r=>'Resistes el próximo golpe durante '+(3+r)+' s.',8,10,0,
-    (_,r)=>buff('sm_endure',3+r),{need:{sm_provoke:1},range:100});
+  active('sm_endure','Endure',4,r=>'Resistes interrupciones durante '+(2+r)+' s.',8,10,0,
+    (_,r)=>buff('sm_endure',2+r),{need:{sm_provoke:1},range:100});
   offensive('kn_bowlingbash','Bowling Bash',5,r=>'Golpeas al grupo dos veces por '+(100+25*r)+' % de ATQ y lo apartas.',15,5,.48,
     r=>bounds(1+.25*r),
     (m,r,damage)=>{barrage(around(m,119),2,damage,'impact',415);ring(m.x,m.y,119,'#ffebae');},
@@ -303,9 +307,9 @@ const {
   active('kn_twohandquicken','Two-Hand Quicken',5,r=>'Frecuencia de ataque +'+(15+5*r)+' % por 10 s.',12,14,.2,
     ()=>buff('kn_twohandquicken',10),{need:{sm_twohand:1}});
   const spear = factor => bounds(factor*(hero.stats.weaponType==='spear'?1.2:1));
-  offensive('kn_pierce','Pierce',5,r=>'1 a 3 golpes según tamaño por '+(100+20*r)+' % de ATQ. Con lanza +20 %.',7,2.8,0,
-    r=>spear(1+.2*r),
-    (m,r,damage)=>{barrage([m],m.king?3:m.elite||m.radius>17?2:1,damage);ring(m.x,m.y,52,'#fff0ac');},
+  offensive('kn_pierce','Pierce',5,r=>'1 a 3 golpes según tamaño · '+(125+25*r)+' % ATQ total.',7,2.8,0,
+    r=>bounds(1.25+.25*r),
+    (m,r,damage)=>{const n=m.king?3:m.elite||m.radius>17?2:1;barrage([m],n,scaledHit(damage,1/n));ring(m.x,m.y,52,'#fff0ac');},
     {range:150});
   offensive('kn_brandishspear','Brandish Spear',5,r=>'Barrido frontal de '+(180+35*r)+' % de ATQ. Con lanza +20 %.',13,4,.6,
     r=>spear(1.8+.35*r),
@@ -318,16 +322,16 @@ const {
     },{range:175,need:{kn_pierce:1}});
 
   // Archer and Hunter. Falconry also enables free attacks scaling with LUK.
-  offensive('ac_double','Double Strafe',5,r=>'Dos flechas de '+(100+10*r)+' % de ATQ cada una. Desde Nv. 2 y 4 atraviesan a uno y dos enemigos más.',r=>5+r,2.8,0,
+  offensive('ac_double','Double Strafe',5,r=>'Dos flechas de '+(100+10*r)+' % de ATQ cada una. Desde Nv. 3 y 5 atraviesan a uno y dos enemigos más.',r=>5+r,2.8,0,
     r=>bounds(1+.1*r),
     (m,r,damage)=>{shoot(m,damage,0);shoot(m,damage,.185,8);
-      if(r>=2){
+      if(r>=3){
         const a=Math.atan2(m.y-hero.y,m.x-hero.x),x=Math.cos(a),y=Math.sin(a),near=dist(hero,m);
         const line=around(hero,hero.stats.range+105).filter(t=>{
           const dx=t.x-hero.x,dy=t.y-hero.y;
           return t!==m && dx*x+dy*y>=near && Math.abs(dx*y-dy*x)<t.radius+17;
         }).sort((a,b)=>dist(a,hero)-dist(b,hero));
-        line.slice(0,Math.floor(r/2)).forEach((t,i)=>shoot(t,scaledHit(damage,.72),.25+i*.12));
+        line.slice(0,Math.floor((r-1)/2)).forEach((t,i)=>shoot(t,scaledHit(damage,.72),.25+i*.12));
       }});
   offensive('ac_shower','Arrow Shower',5,r=>'Lluvia de flechas de '+(100+20*r)+' % de ATQ con empuje.',15,4,.28,
     r=>bounds(1+.2*r),
@@ -496,8 +500,8 @@ const {
     },{range:253});
   active('sn_windwalk','Wind Walk',5,r=>'Durante 8 s te mueves un '+(10+2*r)+' % más rápido y ganas 10 FLEE.',8,14,0,
     ()=>buff('sn_windwalk',8),{range:255});
-  active('hw_magicpower','Amplify Magic Power',5,r=>'El siguiente hechizo ofensivo inflige un '+(20+5*r)+' % más de daño en total.',10,8,0,
-    (_,r)=>{hero.amplify=1.2+.05*r;ring(hero.x,hero.y,74,'#eeaaff')},{range:225,ready:()=>!hero.amplify});
+  active('hw_magicpower','Amplify Magic Power',5,r=>'El siguiente hechizo ofensivo inflige un '+(15+5*r)+' % más de daño en total.',10,8,0,
+    (_,r)=>{hero.amplify=1.15+.05*r;ring(hero.x,hero.y,74,'#eeaaff')},{range:225,ready:()=>!hero.amplify});
   offensive('hw_napalmvulcan','Napalm Vulcan',5,r=>'Tres ondas espectrales en un área pequeña. Cada una inflige '+(90+10*r)+' % de MATK.',13,5,.44,
     r=>bounds(0,.9+.1*r),
     (m,r,damage)=>barrage(around(m,82),3,damage,'spirit'),{need:{mg_napalmbeat:2},range:228,perHitSound:true});
@@ -511,12 +515,12 @@ const {
     {ready:dispellable});
   // Sage premia acercarse entre casteos. Professor repite únicamente rayos lanzados con SP.
   const bolts={mg_firebolt:'fire',mg_coldbolt:'frost',mg_lightningbolt:'lightning'};
-  passive('sa_autospell','Auto Spell',5,r=>'Cada ataque básico tiene un '+(20+10*r)+' % de lanzar '+Math.ceil(r/2)+' impactos de un Bolt aprendido y activo, al 90 % de MATK.');
+  passive('sa_autospell','Auto Spell',5,r=>'Cada ataque básico tiene un '+(12.5+7.5*r)+' % de lanzar '+Math.ceil(r/2)+' impactos de un Bolt aprendido y activo, al 90 % de MATK.');
   passive('sa_freecast','Free Cast',3,r=>'Te mueves al '+Math.round(78+22*r/3)+' % de velocidad mientras lanzas hechizos.');
   passive('sa_magicrod','Magic Rod',3,r=>'Recuperas '+(2*r)+' SP al atacar con vara o grimorio.');
   offensive('sa_spellbreaker','Spell Breaker',3,r=>'Interrumpe el lanzamiento de un enemigo común o élite. Inflige '+(110+45*r)+' % de MATK.',4,4,0,
     r=>bounds(0,1.1+.45*r),
-    (m,r,damage)=>{m.cast=null;cc(m,.6,true);ring(m.x,m.y,52,'#ddacff');hit(m,damage,85,true)},
+    (m,r,damage)=>{school.interrupt(m,.45+.15*r);ring(m.x,m.y,52,'#ddacff');hit(m,damage,85,true)},
     {range:235,need:{sa_magicrod:1}});
   offensive('sa_volcano','Volcano',4,r=>'Terreno de fuego. '+(2+r)+' pulsos de 80 % de MATK.',18,7,.48,
     r=>bounds(0,.8),
@@ -527,7 +531,7 @@ const {
   offensive('sa_violentgale','Violent Gale',4,r=>'Viento a tus pies. '+(2+r)+' pulsos de 60 % de MATK con empuje.',16,7,.28,
     r=>bounds(0,.6),
     (_,r,damage)=>field(hero,123,'#96ffcd',2+r,.45,f=>pulse(f,f.r,damage,true,f.color,295)),{need:{mg_lightningbolt:1},range:122});
-  passive('pf_doublecasting','Double Casting',5,r=>'Fire, Cold y Lightning Bolt tienen un '+(10+10*r)+' % de repetirse sin gastar más SP.');
+  passive('pf_doublecasting','Double Casting',5,r=>'Repite un Bolt al '+(35+5*r)+' % · espera 2 s.');
   passive('pf_memorize','Memorize',3,r=>'Reduce un '+(8*r)+' % el tiempo de lanzamiento.',{sa_freecast:1});
   active('pf_fogwall','Wall of Fog',3,r=>'Crea niebla durante 4 s. Dentro recibes un '+(10+8*r)+' % menos de daño y los enemigos se ralentizan.',18,12,.35,
     ()=>field(hero,108,'#cae0ff',9,.5,f=>{f.fog=true;pulse(f,f.r,0,true,f.color,0,.74)}),{range:136});
@@ -617,6 +621,7 @@ const {
     wizard:['wz_jupitel','wz_vermilion','wz_stormgust','wz_meteorstorm','wz_quagmire','mg_firewall','mg_safetywall']
   };
   for (const id of ['ac_double','mg_firebolt','mg_coldbolt','mg_lightningbolt','wz_jupitel','mg_thunderstorm','wz_vermilion','wz_stormgust','ht_blitzbeat','kn_bowlingbash','doubleBash','kn_pierce','wz_meteorstorm','buster'])book[id].perHitSound=true;
+  const school=createDisciplines({book,paths,rank,active,passive,aura,bounds,hit,cc,heal,buff,field,later,around,inside,withElement,gearRadius});
   const sections=Object.fromEntries(Object.keys(jobs).map(id=>[id,[...lineage(id),...descendants(id)]]));
   const trees=Object.fromEntries(Object.keys(jobs).map(id=>[id,[...new Set(sections[id].flatMap(job=>paths[job]))]]));
   book.wz_jupitel.need={};
@@ -629,11 +634,20 @@ const {
   book.sa_autospell.damage=()=>bounds(0,.9);
   book.kn_autocounter.need={sm_endure:1};
   book.al_heal.need={};
-  book.al_incagi.need={nv_basic:1};
+  book.bd_encore.need={};book.al_incagi.need={};
+  for(const id of 'sm_recovery sm_twohand sm_endure kn_spearmastery kn_autocounter lk_concentration lk_jointbeat ac_vulture ac_concentration tf_miss tf_steal tf_hiding tf_pickstone as_cloaking as_enchantpoison mg_energycoat wz_quagmire mg_safetywall al_incagi al_blessing ht_anklesnare ht_freezingtrap sn_windwalk sa_magicrod sa_spellbreaker pf_memorize pf_fogwall pf_spiderweb'.split(' '))if(book[id])book[id].max=3;
+  for(const id of 'ac_owl sa_autospell sa_volcano sa_deluge sa_violentgale sm_magnum al_holylight ht_steelcrow sn_falconassault ht_phantasmic'.split(' '))book[id].max=5;
+  Object.assign(book.sm_provoke,{max:3,describe:r=>'Reduce DEF un '+[0,5,8,12][r]+' % durante 4 s.',use:(m,r)=>{m.stripped=run.time+4;m.stripDef=[0,.05,.08,.12][r]}});
+  book.kn_autocounter.damage=r=>bounds(1.15+.45*r);
+  book.ht_falcon.need={};book.al_blessing.need={};book.al_holylight.need={};
+  for(const s of Object.values(book))for(const key of Object.keys(s.need))
+    if(book[key])s.need[key]=Math.min(s.need[key],book[key].max);
   // Las firmas son gratuitas. Se conservan los rangos de todas las etapas.
   function grantSignature(){
     const id=hero.job==='knight' && gearInfo(profile,activeGear(profile,hero.job).weapon)?.type==='spear'
       ? 'kn_pierce' : signatures[hero.job];
+    hero.newTier=true;
+    if(hero.job==='alchemist')school.d().pet='Amistr';
     for(const skill of [id,jobs[hero.job].aura].filter(Boolean)){
       hero.signatures.add(skill);
       hero.skills[skill]=Math.max(hero.skills[skill]||0,1);
@@ -652,13 +666,14 @@ const {
     return sections[hero.job].find(job=>paths[job].includes(id))||jobs[hero.job].family;
   }
   function currentTier(id) {
-    return lineage(hero.job).includes(tier(id));
+    return id===hero.copySkill||lineage(hero.job).some(job=>paths[job].includes(id));
   }
   function syncSkills() {
-    hero.cardSkills=new Set([...hero.stats.cards].map(id=>cardTable[id].skill).filter(Boolean));
+    hero.cardSkills=new Set( /* Bonos de carta */ [...hero.stats.cards].map(id=>cardTable[id].skill).filter(Boolean));
     const known=new Set([...Object.keys(hero.skills),...hero.cardSkills]);
     hero.autoSkills=[...known].filter(id=>book[id].use||book[id].aura);
     hero.auraSkills=hero.autoSkills.filter(id=>book[id].aura);
+    for(const id of hero.auraSkills.filter(id=>!hero.disabledSkills[id]).slice(2))hero.disabledSkills[id]=true;
     if(hero.cast&&(!hero.autoSkills.includes(hero.cast.skill.id)||weaponNeeded(hero.cast.skill)))hero.cast=null;
     hero.skillCursor%=Math.max(1,hero.autoSkills.length);
   }
@@ -678,10 +693,10 @@ const {
     });
   }
   function skillBonuses(unit,gear) {
-    const level = id=>unit.skills?.[id]||0;
+    const level = id=>Math.min(book[id]?.max||5,(unit.skills?.[id]||0)+Number([...gear.cards].some(k=>cardTable[k].skill===id)));
     const boost = (id,base,step)=>unit.buffs?.[id]>run.time?base+step*level(id):0;
     const song=(id,base,step)=>unit.auras?.[id]?base+step*unit.auras[id]:0;
-    const training = .04*level('nv_basic')+boost('al_blessing',.08,.04)+boost('sm_provoke',.15,.05);
+    const training = .02*level('nv_basic')+boost('al_blessing',.08,.04);
     const sight=boost('sn_sight',.08,.02),focus=boost('lk_concentration',.12,.03);
     const wind=boost('sn_windwalk',.10,.02),rage=boost('lk_berserk',.2,0);
     const concentration = boost('ac_concentration',.08,.03);
@@ -694,10 +709,10 @@ const {
     const music=gear.weaponType==='instrument'?level('ba_musicallesson'):0;
     const dance=gear.weaponType==='whip'?level('dc_dancinglesson'):0;
     const stagePower=.05*music+.04*dance+song('bd_drumbattlefield',.04,.03);
-    return {
-      dex:level('ac_owl'),vit:2*level('nv_basic'),
+    return school.bonuses({
+      dex:level('ac_owl'),vit:level('nv_basic'),
       hit:(sight?10:0)+(focus?15:0)+song('dc_humming',6,6),flee:(wind?10:0)+cloak,armor:focus?.85:1,
-      power:1+training+stagePower+boost('asc_edp',.25,.1)+(katar?.06*level('as_katar'):0)+concentration+mastery+sight+focus+rage+.08*reach+(gear.weaponType==='spear'?.08*level('kn_spearmastery'):0),
+      power:1+training+stagePower+boost('asc_edp',.05,.05)+(katar?.06*level('as_katar'):0)+concentration+mastery+sight+focus+rage+.08*reach+(gear.weaponType==='spear'?.08*level('kn_spearmastery'):0),
       magic:1+training,
       speed:(1+agility+wind+.02*dance+(cloak?.15:0)),
       interval:1/(1+agility+(rage?.3:0)+concentration+boost('kn_twohandquicken',.15,.05)+song('ba_assassincross',.08,.04)),
@@ -707,21 +722,21 @@ const {
       hp:1, sp:1+.06*level('mg_srecovery'),
       regen:.45*level('mg_srecovery')+song('dc_serviceforyou',0,.4), crit:(katar?.02*level('asc_katar'):0)+.01*level('ac_owl')+(sight?.08:0)+song('dc_fortunekiss',.05,.03),
       range:15*level('ac_vulture')+3*reach+4*music, def:0
-    };
+    },unit,gear);
   }
-  function skillGuard(damage) {
+  function skillGuard(damage,mob,magic,element,shape) {
+    damage=school.guard(damage,mob,magic,element,shape);
+    if(damage<=0)return 0;
     const wall=hero.wall;
     if(berserk())return Math.max(1,Math.round(damage));
     if(wall && wall.until>run.time && wall.left && dist(hero,wall)<69) wall.left--;
     else if(activeBuff('kn_autocounter')) {
       delete hero.buffs.kn_autocounter;
       pulse(hero,108,book.kn_autocounter.damage(rank('kn_autocounter')),false,'#ffda83',370);
-    } else if(activeBuff('sm_endure')) delete hero.buffs.sm_endure;
-    else if(!rank('tf_miss') || Math.random()>=rank('tf_miss')*.04) {
+    } else if(!rank('tf_miss') || Math.random()>=rank('tf_miss')*.04) {
       if(rank('pf_fogwall')&&hero.fields.some(f=>f.fog&&dist(hero,f)<=f.r))damage*=.90-.08*rank('pf_fogwall');
       if(activeBuff('mg_energycoat')) damage*=.85-.05*rank('mg_energycoat');
       damage*=hero.stats.auraGuard;
-      if(activeBuff('sm_provoke')) damage*=1.1;
       return Math.max(1,Math.round(damage));
     }
     floatText('MISS',hero.x,hero.y-72,'#a9edff',15);
@@ -729,10 +744,10 @@ const {
     return 0;
   }
   function skillOnBasic(target) {
-    if(rank('sa_magicrod')&&['rod','book'].includes(hero.stats.weaponType))
+    if(rank('sa_magicrod')&&school.ready('rod',1)&& ['rod','book'].includes(hero.stats.weaponType))
       hero.sp=Math.min(hero.maxSp,hero.sp+2*rank('sa_magicrod'));
     const auto=rank('sa_autospell');
-    if(auto&&target.hp>0&&Math.random()<.2+.1*auto){
+    if(auto&&target.hp>0&&Math.random()<.125+.075*auto&&school.ready('bolt',1)){
       const enabled=Object.keys(bolts).filter(id=>rank(id)&&!hero.disabledSkills[id]);
       const id=enabled[Math.floor(Math.random()*enabled.length)];
       if(id)withElement(skillElements[id],()=>barrage([target],Math.ceil(auto/2),book.sa_autospell.damage(),bolts[id]));
@@ -767,16 +782,20 @@ const {
 
   function costFor(skill,r) {
     const cost=typeof skill.cost==='function'?skill.cost(r):skill.cost;
+    if(skill.id==='mo_asura')return cost;
     const archery=skill.id.startsWith('ac_')||skill.id==='ht_phantasmic';
     if(skill.aura)return cost;
-    return Math.round(cost*(archery?1-.05*rank('ac_makingarrow'):1)*(1-hero.stats.spDiscount));
+    return Math.round(cost*(skill.id===hero.copySkill&&rank('st_preserve')?.75:1)*(skill.cart?1-.06*rank('mc_discount'):1)*
+      (rank('nv_jack')&&school.d().lastRole&&school.d().lastRole!==skill.role?1-.05*rank('nv_jack'):1)*(archery?1-.05*rank('ac_makingarrow'):1)*(1-hero.stats.spDiscount));
   }
   function castTime(skill,r) {
     const base=typeof skill.cast==='function'?skill.cast(r):skill.cast;
-    return base*hero.stats.cast*(1-.08*rank('pf_memorize'));
+    return base*(skill.target==='predictedPath'?1-.12*rank('ht_expert'):1)*hero.stats.cast*(1-.08*rank('pf_memorize'));
   }
   function weaponNeeded(skill) {
     const type=hero.stats.weaponType;
+    const need=school.allowed(skill);
+    if(need)return need;
     if(['ba_musicalstrike','ba_musicallesson'].includes(skill.id)&&type!=='instrument')return 'Requiere instrumento';
     if(['dc_throwarrow','dc_dancinglesson'].includes(skill.id)&&type!=='whip')return 'Requiere látigo';
     if(skill.id==='cg_arrowvulcan'&&!['instrument','whip'].includes(type))return 'Requiere instrumento o látigo';
@@ -789,13 +808,15 @@ const {
     return '';
   }
   function targetFor(skill) {
+    const chosen=school.target(skill);
+    if(chosen!==undefined)return chosen;
     if (['sanctuary','detox','tf_hiding','nv_firstaid','nv_trickdead','al_heal','hw_ganbantein'].includes(skill.id)) return hero;
     if(['lk_spiralpierce','sn_falconassault','cg_arrowvulcan'].includes(skill.id)){
       const group=around(hero,skill.range);
       const priority=group.find(m=>m.king)||group.find(m=>m.elite);
       if(priority)return priority;
     }
-    if(skill.id==='sa_spellbreaker')return enemies.find(m=>!m.king&&m.cast&&inside(m,hero,skill.range));
+    if(skill.id==='sa_spellbreaker')return enemies.find(m=>!m.king&&(m.cast||m.intent)&&!(m.interruptLock>run.time)&&!(m.endureUntil>run.time)&&inside(m,hero,skill.range));
     const gate=branchTarget(skill.range||hero.stats.range);
     if(gate)return gate;
     const spell=skill.id.startsWith('mg_')||skill.id.startsWith('wz_');
@@ -810,7 +831,7 @@ const {
   function release(skill,target) {
     const r=rank(skill.id);
     const cost=costFor(skill,r);
-    if(!target || weaponNeeded(skill) || hero.sp<cost || hero.disabledSkills[skill.id]) return;
+    if(!target || !school.affordable(skill) || weaponNeeded(skill) || hero.sp<cost || hero.disabledSkills[skill.id]) return;
     hero.sp-=cost;
     if(hero.completingCast)recoverTrait('willow',6);
     const cooldown=cooldownFor(skill,hero.stats);
@@ -822,20 +843,15 @@ const {
       && !['mg_safetywall','mg_energycoat','wz_quagmire','hw_ganbantein','hw_magicpower'].includes(skill.id);
     hero.spellFactor=amplified?hero.amplify:1;
     if(amplified)hero.amplify=0;
-    withElement(skillElements[skill.id]||hero.stats.weaponElement,()=>{
-      hero.damageCast.physical=physicalAttacks.has(skill.id);
-      hero.damageCast.control=/trap|freeze|quagmire|stormgust|frost|venom|invenom/.test(skill.id);
-      hero.damageCast.projectile=/^(ac_|sn_|ba_musical|dc_throw|tf_throw|as_venomknife|kn_spearboom)/.test(skill.id);
-      hero.damageCast.summon=/falcon|blitz/.test(skill.id);
+    const cast=school.before(skill);
+    withElement(cast.element,()=>{
       skill.use(target,r);
       const echo=rank('pf_doublecasting');
-      if(echo&&bolts[skill.id]&&Math.random()<.1+.1*echo)later(.175*(r+1),()=>{
+      if(echo&&bolts[skill.id]&&school.ready('double',2))later(.175*(r+1),()=>{
         const next=target.hp>0?target:targetFor(skill);
-        if(!next||hero.disabledSkills[skill.id])return;
-        floatText('Double Casting',hero.x,hero.y-91,'#ffe6a6',15);
-        skill.use(next,r);
+        if(next&&!hero.disabledSkills[skill.id])withElement(cast.element,()=>skill.use(next,r),{...cast,mult:cast.mult*(.35+.05*echo),secondary:true});
       });
-    });
+    },cast);
     hero.spellFactor=1;
     gearCast(target);
     if(!skill.perHitSound)skillVisual(skill.id,target);
@@ -845,7 +861,7 @@ const {
   // El mantenimiento corre con el reloj de combate, incluso al caminar o atacar.
   // El periodo ya pagado sigue siendo válido si se apaga y reactiva una canción.
   function refreshAuras(){
-    const next=auraRanksFor(hero,[hero],run.time);
+    const next=auraRanksFor(hero,school.party(),run.time);
     if(Object.keys(next).length===Object.keys(hero.auras).length&&
       Object.keys(next).every(id=>next[id]===hero.auras[id]))return;
     hero.auras=next;
@@ -853,8 +869,10 @@ const {
   }
   function tickAuras(){
     let changed=false;
+    let playing=0;
     for(const id of hero.auraSkills){
       if(hero.disabledSkills[id])continue;
+      if(++playing>2){hero.disabledSkills[id]=true;changed=true;continue}
       if(hero.performing[id]>run.time){
         if(hero.auras[id]!==rank(id))changed=true;
         continue;
@@ -863,20 +881,22 @@ const {
       if(hero.sp>=cost){
         hero.sp-=cost;
         hero.performing[id]=run.time+auraPeriod;
+        school.beat();
         changed=true;
       }else if(hero.performing[id]){
         delete hero.performing[id];
         changed=true;
       }
     }
-    if(changed)refreshAuras();
+    if(changed||run.party?.length)refreshAuras();
   }
   function updateSkills(dt) {
     if(hero.skillPose){
       hero.skillPose.age+=dt;
       if(hero.skillPose.age>=Math.min(.284,hero.stats.interval))hero.skillPose=null;
     }
-    if(hero.auraSkills.length)tickAuras();
+    if(hero.auraSkills.length||run.party?.length)tickAuras();
+    school.tick();
     if(hero.strikes.length) tickStrikes();
     if(hero.fields.length) tickFields();
     if(hero.wall && (!hero.wall.left || hero.wall.until<=run.time)) hero.wall=null;
@@ -907,13 +927,21 @@ const {
         hero.cast=null;
         hero.completingCast=true;
         const target=cast.target;
-        const valid=target.hp>0&&(!target.hunt||target.hunt===run.branch&&inside(target,hero,cast.skill.range||hero.stats.range));
+        const valid=target.hp>0&&(!target.hunt||target.hunt===run.branch)&&inside(target,hero,school.range(cast.skill));
         release(cast.skill,valid?target:targetFor(cast.skill));
         hero.completingCast=false;
       }
       return true;
     }
     if(hero.skillPose || !enemies.length) return false;
+    const state=school.d();
+    if(state.combo&&state.comboUntil>=run.time&&!(state.comboNext>run.time)){
+      for(const id of ['ch_crush','ch_tiger','mo_finish','mo_chain']){
+        const s=book[id];
+        if(!rank(id)||hero.disabledSkills[id]||hero.skillReady[id]>run.time||!school.affordable(s)||costFor(s,rank(id))>hero.sp)continue;
+        const m=targetFor(s);if(m){release(s,m);return true}
+      }
+    }
 
     // Rotate the next affordable cast so cheap attacks do not drain the reserve forever.
     // The basic attack continues while SP regenerates or the target is out of range.
@@ -921,15 +949,16 @@ const {
     for(let i=0;i<queue.length;i++) {
       const index=(hero.skillCursor+i)%queue.length;
       const id=queue[index], skill=book[id], r=rank(id);
-      if(skill.aura || skill.manual || hero.disabledSkills[id] || weaponNeeded(skill) || hero.skillReady[id]>run.time) continue;
+      if(skill.aura || skill.manual || skill.combo || hero.disabledSkills[id] || weaponNeeded(skill) || hero.skillReady[id]>run.time) continue;
       const cost=costFor(skill,r);
-      if(cost>hero.maxSp) continue;
+      if(cost>hero.sp||!school.affordable(skill))continue;
+      const reserve=book[hero.reserveSkill];
+      if(reserve&&reserve!==skill&&rank(reserve.id)&&!hero.disabledSkills[reserve.id]&&!weaponNeeded(reserve)&&school.affordable(reserve)){
+        const needed=costFor(reserve,rank(reserve.id));
+        if(needed<=hero.maxSp&&hero.sp-cost<needed)continue;
+      }
       const target=targetFor(skill);
       if(!target || (skill.ready && !skill.ready(target))) continue;
-      if(hero.sp<cost) {
-        hero.skillCursor=index;
-        return false;
-      }
       hero.skillCursor=(index+1)%queue.length;
       const time=castTime(skill,r);
       if(time) hero.cast={skill,target,max:time,left:time};
@@ -979,6 +1008,15 @@ const {
       ctx.drawImage(images.cast,-68,-68,136,136);
       ctx.restore();
     }
+    if(rank('am_call')){
+      const pet=school.d().pets.am_call,model=salonFrames.companions[school.d().pet||'Amistr'];
+      const seq=model[(pet?.attackUntil>run.time?16:hero.moving?8:0)+hero.face];
+      if(seq?.length)drawSalonTile(ctx,seq[Math.floor(run.time*9)%seq.length],(hero.x-39)/.8,(hero.y+10)/.8,.8);
+    }
+    if(hero.discipline?.decoy?.until>run.time){
+      const {x,y}=hero.discipline.decoy;
+      ctx.save();ctx.globalAlpha=.52;sprite(ctx,'ninja','idle'+hero.face,0,x,y);ctx.restore();
+    }
     if(rank('ht_falcon')) {
       const falcon=hero.falcon;
       const x=hero.x+44+Math.cos(run.time*2)*12, y=hero.y-85+Math.sin(run.time*2.7)*5;
@@ -1023,10 +1061,11 @@ const {
   }
 
   const unlocked=id=>currentTier(id) && (rank(id)>0 || Object.entries(book[id].need).every(([key,min])=>rank(key)>=min));
-  const canLearn=id=>zone==='field' && trees[hero.job].includes(id) && !hero.banned.has(id)
-    && rank(id)<book[id].max && !weaponNeeded(book[id]) && unlocked(id);
+  const candidates=()=>hero.copySkill?[...trees[hero.job],hero.copySkill]:trees[hero.job];
+  const canLearn=id=>zone==='field' && (trees[hero.job].includes(id)||hero.copySkill===id) && !hero.banned.has(id)
+    && rank(id)<cap(id) && !weaponNeeded(book[id]) && unlocked(id);
   function drawOptions(avoid=[],count=draftSize(hero.stats.stats.luck)){
-    const legal=trees[hero.job].filter(canLearn);
+    const legal=candidates().filter(canLearn);
     const pool=legal.filter(id=>!avoid.includes(id));
     const result=[];
     function draw(filter) {
@@ -1035,11 +1074,10 @@ const {
       if(options.length)result.push(options[Math.floor(Math.random()*options.length)]);
     }
     // Una salida ofensiva temprana y acceso a la especialización tras el cambio.
-    const opening={novice:['nv_firstaid'],thief:['tf_throwstone','tf_invenom'],mage:['mg_napalmbeat'],
-      sword:['sm_magnum'],archer:['ac_double','ac_chargearrow']}[jobs[hero.job].family];
-    if(!hasLearned())draw(id=>opening.includes(id));
-    if(jobs[hero.job].from)draw(id=>!hero.skills[id] && tier(id)===hero.job);
+    if(!hasLearned())draw(id=>jobs[hero.job].openingSkills.includes(id));
+    if(hero.newTier&&jobs[hero.job].from)draw(id=>!hero.skills[id]&&paths[hero.job].includes(id));
     draw(id=>hero.skills[id]);
+    draw(id=>!hero.skills[id]&&(Object.keys(book[id].need).length||book[id].weapon||book[id].resource));
     // El hueco libre mezcla activas y pasivas, incluidas las de etapas previas.
     draw(id=>!hero.skills[id]);
     for(let i=0;i<count;i++)draw(()=>true);
@@ -1047,11 +1085,13 @@ const {
     for(const id of avoid)if(result.length<count&&legal.includes(id))result.push(id);
     return result;
   }
-  const nextRank=id=>Math.min(book[id].max,rank(id)+hero.draftRanks[id]);
+  const nextRank=id=>Math.min(cap(id),rank(id)+hero.draftRanks[id]);
   function damageHint(skill,r) {
     if(!skill.damage)return '';
     const hits=skill.damage(r);
     const format=({low,high})=>damageRange(low,high,hero.stats.strikeBonus);
+    if(skill.pattern)return 'Total '+format(hits)+(skill.hits>1?' · '+skill.hits+' impactos':'')+' · '+school.aims[skill.target]+
+      (['radial','zone','circle','trap','plant'].includes(skill.pattern)?' · radio '+skill.radius:' · alcance '+skill.range)+' · ';
     return (Array.isArray(hits)?'Golpes '+hits.map(format).join(' y '):'Por impacto '+format(hits))+' · ';
   }
   function details(skill,r) {
@@ -1066,7 +1106,7 @@ const {
     if(!hero.draftOptions.length)hero.draftOptions=drawOptions();
     if(!hero.draftOptions.length){hero.offers=0;return false}
     const {reroll,banish,skip}=hero.charges;
-    const canReplace=trees[hero.job].some(id=>canLearn(id)&&!hero.draftOptions.includes(id));
+    const canReplace=candidates().some(id=>canLearn(id)&&!hero.draftOptions.includes(id));
     const cards=hero.draftOptions.map((id,i)=>{
       hero.draftRanks[id]??=hero.job==='novice'?1:rollSkillRanks();
       const skill=book[id],now=rank(id),next=nextRank(id);
@@ -1105,12 +1145,12 @@ const {
         aria-label="Usar ${skill.name} automáticamente">${enabled?'Activa':'Inactiva'}</button>`:'';
       return `<article class="treeSkill ${r?'learned':!banned&&unlocked(id)?'':'locked'}">
         ${icon(skill.icon)}<div>
-          <b>${skill.name} <span>${r} / ${skill.max}</span></b>
+          <b>${skill.name} <span>${r} / ${cap(id)}</span></b>
           ${banned?'<strong>Excluida · </strong>':''}${skill.describe(r||1)}
-          <small>${details(skill,r||1)}${hero.cardSkills.has(id)?' · Carta':''}</small>
+          <small>${details(skill,r||1)}${hero.cardSkills.has(id)?' · Aprendido '+(hero.skills[id]||0)+' · carta +1 (hasta el máximo)':''}</small>
           ${needs.length&&!r?'<small class="learnNext">Requiere '+needs.join(' + ')+'</small>':''}
           ${opens.length?'<small class="learnNext">Da acceso a '+opens.join(' · ')+'</small>':''}
-        </div><div class="skillActions">${toggle}</div>
+        </div><div class="skillActions">${toggle}${r&&skill.use&&!skill.manual?`<button data-reserve="${id}" aria-pressed="${hero.reserveSkill===id}">${hero.reserveSkill===id?'Liberar SP':'Reservar SP'}</button>`:''}</div>
       </article>`;
     };
     const extra=[...hero.cardSkills].filter(id=>!trees[hero.job].includes(id));
@@ -1128,11 +1168,13 @@ const {
         </div>
         ${zone==='town'?'':jobSummary()}
         ${progress}
-        ${hero.auraSkills.length?`<p class="pointLine">♫ Auras activas ${hero.auraSkills.filter(id=>hero.auras[id]).length}/${hero.auraSkills.length} · Coste de las seleccionadas ${hero.auraSkills.reduce((sum,id)=>sum+(hero.disabledSkills[id]?0:book[id].cost),0)} SP cada ${auraPeriod} s · Regeneración de ${(hero.stats.regen*auraPeriod).toFixed(1)} SP en ese tiempo. Si te falta SP, el aura se reanuda al recuperarlo.</p>`:''}
+        ${zone==='field'?school.controls():''}
+        ${hero.copySkill?section('Plagiarism · 80 %',[hero.copySkill]):''}
+        ${hero.auraSkills.length?`<p class="pointLine">♫ Auras activas ${hero.auraSkills.filter(id=>hero.auras[id]).length}/2 · Coste de las seleccionadas ${hero.auraSkills.reduce((sum,id)=>sum+(hero.disabledSkills[id]?0:book[id].cost),0)} SP cada ${auraPeriod} s · Regeneración de ${(hero.stats.regen*auraPeriod).toFixed(1)} SP en ese tiempo. Si te falta SP, el aura se reanuda al recuperarlo.</p>`:''}
         <details class="skillHelp">
           <summary>Cómo funcionan las habilidades</summary>
-          <p>Cada nivel ganado de Job da un punto. ${hero.job==='novice'?'Puedes mejorar Basic Skill o First Aid un rango por punto.':'Cada elección suma de 1 a 3 rangos sin superar el máximo de la técnica.'} Puedes desactivar las automáticas para ahorrar SP.</p>
-          <p>El daño se muestra por impacto, antes de aplicar defensa, elemento y críticos.</p>
+          <p>Cada nivel ganado de Job da un punto. ${hero.job==='novice'?'Novice aprende un rango por punto.':'Cada elección suma de 1 a 3 rangos sin superar el máximo de la técnica.'} Puedes desactivar las automáticas para ahorrar SP.</p>
+          <p>El daño indica el total o cada impacto antes de aplicar defensa, elemento y críticos. Puedes mantener dos auras y reservar SP para una técnica.</p>
           ${ice?'<p>Congelación se rompe al recibir daño. Dura menos en élites y minijefes. Los MVP, muertos vivientes y enemigos con Endure son inmunes.</p>':''}
           ${options.length>1?'<p>Elige una rama por aventura. '+options.map(({to})=>[to,...descendants(to)].map(id=>jobs[id].name).join(' → ')).join(' · ')+'</p>':''}
         </details>
@@ -1152,6 +1194,7 @@ const {
       if(!berserk())hero.hp=Math.min(hero.maxHp,hero.hp+Math.ceil(hero.maxHp*.25));
       hero.sp=Math.min(hero.maxSp,hero.sp+Math.ceil(hero.maxSp*.25));
     }
+    hero.newTier=false;
     hero.offers--;
 
     hero.draftOptions=[];
@@ -1181,14 +1224,19 @@ const {
   }
   function toggleSkill(id) {
     if(!hero.autoSkills.includes(id)||book[id].manual)return;
+    if(book[id].aura&&hero.disabledSkills[id]&&hero.auraSkills.filter(k=>!hero.disabledSkills[k]).length>=2)return notify('Desactiva un aura primero · máximo dos');
     hero.disabledSkills[id]=!hero.disabledSkills[id];
     if(book[id].aura)refreshAuras();
-    if(hero.disabledSkills[id] && hero.cast?.skill.id===id) hero.cast=null;
+    if(hero.disabledSkills[id] && hero.cast ?.skill.id===id) hero.cast=null;
     $('skills').innerHTML=skillHUD();
     updateSkillHUD();
   }
   function handleSkillMenu(data) {
-    if(data.learn)resolveChoice(data.learn);
+    if(dialog==='skills'&&zone==='field'&&(data.special||data.reserve)){
+      if(data.special)school.select(data.special);
+      if(data.reserve&&hero.autoSkills.includes(data.reserve))hero.reserveSkill=hero.reserveSkill===data.reserve?'':data.reserve;
+      recalculate();updateCharacter();showSkills();
+    }else if(data.learn)resolveChoice(data.learn);
     else if(data.banish)replaceDraft(data.banish);
     else if(data.draft==='reroll')replaceDraft();
     else if(data.draft==='skip')resolveChoice();
@@ -1203,7 +1251,7 @@ const {
   }
   function skillHUD() {
     const weapon={sword:'blade',twoHandSword:'katana',bow:'bow',instrument:'violin',whip:'whip',spear:'lance',rod:'rod',book:'grimoire',dagger:'dagger',katar:'katar'};
-    const basic=weapon[hero.stats.weaponType]||'nv_basic';
+    const basic=weapon[hero.stats.weaponType]||careerWeapons.find(row=>row[0]===hero.stats.weaponType)?.[0]||'nv_basic';
     return `<div class="skill" title="Ataque básico">${icon(basic)}<i class="recharge"></i></div>`+
       [...hero.autoSkills].sort((a,b)=>Number(!!book[b].manual)-Number(!!book[a].manual)).map((id,i)=>{
         const skill=book[id], enabled=!hero.disabledSkills[id];
@@ -1219,11 +1267,12 @@ const {
     const active=Object.entries(hero.buffs).filter(([,end])=>end>run.time)
       .map(([id,end])=>[id,Math.ceil(end-run.time)]);
     if(hero.amplify)active.push(['hw_magicpower','']);
-    const value=active.join('|')+'|'+(hero.boosts.badge?.grade||0)+(hero.boosts.concentration?.grade||0);
+    const resources=school.info();
+    const value=resources+'|'+active.join('|')+'|'+(hero.boosts.badge?.grade||0)+(hero.boosts.concentration?.grade||0);
     if(timers.dataset.value===value)return;
     timers.dataset.value=value;
-    timers.hidden=!active.length;
-    timers.innerHTML=active.map(([id,seconds])=>{
+    timers.hidden=!active.length&&!resources;
+    timers.innerHTML=(resources?`<span>${resources}</span>`:'')+active.map(([id,seconds])=>{
       const effect=book[id]||hero.boosts[id]||pickups[id],duration=seconds?seconds+' s':'1 uso';
       return '<span title="'+effect.name+' · '+duration+'" aria-label="'+effect.name+' · '+duration+'">'+icon(effect.icon||id)+duration+'</span>';
     }).join('');
@@ -1243,6 +1292,6 @@ const {
   }
   return {
     initSkills, manualSkill, grantSignature, syncSkills, chooseSkill, showSkills, handleSkillMenu, skillHUD, updateSkillHUD,
-    skillBonuses, skillOnBasic, skillGuard, updateSkills, drawSkillEffects
+    skillBonuses, skillOnBasic, skillGuard, updateSkills, drawSkillEffects, school
   };
 })();

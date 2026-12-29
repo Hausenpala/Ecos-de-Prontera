@@ -4,9 +4,9 @@
 
 [Abrir juego](index.html) · [Guía de diseño](DISENO.md) · [Mantenimiento](docs/MANTENIMIENTO.md#trabajo-pendiente)
 
-## Plan propuesto · Sprints 14 a 21
+## Plan · Sprints 14 a 19
 
-Sprints 14 a 18 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Quedan para el jugador el ritmo de Knight y la primera experiencia con Boya.
+Sprints 14 a 19 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Quedan para el jugador el ritmo de Knight y la primera experiencia con Boya.
 
 | Sprint | Qué cambia para el jugador | Qué comprobar |
 | --- | --- | --- |
@@ -16,9 +16,7 @@ Sprints 14 a 18 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 | 17 | Misiones y mapas que dejan espacio para descubrir | Objetivos claros sin revelar el botín ni los jefes |
 | 18 | Regiones desbloqueables y mejores recompensas por avanzar | Ruta inicial viable, sin bloqueos de clases ni atajos de equipo |
 | 18.1–18.5 · Combate | [Rediseño de monstruos, amenazas, ramas y jefes](docs/PLAN_COMBATE.md) antes de añadir oficios | Probar Morroc y Geffen para el balance de 18.5 |
-| 19 | Acolyte | Supervivencia y daño en solitario |
-| 20 | Merchant | Combate y economía sin depender del saldo permanente |
-| 21 | Gunslinger y Ninja como alternativas de Novice | Tres caminos viables al llegar a Job 10 |
+| 19 · Incluye los antiguos 20 y 21 | Siete familias y 37 etapas, nuevas ramas y rediseño de habilidades | Ascensos, armas y ritmo de cada especialización |
 
 ### Sprint 14 · Mapas y rendimiento
 
@@ -105,20 +103,19 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 - [ ] **Hechizos.** Revisar sprites locales. Animar al lanzador y marcar con un círculo el objetivo o el suelo durante el casteo. Distinguirlo de los avisos enemigos y retirarlo al interrumpir.
 
 
-### Sprint 19 · Acolyte
+### Sprint 19 · Profesiones y habilidades · pendiente de prueba del jugador
 
-- [ ] Diseñar una familia de apoyo viable en solitario, con daño sagrado, curación y una alternativa ofensiva cuando el personaje tiene toda la vida. Proponer acceso temprano y evaluar Priest y Monk como evoluciones posteriores.
-- [ ] Antes de añadir cuerpos, inventariar sprites, armas, iconos y efectos. Resolver el límite de [salon.png](ASSETS.md#cuerpos-y-peinados) con otra hoja o reempaquetado. Validar peinados, ocho direcciones y memoria. Reutilizar este proceso en los sprints 20 y 21.
+- [x] Integrar los tres sprints de profesiones. [Guía, controles y reproducción](docs/PROFESIONES.md). Acolyte y Merchant tienen encargos de bajas. Novice elige entre Super Novice, Ninja y Gunslinger. Se suman Crusader y Rogue con sus ascensos.
+- [x] Dar una firma por ascenso, conservar rangos y sellos, separar los recursos de combate del Zeny y admitir dos auras y reserva de SP. Incorporar equipo y animaciones para las 16 etapas nuevas.
+- [ ] Validar en partida tres estilos por rama (grupos, jefe, utilidad), con varias semillas, cartas y equipos. Comparar ascenso temprano y tardío y ajustar el factor 0,75 de EXP de Job. Revisar peinados, armas y consumo de memoria.
 
-### Sprint 20 · Merchant
+### Próximos cambios solicitados · sin implementar
 
-- [ ] Diseñar una familia de daño físico, carro y gestión de recursos obtenidos en la aventura. Probar acceso temprano mediante un encargo de materiales. Evaluar Blacksmith y Alchemist como evoluciones posteriores.
-- [ ] Garantizar un ataque útil sin dinero. Evitar que una habilidad automática gaste ahorros de la cuenta o que el comercio permita saltarse los requisitos del equipo regional.
-
-### Sprint 21 · Ramas de Novice
-
-- [ ] Al alcanzar Novice Job 10, ofrecer Gunslinger y Ninja junto a Super Novice según los sellos obtenidos. Conservar Super Novice → Hyper Novice y las mejoras de la familia. Definir el tope y las evoluciones de cada rama antes de implementar.
-- [ ] Contrastar Gunslinger de disparos rápidos y Ninja de movilidad y técnicas elementales. Verificar acceso al arma inicial, habilidades, cartas y equipo compatibles en la región del desbloqueo. Evitar exigir una clase para obtener su propia arma.
+- [ ] Mostrar Dead Branch o Bloody Branch con su sprite y círculo antes de activar el evento. Comprobar visibilidad sobre distintos terrenos.
+- [ ] Medir tiempo de derrota de élites (15–30 s), guardianes (30–50 s) y finales (45–90 s). Probar más vida y DEF/MDEF en jefes y minijefes, recargas más cortas y áreas más anchas o largas. Conservar ventanas para esquivar y la ventaja de equiparse bien.
+- [ ] Estudiar niveles de propiedad elemental, resistencias e inmunidades y contrastar daño físico y mágico.
+- [ ] Diferenciar enemigos y proyectiles. Burbujas redondas para ranas, flechas para Orc Archer y sprites correctos de flecha para Novice y toda la familia Archer, incluido Sniper.
+- [ ] Medir memoria y tiempo de dibujo del botín con pantalla llena en equipos modestos. Revisar caché, recortes visibles y asignaciones por cuadro antes de cambiar la cantidad de objetos.
 
 ## Sprints anteriores y pruebas pendientes
 

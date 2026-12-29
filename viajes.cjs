@@ -20,11 +20,11 @@ function passChecks(){
   assert(p.gear.boots.slot&&!p.gear.boots.affix);
   assert.deepEqual(reload(p),p);
   assert(p.unlocked.includes('thief'));
-  assert.deepEqual(possibleJobs(p),['mage']);
+  assert.deepEqual(possibleJobs(p),['acolyte','merchant','mage']);
   assert(!advanceArchive(p.passport));
   assert(!recordVictory(p,'payon'));
   // Comprobar las fuentes de materiales sin introducir un requisito de ruta para cobrar.
-  const suppliesBy=['super','assassin hunter bard dancer wizard sage','lord cross sniper high hyper','clown gypsy professor'];
+  const suppliesBy=['super crusader priest','assassin hunter bard dancer wizard sage ninja rogue blacksmith alchemist monk gunslinger','lord cross sniper high hyper paladin highpriest champion','clown gypsy professor stalker whitesmith creator'];
   for(const [id,q] of Object.entries(guildQuests)){
     const limit=suppliesBy.findIndex(group=>group.split(' ').includes(id));
     assert(limit>=0,id);

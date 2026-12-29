@@ -22,7 +22,7 @@ function remainingPoints(powers,level) {
   return n;
 }
 function startingStats(job) {
-  const keys = jobs[job].from && jobs[job].family==='novice' ? ['dex','vit','int'] : {sword:['str','vit','dex'],novice:['dex','agi','vit'],
+  const keys = jobs[job].from && jobs[job].family==='novice' ? ['dex','vit','int'] : {merchant:['str','vit','dex'],acolyte:['int','vit','dex'],sword:['str','vit','dex'],novice:['dex','agi','vit'],
     thief:['str','agi','dex'],mage:['int','dex','agi'],archer:['dex','agi','int']}[jobs[job].family];
   return Object.fromEntries(Object.keys(attributes).map(k=>[k,keys.includes(k)?9:1]));
 }
@@ -37,7 +37,8 @@ function defenseFor(family,gear,bonus,vit,int){
     mdef:Math.min(50,gear.mdef+Math.floor(int/10)*magical)
   };
 }
-const dexWeapon=type=>['bow','instrument','whip'].includes(type);
+const gunTypes=['revolver','shotgun','rifle','gatling','grenadeLauncher'];
+const dexWeapon=type=>['bow','instrument','whip','huuma',...gunTypes].includes(type);
 // La LUK efectiva incluye equipo, cartas y mejoras. Los bonos siguen contando sobre 99.
 function luckCurve(luck=1){
   const squared=Math.max(0,luck-1)**2;
@@ -53,7 +54,7 @@ function statsFor(hero, profile) {
   const {str,agi,vit,int,dex,luck} = stats;
   const {weaponType,weaponLevel,attack} = gear;
   const mastery=(hero.jobLevel||1)-1+(hero.pastJob||0);
-  const ranged=weaponType==='bow'||weaponType==='instrument', rod = weaponType==='rod'||weaponType==='book';
+  const ranged=dexWeapon(weaponType)&&weaponType!=='whip', rod = weaponType==='rod'||weaponType==='book';
   // Suaviza el término cuadrático al especializarse, sin reducir HIT, SP ni velocidad.
   const offense=n=>n<=40?n:40+.68*(n-40);
   const intellect=offense(int);
@@ -74,7 +75,7 @@ function statsFor(hero, profile) {
   const magicLow=Math.min(magic,.9*(intellect+Math.floor(intellect/7)**2)*focus+.0025*mastery*magic);
   // El aprendizaje se completa en Base 15 o al cambiar de oficio.
   const learning = hero.job==='novice' ? Math.max(0,(15-hero.level)/14) : 0;
-  const delay = (job.delay+.23*learning) * ({spear:1.13,twoHandSword:1.09,dagger:.87,katar:.95}[weaponType] || 1);
+  const delay = (job.delay+.23*learning) * ({rifle:1.18,shotgun:1.25,gatling:.8,grenadeLauncher:1.35,axe:1.07,spear:1.13,twoHandSword:1.09,dagger:.87,katar:.95}[weaponType] || 1);
   const buffs=fieldModifiers(hero,gear.affixes);
   const rawDelay=delay/rate('haste')*(1-.004*agi)*(bonus.interval??1)/(1+soulBonus(profile,'haste',hero.job));
   const interval=Math.max(.2,rawDelay*buffs.interval),beforePotion=Math.max(.2,rawDelay*buffs.base);
@@ -91,15 +92,15 @@ function statsFor(hero, profile) {
   const magicCDR=cdr(dexCDR+(1-dexCDR)*bonus.bragi,'magicCdr');
   return {
     traits:t,physicalCDR,magicCDR,reachBonus,angle,atkStep,spDiscount:bonus.spDiscount+(1-bonus.spDiscount)*(t.efficiency||0)/100,auraGuard:bonus.auraGuard,
-    weaponElement:hero.buffs?.as_enchantpoison>run?.time?'poison':gear.weaponElement,
+    weaponElement:hero.buffs?.pr_aspersio>run?.time?'holy':hero.buffs?.as_enchantpoison>run?.time?'poison':gear.weaponElement,
     armorElement:gear.armorElement,
     stats,affixes:gear.affixes,cards:gear.cards,magicGuard:gear.magicGuard,insectGuard:gear.insectGuard,
-    bossDamage:gear.bossDamage,treasure:gear.treasure,weaponType,hp,sp,power,powerLow,magic,magicLow,interval,beforePotion,mastery,
+    bossDamage:gear.bossDamage,treasure:gear.treasure,weaponType,hp,sp,power,powerLow:powerLow+(power-powerLow)*.15*(hero.skills?.bs_maximize||0),magic,magicLow,interval,beforePotion,mastery,
     dodge:Math.min(.2,(gear.dodge+(t.dodge||0)+tens(luck))/100),
     perfectCrit:Math.min(.08,Math.floor(luck/12)/100),
     strikeBonus:1+soulBonus(profile,'force',hero.job)+.004*mastery,
     criticalFactor:1.4*rate('critPower')*(1+soulBonus(profile,'critical',hero.job)),ward:soulBonus(profile,'ward',hero.job),
-    pickup:(gear.affixes.walk||0)+rate('pickup')*(63+gear.pickup)*(1+soulBonus(profile,'reach',hero.job)),
+    pickup:8*(hero.skills?.mc_scavenge||0)+(gear.affixes.walk||0)+rate('pickup')*(63+gear.pickup)*(1+soulBonus(profile,'reach',hero.job)),
     aspd:Math.floor(200-50*interval),hit:1+Math.floor(growth)+Math.floor(mastery/3)+dex+(bonus.hit||0)+soulBonus(profile,'hit',hero.job),flee:1+Math.floor(growth)+agi+gear.flee+(bonus.flee||0),
     range:rate('range')*(ranged?rate('shotRange'):weaponType==='spear'?rate('line'):1)*(reachBonus+(ranged||rod ? job.range+(bonus.range||0)-(ranged?24*learning:0) :
       weaponType==='whip'?84+Math.floor((bonus.range||0)/5):
@@ -117,7 +118,7 @@ const jobXP=(n,stage)=>Math.round(40*[1,1.25,1.5][stage]*(n-1)**1.6);
 const characterXP=n=>Math.round(100*(n-1)**1.8);
 function baseCost(n){return n>=limits.base?Infinity:baseXP(n+1)-baseXP(n)}
 function jobCost(job,n){
-  const stage=lineage(job).length-1;
+  const stage=jobLimit(job)===35?2:lineage(job).length-1;
   return n>=jobLimit(job)?Infinity:jobXP(n+1,stage)-jobXP(n,stage);
 }
 function career(p,job){
@@ -230,7 +231,7 @@ function manageSupply(p,key,operation,count,inTown) {
 // El factor de tramo reduce la renta por baja cuando las oleadas crecen.
 const sectorLoot=[1,.9,.79,.7];
 function equipmentLoot(){
-  return 1+(hero?.stats?.traits?.loot||0)/100;
+  return 1+Math.min(25,(hero?.stats?.traits?.loot||0)+2*(hero?.skills?.mc_appraisal||0)+2*(hero?.skills?.rg_snatch||0))/100;
 }
 function lootFactor(mob){
   return equipmentLoot()*sectorLoot[mob.sector??0]*(1+soulBonus(profile,'fortune'));
@@ -260,6 +261,10 @@ function rollLoot(mob,random=Math.random,third=false,luck=1) {
   if(random()<r.greenHerb*scale)earned.items.push('greenHerb');
   if(random()<r.flywing*scale)earned.items.push('flywing');
   earned.zeny=mob.king?120*mob.stage:(mob.elite?10:1)+Math.ceil(pool.base/5);
+  if(hero?.skills?.mc_over){
+    const bonus=(run.tradeFraction||0)+earned.zeny*.04*hero.skills.mc_over;
+    earned.zeny+=Math.floor(bonus);run.tradeFraction=bonus%1;
+  }
   if(healDrop(mob,pool.food,third,random,recoveryBonus))earned.items.push('potion');
   return earned;
 }

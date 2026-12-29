@@ -54,6 +54,12 @@ if(process.argv.includes('--piel')){
   }
   process.exit(0);
 }
+if(process.argv.includes('--tecnicas')){
+  const script=fs.readFileSync(path.join(out,'..','professions.js'),'utf8');
+  const icons=require('node:vm').runInNewContext(script+';professionIcons');
+  for(const name of new Set(Object.values(icons)))icon(name);
+  process.exit(0);
+}
 function read(name){
   const file=files.get(name);
   if(!file)throw Error(name);
@@ -143,6 +149,11 @@ if(process.argv.includes('--plaza')){
 const bodies={"novice":"초보자","super":"슈퍼노비스","sword":"검사","knight":"기사","lord":"로드나이트","archer":"궁수","hunter":"헌터","sniper":"스나이퍼","mage":"마법사","wizard":"위저드","high":"하이위저드","thief":"도둑","assassin":"어세신","cross":"어쌔신크로스","sage":"세이지","professor":"프로페서"};
 const sexes={m:'남',f:'여'};
 Object.assign(bodies,{bard:'바드',dancer:'무희',clown:'클라운',gypsy:'집시'});
+if(process.argv.includes('--salon')||process.argv.includes('--taller'))Object.assign(bodies,{
+  crusader:'크루세이더',paladin:'팔라딘',rogue:'로그',stalker:'스토커',merchant:'상인',blacksmith:'제철공',
+  whitesmith:'화이트스미스',alchemist:'연금술사',creator:'크리에이터',acolyte:'성직자',priest:'프리스트',highpriest:'하이프리',
+  monk:'몽크',champion:'챔피온',ninja:'닌자',gunslinger:'건너'
+});
 // Los trajes y las capas son propios del oficio. La cabeza usa el aspecto elegido.
 const costume={bard:'m',clown:'m',dancer:'f',gypsy:'f'};
 if(process.argv.includes('--salon')){
@@ -156,10 +167,15 @@ if(process.argv.includes('--salon')){
   const data=require('./salon.cjs')({read,paint:enqueue,files,root,bodies,sexes,costume,icon});
   for(const sound of ['guitar.wav','attack_whip.wav'])fs.copyFileSync(path.join(root,'wav',sound),path.join(out,sound));
   const ordered=[];
-  for(const {index,layers} of queue.sort((a,b)=>b.height-a.height)){
-    ordered[index]=boxes[paint(layers)[0]].slice(0,4);
+  let page=0;
+  const flush=()=>png(page?'salon2':'salon',width,v+rowHeight+1,buf);
+  for(const {index,layers,height} of queue.sort((a,b)=>b.height-a.height)){
+    if(!page&&v+rowHeight+2+height>=4096){
+      flush();page++;buf.fill(0);u=v=1;rowHeight=0;
+    }
+    ordered[index]=[...boxes[paint(layers)[0]].slice(0,4),page];
   }
-  png('salon',width,v+rowHeight+1,buf);
+  flush();
   fs.writeFileSync(path.join(out,'salon.js'),'const salonFrames='+JSON.stringify({boxes:ordered,...data})+';\n');
   console.log('Salón',boxes.length,'recortes',width,v+rowHeight+1);
   process.exit(0);

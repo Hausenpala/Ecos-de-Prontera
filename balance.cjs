@@ -37,7 +37,7 @@ function audit(){
   assert.equal(p.selected,'sword');
   assert.equal(p.loadouts.sword.weapon,'blade');
   assert(!p.gear.training);
-  assert.deepEqual(possibleJobs(p).sort(),['archer','mage','thief']);
+  assert.deepEqual(possibleJobs(p).sort(),['acolyte','archer','mage','merchant','thief']);
   const old=initRoster(loadProfile({unlocked:['novice','super'],selected:'super',soul:87,gear:{training:{plus:5}}}));
   assert.equal(old.selected,'novice');
   assert.equal(old.gear.training.plus,5);
@@ -67,7 +67,7 @@ function audit(){
     baseProgress:{archer:119,thief:-8,mage:300,invalid:1}}));
   assert.equal(migrated.soul,147);
   assert(!('misses' in migrated||'vouchers' in migrated));
-  assert.deepEqual(migrated.baseProgress,{archer:119,thief:0,mage:900,novice:0});
+  assert.deepEqual(migrated.baseProgress,{acolyte:0,merchant:0,archer:119,thief:0,mage:900,novice:0});
   assert.deepEqual(initRoster(loadProfile(JSON.parse(JSON.stringify(migrated)))),migrated);
   creditBaseQuests(migrated,{route:'campo',mob:{kind:'creamy',summoned:true}});
   creditBaseQuests(migrated,{route:'payon',won:false});
@@ -80,7 +80,8 @@ function audit(){
   assert.equal(migrated.baseProgress.novice,1);
   assert(!questState(initRoster(loadProfile(JSON.parse(JSON.stringify(migrated)))),'novice').ready);
   creditBaseQuests(migrated,{route:'payon',won:true});
-  assert.deepEqual(possibleJobs(migrated),['thief']);
+  assert.deepEqual(possibleJobs(migrated),['acolyte','merchant','thief']);
+  for(let i=0;i<150;i++)creditBaseQuests(migrated,{route:'campo',mob:{kind:'poring'}});
   const progress=initRoster(emptyProfile());
   creditBaseQuests(progress,{route:'payon',mob:{kind:'wolf',hunt:{}}});
   creditBaseQuests(progress,{route:'payon',mob:{kind:'wolf',summoned:true}});
@@ -124,7 +125,7 @@ function audit(){
   }
   for(const [id,q] of Object.entries(guildQuests)){
     const from=jobs[id].from;
-    assert(q.job<=jobLimit(from)&&q.job===(from==='novice'?10:jobs[from].from?20:17),id);
+    assert(q.job<=jobLimit(from)&&q.job===(from==='novice'?10:jobs[from].from?20:newCareers.some(t=>t[0]===id)?15:17),id);
     const account=initRoster({...emptyProfile(),unlocked:[from],jobPeak:{[from]:q.job-1},...q.items});
     assert(!questState(account,id).ready,id);
     account.jobPeak[from]++;
@@ -726,8 +727,10 @@ for(const name of ['warp','teleport','guitar','attack_whip']){
 }
 if(!fs.statSync(path.join(__dirname,'BGM','08.mp3')).size)throw Error('Falta Theme of Prontera');
 for(const name of ['salon','workshop']){
-  const png=fs.readFileSync(path.join(__dirname,'assets',name+'.png'));
-  for(const [x,y,w,h] of vm.runInContext(name+'Frames.boxes',env)){
+  const sheets=(name==='salon'?['salon','salon2']:[name]).map(page=>fs.readFileSync(path.join(__dirname,'assets',page+'.png')));
+  for(const [x,y,w,h,page=0] of vm.runInContext(name+'Frames.boxes',env)){
+    const png=sheets[name==='salon'?page:0];
+    if(!png||png.readUInt32BE(16)>4096||png.readUInt32BE(20)>4096)throw Error('Hoja inválida en '+name);
     if(x<0||y<0||w<=0||h<=0||x+w>png.readUInt32BE(16)||y+h>png.readUInt32BE(20))throw Error('Caja fuera de '+name);
   }
 }

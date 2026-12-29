@@ -211,12 +211,14 @@ function inflictAilment(id){
     hero.poison=Math.max(hero.poison,5*(1-(hero.stats.traits?.poisonRes||0)/100));
     return;
   }
+  if((id==='stagger'||id==='silence')&&hero.buffs?.sm_endure>run.time)return;
   if(id==='stagger'&&hero.staggerGuard>run.time)return;
   const [name,duration,stat]=bossAilments[id];
   hero.ailments??={};
   const time=id==='fracture'||id==='shieldBreak'?duration:duration*(1-Math.min(.55,hero.stats.stats[stat]*.006));
   if(hero.ailments[id]>run.time)return;
-  hero.ailments[id]=run.time+time;
+  const recovery=id==='stagger'&&hero.cooldown>0?1-.15*(hero.skills?.sm_moving||0):1;
+  hero.ailments[id]=run.time+time*recovery*(1-.08*(hero.skills?.cr_protection||0));
   if(id==='bleed')hero.bleedTick=run.time+.85;
   if(id==='silence'||id==='stagger')hero.cast=null;
   if(id==='stagger'){

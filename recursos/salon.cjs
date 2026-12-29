@@ -28,6 +28,11 @@ module.exports=function salon({read,paint,files,root,bodies,sexes,costume,icon})
     }
     const hand=(body,weapon)=>body+'_'+s+'_'+weapon;
     const attacks={
+      merchant:hand('상인','도끼'),blacksmith:hand('제철공','도끼'),whitesmith:hand('제철공','도끼'),
+      alchemist:hand('연금술사','도끼'),creator:hand('연금술사','도끼'),
+      acolyte:hand('성직자','클럽'),priest:hand('프리스트','클럽'),highpriest:hand('프리스트','클럽'),
+      monk:hand('몽크','너클'),champion:hand('몽크','너클'),crusader:hand('크루세이더','검'),paladin:hand('크루세이더','검'),
+      rogue:hand('로그','단검'),stalker:hand('로그','단검'),ninja:hand('닌자','수리검'),gunslinger:hand('건너','권총'),
       novice:hand('궁수','활'),super:hand('궁수','활'),
       sword:hand('검사','검'),knight:hand('기사','검'),lord:hand('기사','검'),
       archer:hand('궁수','활'),hunter:hand('헌터','활'),sniper:hand('헌터','활'),
@@ -42,7 +47,7 @@ module.exports=function salon({read,paint,files,root,bodies,sexes,costume,icon})
         const arm=armId&&load(armId);
         if(arm){
           action=[80,88].find(n=>arm[n]?.some(p=>p.layers.length));
-          if(!action)throw Error('Arma sin ataque compatible '+armId);
+          if(!action){console.log('Ataque corporal',armId);action=80}
         }
         for(let face=0;face<8;face++){
           const a=action+face;
@@ -56,6 +61,9 @@ module.exports=function salon({read,paint,files,root,bodies,sexes,costume,icon})
         }
       }
       motion('idle',0);motion('walk',8);motion('cast',96);motion('attack',null,attacks[job]);
+      if(job==='gunslinger')for(const [type,part] of Object.entries({shotgun:'샷건',gatling:'기관총',rifle:'라이플'}))motion(type,null,hand(body,part));
+      if(job==='ninja')motion('dagger',null,hand(body,'단검'));
+      if(['priest','highpriest'].includes(job))motion('book',null,hand('프리스트','책'));
       if(costume[job])motion('bow',null,costume[job]==='m'?'바드_남_활':'무희_여_활');
       if(job==='novice'||job==='super')motion('dagger',null,hand(body,'단검'));
       if(job==='assassin'||job==='cross')motion('katar',null,hand('어세신','카타르_카타르'));
@@ -69,6 +77,8 @@ module.exports=function salon({read,paint,files,root,bodies,sexes,costume,icon})
   }
   files.set('stylist',path.join(root,'sprite','npc','2_m_dyeinger.spr'));
   const stylist=read('stylist')[0].map(part=>tile('stylist',part));
+  for(const [id,source] of Object.entries({axe:'액스',battleaxe:'배틀액스',mace:'메이스',morningstar:'모닝스타',bible:'바이블',knuckle:'너클더스터',
+    huuma:'풍마_대차륜',revolver:'식스슈터',rifle:'라이플',shotgun:'게이트키퍼',gatling:'드리프터',grenadeLauncher:'디스트로이어'}))icon(id,source);
   icon('comb','머리빗');
   icon('grimoire','대백과사전');
   for(const [id,source] of Object.entries({violin:'바이올린',harp:'하프',whip:'로프',rosewhip:'여왕님의채찍'}))icon(id,source);
@@ -77,5 +87,10 @@ module.exports=function salon({read,paint,files,root,bodies,sexes,costume,icon})
     'cg_arrowvulcan','bd_encore','bd_drumbattlefield','bd_lullaby','cg_tarotcard','cg_moonlit','cg_hermode'])icon(id);
   for(const id of ['sa_autospell','sa_freecast','sa_magicrod','sa_spellbreaker','sa_volcano','sa_deluge','sa_violentgale',
     'pf_doublecasting','pf_fogwall','pf_memorize','pf_spiderweb'])icon(id);
-  return {actors,cuts,stylist};
+  const companions={};
+  for(const pet of ['Amistr','Filir','Vanilmirth','Lif']){
+    files.set(pet,path.join(root,'sprite','homun',pet.toLowerCase()+'.spr'));
+    companions[pet]=read(pet).slice(0,24).map(seq=>seq.map(part=>tile(pet,part)).filter(Boolean));
+  }
+  return {actors,cuts,stylist,companions};
 };

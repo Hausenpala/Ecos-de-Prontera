@@ -1,5 +1,9 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 19 · Profesiones y habilidades
+
+[Guía de las siete familias, controles y pruebas](docs/PROFESIONES.md). El Job Changer ofrece Acolyte y Merchant. En aventura, **K** permite reservar SP, administrar dos auras, elegir homúnculo y configurar las técnicas disponibles según el oficio.
+
 ## Sprint 18.7 · Mochila y equipo
 
 Pulsa una pieza en el panel del personaje para verla o retirarla. Las piezas equipadas salen de la cuadrícula. En la plaza, «Otros conjuntos y reservas» permite consultar las que usan otros personajes. [Distribución y cambios del sprint](docs/EQUIPAMIENTO.md).
@@ -64,7 +68,7 @@ Prontera prueba campos un 35 % más grandes por eje. Los básicos siguen el ritm
 
 ## Sprint 8 · Profesiones y combate en `arenas`
 
-Novice alcanza Job 10. Los demás oficios con ascenso permiten elegir entre cambiar desde 15 o seguir hasta 20. Los renacidos llegan a 30. Cada nivel ganado da un punto. **C** muestra el intervalo del ataque básico y **K** el de cada técnica, el coste de las auras y las reglas del hielo.
+Novice puede ascender desde Job 10 o seguir hasta 15. Las otras etapas con ascenso cambian desde 15 y llegan a 25. Las profesiones terminales llegan a 35. Cada nivel ganado da un punto. **C** muestra el intervalo del ataque básico y **K** el de cada técnica, el coste de las auras y las reglas del hielo.
 
 [Pruebas del jugador](BACKLOG.md#sprint-8--profesiones-y-ramas-de-evolución) · [Cálculos de combate](docs/COMBATE.md) · [Hielo del cliente](ASSETS.md#congelación)
 

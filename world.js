@@ -257,6 +257,7 @@ function crossMap() {
   [hero.x,hero.y]=arrival;
   hero.vx=hero.vy=0;
   hero.cast=hero.attack=hero.skillPose=hero.falcon=null;
+  if(hero.discipline)Object.assign(hero.discipline,{pets:{},decoy:null,focusTarget:null,combo:0,lastHit:null});
   hero.fields=[];
   hero.strikes=[];
   hero.wall=null;

@@ -31,7 +31,10 @@ function restoreProfile(data){
   }
   for(const [family,stats] of Object.entries(data.initialStats))
     check(baseJobs.includes(family)&&object(stats)&&remainingPoints(stats,1)>=0);
-  for(const family of baseJobs)check(object(data.characters[family])&&count(data.characters[family].xp));
+  for(const family of baseJobs){
+    if(['merchant','acolyte'].includes(family)&&!data.unlocked.includes(family)&&!(family in data.characters))continue;
+    check(object(data.characters[family])&&count(data.characters[family].xp));
+  }
   check(Array.isArray(data.transfers)&&data.transfers.every(t=>object(t)&&baseJobs.includes(t.from)&&baseJobs.includes(t.to)&&validId(t.uid)));
   for(const uid of Object.values(data.starters))check(validId(uid));
   const p=initRoster(loadProfile(structuredClone(data)));

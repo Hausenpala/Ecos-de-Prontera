@@ -3,13 +3,35 @@
 // ID estable, modelo visual, características propias y fuentes. No se duplican los sprites.
 const headPlaces=['head','headMid','headBottom'];
 const slotBudget={weapon:100,body:60,shield:45,cloak:35,feet:35,head:40,headMid:20,headBottom:15,ring:30};
-const weaponProfiles={sword:1,twoHandSword:2,bow:2,spear:2,katar:2,dagger:1,rod:1,book:1,instrument:1,whip:1,mace:1};
+const careerWeapons=[
+  ['axe','Axe','merchant',1,6,'heavy',10,'poring'],
+  ['battleaxe','Battle Axe','merchant',6,13,'physicalArea',12,'high_orc golem'],
+  ['mace','Mace','acolyte',1,6,'heavy',10,'fabre'],
+  ['morningstar','Morning Star','acolyte',5,10,'chill',20,'bigfoot zombie'],
+  ['bible','Bible','priest',1,8,'healing',10,'elder_wilow ghoul'],
+  ['knuckle','Knuckle Duster','monk',1,9,'haste',6,'wolf golem'],
+  ['huuma','Huuma Shuriken','ninja',1,10,'line',10,'side_winder hunter_fly'],
+  ['revolver','Six Shooter','gunslinger',1,8,'haste',6,'pecopeco'],
+  ['rifle','Lever Action','gunslinger',3,13,'pierce',10,'vagabond_wolf orc_archer'],
+  ['shotgun','Gate Keeper','gunslinger',4,14,'physicalArea',10,'golem orc_lady'],
+  ['gatling','Drifter','gunslinger',6,9,'haste',8,'maya ork_hero'],
+  ['grenadeLauncher','Destroyer','gunslinger',7,16,'elite',12,'phreeoni orc_lord']
+];
+for(const [id,name,job,min,attack,,,sources] of careerWeapons){
+  const type={morningstar:'mace',bible:'book'}[id]||id;
+  equipment[id]={name,job,min,attack,type,place:'weapon',weapon:min>=6?3:min>=3?2:1,rare:min>=6};
+  for(const k of sources.split(' '))(extraDrops[k]??=[]).push(id);
+}
+const weaponProfiles={battleaxe:2,axe:1,knuckle:1,huuma:2,revolver:2,rifle:2,shotgun:2,gatling:2,grenadeLauncher:2,sword:1,twoHandSword:2,bow:2,spear:2,katar:2,dagger:1,rod:1,book:1,instrument:1,whip:1,mace:1};
 const families={
-  novice:{starter:'training',share:['bow','stiletto']},archer:{starter:'bow',reserve:'archerSpare'},
+  merchant:{starter:'axe'},acolyte:{starter:'mace'},novice:{starter:'training',share:['bow','stiletto']},archer:{starter:'bow',reserve:'archerSpare'},
   sword:{starter:'blade'},thief:{starter:'knife'},mage:{starter:'rod'}
 };
 for(const [id,j] of Object.entries(jobs)){
   j.capabilities=[...new Set(Object.values(equipment).filter(m=>m.job===id&&m.type).map(m=>'weapon:'+m.type))];
+  if(id==='super')j.capabilities.push('weapon:rod','weapon:book');
+  if(id==='novice')j.capabilities.push('weapon:bow','weapon:dagger');
+  j.starter=starterWeapons[j.family];
   j.masteries=j.capabilities.map(t=>t.slice(7));
 }
 function capabilities(job){
@@ -122,6 +144,7 @@ Object.assign(intrinsic,{
   sunglasses:{crit:3},masquerade:{windup:8},binoculars:{range:6},flumask:{poisonRes:10},gasmask:{poisonRes:20},opera:{dodge:5},herohelm:{heavyPhysical:15},
   sandals:{findMana:1},angelguard:{clearHeal:5},skullstaff:{eliteMana:5},coat:{shotGuard:9},bluewings:{speed:4},fallenwings:{physical:5},urielwings:{magicGuard:9},angelingcap:{healing:8},devilingcap:{execute:9}
 });
+for(const [id,,,,,trait,value] of careerWeapons)intrinsic[id]={[trait]:value};
 const eventTypes={onPickup:'findMana',onFieldClear:'clearHeal',onEliteKill:'eliteMana',onBasicHit:'cleave extra pierceShot poison streak',onCritical:'streak',onSkillCast:'echo',onHit:'hunter chill venom leech',
   onKill:'kingPulse spread sustain',onDamageTaken:'seal block reflect wave hasteHit',onTick:'trail fire stride steady pipe density'};
 const eventKey=id=>Object.keys(eventTypes).find(k=>eventTypes[k].split(' ').includes(id))||'passive';

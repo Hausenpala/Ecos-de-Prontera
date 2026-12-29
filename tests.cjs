@@ -20,7 +20,8 @@ const env=vm.createContext({
 });
 for (const [,file] of read('index.html').matchAll(/script defer src="(.+?)"/g)) {
   const code=read(file);
-  vm.runInContext(file==='game.js'?code.slice(0,code.indexOf('init().catch')):code,env,{filename:file});
+  vm.runInContext(file==='game.js'?code.slice(0,code.indexOf('init().catch')):file==='skills.js'?
+    code.replace('function grantSignature(){','globalThis.lab={book,paths,rank,release,tickFields,tickStrikes,castTime,weaponNeeded,targetFor,canLearn:id=>canLearn(id)};function grantSignature(){'):code,env,{filename:file});
 }
 
 function checks() {
@@ -42,7 +43,7 @@ function checks() {
   assert.equal(profile.loadouts.sword.weapon,'blade');
   assert(!profile.gear.training);
   assert.equal(awardDraw(profile),null);
-  assert.deepEqual(possibleJobs(profile).sort(),['archer','mage','thief']);
+  assert.deepEqual(possibleJobs(profile).sort(),['acolyte','archer','mage','merchant','thief']);
   profile.passport.wins=3;
   profile.soul=2300;
   const prizes=new Set();
@@ -147,7 +148,7 @@ function checks() {
   assert.equal(p.feather,0);
   for(const [id,info] of Object.entries(equipment)) assert(exists(info.icon||id),id);
   for(const id of [...Object.keys(supplies),...Object.keys(pickups)]) assert(exists(id),id);
-  assert.deepEqual(['novice','super','hyper'].map(jobLimit),[10,20,30]);
+  assert.deepEqual(['novice','super','hyper'].map(jobLimit),[15,25,35]);
   assert.deepEqual([.001,.002,.042].map(rollSkillRanks),[3,2,1]);
   assert.equal([1,4,5,10,94].map(levelPoints).join(','),'3,3,4,5,21');
   assert.equal(Array.from({length:98},(_,i)=>statCost(i+1)).reduce((a,b)=>a+b),628);
@@ -182,7 +183,7 @@ function checks() {
     hero.xp=baseXP(6);
     progress();
     assert.equal(dialog,'level');
-    assert.equal(hero.draftOptions.length,base==='novice'?2:4);
+    assert.equal(hero.draftOptions.length,4);
     assert.equal(hero.points,16);
     assert.equal(hero.offers,1);
     const offered=hero.draftOptions.join(),ranks=JSON.stringify(hero.draftRanks);
@@ -193,11 +194,10 @@ function checks() {
     assert.equal(dialog,'level');
     assert.equal(hero.draftOptions.join(),offered);
     assert.equal(JSON.stringify(hero.draftRanks),ranks);
-    const short=base==='novice';
-    if(short)assert.deepEqual([...hero.draftOptions].sort(),['nv_basic','nv_firstaid']);
+    if(base==='novice')assert(hero.draftOptions.some(id=>jobs.novice.openingSkills.includes(id)));
     handleSkillMenu({draft:'reroll'});
-    assert.equal(hero.charges.reroll,short?2:1);
-    if(!short){
+    assert.equal(hero.charges.reroll,1);
+    {
       assert.notEqual(hero.draftOptions.join(),offered);
       assert.equal(new Set(hero.draftOptions).size,4);
       const banned=hero.draftOptions.find(id=>!hero.skills[id]);
@@ -230,9 +230,9 @@ function checks() {
     assert.equal(hero.skills[first],1);
     assert.equal(hero.skills[signatures[hero.job]],1);
     assert.equal(hero.offers,0);
-    assert.equal(hero.charges.reroll,short?2:1);
+    assert.equal(hero.charges.reroll,1);
     const banned=[...hero.banned][0];
-    assert.equal(!!banned,!short);
+    assert(banned);
     {
       hero.jobLevel=14;
       assert(!promotionOptions(hero.job).some(s=>s.ready));
@@ -240,7 +240,7 @@ function checks() {
       progress();
       assert.equal(dialog,'promotion');
       promote();
-      const final={novice:'hyper',sword:'lord',archer:'sniper',mage:'high',thief:'cross'}[base];
+      const final={novice:'hyper',sword:'lord',archer:'sniper',mage:'high',thief:'cross',merchant:'whitesmith',acolyte:'highpriest'}[base];
       assert.equal(hero.job,final);
       assert.equal(hero.jobLevel,1);
       assert.equal(hero.skills[signatures[final]],1);
@@ -516,15 +516,11 @@ function checks() {
     recalculate();
     const beforeSongs=hero.stats;
     updateSkills(.01);
-    assert.equal(Object.keys(hero.auras).length,4);
-    assert(hero.stats.auraGuard<1);
-    if(job==='bard'){
-      assert(hero.stats.recovery>beforeSongs.recovery&&hero.stats.interval<beforeSongs.interval);
-      assert(hero.stats.power>beforeSongs.power);
-    }else{
-      assert(hero.stats.hit>beforeSongs.hit&&hero.stats.regen>beforeSongs.regen);
-      assert.equal(hero.stats.spDiscount,.2);
-    }
+    assert.equal(Object.keys(hero.auras).length,2);
+    assert.equal(hero.auraSkills.filter(k=>hero.disabledSkills[k]).length,2);
+    if(job==='bard')assert(hero.stats.recovery>beforeSongs.recovery);
+    else assert.equal(hero.stats.spDiscount,.2);
+    handleSkillMenu({toggleSkill:song});
     start('town');
   }
   console.log('OK · rutas de Archer, equipo, auras, SP, radio de grupo y prioridad por rango');
@@ -535,13 +531,18 @@ function checks() {
     ['assassin','as_sonicblow',1,8],['cross','asc_breaker',1,2],['cross','asc_meteorassault',1,3],
     ['lord','lk_spiralpierce',1,5],['sniper','sn_falconassault',1,5],['high','hw_napalmvulcan',1,3],
     ['archer','ac_double',1,2],['wizard','wz_jupitel',5,7],
-    ['mage','mg_lightningbolt',4,5],['mage','mg_coldbolt',2,3],['mage','mg_firebolt',3,4],
+    ['mage','mg_lightningbolt',4,5],['mage','mg_coldbolt',2,3],['mage','mg_firebolt',3,5],
     ['knight','kn_bowlingbash',1,2],['hunter','ht_blitzbeat',5,5],
     ['wizard','wz_meteorstorm',2,5],
     ...[1,2,3,4,5].map(n=>['wizard','wz_stormgust',n,n])
   ]){
     start('town');profile.selected=jobs[job].family;mapId='campo';start('field');
-    closeDialog();hero.job=job;hero.skills={[id]:r};recalculate();
+    closeDialog();hero.job=job;hero.skills={[id]:r};
+    if(job==='lord'){
+      run.startCL=99;
+      assert(changeFieldGear(profile,'lord',storeEquipment(profile,'lance'),'weapon'));
+    }
+    recalculate();
     hero.sp=hero.maxSp;
     enemies=[];
     const target=spawn(0,0,55,'poring');
@@ -572,7 +573,7 @@ function checks() {
   hero.strikes.push({at:run.time+1,perform:()=>assert.fail('Golpe fuera de mapa')});
   openPortal(1);crossMap();assert.equal(hero.strikes.length,0);
   assert.deepEqual(lineage('hyper'),['novice','super','hyper']);
-  assert.deepEqual(descendants('novice'),['super','hyper']);
+  assert.deepEqual(descendants('novice'),['super','hyper','ninja','gunslinger']);
   assert(gates.wizard && !heirs('sword').includes('wizard'));
   // Las acciones manuales interrumpen el lanzamiento antes de cobrar SP.
   start('town');profile.selected='novice';start('field');
@@ -604,10 +605,10 @@ function checks() {
   hero.job='high';hero.skills={hw_magicpower:1,wz_stormgust:1};recalculate();
   enemies=[];spawn(0,0,61,'poring');
   updateSkills(.05);
-  assert.equal(hero.amplify,1.25);
+  assert.equal(hero.amplify,1.2);
   hero.attack=hero.skillPose=null;updateSkills(.05);updateSkills(2);
   assert.equal(hero.amplify,0);
-  assert.equal(hero.fields[0].magic,hero.stats.magic*1.25);
+  assert.equal(hero.fields[0].magic,hero.stats.magic*1.2);
   for(const id of ['sword','archer','mage','thief']){
     const [second,third]=descendants(id);
     assert.equal(jobs[third].from,second);
@@ -670,33 +671,31 @@ function checks() {
   hero.jobXp=jobXP(20,0);
   progress();
   assert.equal(hero.level,99);
-  assert.equal(hero.jobLevel,10);
+  assert.equal(hero.jobLevel,15);
   assert.equal(hero.points,1225);
   assert.equal(remainingPoints(hero.powers,99),hero.points);
-  assert.equal(hero.offers,9);
-  for(let i=0;i<9;i++){
+  assert.equal(hero.offers,14);
+  for(let i=0;i<14;i++){
     assert.equal(dialog,'level');
-    const id=i<8?'nv_basic':'nv_firstaid';
+    const id=hero.draftOptions[0];
     assert.equal(hero.draftRanks[id],1);
     handleSkillMenu({learn:id});
   }
-  assert.equal(hero.skills.nv_basic,9);
-  assert.equal(hero.skills.nv_firstaid,1);
-  assert.deepEqual(Object.keys(hero.skills).sort(),['nv_basic','nv_firstaid']);
-  assert(hero.stats.stats.vit>=hero.powers.vit+2*hero.skills.nv_basic);
+  assert.equal(Object.values(hero.skills).reduce((s,r)=>s+r,0),15);
+  assert(hero.skills.nv_basic<=5&&hero.stats.stats.vit>=hero.powers.vit+hero.skills.nv_basic);
   assert.equal(dialog,'promotion');
   back();
   if(dialog==='level')back();
   showSkills();
   showPromotion();
-  promote();
+  promote('super');
   assert.equal(hero.jobLevel,1);
   assert.equal(hero.offers,0);
   assert.equal(hero.level,99);
-  assert(hero.skills.al_heal>=1);
+  assert(hero.skills.nv_plus>=1);
   assert(hero.skills.nv_basic>=1);
-  assert.equal(profile.jobPeak.novice,10);
-  assert.equal(initRoster(loadProfile(JSON.parse(JSON.stringify(profile)))).jobPeak.novice,10);
+  assert.equal(profile.jobPeak.novice,15);
+  assert.equal(initRoster(loadProfile(JSON.parse(JSON.stringify(profile)))).jobPeak.novice,15);
   gainCharacterXP(characterXP(100));
   assert.equal(characterLevel(profile,'novice'),100);
   assert.equal(characterLevel(profile,'super'),100);
@@ -895,10 +894,10 @@ function checks() {
   assert.equal(d.hp,4775);
   hero.skills={mg_firebolt:1};syncSkills();
   for(let i=0;i<200;i++){run.time+=.01;updateSkills(.01)}
-  assert.equal(d.hp,4775-2*Math.round(.5*105));
+  assert.equal(d.hp,4775-2*Math.round(.5*105)-Math.round(.5*22));
   hero.attack=hero.skillPose=null;hero.skills={mg_firewall:1};syncSkills();
   for(let i=0;i<320;i++){run.time+=.01;updateSkills(.01)}
-  assert.equal(d.hp,4775-2*Math.round(.5*105)-4*Math.round(.5*65));
+  assert.equal(d.hp,4775-2*Math.round(.5*105)-Math.round(.5*22)-4*Math.round(.5*65));
   const hp=hero.hp;
   hero.invincible=0;hero.stats.mdef=0;hero.stats.stats.int=0;
   hurt(20,d,true,true,'water');
@@ -938,8 +937,8 @@ function professionChecks(){
   assert.equal(gates.super.job,10);
   assert.equal(guildQuests.super.job,10);
   for(const [id,job] of Object.entries(jobs)){
-    const limit=jobLimit(id),stage=lineage(id).length-1;
-    assert.equal(limit,id==='novice'?10:stage===2?30:20);
+    const limit=jobLimit(id),stage=limit===35?2:lineage(id).length-1;
+    assert.equal(limit,id==='novice'?15:stage===2||['gunslinger','ninja'].includes(id)?35:25);
     if(job.from)assert(gates[id].job<=jobLimit(job.from));
     let total=0;
     for(let i=1;i<limit;i++)total+=jobCost(id,i);
@@ -962,14 +961,14 @@ function professionChecks(){
   assert.equal(dialog,'promotion');
   back();
   assert(hero.delayPromotion);
-  hero.jobXp=jobXP(20,0)-jobXP(15,0)+1;
+  hero.jobXp=jobXP(25,0)-jobXP(15,0)+1;
   progress();
-  assert.equal(hero.offers,5);
-  spend(5);
+  assert.equal(hero.offers,10);
+  spend(10);
   assert.equal(hero.jobXp,0);
   assert(!dialog);
   showPromotion();promote('assassin');
-  assert.equal(hero.pastJob,19);
+  assert.equal(hero.pastJob,24);
   assert.equal(hero.jobLevel,1);
   assert.equal(hero.offers,0);
   const stats=(job,powers={},jobLevel=1)=>statsFor({job,level:1,jobLevel,powers:{...startingStats(job),...powers}},profile);

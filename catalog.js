@@ -111,7 +111,7 @@ const jobs = {
   thief:{name:'Thief',family:'thief',range:69,delay:.81,hp:60,sp:29,sound:'_hit_dagger',style:'Daga · golpes dobles, evasión y robo'},
   assassin:{name:'Assassin',family:'thief',from:'thief',range:86,delay:.76,hp:68,sp:37,sound:'_hit_dagger',style:'Katar · ráfagas y veneno'},
   cross:{name:'Assassin Cross',family:'thief',from:'assassin',range:92,delay:.72,hp:74,sp:46,sound:'_hit_dagger',style:'Soul Breaker · golpes de ATQ y MATK'},
-  sword:{name:'Warrior',family:'sword',range:78,delay:.99,hp:83,sp:26,sound:'ef_bash',style:'Espada · resistencia'},
+  sword:{name:'Swordsman',family:'sword',range:78,delay:.99,hp:83,sp:26,sound:'ef_bash',style:'Espada · resistencia'},
   knight:{name:'Knight',family:'sword',from:'sword',range:84,delay:.93,hp:90,sp:29,sound:'ef_bash',style:'Espadas y lanzas · barridos'},
   lord:{name:'Lord Knight',family:'sword',from:'knight',range:89,delay:.90,hp:97,sp:34,sound:'ef_bash',style:'Aura Blade · potencia tus golpes con espada o lanza'},
   archer:{name:'Archer',family:'archer',range:184,delay:1.06,hp:64,sp:28,sound:'attack_bow',style:'Arco · distancia'},
@@ -127,8 +127,29 @@ const jobs = {
   sage:{name:'Sage',family:'mage',from:'mage',range:68,delay:1.04,hp:63,sp:46,sound:'ef_firearrow',style:'Grimorio · conjuros en movimiento y terrenos elementales'},
   professor:{name:'Professor',family:'mage',from:'sage',range:72,delay:1,hp:68,sp:52,sound:'ef_firearrow',style:'Double Casting · repite rayos y atrapa grupos'},
 };
+// Id, nombre, origen, alcance, intervalo, HP, SP, especialidad y firma.
+const newCareers=[
+  ['crusader','Crusader','sword',85,1,103,35,'Cruz sagrada y escudo','cr_holycross'],
+  ['paladin','Paladin','crusader',90,.95,118,45,'Bloqueos y represalias','pa_retribution'],
+  ['rogue','Rogue','thief',94,.78,68,36,'Debilitar y copiar técnicas','rg_backstab'],
+  ['stalker','Stalker','rogue',98,.74,75,45,'Emboscadas y copia mejorada','st_preserve'],
+  ['merchant','Merchant',null,80,1.03,78,29,'Carrito y recursos de aventura','mc_cart'],
+  ['blacksmith','Blacksmith','merchant',86,.97,89,34,'Martillo y ritmo de ataque','bs_hammerfall'],
+  ['whitesmith','Whitesmith','blacksmith',91,.91,98,43,'Impulso de forja','ws_momentum'],
+  ['alchemist','Alchemist','merchant',92,1,77,44,'Homúnculo y alquimia','am_call'],
+  ['creator','Creator','alchemist',99,.94,86,53,'Ácido y cultivo','cr_acid'],
+  ['acolyte','Acolyte',null,85,1.06,68,41,'Luz sagrada y apoyo','al_holylight'],
+  ['priest','Priest','acolyte',114,1.02,75,51,'Exorcismo y curación','pr_magnus'],
+  ['highpriest','High Priest','priest',122,.98,83,62,'Exceso de curación y barreras','hp_overflow'],
+  ['monk','Monk','acolyte',77,.82,85,42,'Impactos y esferas','mo_spheres'],
+  ['champion','Champion','monk',83,.77,93,48,'Combos y Asura','ch_momentum'],
+  ['ninja','Ninja','novice',175,.84,76,49,'Ninpou, sombras y proyectiles','nj_mastery'],
+  ['gunslinger','Gunslinger','novice',218,.78,74,43,'Armas de fuego y monedas','gs_action']
+];
+for(const [id,name,from,range,delay,hp,sp,style,signature] of newCareers)
+  jobs[id]={name,from,family:from?jobs[from].family:id,range,delay,hp,sp,style,signature,sound:id==='gunslinger'?'attack_bow':'ef_bash'};
 // DEF por decena de VIT y MDEF por decena de INT, en puntos porcentuales.
-const defenseProfiles={novice:[1,1],sword:[1,1],thief:[1,1],archer:[1,1],mage:[1,2]};
+const defenseProfiles={merchant:[1,1],acolyte:[1,2],novice:[1,1],sword:[1,1],thief:[1,1],archer:[1,1],mage:[1,2]};
 const attributes = {
   str:{name:'STR',text:'ATQ máximo y barrido'},
   agi:{name:'AGI',text:'ASPD, alcance y esquiva'},
@@ -140,20 +161,24 @@ const attributes = {
 
 const baseJobs = Object.keys(jobs).filter(k=>!jobs[k].from);
 // Una entrada por destino. El origen se declara una sola vez, en jobs[id].from.
-const limits = {base:99,novice:10,job:20,reborn:30,character:100};
-function jobLimit(id){
-  if(id==='novice')return limits.novice;
-  return jobs[jobs[id].from]?.from?limits.reborn:limits.job;
+const limits = {base:99,novice:15,job:25,reborn:35,character:100};
+for(const [id,j] of Object.entries(jobs)){
+  const special=['hyper','gunslinger','ninja'].includes(id);
+  j.jobMax=id==='novice'?15:special||jobs[j.from]?.from?35:25;
+  j.changeAt=j.jobMax===35?null:id==='novice'?10:15;
+  j.expFactor=special?.75:1;
 }
-const gates = Object.fromEntries(Object.keys(jobs).filter(id=>jobs[id].from)
-  .map(id=>[id,{job:Math.min(15,jobLimit(jobs[id].from))}]));
+function jobLimit(id){return jobs[id].jobMax}
+const gates = Object.fromEntries(Object.entries(jobs).filter(([,j])=>j.from)
+  .map(([id,j])=>[id,{job:jobs[j.from].changeAt}]));
 const signatures = {
-  novice:'nv_basic', super:'al_heal', hyper:'sanctuary', sword:'sm_bash', knight:'kn_bowlingbash',
-  archer:'ac_double',hunter:'ht_falcon',mage:'mg_firebolt',wizard:'wz_jupitel',
+  novice:'nv_basic', super:'nv_plus', hyper:'nv_limit', sword:'sm_bash', knight:'kn_bowlingbash',
+  archer:'ac_double',hunter:'ht_falcon',mage:'mg_napalmbeat',wizard:'wz_jupitel',
   bard:'ba_musicalstrike',dancer:'dc_throwarrow',clown:'cg_arrowvulcan',gypsy:'cg_arrowvulcan',
   thief:'tf_double',assassin:'as_sonicblow',cross:'asc_breaker',
-  lord:'lk_aurablade',sniper:'sn_sight',high:'hw_magicpower',sage:'sa_autospell',professor:'pf_doublecasting'
+  lord:'lk_spiralpierce',sniper:'sn_falconassault',high:'hw_magicpower',sage:'sa_autospell',professor:'pf_doublecasting'
 };
+for(const [id,j] of Object.entries(jobs))signatures[id]=j.signature??=signatures[id];
 function heirs(job) {
   return Object.keys(gates).filter(id=>jobs[id].from===job);
 }
@@ -179,6 +204,8 @@ const drawPools = {
 
 // Las bajas suman entre aventuras. Las victorias se registran solo al finalizar la ruta.
 const baseQuests={
+  acolyte:{title:'Luz del santuario',goal:125,objective:'Derrota 125 Poring o Fabre.',matches:({mob})=>['poring','fabre'].includes(mob?.kind)},
+  merchant:{title:'Primer reparto',goal:150,objective:'Derrota 150 Lunatic o Poring.',matches:({mob})=>['lunatic','poring'].includes(mob?.kind)},
   archer:{title:'Blancos en vuelo',goal:350,priorGoal:120,objective:'Derrota Hornet o Creamy.',
     matches:({mob})=>mob?.kind==='hornet'||mob?.kind==='creamy'},
   thief:{title:'Tras la pista',goal:7,priorGoal:3,objective:'Derrota líderes de cacería ★ en cualquier región.',
@@ -191,9 +218,23 @@ const baseQuests={
 
 // Pruebas del gremio. El oficio anterior se obtiene de jobs[id].from.
 const guildQuests={
+  crusader:{title:'Voto de la guardia',job:15,items:{iron:6,shell:4,largejelly:4}},
+  paladin:{title:'El juramento',job:20,items:{ore:5,needle:6,plume:4}},
+  rogue:{title:'Una mano ligera',job:15,items:{hide:4,sting:4,webfoot:5}},
+  stalker:{title:'Tras la cortina',job:20,items:{fang:8,needle:6,orcNail:5}},
+  blacksmith:{title:'Aprendiz del yunque',job:15,items:{iron:8,hide:4,root:6}},
+  whitesmith:{title:'Acero templado',job:20,items:{hammer:6,ore:6,orcMark:6}},
+  alchemist:{title:'El embrión',job:15,items:{mucus:8,spores:5,root:5}},
+  creator:{title:'Vida artificial',job:20,items:{tail:7,needle:7,orcNail:6}},
+  priest:{title:'Luz de la catedral',job:15,items:{feather:6,clover:5,jelly:8},weapon:'bible'},
+  highpriest:{title:'Consagración',job:20,items:{fang:9,plume:6,feather:9}},
+  monk:{title:'Puño de hierro',job:15,items:{iron:5,root:6,shell:4},weapon:'knuckle'},
+  champion:{title:'El quinto sello',job:20,items:{claw:10,tail:6,iron:8}},
+  ninja:{title:'Sendero de sombras',job:10,items:{leaf:6,sting:6,iron:4},weapon:'huuma'},
+  gunslinger:{title:'Seis disparos',job:10,items:{iron:8,ore:3,hide:5},weapon:'revolver'},
   assassin:{title:'La prueba del katar',job:17,items:{sting:5,mucus:6,antenna:3,hide:3},weapon:'katar'},
   cross:{title:'La fórmula del gremio',job:20,items:{claw:16,fang:9,tail:7,ore:5}},
-  super:{title:'El encargo de Tozel',job:limits.novice,items:{jelly:10,fluff:8,largejelly:6,webfoot:4}},
+  super:{title:'El encargo de Tozel',job:10,items:{jelly:10,fluff:8,largejelly:6,webfoot:4}},
   hyper:{title:'La receta del bosque',job:20,items:{mucus:12,root:12,leaf:8,plume:6,ore:5}},
   lord:{title:'La espada de la orden',job:20,items:{iron:14,ore:4,claw:8,hide:4,shell:3}},
   hunter:{title:'El señuelo de Sherin',job:17,items:{fluff:7,clover:8,wingDust:4,leaf:2}},
@@ -464,7 +505,7 @@ const gearSlots = {
   weapon:'Arma', shield:'Escudo', head:'Cabeza alta', headMid:'Cabeza media', headBottom:'Cabeza baja', body:'Armadura',
   cloak:'Capa', feet:'Calzado', ring:'Accesorio I', ring2:'Accesorio II'
 };
-const starterWeapons = {novice:'training', sword:'blade', archer:'bow', mage:'rod', thief:'knife'};
+const starterWeapons = {merchant:'axe',acolyte:'mace',novice:'training', sword:'blade', archer:'bow', mage:'rod', thief:'knife'};
 const equipment = {
   catcap:{name:'Gato dormilón',min:2,place:'head',mdef:5,stats:{luck:2}},
   lunacap:{name:'Gorro de Lunatic',min:1,place:'head',hp:8,stats:{agi:1}},

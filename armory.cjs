@@ -114,7 +114,7 @@ function sample(job,build,tier,boss){
   const p=profile;
   run={time:0,marks:[],sector:1,startCL:99,route:'campo'};
   const ids=[['huntersmark','wolfcap','execution'],['arcaneloop','bunny','criticalring'],['necklace','herohelm','safety']][build];
-  const specials={sword:['saber','blade','icefalchion'],archer:['gakkung','crossbow','composite'],
+  const specials={merchant:['battleaxe','axe','axe'],acolyte:['morningstar','mace','mace'],sword:['saber','blade','icefalchion'],archer:['gakkung','crossbow','composite'],
     mage:['wand','arcwand','rod'],thief:['damascus','stiletto','knife'],novice:['gladius','training','angeldagger']};
   const pieces=[tier?specials[family][build]:starterWeapon(family),...ids.slice(0,tier+1),tier?'leather':'shirt',tier===2?'boots':'sandals'];
   for(const id of pieces){
