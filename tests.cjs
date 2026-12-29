@@ -1271,7 +1271,7 @@ function threatChecks(){
     run.duration=mode.seconds;
     const kind=run.threat.local[0];
     const m=spawn(0,0,100,kind),hit=m.hitRate;
-    const speed=fieldRoles[kind].speed*fieldPace;
+    const speed=fieldRoles[kind].speed*fieldPace*rhythm().speed;
     assert(Math.abs(m.speed-speed*(m.variant==='swift'?1.12:1))<1e-8);
     for(const [i,minute] of [0,2,5,8,12,16].entries()){
       run.time=minute*run.duration/20;

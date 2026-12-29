@@ -32,7 +32,8 @@ function study(){
       for(let n=0;n<count;n++){
         run.time=run.sectorStart+sectorLength()*(n+.5)/count;
         refreshThreat();
-        kill(waveSpecies(run.threat,random()),n%19===18?1:0);
+        // La muestra aproxima el orden de aparición por el orden de bajas.
+        kill(waveSpecies(run.threat,random()),n%19===18||siegeElite(run.kills,rhythm())?1:0);
         if(stars&&i%2===0&&n===Math.floor(count/2))kill(branchLeaders[Math.floor(random()*4)],2);
       }
       run.time=(i+1)*sectorLength();
@@ -42,9 +43,11 @@ function study(){
     return {promotion,cap,levels,sources};
   }
   const median=xs=>xs.sort((a,b)=>a-b)[Math.floor(xs.length/2)];
-  assert.equal(jobCost('novice',10),Infinity);
-  assert.equal(jobCost('lord',30),Infinity);
-  console.log('modo rango ritmo cambio cacerías ascenso_s tope_s restante_s completan Base/Job por tramo Job generado (común/élite/★/jefe)');
+  assert.equal(jobs.novice.changeAt,10);
+  assert.equal(jobCost('novice',15),Infinity);
+  assert.equal(jobCost('knight',25),Infinity);
+  assert.equal(jobCost('lord',35),Infinity);
+  console.log('modo rango ritmo cambio cacerías ascenso_s knight20_s restante_s completan Base/Job por tramo Job generado (común/élite/★/jefe)');
   const previous={};
   for(const mode of ['normal','rush'])for(const [rank,pace,gate,stars] of [[0,1,15,0],[10,1,15,0],[20,1,15,0],[0,1.4,15,1],[0,1,20,0],[0,1,15,1]]){
     const sample=Array.from({length:25},(_,seed)=>route(seed+2177,mode,rank,pace,gate,stars));

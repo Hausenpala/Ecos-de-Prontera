@@ -67,6 +67,7 @@ function check(){
     for(let i=1;i<=80;i++){
       run.time=10+i/10;
       tickStrikes();tickFields();school.tick();
+      if(id==='al_ruwach')tickOrbit((m,o)=>damageMob(m,o.damage,8,true,true,false,'holy'));
       if(enemies.some(m=>m.stunUntil>run.time||m.slowUntil>run.time))control++;
       if(hero.buffs[id]>run.time||hero.fields.length)uptime++;
     }

@@ -224,12 +224,16 @@ const radio=(()=>{
       <label>Efectos <input id="fxVolume" type="range" min="0" max="100" value="${Math.round(fx*100)}"></label>
       <label>Ambiente <input id="ambientVolume" type="range" min="0" max="100" value="${Math.round(ambience*100)}"></label>
       <button id="radioMute"></button></div>
+      <details><summary>Controles y rendimiento</summary>
+      <label>Fotogramas <select id="frameLimit"><option value="0">Sin límite</option><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label>
+      <p>Elige una acción y pulsa una letra libre. Esc cancela.</p><div id="bindings"></div>
+      <small id="keyHint" role="status"></small><button id="resetKeys">Restablecer teclas</button></details>
       <input type="search" id="searchSong" placeholder="Buscar en las ${playlist.length} pistas por título o número" aria-label="Buscar canción">
       <div id="tracks"></div><small id="areaHelp">Elegir otra canción fuera de esta lista desactiva la música por zona.</small>
       ${accounts.active?'':action('askReset','Borrar progreso')}</div>`,true);
     $('dialog').dataset.fromPause=fromPause?'1':'0';
     $('skinPicker').value=skin;
-    hudBars.options();
+    hudBars.options();settings.open();
     $('skinPicker').onchange=e=>{skin=e.target.value;display();persist()};
     $('brightness').oninput=e=>{
       brightness=Number(e.target.value);

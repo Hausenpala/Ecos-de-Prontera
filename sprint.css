@@ -271,3 +271,15 @@ aside { top:calc(var(--inset) + 58px) }
 /* Despejar el paso al llegar a los extremos de la ciudad. */
 .town.nearNorth #location,.town.nearNorth #shortcuts:not(:hover):not(:focus-within){opacity:.28}
 .town #location,.town #shortcuts,.town #departure{transition:opacity .16s}
+
+
+.offerList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px;margin:12px 0}
+.offerList article{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid #b8c7e3;border-radius:6px;background:#f3f7ff;text-align:left;color:#193151;font-size:13px}
+.offerList b{color:#216746}
+.offerList small{margin-top:auto;color:#435f88}
+#bindings{display:grid;gap:4px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+#bindings button,#resetKeys{font-size:12px;padding:5px}
+#keyHint{color:#963627}
+.treeSkill .skillActions:has([data-up]){display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.treeSkill .skillActions button:not([data-up],[data-down]){grid-column:1/-1}
+#skills button[draggable] img{pointer-events:none}

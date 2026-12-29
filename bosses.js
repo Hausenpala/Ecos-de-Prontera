@@ -45,7 +45,7 @@ const bossStyles={
     first:[['tomb','graveSlam'],'curseRing'],second:[['tomb','graveSlam','tremor'],'hammer']},
   scorpion_king:{move:'flank',scale:1.91,radius:38,escort:'scorpion',
     first:[['toxicBanks','stingers'],'stingRush'],second:[['stingers','toxicBanks','stingRush'],'stingers']},
-  phreeoni:{move:'stalk',scale:1.35,radius:55,phases:['Lengua voraz','Bajo la arena','Regeneración'],
+  phreeoni:{move:'stalk',escort:'sand_man',scale:1.35,radius:55,phases:['Lengua voraz','Bajo la arena','Regeneración'],
     first:[['longTongue','crater'],'longTongue'],
     second:[['duneBanks','burrow','longTongue'],'crater'],
     third:[['crater','aftershock','desertHeal'],['burrow','longTongue']]},
@@ -171,7 +171,7 @@ function prepareBoss(mob){
   mob.side=mob.stage%2?1:-1;
   mob.restUntil=0;
   mob.chain=[];
-  if(style.escort&&!style.formation)mob.escortPending=mob.kind==='eddga'?2:4;
+  if(style.escort&&!style.formation)mob.escortPending=mob.kind==='eddga'?4:6;
 }
 function secondBar(mob){
   mob.phase=2;
@@ -208,19 +208,19 @@ function inflictAilment(id){
     return;
   }
   if(id==='poison'){
-    hero.poison=Math.max(hero.poison,5*(1-(hero.stats.traits?.poisonRes||0)/100));
+    poisonHero(5);
     return;
   }
-  if((id==='stagger'||id==='silence')&&hero.buffs?.sm_endure>run.time)return;
+  if(id==='stagger'&&hero.buffs?.sm_endure>run.time)return;
   if(id==='stagger'&&hero.staggerGuard>run.time)return;
   const [name,duration,stat]=bossAilments[id];
   hero.ailments??={};
   const time=id==='fracture'||id==='shieldBreak'?duration:duration*(1-Math.min(.55,hero.stats.stats[stat]*.006));
   if(hero.ailments[id]>run.time)return;
-  const recovery=id==='stagger'&&hero.cooldown>0?1-.15*(hero.skills?.sm_moving||0):1;
-  hero.ailments[id]=run.time+time*recovery*(1-.08*(hero.skills?.cr_protection||0));
+  const recovery=clamp(1-.08*(hero.skills?.cr_protection||0),0,1);
+  hero.ailments[id]=run.time+time*recovery;
   if(id==='bleed')hero.bleedTick=run.time+.85;
-  if(id==='silence'||id==='stagger')hero.cast=null;
+  if(id==='silence')cancelCharge();
   if(id==='stagger'){
     hero.staggerGuard=run.time+time+2;
     hero.attack=hero.skillPose=null;

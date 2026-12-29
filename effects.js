@@ -1,7 +1,7 @@
 'use strict';
 
 // La flecha SPR apunta hacia abajo. El extremo coincide con la colisión.
-function isArcher(m){return m.kind==='kobold_archer'||m.kind==='orc_archer'}
+function isArcher(m){return m.model==='skel_archer'||m.kind==='kobold_archer'||m.kind==='orc_archer'}
 function drawArrow(x,y,angle){
   ctx.save();ctx.translate(x,y);ctx.rotate(angle-Math.PI/2);
   ctx.drawImage(images.flecha,-4,-55,8,55);

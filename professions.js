@@ -27,7 +27,7 @@ const professionIcons=Object.fromEntries(`
 }));
 // Profesión, técnica y patrón. Los coeficientes expresan daño total a rango máximo.
 function professionCatalog({job,attack:A,passive:P,boost:B,support:S,aura,share}){
-  job('sword');P('sm_moving','Moving Guard',3,'Acorta el aturdimiento durante la recuperación del ataque');
+  job('sword');P('sm_moving','Moving Guard',3,'Reduce el retroceso de carga un 18 % por nivel en movimiento y un 9 % en reposo');
   job('knight');A('kn_charge','Charge Attack','line',3.2,{max:3,force:190});
   job('lord');P('lk_parry','Sword Parry',3,'Parada reactiva con espada a dos manos',{weapon:'twoHandSword'});
   job('crusader');

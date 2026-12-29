@@ -4,6 +4,12 @@
 
 [Abrir catálogo visual](recursos/index.html) · [Candidatos de la propuesta por habilidad](recursos/habilidades.json) · [Plan de integración](PLAN.md)
 
+## Sprint 21 · Encuentros
+
+`node recursos/profesiones.cjs --expedicion` usa los SPR y ACT locales de `sprite/Monstruos y Pjs` para agrupar Pupa, Archer Skeleton, Rideword e Isis en `assets/encounters.png` y `assets/encounters.js`. Incluye muerte y evita cargar la hoja de otra región. También convierte los BMP locales de las dos ramas y Butterfly Wing. No hay descarga en tiempo de ejecución.
+
+Al revisar `texture` no se identificó una tira completa de dígitos de daño. El juego genera y reutiliza un atlas por color y una sola superficie de tintado. Conserva la transparencia del sprite y el destello de impacto tiene prioridad sobre el veneno.
+
 ## Congelación
 
 Desde `data`, `node Survivors/recursos/profesiones.cjs --hielo` lee `sprite/Efectos/¾óÀ½¶¯.spr` y su ACT (얼음땡). La primera acción aporta el bloque y la segunda los 22 fotogramas de ruptura. Se conserva una instancia de cada forma por fotograma para limitar el trabajo al romper varios bloques. El exportador une las siete formas en [freeze.png](assets/freeze.png) de 256 × 128 y guarda recortes, posiciones y reflejos en [freeze.js](assets/freeze.js). Con `--hielo --verificar` compara ambos archivos sin escribir.

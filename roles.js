@@ -105,8 +105,8 @@ const fieldRoles={
     {threatCost:2,width:22,pass:33}))
 };
 const venomPool=specialAttack('pool',0,.83,2.1,0,0,.68,{radius:45,element:'poison',maxHits:3});
-function setupRole(mob,now,random=Math.random){
-  const role=fieldRoles[mob.kind];
+function setupRole(mob,now,random=Math.random,kind=mob.kind){
+  const role=fieldRoles[kind];
   mob.combat=role;
   mob.phaseAI='position';
   mob.speed=fieldPace*role.speed*(mob.variant==='swift'?1.12:mob.elite?1.07:1);

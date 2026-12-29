@@ -1,5 +1,11 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 21 · Expediciones en arenas
+
+[Reglas, controles y pruebas](docs/SPRINT_21.md). **T** compara tres encuentros y permite aceptar uno al llegar. **X** extrae el botín con una Butterfly Wing o con el portal abierto tras un guardián. **R** conserva su función de avanzar o cerrar la victoria. Morir o abandonar arriesga una parte de lo recogido en la salida actual. El inventario anterior queda a salvo.
+
+Arrastra las habilidades según la prioridad deseada o usa **K** para ordenarlas y fijar un mínimo de enemigos. **O** permite cambiar las teclas y el límite de cuadros. Las definitivas quedan pendientes.
+
 ## Sprint 20 · Combate y animación
 
 [Decisiones y comprobaciones](docs/SPRINT_20.md). Una firma gratis al empezar y al ascender. En **K** puedes consultar la última recibida. En combate usa **1–9**, **Alt + 1–9** y **Mayús + 1–9** según la fila, o toca los iconos. El orden **Obtenido ↓** muestra primero las adquisiciones más recientes en mochila, Kafra y forja.

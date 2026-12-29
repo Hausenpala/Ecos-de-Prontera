@@ -37,6 +37,7 @@ function collectLoot(mob,loot=rollLoot(mob,Math.random,run.paidKills===3,hero.st
       d.name=gearName(d.piece);
     }
   }
+  if(run.receipts&&Math.random()<(mob.king?.18:mob.elite?.027:.0018))butterfly(mob);
   if(loot.card)drop('card',loot.card);
 }
 // El cofre sortea al abrirse. Su contenido se acredita solo al recogerlo.
@@ -85,11 +86,13 @@ function takeTreasure(d){
   const reward=grantDraw(profile,prize,d.route);
   if(reward.zeny)run.loot.zeny+=reward.zeny;
   if(reward.kind==='card')run.loot.books.push('oca');
+  if(reward.uid)receipt('gear',reward.uid);
   if(reward.uid)run.loot.gear.push(profile.gear[reward.uid]);
   floatText((reward.kind==='job'?'Clase desbloqueada · ':'+')+reward.label,d.x,d.y-30,d.color,15);
   play('warp',.14);
 }
 function recordMaterial(id,n,stored){
+  receipt('supply',id,n);
   run.loot.materials[id]=(run.loot.materials[id]||0)+n;
   run.loot.items+=n;
   run.loot.stored+=stored;
@@ -97,7 +100,8 @@ function recordMaterial(id,n,stored){
 function takeDrop(d,quiet=false){
   const {id,n,kind}=d;
   if(d.taken)return;
-  if(kind==='treasure')return takeTreasure(d);
+  if(kind==='butterfly'){d.taken=true;run.butterflies=(run.butterflies||0)+1;if(!quiet)notify('Butterfly Wing · Puedes extraer');return}
+  if(kind==='treasure'){d.taken=true;return takeTreasure(d)}
   if(kind==='album'){
     d.taken=true;profile.passport[id]++;run.loot.books.push(id);
     if(!quiet)notify('+'+d.name,2);
@@ -112,7 +116,7 @@ function takeDrop(d,quiet=false){
   if(kind==='gear'){
     const uid=storeEquipment(profile,id,d.route,d.piece);
     const item=profile.gear[uid];
-    run.loot.gear.push(item);
+    receipt('gear',uid);run.loot.gear.push(item);
     if(!quiet)notify(d.name+' · '+pieceLabel(item,false),3);
   }else if(kind==='card'){
     const rank=collectCard(profile,id);
@@ -124,6 +128,7 @@ function takeDrop(d,quiet=false){
     if(stored&&!run.loot.stored&&!quiet)notify('Mochila llena · Kafra guarda el excedente',4);
     recordMaterial(id,n,stored);
   }
+  d.taken=true;
   if(!quiet)floatText('+'+n+' '+d.name,d.x,d.y-30,d.color,15);
 }
 function updateDrops(){
@@ -131,7 +136,7 @@ function updateDrops(){
   const radius=hero.stats.pickup+24*(hero.skills.tf_pickstone||0);
   let kept=0,changed=false;
   for(const d of run.drops){
-    if(run.time-d.at<(d.chest ? .55 : .28)||dist(hero,d)>radius||takeDrop(d)===false)run.drops[kept++]=d;
+    if(d.carrier||run.time-d.at<(d.chest ? .55 : .28)||dist(hero,d)>radius||takeDrop(d)===false)run.drops[kept++]=d;
     else{
       gearReward('findMana',4);
       if(d.kind!=='supply'||!pickups[d.id])changed=true;
@@ -142,7 +147,7 @@ function updateDrops(){
 }
 // Al viajar o confirmar el resumen se conservan las cartas, equipos y materiales del jefe pendientes.
 function recoverDrops(){
-  for(const d of run.drops)if(!d.chest&&(d.kind!=='supply'||(d.boss&&!pickups[d.id])))takeDrop(d,true);
+  for(const d of run.drops)if(d.carrier||!d.chest&&(d.kind!=='supply'||(d.boss&&!pickups[d.id])))takeDrop(d,true);
   run.drops=[];
   saveInventory();
 }
@@ -173,7 +178,7 @@ function drawDrops(){
   const labels=[],unit=clamp(1/(view.scale||1),.7,1.5);
   ctx.save();
   for(const d of run.drops){
-    if(d.x<view.x-50||d.x>view.x+view.w+50||d.y<view.y-40||d.y>view.y+view.h+80)continue;
+    if(d.carrier||d.x<view.x-50||d.x>view.x+view.w+50||d.y<view.y-40||d.y>view.y+view.h+80)continue;
     const age=run.time-d.at,rare=d.kind!=='supply'||!!pickups[d.id]?.duration;
     const size=Math.round((rare?24:20)*unit),bob=Math.sin(age*4+d.x)*1.6;
     const t=Math.min(1,age/(d.chest ? .42 : .28)),k=d.chest?(1-t)**2:0;

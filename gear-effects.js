@@ -98,10 +98,15 @@ function gearPulse(center,r,value,element='neutral'){
 function queueGearHit(m,n,element,magic){
   (hero.gearQueue??=[]).push({m,n,element,magic});
 }
-function gearPoison(m,amount){
-  if(m.hp<=0||m.endureUntil>run.time)return;
-  m.poisonedUntil=run.time+3;
-  m.gearVenom={left:3,next:run.time+1,amount};
+function gearPoison(m,amount,source='gear'){
+  if(m.hp<=0||m.endureUntil>run.time||!mobAffinity(m.kind,'poison'))return;
+  const cfg=poisonRules;
+  const dot=m.gearVenom??={id:'poison',next:run.time+cfg.period,stacks:[],period:cfg.period};
+  if(dot.stacks.length>=cfg.cap)dot.stacks.shift();
+  dot.stacks.push({source,amount,tick:hero.stats.power*amount/100/cfg.turns});
+  dot.left=cfg.turns;dot.amount=dot.stacks.reduce((n,s)=>n+s.amount,0);
+  dot.damage=dot.stacks.reduce((n,s)=>n+s.tick,0);dot.source=source;
+  m.poisonedUntil=dot.expiry=run.time+cfg.turns*cfg.period;
 }
 function gearHit(m,skill,crit){
   const t=hero.stats.traits;
@@ -229,8 +234,10 @@ function tickGear(dt){
 }
 function tickGearVenom(m){
   const dot=m.gearVenom;
-  if(!dot?.left||dot.next>run.time)return;
-  dot.next++;dot.left--;
-  gearStrike(m,dot.amount/3,'poison');
-  if(!dot.left)delete m.gearVenom;
+  if(!dot)return;
+  while(m.hp>0&&dot.left&&dot.next<=run.time+1e-8){
+    dot.next+=dot.period;dot.left--;
+    damageMob(m,{low:dot.damage,high:dot.damage},0,false,true,false,'poison',{...secondaryHit,periodic:true,source:dot.source});
+  }
+  if(!dot.left||m.hp<=0)delete m.gearVenom;
 }

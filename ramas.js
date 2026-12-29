@@ -127,10 +127,15 @@ function branchTick(dt){
   if(now<b.start)return;
   if(now>=b.close||!b.awake&&now>b.last)return endBranch(b,false);
   if(!b.awake){
+    if(!b.announced){
+      b.announced=true;b.id=++run.eventSerial;b.offer=branchKind(Math.random());
+      b.name=b.offer==='bloody'?'Bloody Branch':b.offer==='gates'?'Invasión':'Dead Branch';
+      notify('★ '+b.name+' · Mantente cerca para invocar',3);
+    }
     run.quarry=b;
     b.hold=dist(hero,b)<85?b.hold+dt:0;
     if(b.hold<1)return;
-    startBranch(b,branchKind(Math.random()));
+    startBranch(b,b.offer);
     if(!run.branch)return;
   }
   const age=run.time-b.began;
@@ -183,8 +188,10 @@ function branchTarget(range){
 function drawBranch(){
   const b=run.branch;
   if(!b||b.awake||run.quarry!==b)return;
-  label('★',b.x,b.y,32,'#ddaaff');
-  label(b.hold?'Invocando '+Math.floor(b.hold*100)+' %':'Dead Branch',b.x,b.y-34,15,'#f5e3ff');
+  castCircle(b.x,b.y,52,.75+.15*Math.sin(run.time*3));
+  const image=b.offer==='bloody'?images.bloody:images.branch;
+  if(image)ctx.drawImage(image,b.x-17,b.y-24,34,34);
+  label(b.hold?'Invocando '+Math.floor(b.hold*100)+' %':b.name||'Dead Branch',b.x,b.y-34,15,'#f5e3ff');
 }
 function moveRunner(m,dt){
   if((run.time-m.hunt.began)%3>=2||m.frozenUntil>run.time||m.stunUntil>run.time)return;

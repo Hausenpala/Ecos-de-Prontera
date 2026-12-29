@@ -61,10 +61,10 @@ const accounts=(()=>{
     if(s.pending)localStorage.setItem(s.key,'{"rev":'+s.rev+',"profile":'+s.pending+'}');
     else localStorage.removeItem(s.key);
   }
-  function save(){
+  function save(data=profile){
     const s=current;
     if(!s)return false;
-    s.pending=JSON.stringify(profile);
+    s.pending=JSON.stringify(data);
     if(!s.timer&&!s.conflict)s.timer=setTimeout(()=>flush(s),zone==='town'?1500:12000);
     cache(s);
     refresh();

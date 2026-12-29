@@ -255,7 +255,7 @@ function promote(destination) {
   if (zone!=='field'||dialog!=='promotion'||hero.offers||!step) return;
   hero.job=step.to;
   hero.delayPromotion=false;
-  hero.cast=hero.attack=hero.skillPose=null;
+  cancelCharge('change');hero.attack=hero.skillPose=null;
   run.stepAt=routeTime();
   hero.pastJob=(hero.pastJob||0)+hero.jobLevel-1;
   hero.jobLevel=1;

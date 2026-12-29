@@ -323,8 +323,9 @@ function pause() {
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel} · ${formatTime(run.completedAt??run.time)}</p>
     <p class="record">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
     ${run.dexMark?'<p>✓ Próxima pieza compatible con afijo</p>':''}
-    <p>F · Ala de mosca ×${run.wings} · Q · Habilidad · R · Warp</p>
-    ${bag(run.loot)}
+    <p>${settings.label('KeyF')} · Ala de mosca ×${run.wings} · ${settings.label('KeyQ')} · Habilidad · ${settings.label('KeyR')} · Warp · ${settings.label('KeyX')} · Extraer</p>
+    ${offerList()}
+    ${riskReport()}${bag(run.loot)}
     <div class="actions">${action('close','Continuar',true)}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat',run.completedAt!=null?'Ver resumen':'Volver a Prontera')}</div>`);
 }
 // Acreditar la ruta al vencer, incluso si se cierra la pestaña antes del resumen.
@@ -347,20 +348,21 @@ function finish(won) {
     secureVictory();
     recoverDrops();
   }else cashMarks();
+  settleRun(won||run.extracted);
   const record = run.route+'-'+modeId;
   profile.records[record] = Math.max(profile.records[record] || 0,run.kills);
   saveInventory();
   $('toast').hidden = true;
-  play(won?'st_job_level_up':'king_poring_die',.27);
+  play(won||run.extracted?'st_job_level_up':'king_poring_die',.27);
   run.won=won;
-  if(!won)radio.environment('loss');
+  if(!won&&!run.extracted)radio.environment('loss');
   const bosses=run.bosses.slice(0,run.cleared);
   const rows=Object.entries(run.tally).sort(([a,n],[b,m])=>Number(bosses.includes(b))-Number(bosses.includes(a))||m-n);
   const tiles=rows.map(([id,n],i)=>`<div class="${bosses.includes(id)?'bossTile':''}" style="--order:${Math.min(i,12)}">
     <canvas data-species="${id}" width="80" height="70" aria-hidden="true"></canvas>
     <strong>×${n}</strong><small>${bosses.includes(id)?'★ ':''}${monsters[id].name}</small></div>`).join('');
   showDialog('tally',`
-    ${heading(regions[mapId].name+' · '+formatTime(run.completedAt??run.time),won?'¡Ruta completada!':'Fin de la aventura')}
+    ${heading(regions[mapId].name+' · '+formatTime(run.completedAt??run.time),won?'¡Ruta completada!':run.extracted?'Extracción segura':'Fin de la aventura')}
     <div class="results">${run.kills} bajas · ${rows.length} especies · ${run.cleared} / ${run.bosses.length} jefes</div>
     <div class="huntTally">${tiles||'<p>Sin bajas en esta aventura.</p>'}</div>
     <div class="actions">${action('summary','Ver resumen',true)}</div>`,true);
@@ -397,7 +399,7 @@ function showSummary(){
   if(profile.passport.choice.length)return showGeffenChoice();
   const won=run.won,record=run.route+'-'+modeId;
   showDialog('end',`
-    ${heading(regions[mapId].name+' · '+modes[modeId].name,won?'¡Aventura completada!':'Fin de la aventura')}
+    ${heading(regions[mapId].name+' · '+modes[modeId].name,won?'¡Aventura completada!':run.extracted?'Extracción segura':'Fin de la aventura')}
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel}</p>
     <p class="careerGain">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
     ${travelReport()}
@@ -405,7 +407,7 @@ function showSummary(){
     ${run.markCoins?`<p>Destreza · +${run.markCoins} Zeny</p>`:''}
     ${journalSummary(profile,run.journalStart)}
     <div class="results"><span>${formatTime(run.completedAt??run.time)}</span><span>${run.kills} bajas</span><span>${run.cleared} / ${run.bosses.length} jefes</span></div>
-    ${bag(run.loot)}<p>Cofres abiertos · ${run.opened}</p>
+    ${riskReport()}${bag(run.loot)}<p>Cofres abiertos · ${run.opened}</p>
     <p class="record">Récord de este mapa y modo · ${profile.records[record]} bajas</p>
     <div class="actions">${action('start','Reintentar',true)}${action('town','Volver a Prontera')}</div>`);
   if(run.victory)$('wonRoute').getContext('2d').drawImage(routePreview(run.route,regions[run.route]),0,0,200,130);
@@ -515,10 +517,12 @@ function onMenuClick(event) {
     case 'catalog': catalogMenu();break;
     case 'inventory': openBag(); break;
     case 'album': album(); break;
+    case 'extract':extractRun();break;
+    case 'joinEvent':acceptEvent();break;
     case 'retreat':
       if(run.completedAt!=null)return finish(true);
       showDialog('retreat',`<h1 id="heading">¿Volver a Prontera?</h1>
-        <p>Conservas lo recogido y tu nivel de personaje. Pierdes el botín del suelo, las habilidades de esta aventura y los niveles Base y Job.</p>
+        ${riskReport()}<p>Abandonar no usa un portal ni una Butterfly Wing.</p>
         <div class="actions">${action('close','Cancelar',true)}${action('town','Terminar aventura')}</div>`);
       break;
   }

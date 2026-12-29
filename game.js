@@ -45,7 +45,8 @@ window.addEventListener('pagehide',()=>{ if (unsavedLoot) saveInventory(); });
 function saveInventory() {
   if (!persistent) return;
   try {
-    if(!accounts.save())localStorage.setItem(saveKey, JSON.stringify(profile));
+    const saved=bankedProfile();
+    if(!accounts.save(saved))localStorage.setItem(saveKey, JSON.stringify(saved));
     unsavedLoot=false;
   }
   catch {
@@ -99,6 +100,7 @@ function start(zoneName) {
     }).catch(()=>{});
     return;
   }
+  if(zone==='field'&&run.receipts&&!run.finished){settleRun(run.completedAt!=null);run.finished=true;saveInventory()}
   const returning=zone==='field'&&zoneName==='town';
   const square=zone==='town'&&hero ? [hero.x,hero.y] : townMap.spawn;
   if(zone==='field') mapId=run.route;
@@ -137,7 +139,7 @@ function start(zoneName) {
   if(!town){grantSignature();prepareFieldAvatar(hero.job)}
   initEnemies();
   if(!town){
-    run.wings=0;
+    beginExpedition();run.wings=0;
     run.journalStart=journalSnapshot(profile);
     loadSector();[hero.x,hero.y]=arrival;seedField();
   }
@@ -309,6 +311,8 @@ $('bagButton').onclick = () => openBag();
 $('dialog').addEventListener('click', onMenuClick);
 $('travelKeys').addEventListener('click',event=>{
   const use=event.target.closest('button')?.dataset.use;
+  if(use==='extract')askExit();
+  if(use==='event')eventMenu();
   if(use==='fly')flyWing();
   if(use==='skill')manualSkill();
 });
@@ -317,7 +321,8 @@ $('travelKeys').addEventListener('click',event=>{
 window.addEventListener('keydown', event => {
   if (!ready || event.metaKey || event.ctrlKey) return;
   if (event.altKey && event.code !== 'KeyE' && !/^Digit[1-9]$/.test(event.code)) return;
-  const code = event.code;
+  if(settings.capture(event))return;
+  const code = event.altKey?event.code:settings.map(event.code);
   if(dialog==='account'){
     if(code==='Escape'){event.preventDefault();back()}
     return;
@@ -361,6 +366,8 @@ window.addEventListener('keydown', event => {
   if (code==='KeyR' && !event.repeat && zone==='field')return useWarp();
   if(code==='KeyQ')return manualSkill();
   if(code==='KeyF')return flyWing();
+  if(code==='KeyX')return askExit();
+  if(code==='KeyT')return eventMenu();
   if (code === 'KeyC') return showStats();
   if (code === 'KeyK') return showSkills();
   if (code === 'KeyU' && zone === 'town') return accounts.open();
@@ -371,7 +378,7 @@ window.addEventListener('keydown', event => {
   }
   keys.add(code);
 });
-window.addEventListener('keyup', event => keys.delete(event.code));
+window.addEventListener('keyup', event => keys.delete(settings.map(event.code)));
 window.addEventListener('blur', () => { resetInput(); if (ready) pause(); });
 document.addEventListener('visibilitychange', () => { if (ready && document.hidden) pause(); });
 
@@ -415,7 +422,7 @@ function moveHero(dt) {
   const castingSpeed=hero.cast ? .78+.22*(hero.skills.sa_freecast||0)/3 : 1;
   const t=hero.stats.traits,boost=t?.hasteHit&&gearState('hasteHit').until>run.time?Math.min(20-(t.speed||0),t.hasteHit):0;
   const resist=1-(t?.slowRes||0)/100;
-  const speed = zone === 'town' ? 155 : hero.stats.speed * castingSpeed * (1+boost/(100+(t?.speed||0))) * (1-(hero.slow>0?.28:hero.mildSlow>0?.15:0)*resist);
+  const speed = zone === 'town' ? 155 : hero.stats.speed * (hero.stumbleUntil>run.time?impactRules.slow:1) * (hero.crowding||1) * castingSpeed * (1+boost/(100+(t?.speed||0))) * (1-(hero.slow>0?.28:hero.mildSlow>0?.15:0)*resist);
   const weight = 1 - Math.exp(-dt * (length ? 21 : 29));
   if (length) hero.face = direction(dx,dy);
   hero.vx += (speed * dx / (length || 1) - hero.vx) * weight;
@@ -427,7 +434,7 @@ function moveHero(dt) {
     moveInCity(hero,oldX,oldY);
   } else {
     const x=fieldX(oldX+hero.vx*dt),y=fieldY(oldY+hero.vy*dt);
-    if(run.navigation)run.navigation.move(hero,x-oldX,y-oldY);
+    if(run.navigation){run.navigation.move(hero,x-oldX,y-oldY);limitVault()}
     else {
       hero.x=x;hero.y=y;
       for (const [a,b] of run.trees) pushFrom(hero,a,b,45*arenaScale);
@@ -477,6 +484,8 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral',shape=''
   }
   const affinity=elementRate(element,s.armorElement);
   if(!affinity){floatText('Inmune',hero.x,hero.y-76,'#adcfff',15);return}
+  if(run.activeEvent?.type==='curse')damage*=1.30;
+  if(run.blessUntil>run.time)damage*=.84;
   const heavy=damage>=hero.maxHp*.15;
   if(magic && s.magicGuard)damage*=1-s.magicGuard/100;
   if (s.insectGuard && ['dragon_fly','hornet','fabre','rocker','creamy','vocal','scorpion','scorpion_king','andre','piere','deniro','vitata','metaller','maya'].includes(mob.kind))damage*=1-s.insectGuard/100;
@@ -491,7 +500,8 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral',shape=''
   hero.hp = Math.max(0,hero.hp-damage);
   hero.hurtUntil=run.time+.105;
   gearHurt(mob,heavy);
-  hero.invincible = .16;
+  hero.invincible = impactRules.contact;
+  receiveImpact();rememberAttack(mob,element,shape);
   run.shake = .12;
   floatText('−'+damage,hero.x,hero.y-92,'#ff8980',24);
   play('poring_attack',.24);
@@ -512,7 +522,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const streak=!skill&&s.traits?.streak?gearState('streak').count:0;
   const crit=perfect||((!skill||allowCrit)&&!magic&&Math.random()<Math.min(.75,s.crit+Math.min(Math.max(0,25-(s.traits?.crit||0)),streak+(!skill?hero.traits.critical||0:0))/100));
   const accuracy = physicalChance(effectiveHit(s),mob.flee,(skill?10:0)-(afflicted('blind')?18:afflicted('confuse')?10:0),mob.king?58:52,100);
-  if (!crit && !magic && Math.random()*100>=accuracy) {
+  if (!source?.periodic && !crit && !magic && Math.random()*100>=accuracy) {
     floatText('MISS',mob.x,mob.y-56,'#e6e5d8',15);
     return;
   }
@@ -523,16 +533,18 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const low=mixed?base.low:high*(magic?s.magicLow/s.magic:s.powerLow/s.power);
   const rolled=rollAttack(low,high,crit);
   const primary=source?.canTriggerProc!==false&&!hero.damageCast?.secondary;
-  const factor=gearDamage(mob,magic,skill,element)*(primary||hero.damageCast?.secondary?school.factor(mob,skill,element,magic):1);
+  const factor=(court(mob)?.guard||1)*matchup(mob,magic,element)*(source?.periodic?1:gearDamage(mob,magic,skill,element))*(primary||hero.damageCast?.secondary?school.factor(mob,skill,element,magic):1);
   const bypass=magic?0:Math.min(.6,(mob.stripped>run.time?mob.stripDef:0)+(skill?hero.damageCast?.pierce||0:0)+.02*(hero.skills?.bs_research||0));
   const defense=defenseFactor(mob,magic)*(1-bypass)+bypass;
   const amount = Math.max(1,Math.round(rolled*factor*(primary?traitDamage(mob,skill):1)*(skill?1:basicFactor())*s.strikeBonus*(afflicted('curse')?.8:1)*affinity*(crit?1:defense+(magic?0:(1-defense)*(s.traits?.pierce||0)/100))*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
   if(mob.frozenUntil>run.time)breakIce(mob);
   const royal=!!mob.style?.phases;
   const dealt=royal?Math.min(amount,mob.hp-royalThreshold(mob)):mob.phase===1?Math.min(mob.hp,amount):amount;
-  if(element==='poison')mob.poisonedUntil=run.time+2;
+  if(element==='poison'&&!source?.periodic)mob.poisonedUntil=Math.max(mob.poisonedUntil||0,run.time+2);
+  if(dealt>0&&mob.sleepUntil)mob.sleepUntil=0;
   mob.hp -= dealt;
   if(primary&&dealt>0){
+    if(mob.hp>0)venomHit(mob,skill);
     const first=!skill&&!hero.basicConfirmed;
     const cast=skill&&hero.damageCast;
     if(!cast||!cast.gearApplied){
@@ -561,9 +573,11 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   mob.lastNumber=run.time;
   const note=floatText(dealt,mob.x+[0,-31,31][lane],mob.y-(mob.king?150:57),perfect?'#ff9449':crit?'#ffe259':affinity>1?'#82ffbc':affinity<1?'#abb8cd':'#fff',crit?28:21);
   note.vy=92;
+  if(source?.periodic){note.color='#dc93ff';note.size=16;note.vy=55}
   note.life=.53;
   if(royal&&mob.phase<3&&mob.hp<=royalThreshold(mob))return royalTransition(mob);
   if (mob.hp > 0) return;
+  releaseCarried(mob);
   if(mob.intent)endRoleAttack(mob,true);
   if(mob.combat?.poolChance)leavePool(mob);
   if(mob.phase===1)return secondBar(mob);
@@ -596,12 +610,12 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
     hero.sp=hero.maxSp;
     if(!berserk())hero.invincible=Math.max(hero.invincible,.85);
     play('king_poring_die',.23);
-    notify(monsters[mob.kind].name+' derrotado'+(run.completedAt!=null?' · Recoge el botín o pulsa R para ver el resumen':run.portal?' · Warp listo (R)':'')+(heal?' · +'+heal+' HP':''),4);
+    notify(monsters[mob.kind].name+' derrotado'+(run.completedAt!=null?' · Recoge el botín o pulsa '+settings.label('KeyR')+' para ver el resumen':run.portal?' · Warp listo ('+settings.label('KeyR')+')':'')+(heal?' · +'+heal+' HP':''),4);
     run.boss = enemies.find(enemy=>enemy.king && enemy.hp>0) || null;
   } else if (mob.kind === 'poring' || mob.kind === 'poporing') play('poring_die',.1);
-  const poses=falls.deaths[mob.kind]?.[mob.face]||falls.deaths[mob.kind]?.[0];
+  const poses=mob.model?visitorFrames.clips[mob.model]['death'+mob.face]:falls.deaths[mob.kind]?.[mob.face]||falls.deaths[mob.kind]?.[0];
   const life=mob.king ? .32 : .21;
-  if(poses?.length)effects.push({type:'defeat',eclipse:mob.kind==='eclipse',x:mob.x,y:mob.y,scale:mob.scale,poses,life,max:life});
+  if(poses?.length)effects.push({type:'defeat',visitor:!!mob.model,eclipse:mob.kind==='eclipse',x:mob.x,y:mob.y,scale:mob.scale,poses,life,max:life});
 }
 function nearestMonster() {
   const gate=branchTarget(hero.stats.range);
@@ -716,12 +730,13 @@ function autoAttack(dt) {
 }
 
 function clearFinalBattle(){
-  run.fieldCleared=true;
+  for(const m of enemies)releaseCarried(m);
+  run.fieldCleared=true;hero.orbit=null;run.nearEvent=null;
   enemies=[];
   run.marks=[];
   run.branch=run.quarry=null;
   hero.fields=[];hero.strikes=[];hero.wall=null;
-  hero.cast=hero.attack=hero.skillPose=hero.falcon=null;
+  cancelCharge('change');hero.attack=hero.skillPose=hero.falcon=null;
   hero.poison=hero.slow=hero.mildSlow=0;
   hero.ailments={};
   run.shake=0;
@@ -749,15 +764,7 @@ function update(dt) {
   updateAilments();
   if(hero.stats.traits?.pipe&&run.time-(hero.traits.lastHit||0)>=5)hero.sp+=hero.stats.regen*dt*hero.stats.traits.pipe/100;
   hero.sp = Math.min(hero.maxSp,hero.sp+hero.stats.regen*dt);
-  if(hero.poison>0) {
-    hero.poison-=dt;
-    hero.poisonTick-=dt;
-    if(hero.poisonTick<=0) {
-      hero.poisonTick=1;
-      hero.hp=Math.max(1,hero.hp-2);
-      floatText('Veneno −2',hero.x,hero.y-57,'#e39bff',14);
-    }
-  }
+  tickPoisonHero(dt);
   run.regen -= dt;
   if (run.regen<=0) {
     run.regen += 5;
@@ -777,6 +784,7 @@ function update(dt) {
   }
   checkTreasure();
   if(dialog) return;
+  expeditionTick(dt);
   branchTick(dt);
   fieldWaves(dt);
   moveEnemies(dt);
@@ -920,8 +928,8 @@ function updateHUD() {
   const complete=run.completedAt!=null,ready=complete||!!run.portal;
   setHidden('warp',!ready);
   if(ready){
-    setText('warp',complete?'Ver resumen (R)':'Warp listo · Viajar (R)');
-    const hint=complete?'Ver resumen (R)':'Viajar (R)';
+    const hint=(complete?'Ver resumen':'Viajar')+' ('+settings.label('KeyR')+')';
+    setText('warp',complete?hint:'Warp listo · '+hint);
     if($('warp').title!==hint)$('warp').title=hint;
   }
   $('goal').classList.toggle('warpReady',ready);
@@ -933,7 +941,7 @@ function updateHUD() {
   setText('goal',run.branch?.awake?branchTitle(run.branch):title+(run.boss?.style?.phases?' · '+run.boss.style.phases[run.boss.phase-1]:run.boss?.phase===1?' · I / II':run.boss?.phase===2?' · II / II':''));
   showAilments();
   setText('regionName',regions[run.route].origin);
-  setText('sectorName',currentSector().name);
+  setText('sectorName',run.activeEvent?.outside?'Refugio oculto':currentSector().name);
   setText('sectorStep',(run.sector+1)+'/'+run.bosses.length);
   setText('chestCount','☠ '+(run.threat?.tier??threatLevel())+' · ◆ '+run.chests.length);
   setHidden('bossBar',!run.boss);
@@ -1062,7 +1070,7 @@ function drawHero() {
     clip='hurt';tick=0;
   }else if (hero.cast) {
     clip = 'cast';
-    tick = Math.floor((1-hero.cast.left/hero.cast.max)*5);
+    tick = Math.floor(clamp(1-hero.cast.left/hero.cast.max,0,1)*5);
   } else if (attack) {
     face = attack.face;
     const weapon = hero.stats.weaponType;
@@ -1072,7 +1080,8 @@ function drawHero() {
   }
   ctx.save();
   if (!hurt && hero.invincible > 0 && Math.floor(hero.invincible*14)%2) ctx.globalAlpha = .58;
-  sprite(ctx,hero.job,clip + face,tick,x,y,zone==='town' ? 1.21*townMap.scale : 1);
+  if(!hurt&&hero.poison>0)isolatedSprite(192,192,g=>sprite(g,hero.job,clip+face,tick,96,142),x-96,y-142,192,192);
+  else sprite(ctx,hero.job,clip + face,tick,x,y,zone==='town' ? 1.21*townMap.scale : 1);
   ctx.restore();
   if (zone === 'town') {
     const top=y-(profile.loadouts[hero.job].head?131:111)+Math.cos(elapsed*3)*3;
@@ -1084,7 +1093,7 @@ function drawHero() {
       ctx.fillStyle = '#132543';
       ctx.fillRect(x-49,y-94,98,9);
       ctx.fillStyle = '#8bd9ff';
-      ctx.fillRect(x-47,y-92,94*(1-left/hero.cast.max),5);
+      ctx.fillRect(x-47,y-92,94*clamp(1-left/hero.cast.max,0,1),5);
     }
     ctx.fillStyle = '#17223d';
     ctx.fillRect(x-29,y+19,58,7);
@@ -1146,6 +1155,11 @@ function drawEffect(e) {
     }
   } else if(e.type==='defeat'){
     const [id,dx,dy]=e.poses[Math.min(e.poses.length-1,Math.floor(e.poses.length*t))];
+    if(e.visitor){
+      const [sx,sy,w,h]=visitorFrames.boxes[id];
+      ctx.drawImage(images.encounters,sx,sy,w,h,e.x+dx*e.scale,e.y+dy*e.scale,w*e.scale,h*e.scale);
+      ctx.restore();return;
+    }
     const [x,y,w,h]=falls.boxes[id];
     const atlas=e.eclipse&&eclipseFalls?eclipseFalls:run.fallAtlas;
     const pos=atlas?.boxes.get(id);
@@ -1158,6 +1172,7 @@ function drawEffect(e) {
   ctx.restore();
 }
 function drawField() {
+  if(run.boss)auraRing(run.boss);
   drawChests();
   drawBranch();
   drawPortal();
@@ -1192,12 +1207,13 @@ function drawField() {
   for(const e of effects)if(e.type!=='defeat')drawEffect(e);
   drawDrops();
   if(run.director)drawRoleOutlines();
+  drawEvents();
   let shown=0;
   for(let i=numbers.length-1;i>=0;i--){
     const n=numbers[i];
     if(typeof n.text==='number' && (!radio.numbers || ++shown>24))continue;
     ctx.globalAlpha = Math.min(1,n.life*4);
-    label(n.text,n.x,n.y,n.size,n.color);
+    drawNumber(n);
   }
   ctx.globalAlpha = 1;
 }
@@ -1242,22 +1258,18 @@ function draw() {
   if(radio.map)miniMap();
 }
 
-let lastFrame = 0;
+let clockStep=gameClock();
+document.addEventListener('visibilitychange',()=>{clockStep=gameClock();keys.clear()});
 function animate(now) {
   if(dialog==='guild'&&guildTab==='orders')tickBoard();
-  let time = Math.min(.1,(now-lastFrame)/1000);
-  lastFrame = now;
-  while (!dialog && time > 1e-9) {
-    const dt = Math.min(time,1/60);
-    update(dt);
-    time -= dt;
+  if(clockStep(now,dialog||document.hidden,dt=>{update(dt);return !dialog},settings.fps)){
+    draw();
+    if(zone==='field')updateHUD();
   }
-  draw();
-  if (zone === 'field') updateHUD();
   requestAnimationFrame(animate);
 }
 async function init() {
-  const files = ['falls.png','freeze.png','ico_location.png','ico_destination.png','icon_list_npc.png','terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','conjuros.png','flecha.png','headgear.png','workshop.png','salon.png','salon2.png','field.png','icicle.png','ice.png','bolt.png'];
+  const files = ['encounters.png','branch.png','bloody.png','butterfly.png','falls.png','freeze.png','ico_location.png','ico_destination.png','icon_list_npc.png','terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','conjuros.png','flecha.png','headgear.png','workshop.png','salon.png','salon2.png','field.png','icicle.png','ice.png','bolt.png'];
   const icons=['card','oca','mystic','zenybag','kafraCoin',...Object.values(fieldItems).flatMap(g=>g.icons),...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
   files.push(...icons.map(id=>id+'.png'));
   const pending=[...new Set(files)];
@@ -1279,6 +1291,7 @@ async function init() {
     }
   }
   await Promise.all(Array.from({length:4},loadImages));
+  visitorFrames.sheet=images.encounters;
   prepareEclipse();
   prepareCastFrames();
   ready = true;

@@ -162,7 +162,7 @@ function seedField() {
   run.stockAt=run.time+36;
   run.nextFormation=run.time+(run.sector===0?55:26);
   run.spawn=1.8;
-  seedBranch();
+  seedBranch();seedEvents();
   // Unos pocos exploradores se acercan. Las patrullas empiezan fuera de su radio de alerta.
   const angle=Math.random()*TAU;
   for(let i=0;i<3;i++){
@@ -219,11 +219,11 @@ function reinforcementPoint(angle){
   }
 }
 function fieldWaves(dt) {
-  if(run.portal||run.boss)return;
+  if(run.portal||run.boss||run.activeEvent?.outside)return;
   refreshThreat();
   const p=mapProgress();
   if(run.time>=run.stockAt) {
-    run.stockAt=run.time+18-9*p;
+    run.stockAt=run.time+(18-9*p)/rhythm().rate;
     if(enemies.length<mobLimit()-9)scatterPatrols(2+Math.floor(4*p),1150);
   }
   if(run.time>=run.supplyAt && sectorTime()<sectorLength()) {
@@ -236,7 +236,7 @@ function fieldWaves(dt) {
     const angle=hero.moving && Math.random()<.35?Math.atan2(hero.vx,hero.vy)+(Math.random()-.5)*1.55:Math.random()*TAU;
     spawn(0,angle,880,null,reinforcementPoint(angle));
   }
-  run.spawn+=1/waveRate();
+  run.spawn+=1/(waveRate()*rhythm().rate);
 }
 function crossMap() {
   if(!run.portal||run.sector+1>=run.bosses.length)return;
@@ -256,8 +256,9 @@ function crossMap() {
   }
   [hero.x,hero.y]=arrival;
   hero.vx=hero.vy=0;
-  hero.cast=hero.attack=hero.skillPose=hero.falcon=null;
+  cancelCharge('change');hero.attack=hero.skillPose=hero.falcon=null;
   if(hero.discipline)Object.assign(hero.discipline,{pets:{},decoy:null,focusTarget:null,combo:0,lastHit:null});
+  hero.orbit=null;hero.crowding=1;hero.stumbleUntil=0;
   hero.fields=[];
   hero.strikes=[];
   hero.wall=null;

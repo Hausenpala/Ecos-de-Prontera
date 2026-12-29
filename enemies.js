@@ -48,6 +48,12 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
     nextHit:0,procReady:0,attack:null,cast:null,cycle:0,nextSkill:run.time+(king ? 1.4 : 1+Math.random()*3)
   };
   if(wave&&fieldRoles[kind])setupRole(mob,run.time);
+  if(wave&&run.events){
+    const waveProfile=rhythm();
+    if(!forcedKind&&run.order%3===1)regionalForm(mob);
+    mob.speed*=waveProfile.speed;
+    if(siegeElite(run.order,waveProfile)&&!forcedKind)promoteElite(mob);
+  }
   if(wave&&run.threat.active.includes(kind)){
     mob.tier=mob.unlock=Math.min(fieldUnlock(run.route,kind),run.threat.tier);
     mob.initialHp=hp;
@@ -99,14 +105,17 @@ function enemyDamage(mob,multiplier=1) {
 // en lugar de retirar el control del personaje en medio de la horda.
 function enemyHit(mob,power,magic=false,slow=0,drain=0,element='neutral',status,shape) {
   const hp = hero.hp;
-  hurt(enemyDamage(mob,power),mob,magic,false,element,shape);
+  hurt(enemyDamage(mob,power)*(court(mob)?.power||1),mob,magic,false,element,shape);
   if (hero.hp>=hp) return;
+  if(mob.model==='rideword'&&shape==='dash'&&!(mob.drainAt>run.time)){
+    mob.drainAt=run.time+4;drain+=6;
+  }
   if(status)inflictAilment(status);
   if (slow && !hero.stats.cards.has('eddga')) {
     hero.slow = Math.max(hero.slow,slow);
     floatText('Lento',hero.x,hero.y-116,'#b2ddff',16);
   }
-  if (!status && (mob.kind==='scorpion'&&element==='poison'||(mob.kind==='poison_spore'||mob.kind==='poporing')&&(!mob.combat||element==='poison')||mob.kind==='king'&&slow)) hero.poison=4*(1-(hero.stats.traits?.poisonRes||0)/100);
+  if (!status && (mob.kind==='scorpion'&&element==='poison'||(mob.kind==='poison_spore'||mob.kind==='poporing')&&(!mob.combat||element==='poison')||mob.kind==='king'&&slow)) poisonHero(4);
   if (drain) {
     const lost = Math.min(Math.floor(hero.sp),drain);
     hero.sp -= lost;
@@ -367,7 +376,7 @@ function insideThreat(zone,x=hero.x,y=hero.y) {
 }
 
 function updateMarks(dt) {
-  if (!run.portal && !run.boss && run.time>=run.nextFormation) enemyFormation();
+  if (!run.portal && !run.boss && rhythm().rate>=1&&!run.activeEvent&&run.time>=run.nextFormation) enemyFormation();
   if (!run.marks.length) return;
   const pending=run.marks;
   const active=pending.filter(mark=>{
@@ -435,7 +444,7 @@ function pickEnemySkill(mob,distance) {
   if(mob.king||mob.huntLeader){
     const b=mob.hunt;
     if(b?.type==='double'&&b.targets.every(t=>t.hp>0)&&b.targets[b.turn]!==mob)return;
-    const list=b?.type==='bloody'?branchVisitors[mob.kind]:b?(mob.kind==='kobold_archer'?['bowShot','bowShot','bowRain']:
+    const list=mob.visitor||b?.type==='bloody'?branchVisitors[mob.kind]:b?(mob.kind==='kobold_archer'?['bowShot','bowShot','bowRain']:
       mob.kind==='kobold_leader'?['shieldRush','hammerArc']:mob.kind==='high_orc'?['shieldBash','shieldRush','riposte']:
       mob.kind==='desert_wolf'?['charge','pierce','bash']:mob.kind==='vagabond_wolf'?['charge','pierce','bash']:branchLeaders.includes(mob.kind)?enemyCycles[mob.kind]:
       mob.kind==='orc_archer'?['arrows']:mob.kind==='golem'?['earth','bash']:['bash','pierce']):enemyCycles[mob.kind];
@@ -485,7 +494,7 @@ function shiftEnemy(mob,dx,dy){
 
 // No desplazar unidades que participan en el combate, aunque salgan de cámara.
 function distantCommon(mob){
-  return !mob.king&&!mob.elite&&!mob.hunt&&!mob.summoned&&mob.kind!=='mimic'&&
+  return !mob.cargo&&!mob.gearVenom&&!mob.king&&!mob.elite&&!mob.hunt&&!mob.summoned&&mob.kind!=='mimic'&&
     !mob.attack&&!mob.cast&&!(mob.combat&&mob.restUntil>run.time)&&!mob.frozenUntil&&!mob.hit&&mob.stunUntil<=run.time&&
     mob.slowUntil<=run.time&&mob.nextHit<=run.time&&!(mob.lastNumber>run.time-3)&&
     hero.attack?.target!==mob&&hero.cast?.target!==mob&&
@@ -522,6 +531,8 @@ function moveEnemies(dt) {
   let attempts=0;
   const drag = Math.exp(-dt*10);
   // Cada celda mantiene el orden de inserción. Vaciar solo las usadas en este paso.
+  let overlap=0;
+  const hidden=hero.buffs?.as_cloaking>run.time;
   const cells=run.collisionCells??=[],used=run.usedCells??=[],sight=patrolSight();
   for (let i=0;i<enemies.length;i++) {
     const mob = enemies[i];
@@ -549,15 +560,26 @@ function moveEnemies(dt) {
       profile.bestiary[mob.kind]=true;
       unsavedLoot=true;
     }
+    if(distance<mob.radius+13&&!mob.branchRole)overlap++;
+    if(ecology(mob,distance))continue;
+    if(hidden&&distance>114&&!mob.king&&!mob.hunt&&!mob.elite&&!mob.event&&!mob.intent&&!mob.attack&&!mob.cast){
+      mob.nextHit=Math.max(mob.nextHit,run.time+.22);continue;
+    }
     if(mob.frozenUntil){
       if(mob.frozenUntil<=run.time||mob.endureUntil>run.time)breakIce(mob);
       else mob.patrol=false;
+    }
+    if(mob.event?.type==='migration'&&mob.stunUntil<=run.time&&!mob.frozenUntil){
+      const p=mob.event.goalPoint,d=dist(mob,p);
+      if(d<65){mob.hp=0;mob.escaped=true;continue}
+      mob.face=direction(p.x-mob.x,p.y-mob.y);mob.step+=dt*9;
+      shiftEnemy(mob,(p.x-mob.x)*dt*86/d,(p.y-mob.y)*dt*86/d);continue;
     }
     if(mob.branchRole==='gate')continue;
     if(mob.branchRole==='runner'){moveRunner(mob,dt);continue}
     const quick=!mob.king&&!mob.huntLeader;
     const reach=mob.radius+(mob.combat?.basic.range??(quick?36:mob.kind==='king'?43:22))+(mob.stage===4?16:0);
-    const target=run.navigation&&(mob.patrol||distance>reach-5||mob.combat&&!run.navigation.straight(mob,hero,0))?run.navigation.aim(mob,hero):hero;
+    const target=guardPoint(mob)??(run.navigation&&(mob.patrol||distance>reach-5||mob.combat&&!run.navigation.straight(mob,hero,0))?run.navigation.aim(mob,hero):hero);
     const length=target===hero?distance:dist(mob,target)||1;
     const ux=(target.x-mob.x)/length,uy=(target.y-mob.y)/length;
     if(mob.patrol) {
@@ -568,8 +590,8 @@ function moveEnemies(dt) {
       }
       mob.patrol=false;
     }
-    if (mob.endureUntil>run.time) mob.stunUntil = mob.slowUntil = 0;
-    const stunned = mob.stunUntil>run.time||mob.frozenUntil>run.time;
+    if (mob.endureUntil>run.time) mob.sleepUntil=mob.stunUntil = mob.slowUntil = 0;
+    const stunned = mob.stunUntil>run.time||mob.frozenUntil>run.time||mob.sleepUntil>run.time;
     const resting=mob.restUntil>run.time;
     mob.hit = Math.max(0,mob.hit-dt);
     if (mob.wallUntil && mob.wallUntil<=run.time) {
@@ -616,10 +638,10 @@ function moveEnemies(dt) {
       }
     }
     const walking = mob.kind!=='ant_egg' && !stunned && !resting && !mob.cast && !mob.attack &&
-      (!mob.combat||mob.phaseAI==='position') && (distance>reach-5||mob.stepUntil>run.time||mob.combat&&target!==hero);
+      (!mob.combat||mob.phaseAI==='position') && (distance>reach-5||mob.model==='skel_archer'||mob.stepUntil>run.time||mob.combat&&target!==hero);
     // El jefe recupera distancia al quedar rezagado. En contacto conserva su velocidad propia.
     const pursuit = mob.king ? clamp((distance-mob.radius-45)/100,0,1)*100 : 0;
-    let speed = walking ? (mob.speed+pursuit)*(mob.slowUntil>run.time ? .45 : mob.gearSlowUntil>run.time?1-mob.gearSlow:1) : 0;
+    let speed = walking ? (mob.speed+pursuit)*(court(mob)?.pace||1)*(mob.slowUntil>run.time ? .45 : mob.gearSlowUntil>run.time?1-mob.gearSlow:1) : 0;
     if(mob.combat?.movement==='intercept'){
       if(walking)speed*=hopSpeed(mob,elapsedStep);
       else mob.hopHeight=0;
@@ -663,6 +685,7 @@ function moveEnemies(dt) {
     mob.x = fieldX(mob.x,150);
     mob.y = fieldY(mob.y,148,196);
   }
+  hero.crowding=Math.max(.48,1-.15*overlap);
   for(const bucket of used)bucket.length=0;
   used.length=0;
 }
@@ -911,7 +934,7 @@ function drawMobFrame(mob,atlas,frames,tick){
   const golden=mob.branchRole==='runner'&&mob.kind==='poring';
   if(elite||variant||golden||mob.kind==='scorpion_king'){
     const hue=mob.kind==='scorpion_king'?312:golden?67:elite?52:variant==='swift'?129:263;
-    const entry=tintedFrames(mob.kind,atlas,hue);
+    const entry=tintedFrames(mob.model||mob.kind,atlas,hue);
     if(entry){
       source=entry.sheets[hue];
       [left,top]=entry.boxes.get(id);
@@ -921,7 +944,9 @@ function drawMobFrame(mob,atlas,frames,tick){
       filtered=true;
     }
   }
-  ctx.drawImage(source,left,top,w,h,Math.round(mob.x)+Math.round(dx*scale),
+  if(mob.gearVenom&&mob.hit<=0)isolatedSprite(w,h,g=>g.drawImage(source,left,top,w,h,0,0,w,h),
+    Math.round(mob.x+dx*scale),Math.round(mob.y+dy*scale),Math.round(w*scale),Math.round(h*scale));
+  else ctx.drawImage(source,left,top,w,h,Math.round(mob.x)+Math.round(dx*scale),
     Math.round(mob.y)+Math.round(dy*scale),Math.round(w*scale),Math.round(h*scale));
   if(filtered)ctx.restore();
 }
@@ -959,7 +984,8 @@ function drawEnemy(mob) {
     else ctx.globalAlpha*=fading?.24:.6;
   }
   const clip = 'attack'+mob.face;
-  const atlas=spriteAtlas(mob.kind),clips=atlas.clips[mob.kind];
+  const atlas=mob.model?visitorFrames:spriteAtlas(mob.kind),clips=atlas.clips[mob.model||mob.kind];
+  if(mob.cargo)lootIcon(ctx,mob.cargo,x,y-48,14);
   const frames = clips[clip];
   if (attack && frames?.length) {
     const tick = Math.min(frames.length-1,frames.length*attack.age/attack.duration);
@@ -972,6 +998,7 @@ function drawEnemy(mob) {
   }
   if(raised)ctx.restore();
   if(mob.stoneUntil>run.time&&!(mob.endureUntil>run.time))spellTile(7,x,y-mob.radius,2.7*mob.radius,3.2*mob.radius);
+  if(mob.sleepUntil>run.time)label('Zz',x,y-70,14,'#cfdeff');
   if(mob.frozenUntil>run.time)drawIce(mob,freezeFrames.block,.72);
   const top = y-(mob.kind==='king' ? 151 : king ? 130 : mob.huntLeader ? 142 : elite ? 96 : 73);
   if(mob.huntLeader)label('★ '+monsters[mob.kind].name+' · '+elements[mobElements[mob.kind]],x,top-36,16,'#e9bcff');

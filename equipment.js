@@ -115,6 +115,7 @@ function ensureEquipment(p) {
   for (const [uid,item] of Object.entries(p.gear)) {
     if (!item || !Object.hasOwn(equipment,item.id || uid)) continue;
     item.id ||= uid;
+    if(!Number.isSafeInteger(item.itemLevel)||item.itemLevel<1)delete item.itemLevel;
     item.plus = Math.max(0,Math.min(10,Math.floor(Number(item.plus)||0)));
     if(!item.quality){
       if(item.grade&&!item.origin)item.origin='payon';
@@ -206,7 +207,7 @@ function storeEquipment(p,id,origin='campo',prize={quality:1}) {
   // Cada hallazgo conserva su propio refinado, ranura y procedencia.
   let uid=id;
   while(p.gear[uid])uid=id+'-'+(p.nextUid=(p.nextUid||1)+1);
-  p.gear[uid]={...newGear(id),...newLootCopy(id,origin,prize),origin,owner:null,grade:prize.quality===4?1:0};
+  p.gear[uid]={...newGear(id),...newLootCopy(id,origin,prize),itemLevel:prize.itemLevel||Math.max(1,equipment[id].min),origin,owner:null,grade:prize.quality===4?1:0};
   markObtained(p,'gear',uid);
   return uid;
 }
@@ -341,7 +342,7 @@ function gearPrice(p,uid) {
 }
 function sellGear(p,uid) {
   const price = gearPrice(p,uid);
-  if (!price) return false;
+  if (!Number.isSafeInteger(price)||price<=0||!Number.isSafeInteger(p.zeny+price)) return false;
   p.zeny += price;
   delete p.gear[uid];
   return true;

@@ -91,10 +91,11 @@ function gearName(item){
 function normalizeLoot(it){
   const quality=Number.isInteger(it.quality)?clamp(it.quality,1,4):1;
   const result={id:it.id,quality};
+  if(Number.isSafeInteger(it.itemLevel)&&it.itemLevel>0)result.itemLevel=it.itemLevel;
   const a=it.affix;
   if(it.imprint===true){
     const def=newAffixes.find(k=>k.effect===a?.effect&&(k.slots.includes('*')||k.slots.includes(equipment[it.id].place)||equipment[it.id].wings&&k.slots.includes('cloak')));
-    return imprintLoot(it.id,quality,it.origin||'campo',()=>0,def);
+    return {...result,...imprintLoot(it.id,quality,it.origin||'campo',()=>0,def)};
   }
   if(a&&Object.hasOwn(effectText,a.effect)&&affixable(equipment[it.id].place)&&
     Number.isInteger(a.tier)&&a.tier>=1&&a.tier<=4&&Number.isInteger(a.value)&&a.value>0&&a.value<=25&&
@@ -111,7 +112,9 @@ function makePrize(id,mob,state,random=Math.random){
     quality=Math.min(4,quality+1);
     state.dexMark=false;
   }
-  return imprintLoot(id,quality,route,random);
+  const piece=imprintLoot(id,quality,route,random);
+  piece.itemLevel=Math.max(1,equipment[id].min,Math.floor(mob.level||roMonsters[mob.kind]?.level||1));
+  return piece;
 }
 function affixLabel(item){
   const a=item?.affix;

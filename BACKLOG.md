@@ -4,9 +4,9 @@
 
 [Abrir juego](index.html) · [Guía de diseño](DISENO.md) · [Mantenimiento](docs/MANTENIMIENTO.md#trabajo-pendiente)
 
-## Plan · Sprints 14 a 20
+## Plan · Sprints 14 a 21
 
-Sprints 14 a 20 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Quedan para el jugador el ritmo de Knight y la primera experiencia con Boya.
+Sprints 14 a 21 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Quedan para el jugador el ritmo de Knight y la primera experiencia con Boya.
 
 | Sprint | Qué cambia para el jugador | Qué comprobar |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ Sprints 14 a 20 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 | 18.1–18.5 · Combate | [Rediseño de monstruos, amenazas, ramas y jefes](docs/PLAN_COMBATE.md) antes de añadir oficios | Probar Morroc y Geffen para el balance de 18.5 |
 | 19 · Incluye los antiguos 20 y 21 | Siete familias y 37 etapas, nuevas ramas y rediseño de habilidades | Ascensos, armas y ritmo de cada especialización |
 | 20 | [Efectos de combate y rendimiento](docs/SPRINT_20.md) | Ver identidad de hechizos y fluidez tras viajar |
+| 21 | [Expediciones, riesgo y combate](docs/SPRINT_21.md) | Elegir entre tres eventos, extraer y contrastar el ritmo del autocast |
 
 ### Sprint 14 · Mapas y rendimiento
 
@@ -117,9 +118,18 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 - [x] Diferenciar las flechas de Kobold y Orc Archer de las burbujas de ranas. Usar el sprite de flecha con arco, incluido Novice y Sniper.
 - [ ] Contrastar la mezcla de sonidos y fluidez en el PC de trabajo y en pantalla táctil.
 
+### Sprint 21 · Expediciones, riesgo y combate
+
+- [x] Separar impacto, tambaleo, reserva e interrupción. Orden de autocast por familia y mínimo de objetivos. Ruwach orbital, venenos, sigilo y Plagiarism.
+- [x] Alternar presión y exploración. Dos rondas de ofertas por tramo más las ramas, portales de extracción, Butterfly Wing temporal y resumen con pérdidas. Filtro de venta por nivel del objeto.
+- [x] Añadir variantes regionales, invocaciones de élite, auras de MVP, controles reasignables y límite de dibujo con simulación independiente.
+- [ ] Probar en móvil la lectura de varios avisos y contrastar la frecuencia de extracción, el valor de la oferta fácil y la duración de la torre. Evaluar fichas y Zeny cuando la cantidad es impar.
+- [ ] Evaluar fichas propias de bestiario y recompensas para las variantes. Validar el equilibrio de cada especialización con partidas reales.
+- [ ] Definitivas de Lord Knight, Crusader, Whitesmith y Stalker aplazadas por decisión de diseño.
+
 ### Próximos cambios solicitados · sin implementar
 
-- [ ] Mostrar Dead Branch o Bloody Branch con su sprite y círculo antes de activar el evento. Comprobar visibilidad sobre distintos terrenos.
+- [ ] Verificar contraste de los nuevos iconos de Dead Branch y Bloody Branch sobre distintos terrenos.
 - [ ] Medir tiempo de derrota de élites (15–30 s), guardianes (30–50 s) y finales (45–90 s). Probar más vida y DEF/MDEF en jefes y minijefes, recargas más cortas y áreas más anchas o largas. Conservar ventanas para esquivar y la ventaja de equiparse bien.
 - [ ] Estudiar niveles de propiedad elemental, resistencias e inmunidades y contrastar daño físico y mágico.
 - [ ] Medir memoria y tiempo de dibujo del botín con pantalla llena en equipos modestos. Revisar caché, recortes visibles y asignaciones por cuadro antes de cambiar la cantidad de objetos.

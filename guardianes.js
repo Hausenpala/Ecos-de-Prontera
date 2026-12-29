@@ -26,6 +26,8 @@ function addEscort(boss,point,forced){
   if(boss.kind==='maya')boss.colonyIndex=((boss.colonyIndex||0)+1)%3;
   const unit=spawn(0,0,0,kind,point,'summon');
   unit.owner=boss;
+  boss.summonCount=(boss.summonCount||0)+1;
+  if(boss.summonCount%4===0)promoteElite(unit);
   unit.summoned=true;
   if(boss.kind==='vagabond_wolf'||boss.kind==='eddga'||boss.route==='morroc'||boss.route==='geffen'){
     setupRole(unit,run.time);
@@ -71,6 +73,14 @@ function rallyEscorts(boss,count){
 }
 function updateEscorts(){
   const boss=run.boss;
+  const rule=boss?.stage===4&&courtRules[boss.kind];
+  if(rule&&boss.style?.escort){
+    boss.callAt??=run.time+rule.period;
+    if(boss.callAt<=run.time){
+      boss.callAt=run.time+rule.period;
+      boss.escortPending=Math.max(boss.escortPending||0,Math.min(rule.count,8-escortGroup(boss).length));
+    }
+  }
   if(!boss?.escortPending||boss.rallyAt>run.time||boss.guardUntil>run.time)return;
   boss.rallyAt=run.time+.6;
   boss.escortPending-=rallyEscorts(boss,boss.escortPending);

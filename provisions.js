@@ -78,13 +78,14 @@ function canLand(x,y){
   return !run.marks.some(m=>(m.pattern?roleLive(m)&&!m.pattern.support:m.mob.hp>0)&&m.zones.some(z=>insideThreat(z,x,y)));
 }
 function flyWing(){
+  if(run?.activeEvent&&['race','warp'].includes(run.activeEvent.type))return notify('Sin alas durante este evento');
   if(zone!=='field'||dialog||!run.wings||hero.hp<=0||hero.deadUntil>run.time||afflicted('stagger')||
     run.finished||run.portal&&run.time>=run.portal.deadline)return;
   const point=wingLanding();
   if(!point)return notify('Sin destino transitable · Conservas el ala');
   run.wings--;
   hero.x=run.lastFieldX=point.x;hero.y=run.lastFieldY=point.y;hero.vx=hero.vy=0;
-  hero.cast=hero.attack=hero.skillPose=null;
+  cancelCharge('change');hero.attack=hero.skillPose=null;
   for(const mark of run.marks)mark.walkedOut=false;
   hero.invincible=Math.max(hero.invincible,.4);
   follow(10);playTeleport();ring(point.x,point.y,52,'#a2ebff');
@@ -124,10 +125,13 @@ function wingLanding(random=Math.random){
 }
 function travelHUD(){
   const manual=hero.autoSkills.find(id=>id==='nv_trickdead'||id==='lk_berserk');
-  const key=[run.wings,manual].join('|');
+  const nearby=run.nearEvent||(run.events?.some(e=>e.state!=='closed')?{id:'guide',name:'Eventos'}:null);
+  const key=[run.wings,manual,nearby?.id,run.butterflies,!!run.portal,settings.label('KeyF'),settings.label('KeyQ'),settings.label('KeyT'),settings.label('KeyX')].join('|');
   const bar=$('travelKeys');
   if(bar.dataset.pack===key)return;
   bar.dataset.pack=key;
-  bar.innerHTML=`${manual?`<button data-use="skill" title="${manual==='lk_berserk'?'Berserk':'Play Dead'} (Q)">${icon(manual)} Q</button>`:''}
-    <button data-use="fly" title="Ala de mosca (F)" ${run.wings?'':'disabled'}>${icon('flywing')} F · ${run.wings}</button>`;
+  bar.innerHTML=`${nearby?`<button data-use="event">${settings.label('KeyT')} · ${nearby.name}</button>`:''}
+    ${(run.butterflies||run.portal)&&run.completedAt==null?`<button data-use="extract">${settings.label('KeyX')} · Extraer ${run.portal?'':run.butterflies}</button>`:''}
+    ${manual?`<button data-use="skill" title="${manual==='lk_berserk'?'Berserk':'Play Dead'} (${settings.label('KeyQ')})">${icon(manual)} ${settings.label('KeyQ')}</button>`:''}
+    <button data-use="fly" title="Ala de mosca (${settings.label('KeyF')})" ${run.wings?'':'disabled'}>${icon('flywing')} ${settings.label('KeyF')} · ${run.wings}</button>`;
 }

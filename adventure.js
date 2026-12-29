@@ -228,7 +228,10 @@ function manageSupply(p,key,operation,count,inTown) {
   const store = operation==='withdraw' ? p.storage : p;
   if (!(store[key] >= count)) return false;
   if (!inTown) return false;
-  else if (operation==='sell') p.zeny += item.price*count;
+  else if (operation==='sell'){
+    if(!(item.price>0)||!Number.isSafeInteger(item.price)||!Number.isSafeInteger(p.zeny+item.price*count))return false;
+    p.zeny += item.price*count;
+  }
   else if (operation==='deposit') p.storage[key] = (p.storage[key]||0)+count;
   else if (operation!=='withdraw') return false;
   store[key] -= count;
@@ -258,7 +261,7 @@ function rollLoot(mob,random=Math.random,third=false,luck=1) {
   if(random()<r.soul*sectorLoot[mob.sector??0])earned.soul++;
   if(random()<r.iron*bonus)earned.iron++;
   if(random()<r.ore*bonus||mob.stage===4)earned.ore++;
-  rollEquipment(mob,earned,random,bonus);
+  rollEquipment(mob,earned,random,bonus*(run?.receipts?farmBonus(mob.route,true):1));
   if(mob.king&&random()<(mob.stage===4?.18:.06))earned.items.push('protection');
   if(random()<cardChance(mob,scale))earned.card=mob.kind;
   if(random()<(mob.king?r.bossMisc:scale*(mob.elite?.12:r.misc)))earned.items.push(pool.misc);
@@ -269,6 +272,10 @@ function rollLoot(mob,random=Math.random,third=false,luck=1) {
   if(random()<r.greenHerb*scale)earned.items.push('greenHerb');
   if(random()<r.flywing*scale)earned.items.push('flywing');
   earned.zeny=mob.king?120*mob.stage:(mob.elite?10:1)+Math.ceil(pool.base/5);
+  if(run?.receipts){
+    const z=earned.zeny*farmBonus(mob.route,false)+(run.fractionZ||0);
+    earned.zeny=Math.floor(z);run.fractionZ=z-earned.zeny;
+  }
   if(hero?.skills?.mc_over){
     const bonus=(run.tradeFraction||0)+earned.zeny*.04*hero.skills.mc_over;
     earned.zeny+=Math.floor(bonus);run.tradeFraction=bonus%1;

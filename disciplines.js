@@ -520,9 +520,9 @@ function createDisciplines(api){
     if(R('rg_copy')&&!hero.copySkill){
       if(!a.copies){
         const options=Object.keys(book).filter(id=>book[id].copyable&&!R(id)&&!allowed(book[id]));
-        a.copies=[];while(options.length&&a.copies.length<3)a.copies.push(options.splice(Math.floor(Math.random()*options.length),1)[0]);
+        a.copies=[...(a.observed||[])];while(options.length&&a.copies.length<3){const id=options.splice(Math.floor(Math.random()*options.length),1)[0];if(!a.copies.includes(id))a.copies.push(id)}
       }
-      html+=`<p>Plagiarism · Elige una para esta aventura</p>${buttons(a.copies)}`;
+      html+=`<p>Plagiarism · Elige una para esta aventura. Recibir ataques compatibles amplía la lista.</p>${buttons(a.copies)}`;
     }
     return html;
   }

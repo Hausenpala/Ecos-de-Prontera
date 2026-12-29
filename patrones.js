@@ -5,7 +5,9 @@
 function steerField(mob,distance,reach,ux,uy,speed,dt){
   const movement=mob.combat.movement;
   let lateral=0,forward=1;
-  if(mob.flank&&distance<410){
+  if(mob.model==='skel_archer'&&distance<236){
+    forward=distance<146?-.77:0;lateral=mob.side*.28;
+  }else if(mob.flank&&distance<410){
     if(mob.kind==='fabre'&&distance>reach+35){
       const lead=Math.min(.48,(distance-reach-35)/fieldPace);
       const x=hero.x-mob.x+hero.vx*lead,y=hero.y-mob.y+hero.vy*lead;
@@ -133,7 +135,7 @@ function fieldImpact(m){
   const hp=hero.hp;
   enemyHit(m.mob,p.damageFactor,p.element==='water'||p.element==='wind'||p.element==='fire',0,0,p.element,null,p.shape);
   if(hero.hp>=hp)return;
-  if(p.venom&&Math.random()<p.venom)hero.poison=Math.max(hero.poison,2*(1-(hero.stats.traits?.poisonRes||0)/100));
+  if(p.venom&&Math.random()<p.venom)poisonHero(2);
   if(p.slow&&!hero.stats.cards.has('eddga'))hero.mildSlow=Math.max(hero.mildSlow||0,p.slow);
 }
 function moveLine(m,t){

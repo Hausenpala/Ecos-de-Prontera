@@ -13,6 +13,8 @@ function storageType(slot,p=profile){
 const bagOutfit=()=>zone==='field'?activeGear(profile,hero.job):outfit(profile,hero.job);
 let bagTab = 'all';
 let selectedSlot = 0;
+const lootLevel=item=>item.itemLevel||Math.max(1,equipment[item.id].min);
+let maxItemLevel=0;
 let bagOrder='smart',bagQuery='',usableOnly=false;
 const filterEquipment=tab=>tab==='all'||tab==='gear';
 const usableView=tab=>usableOnly&&filterEquipment(tab);
@@ -94,7 +96,8 @@ function inventorySlots(tab,query=bagQuery) {
   }
   const visible=usableView(tab)?slots.filter(s=>s.kind==='gear'&&usableNow(s.id)):
     stored&&tab!=='storage'?slots.filter(s=>storageType(s)===tab):slots;
-  return sortItems(visible,profile,hero.job,bagOrder,query);
+  const filtered=tab==='gear'&&zone==='town'&&maxItemLevel?visible.filter(s=>lootLevel(profile.gear[s.id])<=maxItemLevel):visible;
+  return sortItems(filtered,profile,hero.job,bagOrder,query);
 }
 function gearButton(op,label,uid='',extra='',disabled=false) {
   return `<button data-gear-action="${op}" data-uid="${uid}" ${extra} ${disabled?'disabled':''}>${label}</button>`;
@@ -198,7 +201,7 @@ function pieceDetails(uid,selling) {
     }
     if (zone==='town'&&owners.length) note += ' En uso por '+owners.join(', ')+'.';
   }
-  return `<p>${info.rare?'<strong class="rareLabel">★ Raro</strong> · ':''}${pieceType(info)}${['weapon','body'].includes(info.place)?' · '+elements[pieceElement(item,card)]:''} · CL ${info.min} · ${gearJobs(item.id)}</p>
+  return `<p>${info.rare?'<strong class="rareLabel">★ Raro</strong> · ':''}${pieceType(info)}${['weapon','body'].includes(info.place)?' · '+elements[pieceElement(item,card)]:''} · Nivel de objeto ${lootLevel(item)} · CL ${info.min} · ${gearJobs(item.id)}</p>
     <p class="gearBonus">${gearBonuses(pieceStats(item))}</p>
     ${equipmentComparison(item,place||placeFor(uid))}<p>${socket}</p>
     ${note?`<p class="gearNote">${note}</p>`:''}<div class="itemActions">${controls.join('')}</div>`;
@@ -334,6 +337,7 @@ function openBag(tab='all',index=0,message='',selling=false,inspected='') {
         <div class="bagTools">
           <input id="bagSearch" type="search" aria-label="Buscar en esta pestaña" placeholder="Buscar objeto…">
           ${filterEquipment(tab)?`<label class="usableFilter" title="Mostrar solo el equipo que puedes usar ahora"><input id="bagUsable" type="checkbox" ${usableOnly?'checked':''}>Usable</label>`:''}
+          ${tab==='gear'&&zone==='town'?`<label>Nivel de objeto máx. <select id="itemLimit"><option value="0">Todos</option>${[...new Set(Object.values(profile.gear).map(lootLevel).concat(maxItemLevel))].filter(Boolean).sort((a,b)=>a-b).map(n=>`<option ${n===maxItemLevel?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
           <label>Orden <select id="bagOrder">${Object.entries(bagOrders).map(([id,label])=>`<option value="${id}" ${id===bagOrder?'selected':''}>${label}</option>`).join('')}</select></label>
         </div>
         <div class="bagContents"><div class="bagTabs">${buttons}</div>${bagGrid(slots,selectedSlot)}</div>
@@ -347,6 +351,7 @@ function openBag(tab='all',index=0,message='',selling=false,inspected='') {
       <p>${profile.transfers.map(t=>jobs[t.from].name+' → '+jobs[t.to].name+' · '+(profile.gear[t.uid]?itemLabel(t.uid):'Pieza transferida')).join('<br>')}</p></details>`:''}
     <div class="actions">${stored?'':action('catalog','Catálogo de equipo')}
     ${action('close',withKafra?'Volver a Kafra':zone==='town'?'Volver':'Continuar',true)}</div>`,selectedSlot);
+  if($('itemLimit'))$('itemLimit').onchange=e=>{maxItemLevel=Number(e.target.value);openBag(tab)};
   const search=$('bagSearch'),order=$('bagOrder');
   search.value=bagQuery;
   search.oninput=()=>{

@@ -3,7 +3,8 @@
 const fs=require('node:fs'),path=require('node:path');
 const zlib=require('node:zlib');
 const root=path.join(__dirname,'..','..'),out=path.join(__dirname,'..','assets');
-const regionsOnly=process.argv.includes('--regiones');
+const extra=process.argv.includes('--expedicion');
+const regionsOnly=extra||process.argv.includes('--regiones');
 const files=new Map();
 const kr=new TextDecoder('euc-kr');
 const bases=path.join(root,'sprite','Main Hands');
@@ -112,7 +113,7 @@ if(process.argv.includes('--hielo')){
   process.exit(0);
 }
 const geffen=process.argv.includes('--geffen'),desert=geffen||process.argv.includes('--morroc');
-const width=desert?2048:4096,buf=Buffer.alloc(width*4096*4),clips={},boxes=[];
+const width=extra?1024:desert?2048:4096,buf=Buffer.alloc(width*4096*4),clips={},boxes=[];
 let u=1,v=1,rowHeight=0;
 function paint(layers){
   const left=Math.min(...layers.map(l=>l.x)),top=Math.min(...layers.map(l=>l.y));
@@ -283,15 +284,15 @@ function regionFrame(id,layers){
   }
   return poses.get(key).box;
 }
-const counts=[1,8,8,3];
-for(const id of regionsOnly?regionalMobs:originalMobs){
+const counts=[1,8,8,3,5];
+for(const id of extra?['skel_archer','rideword','isis','pupa']:regionsOnly?regionalMobs:originalMobs){
   files.set(id,path.join(root,'sprite','Monstruos y Pjs',id+'.spr'));
   const act=read(id);
   clips[id]={};
-  for(const [index,key] of ['idle','walk','attack','hit'].entries()){
+  for(const [index,key] of ['idle','walk','attack','hit',...(extra?['death']:[])].entries()){
     const offset=index*8,max=counts[index];
     for(let d=0;d<8;d++){
-      const seq=act[offset+d],count=Math.min(seq.length,max);
+      const seq=extra&&index===4?act[32+d]?.length?act[32+d]:act[0]:extra&&id==='pupa'?act[0]:act[offset+d],count=Math.min(seq.length,max);
       if(!count)throw Error('Falta animación '+id+' '+key+d);
       clips[id][key+d]=Array.from({length:count},(_,i)=>{
         const part=seq[Math.floor(i*seq.length/count)];
@@ -303,6 +304,15 @@ for(const id of regionsOnly?regionalMobs:originalMobs){
 }
 if(regionsOnly){
   for(const {box,layers} of [...poses.values()].sort((a,b)=>b.height-a.height))box.push(...paint(layers));
+  if(extra){
+    png('encounters',width,v+rowHeight+1,buf);
+    fs.writeFileSync(path.join(out,'encounters.js'),'const visitorFrames='+JSON.stringify({clips,boxes})+';\n');
+    for(const [id,name] of Object.entries({butterfly:'나비의날개',branch:'고목나무가지',bloody:'피묻은나뭇가지'})){
+      if(bmp.has(name+'.bmp'))icon(id,name);
+      else console.log(id,[...bmp.keys()].filter(k=>/나비|나뭇가지|고목|나무가지/.test(k)));
+    }
+    process.exit(0);
+  }
   png('regional',width,v+rowHeight+1,buf);
   fs.writeFileSync(path.join(out,'regional.js'),'const regionalFrames='+JSON.stringify({clips,boxes})+';\n');
 }else{
