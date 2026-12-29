@@ -93,7 +93,7 @@ function normalizeLoot(it){
   const result={id:it.id,quality};
   const a=it.affix;
   if(it.imprint===true){
-    const def=newAffixes.find(k=>k.effect===a?.effect&&(k.slots.includes('*')||k.slots.includes(equipment[it.id].place)));
+    const def=newAffixes.find(k=>k.effect===a?.effect&&(k.slots.includes('*')||k.slots.includes(equipment[it.id].place)||equipment[it.id].wings&&k.slots.includes('cloak')));
     return imprintLoot(it.id,quality,it.origin||'campo',()=>0,def);
   }
   if(a&&Object.hasOwn(effectText,a.effect)&&affixable(equipment[it.id].place)&&

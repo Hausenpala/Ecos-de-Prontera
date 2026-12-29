@@ -161,8 +161,16 @@ function gearReward(key,delay=0){
 function gearCast(target){
   const t=hero.stats.traits;
   if(t?.echo&&gearReady('echo',5)){
-    const m=target!==hero&&target.hp>0?target:nearestMonster();
-    if(m)queueGearHit(m,t.echo,'neutral',true);
+    const m=target&&target!==hero&&target.hp>0?target:nearestMonster();
+    if(!m)return;
+    // Un solo eco por lanzamiento. Evitar que el daño escale sin límite con la horda.
+    queueGearHit(m,t.echo,'neutral',true);
+    let left=3;
+    for(const nearby of enemies){
+      if(nearby===m||nearby.hp<=0||dist(nearby,m)>85+nearby.radius)continue;
+      queueGearHit(nearby,t.echo,'neutral',true);
+      if(!--left)break;
+    }
   }
 }
 function gearDefense(m,magic,heavy,shape){

@@ -308,6 +308,12 @@ function branchChecks(){
       startBranch(b,type);
       assert.equal(run.branch,b);
       assert(b.units.every(m=>Number.isFinite(m.hp+m.radius+m.speed)&&m.summoned&&!m.king));
+      if(type==='bloody'){
+        const guest=b.targets[0];
+        assert(guest.huntLeader&&!guest.king&&guest.kind!==run.bosses[3]);
+        assert(branchVisitors[guest.kind].every(key=>enemySpells[key]));
+        assert(falls.deaths[guest.kind].every(seq=>seq.every(([id])=>falls.boxes[id][4]!==4&&falls.boxes[id][4]!==5)));
+      }
       const before=credits;
       if(type==='horde'){
         for(const t of [0,7,14]){run.time=46+t;branchTick(.02)}
@@ -328,7 +334,7 @@ function branchChecks(){
       endBranch(b,true);
       assert(!run.branch&&!run.portal&&!run.cleared&&b.units.every(m=>m.hp===0));
       assert.equal(run.drops.length,1);
-      assert.equal(credits-before,Number(['elite','double'].includes(type)));
+      assert.equal(credits-before,Number(['elite','double','bloody'].includes(type)));
       for(const r of [.1,.45,.73,.84,.94])assert(branchPrize(route,()=>r).name);
       const rolls=[.81,.97];
       assert.equal(branchPrize(route,()=>rolls.shift()).id,'mystic');

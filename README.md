@@ -1,5 +1,9 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 18.7 · Mochila y equipo
+
+Pulsa una pieza en el panel del personaje para verla o retirarla. Las piezas equipadas salen de la cuadrícula. En la plaza, «Otros conjuntos y reservas» permite consultar las que usan otros personajes. [Distribución y cambios del sprint](docs/EQUIPAMIENTO.md).
+
 ## Sprint 18.6 · Equipamiento
 
 Cada modelo tiene un rasgo. El símbolo ◆ distingue las piezas con afijo. La forja admite protección y la mochila separa las tres posiciones de cabeza. [Reglas, compatibilidad y pruebas](docs/EQUIPAMIENTO.md).

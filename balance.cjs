@@ -223,13 +223,13 @@ function audit(){
         }
       });
     }
-    for(const [id,e] of Object.entries(equipment))if(headPlaces.includes(e.place)){
+    for(const [id,e] of Object.entries(equipment))if(headPlaces.includes(e.place)&&!e.wings){
       const model=e.icon||id;
       assert(sex==='f'?workshopFrames.hats[model+'_f']:workshopFrames.hats[model]||atlasFrames.headgear[model],id);
     }
   }
   for(const [id,models] of Object.entries(workshopFrames.cloaks)){
-    assert(equipment[id].place==='cloak'&&exists(id));
+    assert(equipment[id].place===(equipment[id].wings?'headMid':'cloak')&&exists(id));
     if(id.endsWith('wings'))assert(!hatRecipes[id]&&drawGear.rare.includes(id)&&!craftHat(p,id));
     for(const sex of ['m','f'])for(const job of Object.keys(jobs)){
       const animations=models[(job==='hyper'?'super':job)+(sex==='f'?'_f':'')];
@@ -336,7 +336,7 @@ function audit(){
   }
   for(const [id,actions] of Object.entries(workshopFrames.hats)){
     const model=id.replace(/_f$/,'');
-    assert(headPlaces.includes(equipment[model]?.place)&&exists(model)&&(hatHunts[model]||drawGear.rare.includes(model)));
+    assert(headPlaces.includes(equipment[model]?.place)&&exists(model)&&(hatRecipes[model]||drawGear.rare.includes(model)));
     for(let d=0;d<8;d++)assert(actions[d]?.[0],id+' '+d);
     for(const frame of actions.flat())if(frame)assert(workshopFrames.boxes[frame[0]]);
   }

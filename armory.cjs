@@ -38,6 +38,30 @@ function contracts(){
   assert.equal(restored.cardSets.sword.headBottom,'orc_archer');
   assert.equal(restored.gear.thiefscarf.plus,6);
   assert.deepEqual(restoreProfile(JSON.parse(JSON.stringify(restored))).loadouts,restored.loadouts);
+  // Una pieza de varias posiciones se muestra en todas, se cuenta una vez y sale del bolso.
+  hero={job:'knight',level:45};
+  for(const id of ['fallenwings','bluewings','poringpack'])p.gear[id]=newGear(id);
+  wear('poringpack');wear('flower');wear('bluewings');
+  assert.equal(bagOutfit().headBottom,'flower');
+  wear('fallenwings');
+  assert.equal(bagOutfit().cloak,'poringpack');
+  assert.equal(occupying(p,bagOutfit(),'headBottom'),'fallenwings');
+  assert.equal(buildTraits(p,bagOutfit(),new Set()).physical,5);
+  assert(!inventorySlots('gear').some(s=>p.gear[s.id].owner));
+  assert(inventorySlots('gear').some(s=>s.id==='bluewings'));
+  assert(gearSlotsInBag(false,true).some(s=>s.id==='fallenwings'));
+  const panel=mannequin();
+  assert.equal(panel.split('data-uid="fallenwings"').length,3);
+  assert.deepEqual(Array.from(panel.matchAll(/data-place="(\w+)"/g),m=>m[1]),
+    ['head','headMid','headBottom','body','weapon','shield','cloak','feet','ring','ring2']);
+  const prior=JSON.parse(JSON.stringify(p));
+  prior.loadouts.sword.cloak='fallenwings';delete prior.loadouts.sword.headMid;
+  prior.gear.fallenwings.plus=7;
+  assert.equal(restoreProfile(structuredClone(prior)).loadouts.sword.headMid,'fallenwings');
+  prior.loadouts.sword.headBottom='flower';
+  const migrated=restoreProfile(prior);
+  assert(!migrated.gear.fallenwings.owner&&migrated.gear.fallenwings.plus===7);
+  assert.equal(migrated.loadouts.sword.headBottom,'flower');
   const blade=p.gear.blade;
   assert.deepEqual([0,4,7,9,10].map(plus=>Math.round(intrinsicValues({...blade,plus}).cleave)),[40,42,44,46,48]);
   blade.plus=9;p.zeny=500;p.phracon=3;p.storage.protection=1;
@@ -57,12 +81,25 @@ function contracts(){
   assert.equal(combo.normal,13);assert.equal(combo.healing,15);assert.equal(combo.poisoned,8);
   assert.equal(combo.physicalGuard,13);assert.equal(combo.projectile,13);
   assert.equal(buildTraits(p,{},new Set(['poring','fabre'])).pickup,15);
+  hero.gearQueue=[];
+  hero.stats.traits={echo:60,source:{echo:'loop'}};
+  enemies=Array.from({length:7},(_,i)=>({hp:100,x:i*10,y:0,radius:5}));
+  for(let i=0;i<4;i++)gearCast(enemies[0]);
+  assert.equal(hero.gearQueue.length,0);
+  gearCast(enemies[0]);
+  assert.equal(new Set(hero.gearQueue.map(hit=>hit.m)).size,4);
+  assert.equal(hero.gearQueue.length,4);
   jobs.probe={family:'sword',from:'sword',capabilities:['weapon:probe']};
   assert(fitsJob({requires:{allTags:['weapon:probe','weapon:sword']}},'probe'));
   assert(!fitsJob({requires:{anyTags:['weapon:probe']}},'knight'));
   delete jobs.probe;
   for(const route of routes){
     run.route=route;run.sector=2;
+    assert.equal(branchKind(.979),'treasure');assert.equal(branchKind(.98),'bloody');
+    const prize=branchPrize(route,()=>.15,'bloody');
+    assert(equipment[prize.id]?.rare&&gearSources(regions[route].sectors[3].boss).includes(prize.id),route);
+    assert.equal(branchPrize(route,()=>.71,'bloody').id,'protection');
+    assert.equal(branchPrize(route,()=>.81,'bloody').kind,'album');
     assert.equal(equipment[branchPrize(route,()=>.15,'double').id].place,'ring');
     assert.equal(branchPrize(route,()=>.15,'gates').piece.affix.effect,'elemental');
     assert.equal(branchPrize(route,()=>.15,'horde').kind,'supply');

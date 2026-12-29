@@ -1,10 +1,26 @@
-# 18.6 · Equipamiento
+# 18.7 · Mochila y equipo
+
+| Izquierda | Derecha |
+| --- | --- |
+| Cabeza alta | Cabeza media |
+| Cabeza baja | Armadura |
+| Arma | Escudo |
+| Capa | Calzado |
+| Accesorio I | Accesorio II |
+
+Pulsa una casilla ocupada para inspeccionar la pieza y retirarla. También puedes arrastrarla a la bolsa. El herrero sigue mostrando el equipo puesto. Las piezas de otros personajes y las reservas están en «Otros conjuntos y reservas» en la plaza.
+
+Las alas de Angeling azul y de hada usan la posición media. Las de ángel caído y Uriel usan media y baja. Al cargar una partida anterior se conserva el refinado. Si la cara ya está ocupada, las alas vuelven a la bolsa. Las cartas permanecen asignadas a su posición. Puedes usar una capa o mochila a la vez que las alas.
 
 ## Elegir una pieza
 
-- El modelo determina los atributos, el rasgo y las posiciones ocupadas. Un arma a dos manos ocupa también el escudo. En cabeza hay posición superior, media e inferior. Una pieza que ocupa varias posiciones cuenta una vez para atributos y carta. El personaje muestra una sola apariencia de cabeza, con prioridad para la superior.
+- El modelo determina los atributos, el rasgo y las posiciones ocupadas. Un arma a dos manos ocupa también el escudo. En cabeza hay posición superior, media e inferior. Una pieza que ocupa varias posiciones cuenta una vez para atributos y carta. El personaje muestra a la vez las piezas compatibles de cabeza y espalda.
 - El nombre indica la calidad. ◆ identifica el afijo. En piezas nuevas la común no lleva afijo y las otras tres calidades aumentan su potencia. Entre los afijos compatibles se favorece la región de origen (70 % cuando hay candidatos). Las piezas anteriores mantienen sus bonificaciones y afijos históricos.
 - El refinado potencia el rasgo del modelo en +4, +7, +9 y +10 (5 %, 10 %, 15 % y 20 % respectivamente). Los accesorios y las posiciones media e inferior quedan fuera de la forja de refinado. La protección consume un sello además del coste del intento y conserva la pieza y su nivel al fallar. Probabilidades de sello por guardián, MVP y rama del 6 %, 18 % y 4 %.
+
+## Ajuste de combate
+
+El eco del grimorio y del aro arcano pasa del 35 % al 60 % de ATQ mágico cada cinco lanzamientos. Alcanza al blanco y hasta tres vecinos en un radio de 85 px. Los impactos secundarios no activan otro eco. En el ensayo de cuatro enemigos, los 42 conjuntos Reaper intermedios y avanzados promediaron un 10,3 % de daño secundario, con un rango de 5 a 12,4 %. Son mediciones sintéticas. Los objetivos de tiempos de combate y la experiencia en Clásico y Rush quedan para la prueba del jugador.
 
 ## Ampliación y pruebas
 

@@ -83,7 +83,7 @@ El atlas anterior advanced conserva sus personajes precompuestos y ocho criatura
 
 El taller usa las carpetas de la extracción local. Regenerar [workshop.png](assets/workshop.png), [workshop.js](assets/workshop.js) y sus iconos con `node Survivors/recursos/profesiones.cjs --taller` desde data.
 
-- `sprite/Dorams/남` y `sprite/Dorams/여` contienen los SPR/ACT de gorros con ancla de cabeza. Se exportan 15 modelos masculinos y 20 femeninos. Los otros cinco masculinos vienen de headgear.png. La tabla de recetas incluye 17 gorros. Los gorros de Angeling, Deviling y bruja y los cuatro pares de alas son exclusivos del gacha.
+- `sprite/Dorams/남` y `sprite/Dorams/여` contienen los SPR/ACT de gorros con ancla de cabeza. Se exportan 25 modelos masculinos y 30 femeninos. Otros cinco masculinos vienen de headgear.png. Hay 28 recetas, incluida la mochila de Poring. Los gorros de Angeling, Deviling y bruja y los cuatro pares de alas son exclusivos del gacha.
 - `sprite/Accesorios/<modelo>/` tiene subcarpetas 남 y 여 y contiene animaciones de espalda por cuerpo. Se empaquetan Mochila de Poring, Alas de Angeling azul, Alas de hada, Alas de ángel caído y Alas de Uriel. Se usan los SPR indexados y los ACT de 16 cuerpos por sexo. Expanded Super Novice usa el mismo gesto que Super Novice. Los grupos de acción 0, 1, 10, 11 y 12 cubren todas las orientaciones de las poses que dibuja el juego.
 - Las coordenadas de cada capa se normalizan respecto al ancla ACT de ese cuerpo. Las poses comparten recortes por contenido de píxel, dimensiones y orientación. La clave de búsqueda parte del modelo de equipo, luego profesión, acción y fotograma. Las texturas de iconos proceden de los BMP de la carpeta item. Un archivo SPR con cero imágenes indexadas requiere otro recurso compatible o ampliar el lector antes de usarlo.
 
@@ -97,9 +97,9 @@ Desde data, `node Survivors/recursos/profesiones.cjs --piel` convierte nueve BMP
 
 [Cómo preparar una ciudad](docs/MANTENIMIENTO.md#preparar-una-ciudad). El fondo prontera.webp se reutiliza también en el radar, con el mismo espacio de coordenadas que [cities.js](cities.js). prontera-map.png muestra la ciudad completa y se conserva como referencia.
 
-### Equipamiento · 18.6
+### Equipamiento · 18.7
 
-Los nuevos modelos y sombreros reutilizan iconos del catálogo mediante `armory.js`. `assets/protection.png` reutiliza provisionalmente la imagen de Elunium para el sello de protección de forja.
+El taller ya incluye los diez accesorios regionales con sus propios SPR/ACT e iconos y el icono de protección de forja (`무기제련권`). Las alas conservan el anclaje de espalda aunque se equipan en cabeza. Para comprobar el atlas local usar `node recursos/profesiones.cjs --taller --verificar` desde la raíz del juego.
 
 ### Geffen · 18.4c
 

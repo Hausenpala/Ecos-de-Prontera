@@ -93,12 +93,17 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 ### Sprint 18.6 · Equipamiento
 
 - [x] [Modelos y rasgos, afijos regionales, posiciones múltiples, refinado protegido y compatibilidad](docs/EQUIPAMIENTO.md). Comparación automatizada de 189 configuraciones.
-- [ ] Medir el aporte de los efectos secundarios en partidas reales junto con 18.5. Revisar legibilidad al combinar varias piezas de cabeza.
+
+### Sprint 18.7 · Mochila y equipo
+
+- [x] Dos columnas de cinco posiciones, selección desde ambas casillas de una pieza compartida, equipo separado de la bolsa y acceso a reservas. Capas visuales de cabeza y alas. [Reglas y migración](docs/EQUIPAMIENTO.md).
+- [x] Bloody Branch con premio regional y sin avance de mapa. Eco mágico limitado a cuatro objetivos y medición con 189 configuraciones.
+- [ ] **Jugador** · Revisar la mochila en PC y móvil, equipar alas con capa, retirar una máscara desde la casilla inferior y comprobar el ritmo de combate con 18.5.
 
 ### Propuestas pendientes
 
 - [ ] **Hechizos.** Revisar sprites locales. Animar al lanzador y marcar con un círculo el objetivo o el suelo durante el casteo. Distinguirlo de los avisos enemigos y retirarlo al interrumpir.
-- [ ] **Bloody Branch.** Dejar para después del piloto de eventos. Incorporar visitantes sin otorgar victorias de ruta ni botín exclusivo de regiones posteriores.
+
 
 ### Sprint 19 · Acolyte
 

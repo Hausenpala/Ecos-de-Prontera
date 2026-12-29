@@ -47,20 +47,27 @@ for(const [id,name,model,min,props,sources] of newModels){
   for(const k of sources.split(' '))(extraDrops[k]??=[]).push(id);
 }
 equipment.thiefscarf.place='headBottom';
+// El anclaje gráfico de espalda es independiente del espacio de equipo.
+for(const id of ['bluewings','fairywings','fallenwings','urielwings']){
+  const m=equipment[id];
+  m.wings=true;
+  m.place='headMid';
+  m.occupies=['fallenwings','urielwings'].includes(id)?['headMid','headBottom']:['headMid'];
+}
 const regionalHats=[
-  ['sunglasses','Gafas de sol','applearcher',1,1,2,{wingDust:3,iron:3}],
-  ['masquerade','Masquerade','raccoon',1,1,5,{hide:5,leaf:4}],
-  ['binoculars','Binoculares','circlet',1,1,4,{iron:5,plume:3}],
-  ['flower','Flor romántica','bunny',2,1,1,{clover:5,fluff:3}],
-  ['pipe','Pipa','thiefscarf',2,1,3,{root:8,leaf:2}],
-  ['flumask','Mascarilla','thiefscarf',2,1,2,{fluff:8,spores:3}],
-  ['gasmask','Máscara de gas','orchelm',1,2,6,{sand:6,wormhide:4,iron:4}],
-  ['opera','Máscara de ópera','beret',1,2,6,{leaf:6,wingDust:4,hide:4}],
-  ['herohelm','Yelmo de Orc Hero','orchelm',0,2,8,{orcMark:5,hammer:5,iron:9}],
-  ['majestic','Yelmo majestuoso','helm',0,3,10,{orcFang:7,orcNail:5,ore:5,iron:15}]
+  ['sunglasses','Gafas de sol',1,1,2,{wingDust:3,iron:3}],
+  ['masquerade','Masquerade',1,1,5,{hide:5,leaf:4}],
+  ['binoculars','Binoculares',1,1,4,{iron:5,plume:3}],
+  ['flower','Flor romántica',2,1,1,{clover:5,fluff:3}],
+  ['pipe','Pipa',2,1,3,{root:8,leaf:2}],
+  ['flumask','Mascarilla',2,1,2,{fluff:8,spores:3}],
+  ['gasmask','Máscara de gas',1,2,6,{sand:6,wormhide:4,iron:4}],
+  ['opera','Máscara de ópera',1,2,6,{leaf:6,wingDust:4,hide:4}],
+  ['herohelm','Yelmo de Orc Hero',0,2,8,{orcMark:5,hammer:5,iron:9}],
+  ['majestic','Yelmo majestuoso',0,3,10,{orcFang:7,orcNail:5,ore:5,iron:15}]
 ];
-for(const [id,name,icon,start,n,min,cost] of regionalHats){
-  equipment[id]={name,icon,min,place:headPlaces[start],occupies:headPlaces.slice(start,start+n),rare:n>1};
+for(const [id,name,start,n,min,cost] of regionalHats){
+  equipment[id]={name,min,place:headPlaces[start],occupies:headPlaces.slice(start,start+n),rare:n>1};
   hatRecipes[id]={...cost,zeny:500*min};
 }
 const rolesByEffect={
@@ -83,7 +90,7 @@ const traitLabels={
   small:'mitigación de golpes menores',physicalGuard:'mitigación física',heavyGuard:'mitigación de golpes ≥15 % HP',heavyPhysical:'mitigación física ante golpes ≥15 % HP',
   magicGuard:'mitigación mágica',chargeGuard:'mitigación de cargas',shotGuard:'mitigación de proyectiles',areaGuard:'mitigación de área',
   guardAll:'mitigación',dodge:'puntos de esquiva',poisonRes:'resistencia al veneno',slowRes:'resistencia a lentitud',hp:'HP máximo',
-  echo:'MATK extra cada 5 lanzamientos',steady:'daño mágico tras 2 s quieto · gracia 1,5 s',elemental:'daño elemental',fire:'ATQ en pulso de fuego cada 5 s',
+  echo:'MATK cada 5 lanzamientos · hasta 4 blancos cercanos',steady:'daño mágico tras 2 s quieto · gracia 1,5 s',elemental:'daño elemental',fire:'ATQ en pulso de fuego cada 5 s',
   chill:'lentitud por 2 s cada 5 s',poison:'ATQ de veneno en 3 s cada 5 básicos',spread:'veneno restante a 3 enemigos cada 3 s',poisoned:'daño a envenenados',
   regen:'recuperación HP',healing:'curación',leech:'HP cada 10 impactos · 5 s',sustain:'HP cada 15 bajas · 5 s',cdr:'reducción de recarga',magicCdr:'recarga mágica reducida',
   physicalCdr:'recarga física reducida',sp:'SP máximo',efficiency:'ahorro de SP',mana:'regeneración SP',pipe:'regeneración SP tras 5 s sin daño',
@@ -98,7 +105,7 @@ const modelTraits={
   physicalArea:[10,'katana'],extra:[50,'claymore'],crit:[5,'muramasa jur'],line:[10,'pike'],elite:[12,'lance'],pierce:[10,'spear'],
   haste:[6,'knife dagger brooch lunacap'],poison:[30,'stiletto'],poisoned:[10,'damascus'],critPower:[12,'katar'],execute:[12,'infiltrator execution assassindagger'],
   range:[10,'bow'],pierceShot:[100,'crossbow orcbow'],windup:[10,'gakkung elvenbow'],shotRange:[8,'glove composite'],efficiency:[10,'rod'],
-  magic:[8,'wand circlet'],elemental:[10,'arcwand skullstaff'],echo:[35,'grimoire arcaneloop'],healing:[10,'angeldagger survivalrod'],
+  magic:[8,'wand circlet'],elemental:[10,'arcwand skullstaff'],echo:[60,'grimoire arcaneloop'],healing:[10,'angeldagger survivalrod'],
   cdr:[5,'violin harp expert'],controlArea:[10,'whip rosewhip'],physical:[6,'ring gladius'],speed:[5,'boots pecoband'],small:[8,'leather'],
   physicalGuard:[10,'mail helm'],heavyGuard:[12,'fullplate'],magicGuard:[10,'silkrobe'],steady:[15,'robe'],dodge:[4,'hood raccoon thiefcoat'],
   affixPower:[10,'formal'],block:[30,'guard'],chargeGuard:[15,'buckler'],shotGuard:[15,'shield'],areaGuard:[15,'stoneguard'],
@@ -122,7 +129,7 @@ const describeEffects=(values)=>Object.entries(values).map(([id,n])=>
   '+'+Number(n.toFixed(2))+(id==='sustain'?' ':id==='crit'||id==='streak'||id==='dodge'?' ':' % ')+traitLabels[id]).join(' · ');
 const refineFactor=n=>1+(n>=10?.20:n>=9?.15:n>=7?.10:n>=4?.05:0);
 function intrinsicValues(item){
-  const m=equipment[item.id],scale=m.refineProfile?refineFactor(item.plus):1;
+  const m=equipment[item.id],scale=m.refineProfile||m.wings?refineFactor(item.plus):1;
   return Object.fromEntries(m.effects.map(e=>[e.id,e.value*scale]));
 }
 function modelText(item){

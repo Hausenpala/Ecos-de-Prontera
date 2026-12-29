@@ -152,6 +152,14 @@ function ensureEquipment(p) {
         }
         delete set.head;
       }
+      // Antes de 18.7 las alas usaban la capa. Si la cara está ocupada,
+      // conservar el conjunto actual y devolver las alas intactas a la mochila.
+      const wings=gearInfo(p,set.cloak);
+      if(wings?.wings){
+        const uid=set.cloak;
+        delete set.cloak;
+        if(!wings.occupies.some(k=>occupying(p,set,k)))set.headMid=uid;
+      }
       const unique=new Set(),busy=new Set();
       for(const [place,uid] of Object.entries(set).sort((a,b)=>Number(b[0]==='weapon')-Number(a[0]==='weapon'))){
         const info=gearInfo(p,uid);
@@ -287,9 +295,9 @@ function pieceStats(item) {
   return {
     refineAttack,
     attack:info.weapon ? info.attack+quality+refineAttack : 0,
-    hp:(info.hp||0)+(armor ? 2*quality+(item.imprint&&['shield','cloak'].includes(info.place)?0:2*item.plus) : 0),
+    hp:(info.hp||0)+(armor ? 2*quality+(item.imprint&&(info.wings||['shield','cloak'].includes(info.place))?0:2*item.plus) : 0),
     def:(info.def||0)+(armor ? Math.round(item.plus*(item.imprint&&info.place==='shield'?1:2/3)) : 0),
-    flee:info.place==='cloak'?item.plus:0,
+    flee:info.place==='cloak'||info.wings?item.plus:0,
     mdef:info.mdef||0,sp:(info.sp||0)+(info.place==='ring'&&!item.legacyRing?quality:0),crit:info.crit||0,pickup:info.pickup||0,stats
   };
 }

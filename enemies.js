@@ -435,7 +435,7 @@ function pickEnemySkill(mob,distance) {
   if(mob.king||mob.huntLeader){
     const b=mob.hunt;
     if(b?.type==='double'&&b.targets.every(t=>t.hp>0)&&b.targets[b.turn]!==mob)return;
-    const list=b?(mob.kind==='kobold_archer'?['bowShot','bowShot','bowRain']:
+    const list=b?.type==='bloody'?branchVisitors[mob.kind]:b?(mob.kind==='kobold_archer'?['bowShot','bowShot','bowRain']:
       mob.kind==='kobold_leader'?['shieldRush','hammerArc']:mob.kind==='high_orc'?['shieldBash','shieldRush','riposte']:
       mob.kind==='desert_wolf'?['charge','pierce','bash']:mob.kind==='vagabond_wolf'?['charge','pierce','bash']:branchLeaders.includes(mob.kind)?enemyCycles[mob.kind]:
       mob.kind==='orc_archer'?['arrows']:mob.kind==='golem'?['earth','bash']:['bash','pierce']):enemyCycles[mob.kind];
@@ -446,7 +446,7 @@ function pickEnemySkill(mob,distance) {
     }
     markGround(mob,list[mob.cycle++%list.length]);
     if(b&&mob.kind==='kobold_archer')return;
-    mob.nextSkill=run.time+(mob.enraged?2.25:5-mob.stage*.46)+Math.random()*.75;
+    mob.nextSkill=run.time+(b?.type==='bloody'?3.6:mob.enraged?2.25:5-mob.stage*.46)+Math.random()*.75;
     return;
   }
   // Un solo lanzador común a la vez. La mayoría se limita al ataque cuerpo a cuerpo.
@@ -815,6 +815,7 @@ for(const atlas of [desertFrames,geffenFrames]){
 }
 function prepareFalls(route){
   const region=regions[route];
+  // Los visitantes excepcionales usan fallSheet directamente si no caben en el atlas regional.
   const kinds=new Set([...region.mobs,...branchLeaders,region.hunt.guard,'mimic']);
   for(const mix of fieldWavesByRoute[route])for(const kind in mix)kinds.add(kind);
   for(const sector of region.sectors){

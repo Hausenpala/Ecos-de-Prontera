@@ -18,21 +18,27 @@
 .gearWindow .gearNote,.shortfall { color:#a64427 }
 .equipWindow,.forgeWindow { padding:8px; background:white; border:1px solid #b6cae2; border-radius:7px }
 .paperDoll {
-  display:grid; grid-template-columns:minmax(74px,1fr) minmax(95px,1.35fr) minmax(74px,1fr);
-  background:radial-gradient(ellipse at 50% 60%,#f8fbff,#d1e1f5); gap:5px; padding:6px; margin-top:6px; border-radius:5px;
+  display:grid; grid-template-columns:minmax(0,1fr) 29% minmax(0,1fr);
+  background:white; margin-top:6px; border:1px solid #bdcadb; grid-auto-rows:minmax(40px,auto);
 }
 .paperDoll button {
-  position:relative; display:flex; align-items:center; flex-direction:column;
-  justify-content:space-between; padding:4px; background:#f4f8ff; border:1px solid #bbccdf;
-  border-radius:5px; min-height:63px; font-size:11px;
+  display:flex; min-width:0; align-items:center; gap:4px; padding:3px;
+  background:transparent; border:0; border-bottom:1px solid #d5dbe4;
+  border-radius:0; font:12px/1.15 Tahoma,sans-serif; color:#1f293f;
 }
-.paperDoll button b { position:absolute; bottom:1px; right:2px; text-shadow:0 0 2px white }
-.paperDoll button strong { margin:auto; color:#7e92a8; font-size:13px }
-.paperDoll button img { width:32px }
+.paperDoll button:nth-of-type(odd) { flex-direction:row-reverse; justify-content:flex-end; text-align:left }
+.paperDoll button:nth-of-type(even) { justify-content:flex-end; text-align:right }
+.paperDoll button:is(:hover,[aria-pressed=true]) { outline:1px solid #789ac7; outline-offset:-2px }
+.paperDoll button[aria-pressed=true] { box-shadow:inset 0 0 0 2px #7099cc }
+.paperDoll button :is(.partName,.partLabel) { display:block; min-width:0; overflow-wrap:anywhere }
+.paperDoll button .partLabel { color:#637591 }
+.paperDoll button strong,.paperDoll button img { width:26px; flex:none; text-align:center; color:#7e92a8 }
+.otherSets { margin-top:8px; font-size:12px }
+.otherSets summary { cursor:pointer }
 .paperDoll button.accepts { border-color:#208b68; color:#127452; box-shadow:inset 0 0 0 1px #89cdb6 }
 .paperDoll button.planned { background:#fff3d9 }
 .gearAvatar { grid-column:2; grid-row:1/span 5; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse 50% 5% at 50% 69%,#97b0c9cc,transparent) }
-.gearAvatar canvas { max-width:100%; image-rendering:pixelated }
+.gearAvatar canvas { max-width:100%; height:auto; image-rendering:pixelated }
 .gearSummary,.quote { margin-top:8px; padding:9px; background:#eaf2fb; font-size:13px; border-radius:6px }
 #dialog .gearWindow p { font-size:12px; margin:6px 0 }
 #dialog .gearWindow .record { margin:12px 0 0; font-size:14px; font-weight:600 }
@@ -53,7 +59,7 @@
   .gearWindow .bagTabs { display:grid; grid-template-columns:repeat(3,1fr) }
   .gearWindow .bagTabs button { padding:4px 2px }
   .forgeTarget.empty { min-height:125px }
-  .paperDoll button { min-height:55px }
+  .paperDoll button { min-height:42px; font-size:11px; padding:2px }
   .gearWindow .itemActions button { font-size:12px }
 }
 .hatShop summary { cursor:pointer; padding:8px; border-radius:5px; background:#e1ebf7; font-weight:600; font-size:14px }

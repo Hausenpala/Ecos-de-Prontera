@@ -791,6 +791,11 @@ function drawCloak(context,pose,x,y,scale,id){
   context.drawImage(images.workshop,sx,sy,w,h,Math.round((x+dx+w*(1-size)/2)*scale),
     Math.round((y+dy+h*(1-size)/2)*scale),Math.round(w*scale*size),Math.round(h*scale*size));
 }
+function drawBackItem(context,id,name,suffix,action,frame,x,y,scale){
+  const track=id&&workshopFrames.cloaks[id]?.[(name==='hyper'?'super':name)+suffix]?.[action];
+  const pose=track&&workshopFrames.poses[track[frame]??track[0]];
+  if(pose)drawCloak(context,pose,x,y,scale,id);
+}
 function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false, preview = null) {
   const look=jobs[name] ? (preview===false?defaultLook:preview?.look||appearanceOf(name)) : null;
   const atlas=spriteAtlas(name,look),sheet=atlas.clips[name];
@@ -805,10 +810,13 @@ function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false, prev
   const suffix=atlas===avatarAtlases.f?'_f':'';
   const gear=action!==undefined&&jobs[name]&&preview!==false&&!preview?.hideGear ? activeGear(profile,name) : null;
   const cloak=gear&&(preview?.cloak||profile.gear[gear.cloak]?.id);
-  const track=cloak&&workshopFrames.cloaks[cloak]?.[(name==='hyper'?'super':name)+suffix]?.[action];
-  const pose=track&&workshopFrames.poses[track[frame]??track[0]];
+  const mid=gear&&profile.gear[gear.headMid]?.id;
+  const wings=!preview?.cloak&&equipment[mid]?.wings?mid:null;
   const backFacing=action%8>=3&&action%8<=5;
-  if(pose&&!backFacing)drawCloak(context,pose,anchorX,anchorY,scale,cloak);
+  if(!backFacing){
+    if(wings)drawBackItem(context,wings,name,suffix,action,frame,anchorX,anchorY,scale);
+    if(cloak)drawBackItem(context,cloak,name,suffix,action,frame,anchorX,anchorY,scale);
+  }
   if(atlas.heads){
     if(weapon&&backFacing)drawSalonTile(context,weapon,0,0,scale);
     drawSalonTile(context,frames[frame],0,0,scale);
@@ -819,10 +827,13 @@ function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false, prev
     if(weapon&&!backFacing)drawSalonTile(context,weapon,0,0,scale);
   }else context.drawImage(atlas.sheet||spriteSource(extra),sx,sy,w,h,Math.round(dx*scale),Math.round(dy*scale),
     Math.round(w*scale),Math.round(h*scale));
-  if(pose&&backFacing)drawCloak(context,pose,anchorX,anchorY,scale,cloak);
-  if (gear) {
-    const id=preview?.head||profile.gear[gear.head]?.id||profile.gear[gear.headMid]?.id||profile.gear[gear.headBottom]?.id;
-    const head=equipment[id]?.icon||id;
+  if(backFacing){
+    if(cloak)drawBackItem(context,cloak,name,suffix,action,frame,anchorX,anchorY,scale);
+    if(wings)drawBackItem(context,wings,name,suffix,action,frame,anchorX,anchorY,scale);
+  }
+  if(gear)for(const place of headPlaces){
+    const head=preview?.head?(equipment[preview.head].place===place?preview.head:null):profile.gear[gear[place]]?.id;
+    if(!head||equipment[head]?.wings)continue;
     const hat=atlasFrames.headgear[head]?.[action]?.[frame];
     const custom=head&&workshopFrames.hats[head+suffix];
     if(custom){
@@ -831,10 +842,12 @@ function sprite(context, name, clip, tick, x, y, scale = 1, mirror = false, prev
       context.drawImage(images.workshop,sx,sy,w,h,Math.round((anchorX+dx)*scale),Math.round((anchorY+dy)*scale),Math.round(w*scale),Math.round(h*scale));
     }else if (hat) {
       const [left,width,height,ox,oy,flip] = hat;
+      context.save();
       context.translate(Math.round((anchorX+ox)*scale),Math.round((anchorY+oy)*scale));
       if (flip) context.scale(-1,1);
       context.drawImage(images.headgear,left,0,width,height,-Math.floor(width*scale/2),
         -Math.floor(height*scale/2),Math.round(width*scale),Math.round(height*scale));
+      context.restore();
     }
   }
   context.restore();

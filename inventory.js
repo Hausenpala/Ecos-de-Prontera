@@ -64,10 +64,11 @@ let smithUid = '',smithOrder='smart';
 const smithOrders={smart:'Inteligente',type:'Tipo',refine:'Refinado',name:'Nombre'};
 const zenyLabel = amount => amount.toLocaleString('es-CL')+' z';
 
-function gearSlotsInBag(stored=false) {
+function gearSlotsInBag(stored=false,includeWorn=false) {
   const selected = Object.values(bagOutfit());
   return Object.entries(profile.gear)
-    .filter(([,item])=>item && !!item.stored===stored && Object.hasOwn(equipment,item.id))
+    .filter(([uid,item])=>item && !!item.stored===stored && Object.hasOwn(equipment,item.id) &&
+      (stored||includeWorn||!item.owner&&!selected.includes(uid)))
     .map(([id,item])=>({
       id,kind:stored?'storedGear':'gear',count:'+'+item.plus,icon:gearIcon(item),name:itemLabel(id),active:selected.includes(id),
       compatible:fitsJob(equipment[item.id],planJob(equipment[item.id]))&&(!item.owner||item.owner===jobs[hero.job].family)
@@ -245,21 +246,24 @@ function slotDetails(slot,selling=false) {
     <p>${stored?'En el almacén':'En tu mochila'} · ${count}</p>
     <div class="itemActions">${controls||'Gestiona tus objetos en Prontera.'}</div>`;
 }
-function mannequin(slot) {
+const dollRows=['head','headMid','headBottom','body','weapon','shield','cloak','feet','ring','ring2'];
+function mannequin(slot,inspected) {
   const set = bagOutfit();
   const selected = slot?.kind==='gear' && gearInfo(profile,slot.id);
-  const cells = Object.entries(gearSlots).map(([place,title])=>{
-    const uid = set[place], item = profile.gear[uid];
-    const locked=!uid&&occupying(profile,set,place);
-    const pending = item && equipment[item.id].min>gearLevel(profile,hero.job);
-    const accepts = selected && matchesPlace(selected,place) && !equipBlock(slot.id);
-    const hint = locked ? 'Ocupado por '+itemLabel(locked) : item ? itemLabel(uid)+' · '+modelText(item) : 'Vacío';
-    const drag = item ? `draggable="true" data-uid="${uid}"` : '';
+  const cells = dollRows.map(place=>{
+    const title=gearSlots[place],uid=set[place]||occupying(profile,set,place),item=profile.gear[uid];
+    const pending=item&&equipment[item.id].min>gearLevel(profile,hero.job);
+    const accepts=!uid&&selected&&matchesPlace(selected,place)&&!equipBlock(slot.id);
+    const hint=item?itemLabel(uid)+' · '+pieceType(equipment[item.id])+' · '+modelText(item):'Vacío';
+    const drag=item?`draggable="true" data-uid="${uid}"`:'';
+    const label=item?(item.plus?'+'+item.plus+' ':'')+equipment[item.id].name+(item.affix?' ◆':'')+(pending?' · CL '+equipment[item.id].min:''):title;
     return `<button data-drop="${place}" data-gear-action="place" data-place="${place}" ${drag}
-      title="${title} · ${hint}" aria-label="${title} · ${hint}" class="${accepts?'accepts':''} ${pending?'planned':''}">
-      <span class="partLabel">${title}</span>${item?`<span class="partName">${equipment[item.id].name}</span>`:''}${item ? icon(gearIcon(item)) : `<strong>${locked?(place==='shield'?'2 manos':'Ocupado'):'+'}</strong>`}
-      ${item?`<b>${pending?'CL'+equipment[item.id].min:'+'+item.plus}</b>`:''}</button>`;
+      title="${title} · ${hint}" aria-label="${title} · ${hint}" aria-pressed="${!!uid&&uid===inspected}" class="${accepts?'accepts':''} ${pending?'planned':''}">
+      <span class="${item?'partName':'partLabel'}">${label}</span>${item?icon(gearIcon(item)):'<strong>+</strong>'}</button>`;
   }).join('');
+  const worn=new Set(Object.values(set));
+  const others=zone==='town'?Object.entries(profile.gear).filter(([uid,item])=>item?.owner&&!worn.has(uid)&&gearInfo(profile,uid))
+    .map(([uid,item])=>gearButton('inspect',jobs[item.owner].name+' · '+itemLabel(uid),uid)).join(''):'';
   const bonus = gearModifiers(profile,hero.job,hero.level);
   const base = activeGear(profile,hero.job,hero.level);
   const fallback = Object.entries(base).filter(([place,id])=>set[place]!==id).map(([,id])=>itemLabel(id));
@@ -269,6 +273,7 @@ function mannequin(slot) {
     <div class="gearSummary"><b>Bonificación activa</b>
       <p>${gearBonuses(bonus)}</p>
       ${fallback.length?`<p>En uso hasta alcanzar el nivel requerido · ${fallback.join(', ')}</p>`:''}</div>
+    ${others?`<details class="otherSets"><summary>Otros conjuntos y reservas</summary><div class="itemActions">${others}</div></details>`:''}
     <p class="gearHelp">${zone==='town'?'Arrastra una pieza o pulsa Equipar. Las reservas se activan cuando cumples los requisitos de nivel y oficio.':'Arrastra una pieza o pulsa Equipar. Se usa tu CL al salir de Prontera.'}</p>
     </section>`;
 }
@@ -298,7 +303,7 @@ function renderInventory(mode,html,selected) {
   bindGearDrag(old.querySelector('.gearWindow'));
 }
 let withKafra=false;
-function openBag(tab='all',index=0,message='',selling=false) {
+function openBag(tab='all',index=0,message='',selling=false,inspected='') {
   const stored=inStorage(tab);
   if(!['bag','catalog','album'].includes(dialog))withKafra=dialog==='kafra'&&atService('kafra');
   if(stored?!withKafra||!atService('kafra'):!Object.hasOwn(bagTabs,tab))return;
@@ -306,7 +311,9 @@ function openBag(tab='all',index=0,message='',selling=false) {
   bagTab = tab;
   if(tab==='cards')return cardDesk();
   const slots = inventorySlots(tab);
-  selectedSlot = Math.max(0,Math.min(index,slots.length-1));
+  const worn=inspected&&gearInfo(profile,inspected);
+  selectedSlot = worn?-1:Math.max(0,Math.min(index,slots.length-1));
+  const focus=worn?{kind:'gear',id:inspected,icon:gearIcon(profile.gear[inspected]),name:itemLabel(inspected)}:slots[selectedSlot];
   const buttons = Object.entries(stored?storageTabs:bagTabs).map(([id,label])=>
     `<button data-tab="${id}" aria-pressed="${id===tab}">${label}</button>`).join('');
   let quick='';
@@ -329,9 +336,9 @@ function openBag(tab='all',index=0,message='',selling=false) {
         </div>
         <div class="bagContents"><div class="bagTabs">${buttons}</div>${bagGrid(slots,selectedSlot)}</div>
         ${quick?'<div class="itemActions batchActions">'+quick+'</div>':''}
-        <section class="itemInfo">${slotDetails(slots[selectedSlot],selling)}</section>
+        <section class="itemInfo">${slotDetails(focus,selling)}</section>
       </section>
-      ${stored?'':mannequin(slots[selectedSlot])}
+      ${stored?'':mannequin(slots[selectedSlot],inspected)}
     </div>
     <p class="record" role="status">${message||help}</p>
     ${!stored&&zone==='town'&&profile.transfers.length?`<details class="poolInfo"><summary>Piezas compartidas del guardado anterior</summary>
@@ -348,8 +355,10 @@ function openBag(tab='all',index=0,message='',selling=false) {
     root.querySelector('.slots').outerHTML=bagGrid(matches,0);
     root.querySelector('.itemInfo').innerHTML=slotDetails(matches[0]);
     const first=matches[0],piece=first?.kind==='gear'&&gearInfo(profile,first.id);
-    for(const cell of root.querySelectorAll('.paperDoll [data-place]'))
-      cell.classList.toggle('accepts',!!piece&&matchesPlace(piece,cell.dataset.place)&&!equipBlock(first.id));
+    for(const cell of root.querySelectorAll('.paperDoll [data-place]')){
+      cell.setAttribute('aria-pressed','false');
+      cell.classList.toggle('accepts',!cell.dataset.uid&&!!piece&&matchesPlace(piece,cell.dataset.place)&&!equipBlock(first.id));
+    }
     for(const button of root.querySelectorAll('.batchActions button'))button.disabled=blockedBatch(tab)||!matches.length;
     root.querySelector('[role="status"]').textContent=bagQuery?'Resultados · '+matches.length+(withKafra?' · Quita los filtros para mover en lote.':''):help;
   };
@@ -364,12 +373,13 @@ function openBag(tab='all',index=0,message='',selling=false) {
     const current=inventorySlots(tab)[selectedSlot];
     bagOrder=order.value;
     const next=inventorySlots(tab).findIndex(s=>s.kind===current?.kind&&s.id===current.id);
-    openBag(tab,next,!stored&&bagOrder==='smart'?'Primero tu conjunto, luego equipo compatible, cartas y materiales de encargos.':'');
+    openBag(tab,next,!stored&&bagOrder==='smart'?'Primero equipo compatible, cartas y materiales de encargos.':'');
     $('bagOrder').focus({preventScroll:true});
   };
   if(stored)return;
   const ctx = $('dialog').querySelector('.gearAvatar canvas').getContext('2d');
-  const cloak=profile.gear[activeGear(profile,hero.job).cloak]?.id;
+  const gear=activeGear(profile,hero.job);
+  const cloak=profile.gear[gearInfo(profile,gear.headMid)?.wings?gear.headMid:gear.cloak]?.id;
   sprite(ctx,hero.job,'idle7',0,65,141,workshopFrames.cloaks[cloak]?1.1:1.48);
 }
 function moveKafraBatch(p,op,tab='storage') {
@@ -461,7 +471,7 @@ function inspectPiece(uid,message='',selling=false) {
   bagQuery='';
   if(usableOnly&&!usableNow(uid))usableOnly=false;
   const i = inventorySlots(tab).findIndex(slot=>slot.kind==='gear' && slot.id===uid);
-  openBag(tab,Math.max(0,i),message,selling);
+  openBag(tab,Math.max(0,i),message,selling,i<0?uid:'');
 }
 function modifyEquipment(uid,place,remove=false) {
   if (dialog!=='bag'||inStorage(bagTab)||!gearInfo(profile,uid))return;
@@ -586,15 +596,15 @@ function catalogMenu(filter='all'){
   showDialog('catalog',`
     <div class="bookHead"><h1 id="heading">Catálogo de equipo</h1><strong>${models.filter(([id])=>owned.has(id)).length} / ${models.length} en tu colección</strong>${action('close','Volver a la mochila',true)}</div>
     <div class="bookTabs">${Object.entries(tabs).map(([key,t])=>`<button data-catalog="${key}" aria-pressed="${filter===key}">${t}</button>`).join('')}</div>
-    <p class="record">✓ En tu mochila o en Kafra · ★ Equipo raro. Encuentra monstruos para descubrir qué piezas dejan.</p>
+    <p class="record">✓ En tu colección · ★ Equipo raro. Encuentra monstruos para descubrir qué piezas dejan.</p>
     <div class="catalogGrid">${tiles||'<p>Ya tienes todos los modelos.</p>'}</div>`,true);
 }
 let workshopTab='head';
 function hatMenu(tab='head'){
   if(!atService('hats'))return;
   workshopTab=tab==='cloak'?'cloak':'head';
-  const models=Object.keys(equipment).filter(id=>(equipment[id].place===workshopTab||workshopTab==='head'&&headPlaces.includes(equipment[id].place))&&
-    (workshopTab==='head'||workshopFrames.cloaks[id]));
+  const models=Object.keys(equipment).filter(id=>workshopTab==='cloak'?workshopFrames.cloaks[id]:
+    headPlaces.includes(equipment[id].place)&&!equipment[id].wings);
   const hats=models.map(id=>{
     const cost=hatRecipes[id],[kind,goal]=hatHunts[id]||[];
     const count=huntProgress(profile,id),done=!kind||count>=goal;
@@ -623,7 +633,7 @@ function hatMenu(tab='head'){
 function smithMenu(uid='',message='') {
   if(!atService('smith'))return;
   smithUid = typeof uid==='string' && gearInfo(profile,uid) ? uid : '';
-  const slots=sortItems(gearSlotsInBag(),profile,hero.job,smithOrder), selected=slots.findIndex(s=>s.id===smithUid);
+  const slots=sortItems(gearSlotsInBag(false,true),profile,hero.job,smithOrder), selected=slots.findIndex(s=>s.id===smithUid);
   const shop = Object.entries(mineralPrices).map(([key,n])=>gearButton('buy',
     icon(key)+supplies[key].name+' · '+zenyLabel(n),'','data-ore="'+key+'"',profile.zeny<n)).join('');
   renderInventory('smith',`
@@ -642,11 +652,11 @@ function onGearClick(data) {
   if (dialog==='bag') {
     if(inStorage(bagTab))return;
     if (op==='place') {
+      if(uid)return inspectPiece(uid);
       const slot = inventorySlots(bagTab)[selectedSlot];
       if (slot?.kind==='gear' && matchesPlace(gearInfo(profile,slot.id),place) && !equipBlock(slot.id)) {
         return modifyEquipment(slot.id,place);
       }
-      if (uid) return inspectPiece(uid);
       return openBag('gear',0,'Elige una pieza para '+gearSlots[place]+'.');
     }
     if(op==='share'&&zone==='town'&&shareWeapon(profile,uid,hero.job,data.from)){

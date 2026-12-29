@@ -1,16 +1,17 @@
 'use strict';
 
-// Solo las especies con recursos locales. Bloody Branch queda fuera del sorteo.
+// Visitantes del atlas común. Nunca cargar una hoja regional solo para una rama.
+const branchVisitors={king:['jellyFan','leap','spray'],eddga:['flame','charge','magnum']};
 const branchPools={
   campo:{elite:['vocal','vagabond_wolf'],pair:['vocal','hornet'],wave:'poring',gate:['roda_frog'],runner:'poring'},
   payon:{elite:['choco','vagabond_wolf'],pair:['smokie','yoyo'],wave:'wolf',gate:['spore','zombie'],runner:'mimic'},
   morroc:{elite:['desert_wolf','ancient_mummy','scorpion_king'],pair:['golem','sand_man'],wave:'andre',gate:['hode'],runner:'mimic'},
   geffen:{elite:['kobold_leader','high_orc'],pair:['high_orc','kobold_archer'],wave:'ork_warrior',gate:['orc_baby','ork_warrior'],runner:'mimic'}
 };
-const branchNames={elite:'Derrota al líder',horde:'Horda maldita',double:'Derrota a ambos',gates:'Destruye los portales',treasure:'Atrapa al tesoro'};
+const branchNames={elite:'Derrota al líder',horde:'Horda maldita',double:'Derrota a ambos',gates:'Destruye los portales',treasure:'Atrapa al tesoro',bloody:'Bloody Branch · Derrota al visitante'};
 function branchKind(roll){
-  const n=roll*98;
-  return n<35?'elite':n<60?'horde':n<75?'double':n<90?'gates':'treasure';
+  const n=roll*100;
+  return n<35?'elite':n<60?'horde':n<75?'double':n<90?'gates':n<98?'treasure':'bloody';
 }
 function branchWindow(seconds){
   return seconds<=150?[22.5,85,125]:[45,200,250];
@@ -37,7 +38,7 @@ function branchSpawn(b,kind,angle,r,role='',center=b){
   m.hunt=b;m.branchRole=role;m.summoned=true;m.variant='';
   m.nextHit=run.time+.8;m.nextSkill=run.time+1.5;
   if(role){
-    const factor=role==='gate'?.34:role==='runner'?.77:b.type==='double'?.65:1;
+    const factor=role==='gate'?.34:role==='runner'?.77:b.type==='double'?.65:b.type==='bloody'?1.55:1;
     m.hp=m.maxHp=Math.round((260+215*run.sector)*regions[run.route].hp*factor);
     m.radius=role==='gate'?27:monsters[kind].radius||35;
     m.scale=monsters[kind].size;
@@ -53,7 +54,10 @@ function startBranch(b,type){
   b.type=type;b.awake=true;b.began=run.time;b.round=0;b.turn=0;b.next=0;
   b.limit=type==='treasure'?25:40;
   const available=pool.elite.filter(k=>k!==guard);
-  if(type==='elite'){
+  if(type==='bloody'){
+    const guests=Object.keys(branchVisitors).filter(id=>id!==run.bosses[3]);
+    branchSpawn(b,guests[Math.floor(Math.random()*guests.length)],0,150,'leader');
+  }else if(type==='elite'){
     const id=available[Math.floor(Math.random()*available.length)];
     branchSpawn(b,id,0,128,'leader');
     for(let i=0;i<4;i++)branchSpawn(b,regions[run.route].hunt.guard,i*TAU/4,145);
@@ -63,7 +67,7 @@ function startBranch(b,type){
     for(let i=0;i<3;i++)branchSpawn(b,pool.gate[i%pool.gate.length],i*TAU/3,138,'gate');
     b.next=5;
   }else if(type==='treasure')branchSpawn(b,pool.runner,0,125,'runner');
-  if(b.targets.length!==({elite:1,double:2,gates:3,treasure:1,horde:0})[type])return endBranch(b,false);
+  if(b.targets.length!==({elite:1,double:2,gates:3,treasure:1,horde:0,bloody:1})[type])return endBranch(b,false);
   ring(b.x,b.y,75,'#d6aaff',.45);
   notify('★ '+branchNames[type],2);
 }
@@ -74,6 +78,13 @@ function branchPrize(route,random=Math.random,type='elite'){
     return {kind:'album',id,icon:id,name:albumNames[id],n:1};
   }
   const supply=(id,n=1)=>({kind:'supply',id,n,icon:id,name:supplies[id].name});
+  if(type==='bloody'){
+    // La región anfitriona determina el premio independientemente del visitante.
+    const pool=gearSources(region.sectors[3].boss).filter(id=>equipment[id].rare);
+    if(!pool.length||roll>=.65)return supply('protection');
+    const id=pick(pool),piece=makePrize(id,{route,huntLeader:true},run,random);
+    return {kind:'gear',id,piece,name:gearName(piece),icon:gearIcon({id}),n:1};
+  }
   if(roll>=.96)return supply('protection');
   if(type==='treasure'&&roll<.35)return {kind:'coin',n:300+150*run.sector,icon:'zenybag',name:'Zeny'};
   if(type!=='horde'&&(roll<.35||type==='gates'||type==='double')){
@@ -95,7 +106,7 @@ function endBranch(b,won){
   for(const m of b.units)m.hp=0;
   run.marks=run.marks.filter(m=>m.mob.hunt!==b);
   if(!won){if(b.awake)notify('★ Terminó el encuentro',2);return}
-  if(b.type==='elite'||b.type==='double')creditBaseQuests(profile,{route:run.route,mob:{kind:b.targets[0].kind,huntLeader:true}});
+  if(b.targets.some(t=>t.huntLeader&&t.hp<=0))creditBaseQuests(profile,{route:run.route,mob:{kind:b.targets[0].kind,huntLeader:true}});
   const source=b.lastKill||b;
   const point=run.navigation.safePoint(source.x,source.y);
   const count=Math.random()<(hero.stats?.traits?.branch||0)/100?2:1;

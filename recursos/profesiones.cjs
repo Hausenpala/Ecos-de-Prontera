@@ -167,6 +167,9 @@ if(process.argv.includes('--salon')){
 if(process.argv.includes('--taller')){
   const crafts={"poringhat":"포링모자","froghat":"개구리모자","raccoon":"너구리모자","pecoband":"페코페코머리띠","orchelm":"오크족헬름"};
   Object.assign(crafts,{"catcap":"늘어진고양이","lunacap":"루나틱모자","bearcap":"곰돌이모자","witchcap":"마녀의모자","thiefscarf":"도적두건","wolfcap":"데저트울프모자","angelingcap":"엔젤링모자","devilingcap":"데빌링모자","jester":"광대모자","beret":"깃털베레모"});
+  Object.assign(crafts,{sunglasses:'선글래스',masquerade:'나비가면',binoculars:'망원경',flower:'꽃잎',pipe:'파이프담배',
+    flumask:'마스크',gasmask:'가스마스크',opera:'오페라가면',herohelm:'오크히어로투구',majestic:'마제스틱고우트'});
+  icon('protection','무기제련권');
   const backs={"poringpack":"포링가방","fallenwings":"타락천사의날개","bluewings":"C_BlueAngeling_Wing","urielwings":"우리엘의날개","fairywings":"요정의파란날개"};
   const equipmentIcons={"saber":"세이버","claymore":"크레이모어","composite":"컴포지트보우","elvenbow":"엘븐보우","arcwand":"아크완드","skullstaff":"해골지팡이","assassindagger":"어새신대거","angeldagger":"천사날개단검","fullplate":"플레이트","buckler":"버클러","mirror":"미러쉴드","hood":"후드","sandals":"샌들","shoes":"슈즈","tidal":"타이달슈즈","brooch":"브로치","earring":"이어링","glove":"글러브","rosary":"로자리","criticalring":"크리티컬링","goldring":"금반지","zenybag":"금화","silkrobe":"실크로브","leather":"가죽재킷"};
   const materials={"largejelly":"라지젤로피","shell":"단단한껍질","antenna":"날카로운더듬이","wingDust":"나비날개분","webfoot":"끈적이는물갈퀴","hide":"동물가죽","leaf":"너구리나뭇잎","fang":"망자의이빨","fungus":"버섯","needle":"고슴도치가시","tail":"전갈의꼬리","plume":"페코날개깃털","sand":"마른모래","wormhide":"지렁이가죽","orcFang":"오크의송곳니","orcMark":"오크전사의증표","hammer":"강철망치","orcNail":"오크의손톱"};
