@@ -17,17 +17,24 @@ const hudBars=(()=>{
     try{localStorage.setItem(key,JSON.stringify({mode,dock,positions}))}catch{}
   }
   function label(i){
-    return i>=9||mode==='off'?'':(mode==='function'?'F':'')+(i+1);
+    if(mode==='off')return '';
+    if(i<9)return (mode==='function'?'F':'')+(i+1);
+    return i<18?'Alt+'+(i-8):i<27?'⇧'+(i-17):'';
   }
-  function keyIndex(code){
+  function keyIndex(code,alt=false,shift=false){
     if(mode==='off')return -1;
+    if(alt||shift){
+      const digit=/^Digit([1-9])$/.exec(code);
+      return digit&&!(alt&&shift)?(alt?8:17)+Number(digit[1]):-1;
+    }
     const match=code.match(mode==='function'?/^F([1-9])$/:/^(?:Digit|Numpad)([1-9])$/);
     return match?Number(match[1])-1:-1;
   }
   function shortcut(event){
-    if(dialog||zone!=='field'||event.shiftKey||event.altKey||event.ctrlKey||event.metaKey)return false;
-    const i=keyIndex(event.code);
+    if(dialog||zone!=='field'||event.ctrlKey||event.metaKey)return false;
+    const i=keyIndex(event.code,event.altKey,event.shiftKey);
     if(i<0)return false;
+    if((event.altKey||event.shiftKey)&&!$('skills').querySelectorAll('button[data-auto]')[i])return false;
     event.preventDefault();
     if(!event.repeat)$('skills').querySelectorAll('button[data-auto]')[i]?.click();
     return true;

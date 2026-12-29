@@ -534,7 +534,7 @@ function checks() {
     ['mage','mg_lightningbolt',4,5],['mage','mg_coldbolt',2,3],['mage','mg_firebolt',3,5],
     ['knight','kn_bowlingbash',1,2],['hunter','ht_blitzbeat',5,5],
     ['wizard','wz_meteorstorm',2,5],
-    ...[1,2,3,4,5].map(n=>['wizard','wz_stormgust',n,n])
+    ...[1,2,3,4,5].map(n=>['wizard','wz_stormgust',n,10])
   ]){
     start('town');profile.selected=jobs[job].family;mapId='campo';start('field');
     closeDialog();hero.job=job;hero.skills={[id]:r};
@@ -550,7 +550,7 @@ function checks() {
     target.flee=-100;
     const ticks=[];
     let previous=target.hp;
-    for(let step=0;step<380;step++){
+    for(let step=0;step<620;step++){
       run.time+=.01;
       updateSkills(.01);
       if(target.hp!==previous)ticks.push(step);
@@ -1416,6 +1416,45 @@ function pilotChecks(){
   }
   console.log('OK · 12 itinerarios, 20 jefes, '+seen.size+' ataques nuevos y estados');
 }
+function spellChecks(){
+  ready=muted=true;
+  profile=initRoster({...emptyProfile(),unlocked:Object.keys(jobs),selected:'mage'});
+  mapId='campo';start('field');closeDialog();
+  assert.equal(hero.skills[signatures.mage],1);
+  const {book,release,tickStrikes,tickFields}=lab;
+  const dummy=id=>{
+    enemies=[];effects=[];hero.strikes=[];hero.fields=[];
+    const m=spawn(0,0,90,'poring');m.hp=m.maxHp=1e6;
+    hero.skills={[id]:3};recalculate();hero.sp=hero.maxSp;
+    release(book[id],m);return m;
+  };
+  const stone=dummy('mg_stone');
+  assert(stone.stoneUntil>run.time&&stone.hp===stone.maxHp);
+  assert(!book.mg_stone.damage);
+  const fire=dummy('mg_fireball');
+  assert(fire.hp===fire.maxHp&&effects.some(e=>e.type==='fireball'));
+  run.time+=1;tickStrikes();assert(fire.hp<fire.maxHp);
+  const earth=dummy('mg_earth');
+  for(let i=0;i<2;i++){
+    const before=earth.hp;
+    run.time+=.25;tickStrikes();assert(earth.hp<before);
+  }
+  assert.equal(effects.filter(e=>e.type==='spike').length,3);
+  dummy('wz_stormgust');const startTime=run.time;
+  for(let i=0;i<45;i++){run.time=startTime+i/10;tickFields();assert(hero.fields[0]?.blizzard)}
+  run.time=startTime+4.51;tickFields();assert(!hero.fields.length);
+  const p=profile;
+  receive(p,'iron',3);receive(p,'ore',2);
+  const items=['iron','ore'].map(id=>({id,name:id,kind:'supply',count:p[id]}));
+  const first=q=>sortItems(items,q,'mage','recent')[0].id;
+  assert.equal(first(p),'ore');receive(p,'iron',1);assert.equal(first(restoreProfile(p)),'iron');
+  const old=storeEquipment(p,'knife'),fresh=storeEquipment(p,'knife');
+  const gear=[old,fresh].map(id=>({id,kind:'gear'}));
+  assert.equal(sortItems(gear,restoreProfile(p),'mage','recent')[0].id,fresh);
+  for(const atlas of Object.values(avatarAtlases))for(const job of Object.keys(jobs))
+    for(let face=0;face<8;face++)assert.equal(atlas.clips[job]['hurt'+face].length,1,job);
+  console.log('OK · Control sin daño, impactos, ventisca, adquisición y 592 poses de daño');
+}
 module.exports=env;
-if(require.main===module)for(const check of [checks,professionChecks,easyChecks,threatChecks,pilotChecks,arenaChecks14,contactChecks,cadenceChecks,journalChecks,walkChecks])
+if(require.main===module)for(const check of [checks,professionChecks,easyChecks,threatChecks,pilotChecks,arenaChecks14,contactChecks,cadenceChecks,journalChecks,walkChecks,spellChecks])
   vm.runInContext('('+check.toString()+')()',env,{filename:check.name});

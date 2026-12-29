@@ -187,7 +187,15 @@ const supplies = {
   mucus:  {name:'Mucosidad',price:13},
   claw:   {name:'Garra de lobo',price:22}
 };
-function receive(p,key,count) {
+// Un contador por cuenta conserva el orden aun al sincronizar entre dispositivos.
+function markObtained(p,kind,key){
+  const recent=p.obtained??={seq:0};
+  const seq=++recent.seq;
+  if(kind==='gear')p.gear[key].obtained=seq;
+  else recent[kind+'_'+key]=seq;
+}
+function receive(p,key,count,fresh=true) {
+  if(fresh&&count>0)markObtained(p,'supply',key);
   if(count>0&&p.journal?.materials&&journalMaterials.has(key))p.journal.materials[key]=true;
   p[key]=(p[key]||0)+count;
   return count;
@@ -224,7 +232,7 @@ function manageSupply(p,key,operation,count,inTown) {
   else if (operation==='deposit') p.storage[key] = (p.storage[key]||0)+count;
   else if (operation!=='withdraw') return false;
   store[key] -= count;
-  if (operation==='withdraw') return receive(p,key,count)>0;
+  if (operation==='withdraw') return receive(p,key,count,false)>0;
   return true;
 }
 

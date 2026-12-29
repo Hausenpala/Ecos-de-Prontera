@@ -134,7 +134,7 @@ function start(zoneName) {
   const highest=Math.max(...baseJobs.map(id=>characterLevel(profile,id)));
   run.catchUp=1+Math.min(.5,(highest-run.startCL)/100);
   initSkills();
-  if(!town)grantSignature();
+  if(!town){grantSignature();prepareFieldAvatar(hero.job)}
   initEnemies();
   if(!town){
     run.wings=0;
@@ -316,13 +316,14 @@ $('travelKeys').addEventListener('click',event=>{
 
 window.addEventListener('keydown', event => {
   if (!ready || event.metaKey || event.ctrlKey) return;
-  if (event.altKey && event.code !== 'KeyE') return;
+  if (event.altKey && event.code !== 'KeyE' && !/^Digit[1-9]$/.test(event.code)) return;
   const code = event.code;
   if(dialog==='account'){
     if(code==='Escape'){event.preventDefault();back()}
     return;
   }
   if(hudBars.shortcut(event))return;
+  if(event.altKey&&event.code!=='KeyE')return;
   if(dialog&&event.target?.tagName==='SELECT'&&code!=='Escape')return;
   if(dialog==='bag'&&event.target?.id==='bagSearch'){
     if(code!=='Escape'||event.target.value)return;
@@ -488,6 +489,7 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral',shape=''
   hero.traits.lastHit=run.time;
   if(run.boss)run.boss.hitPlayer=true;
   hero.hp = Math.max(0,hero.hp-damage);
+  hero.hurtUntil=run.time+.105;
   gearHurt(mob,heavy);
   hero.invincible = .16;
   run.shake = .12;
@@ -625,9 +627,6 @@ function nearestMonster() {
   }
   return target;
 }
-function arrow(mob,offset) {
-  effects.push({type:'arrow',x:hero.x,y:hero.y-38+offset,tx:mob.x,ty:mob.y-25,life:.16,max:.16});
-}
 function meleeArc(target){
   const type=hero.stats.weaponType;
   if(type==='bow'||type==='instrument'||type==='rod'||type==='book')return null;
@@ -654,9 +653,9 @@ function basicStrike(target,arc=meleeArc(target)) {
 function resolveBasic(target,arc){
   const {power,weaponType} = hero.stats;
   if (weaponType==='bow'||gunTypes.includes(weaponType)||weaponType==='huuma') {
-    arrow(target,0);
+    if(weaponType!=='bow') effects.push({type:'tracer',x:hero.x,y:hero.y-38,tx:target.x,ty:target.y-25,life:.13,max:.13});
     damageMob(target,power,75,false,false);
-    play('attack_bow',.11);
+    play(weaponType==='bow'?'_hit_arrow':'attack_bow',.11);
   } else if (weaponType==='instrument') {
     effects.push({type:'note',x:hero.x,y:hero.y-34,tx:target.x,ty:target.y-24,life:.23,max:.23});
     damageMob(target,power,60,false,false);
@@ -705,7 +704,13 @@ function autoAttack(dt) {
   const target = nearestMonster();
   if (!target) return;
   swing(target,meleeArc(target));
-  if(!hero.attack.arc)basicStrike(target);
+  if(hero.stats.weaponType==='bow'){
+    play('attack_bow',.11);
+    const flight=launchProjectile(target,'arrow',880);
+    hero.strikes.push({at:run.time+flight,perform:()=>{
+      if(target.hp>0&&hero.stats.weaponType==='bow')basicStrike(target);
+    }});
+  }else if(!hero.attack.arc)basicStrike(target);
   const t=hero.stats.traits,extra=t?.stride?Math.min(25-(t.haste||0),Math.floor(gearState('stride').count)):0;
   hero.cooldown=hero.stats.interval/(1+extra/(100+(t?.haste||0)))+Math.max(-.05,remainder);
 }
@@ -1038,6 +1043,7 @@ function drawTown(){
   }
 }
 function drawHero() {
+  if(zone==='field'&&fieldAvatar?.job!==hero.job)prepareFieldAvatar(hero.job);
   const {x,y}=hero,attack=hero.skillPose||hero.attack;
   if (zone === 'town') {
     ctx.lineWidth = 2;
@@ -1051,7 +1057,10 @@ function drawHero() {
   let clip = hero.moving ? 'walk' : 'idle';
   let tick = hero.moving ? hero.step : 0;
   let face = hero.face;
-  if (hero.cast) {
+  const hurt=zone==='field'&&hero.hurtUntil>run.time;
+  if(hurt){
+    clip='hurt';tick=0;
+  }else if (hero.cast) {
     clip = 'cast';
     tick = Math.floor((1-hero.cast.left/hero.cast.max)*5);
   } else if (attack) {
@@ -1062,7 +1071,7 @@ function drawHero() {
     tick = Math.min(count-1,attack.age*count/Math.min(.284,hero.stats.interval));
   }
   ctx.save();
-  if (hero.invincible > 0 && Math.floor(hero.invincible*14)%2) ctx.globalAlpha = .58;
+  if (!hurt && hero.invincible > 0 && Math.floor(hero.invincible*14)%2) ctx.globalAlpha = .58;
   sprite(ctx,hero.job,clip + face,tick,x,y,zone==='town' ? 1.21*townMap.scale : 1);
   ctx.restore();
   if (zone === 'town') {
@@ -1110,14 +1119,7 @@ function drawEffect(e) {
   } else if (e.type === 'arrow') {
     const dx = (e.target?.x??e.tx)-e.x, dy = (e.target ? e.target.y-25 : e.ty)-e.y;
     ctx.translate(e.x+dx*t,e.y+dy*t);
-    ctx.rotate(Math.atan2(dy,dx));
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#fff5b6';
-    ctx.beginPath();
-    ctx.moveTo(-62,0);
-    ctx.lineTo(1,0);
-    ctx.stroke();
-    spark(0,0,10,'#fff');
+    drawArrow(0,0,Math.atan2(dy,dx));
   } else if (e.type === 'ring' || e.type === 'fire') {
     const fire = e.type === 'fire';
     ctx.translate(e.x,e.y);
@@ -1255,7 +1257,7 @@ function animate(now) {
   requestAnimationFrame(animate);
 }
 async function init() {
-  const files = ['falls.png','freeze.png','ico_location.png','ico_destination.png','icon_list_npc.png','terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','headgear.png','workshop.png','salon.png','salon2.png','field.png','icicle.png','ice.png','bolt.png'];
+  const files = ['falls.png','freeze.png','ico_location.png','ico_destination.png','icon_list_npc.png','terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','conjuros.png','flecha.png','headgear.png','workshop.png','salon.png','salon2.png','field.png','icicle.png','ice.png','bolt.png'];
   const icons=['card','oca','mystic','zenybag','kafraCoin',...Object.values(fieldItems).flatMap(g=>g.icons),...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
   files.push(...icons.map(id=>id+'.png'));
   const pending=[...new Set(files)];
@@ -1278,6 +1280,7 @@ async function init() {
   }
   await Promise.all(Array.from({length:4},loadImages));
   prepareEclipse();
+  prepareCastFrames();
   ready = true;
   if(persistent)saveInventory();
   radio.mount();

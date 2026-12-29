@@ -25,7 +25,8 @@ function auraRanksFor(receiver,party,now){
 }
 // La recarga de utilidades y mejoras queda fija. Los ataques se clasifican por su fuente.
 const cooldownTypes={};
-const physicalAttacks=new Set(['tf_throwstone','tf_invenom','as_sonicblow','as_grimtooth','as_venomknife',
+const physicalAttacks=new Set(['as_venomdust','ht_landmine','ht_claymoretrap','ht_freezingtrap',
+  'ba_dissonance','dc_uglydance','cg_tarotcard','cg_moonlit','tf_throwstone','tf_invenom','as_sonicblow','as_grimtooth','as_venomknife',
   'asc_meteorassault','doubleBash','sm_bash','sm_magnum','kn_bowlingbash','kn_pierce','kn_brandishspear',
   'kn_spearboomerang','lk_spiralpierce','lk_headcrush','lk_jointbeat','ac_double','ac_shower','ac_chargearrow',
   'ht_phantasmic','ht_blitzbeat','sn_falconassault','sn_sharpshooting','ba_musicalstrike','dc_throwarrow','cg_arrowvulcan']);
@@ -110,15 +111,24 @@ const {
   }
   function barrage(targets,n,damage,style='impact',finalForce=100,interrupt=false) {
     const magic=style!=='impact';
-    const cue={impact:'_enemy_hit_normal2',spirit:'_enemy_hit_normal2',frost:'jack_frost',lightning:'_enemy_hit_wind2',fire:'_enemy_hit_fire1'}[style];
-    for(let i=0;i<n;i++) later(i*(magic ? .175 : .155),()=>{
+    const cue={impact:'_enemy_hit_normal2',spirit:'_enemy_hit_normal2',frost:'ef_icearrow',lightning:'ef_lightbolt',fire:'ef_firearrow'}[style];
+    const bolt=style==='frost'||style==='fire';
+    const sonic=hero.damageCast?.id==='as_sonicblow';
+    if(sonic){
+      effects.push({type:'sonic',target:targets[0],life:1.19,max:1.19});
+      play('assasin_sonicblow',.23);
+    }
+    if(bolt)for(let i=0;i<n;i++)later(i*.24,()=>{
+      for(const u of targets)if(u.hp>0)effects.push({type:style==='fire'?'flameBolt':'iceBolt',target:u,life:.18,max:.18});
+    });
+    for(let i=0;i<n;i++) later(bolt?.18+.24*i:i*(magic?.175:.155),()=>{
       let heard=false;
       for(const unit of targets) {
         if(unit.hp<=0)continue;
-        if(!heard)play(cue,magic ? .10 : .075);
+        if(!heard&&!sonic)play(cue,magic ? .10 : .075);
         heard=true;
         if(style==='spirit')ring(unit.x,unit.y,42,'#ecd0ff');
-        else if(style==='fire') fire(unit);
+        else if(bolt)flash(style==='fire'?'detonate':'iceBreak',unit.x,unit.y,29,.19);
         else flash(style,unit.x+(i%2?6:-6),unit.y-(magic?0:19),magic?42:29,.17);
         if(style==='frost')cc(unit,1.7);
         if(interrupt&&i===0)cc(unit,.32,true);
@@ -130,8 +140,7 @@ const {
     later(delay,()=>{
       if(target.hp<=0)return;
       play('attack_bow',.12);
-      const flight=.125;
-      effects.push({type:'arrow',target,x:hero.x,y:hero.y-38+offset,life:flight,max:flight});
+      const flight=launchProjectile(target,'arrow',900,offset);
       later(flight,()=>{
         if(target.hp<=0)return;
         flash('impact',target.x,target.y-21,24,.15);
@@ -184,10 +193,11 @@ const {
   function tickFields() {
     hero.fields = hero.fields.filter(f=>{
       if(run.time>=f.expiry) return false;
+      if(f.count<=0)return f.blizzard&&run.time<f.expiry;
       if(run.time<f.next || (f.trap && !enemies.some(m=>inside(m,f,f.r)))) return true;
       withElement(f.element,()=>f.trigger(f),f.cast);
       f.next += f.interval;
-      return --f.count>0;
+      return --f.count>0||f.blizzard;
     });
   }
 
@@ -201,7 +211,7 @@ const {
     {manual:true});
   offensive('tf_throwstone','Throw Stone',5,r=>'Lanza una piedra por '+(120+30*r)+' % de ATQ y aturde al objetivo.',2,2.7,.2,
     r=>bounds(1.2+.3*r),
-    (m,r,damage)=>{arrow(m,2);hit(m,damage,245);cc(m,.5+.1*r,true);},{range:228});
+    (m,r,damage)=>{later(launchProjectile(m,'missile',580,2,9),()=>{if(m.hp>0){hit(m,damage,245);cc(m,.5+.1*r,true)}});},{range:228});
   passive('tf_miss','Improve Dodge',4,r=>'Probabilidad de esquivar +'+4*r+' % por golpe recibido.');
   passive('tf_double','Double Attack',5,r=>'El ataque básico tiene '+10*r+' % de probabilidad de golpear dos veces.');
   offensive('tf_invenom','Envenom',5,r=>'Nube venenosa de '+(r<3?2:3)+' pulsos de '+(45+r*15)+' % de ATQ. Radio '+(42+10*r)+'. Ralentiza.',7,5,0,
@@ -233,7 +243,7 @@ const {
     {range:164,need:{tf_invenom:2}});
   offensive('as_venomknife','Venom Knife',5,r=>'Arroja una daga a distancia por '+(140+35*r)+' % de ATQ.',4,2.2,0,
     r=>bounds(1.4+.35*r),
-    (m,r,damage)=>{arrow(m,0);hit(m,damage,120);ring(m.x,m.y,32,'#a6ea60');},{range:224});
+    (m,r,damage)=>{later(launchProjectile(m,'missile',650,0,14),()=>{if(m.hp>0){hit(m,damage,120);ring(m.x,m.y,32,'#a6ea60')}});},{range:224});
   active('as_cloaking','Cloaking',4,r=>'Durante 6 s, movimiento +15 % y FLEE +'+(8+5*r)+'.',8,15,0,
     ()=>buff('as_cloaking',6),{need:{tf_hiding:1}});
   offensive('asc_breaker','Soul Breaker',5,r=>'Un golpe de '+(180+40*r)+' % de ATQ seguido de otro de '+(180+40*r)+' % de MATK neutral.',r=>10+r,4.3,.32,
@@ -340,7 +350,8 @@ const {
         const d=118*Math.sqrt(i/13), x=m.x+Math.sin(2.4*i)*d, y=m.y+Math.cos(2.4*i)*d;
         effects.push({type:'arrow',x:x-40,y:y-158,tx:x,ty:y,life:.22,max:.22});
       }
-      pulse(m,117,damage,false,'#fff5a5',300);
+      const center={x:m.x,y:m.y};
+      later(.22,()=>pulse(center,117,damage,false,'#fff5a5',300));
     },{need:{ac_double:2},ready:crowd});
   passive('ac_owl',"Owl's Eye",5,r=>'DEX +'+r+'. Crítico +'+r+' %.');
   passive('ac_vulture',"Vulture's Eye",5,r=>'Alcance de tiro +'+15*r+'.',{ac_owl:1});
@@ -348,17 +359,17 @@ const {
     ()=>buff('ac_concentration',14),{need:{ac_vulture:1}});
   offensive('ac_chargearrow','Charge Arrow',5,r=>'Empuja al enemigo cercano por '+(130+25*r)+' % de ATQ.',9,3,.36,
     r=>bounds(1.3+.25*r),
-    (m,r,damage)=>{arrow(m,0);hit(m,damage,670);},{range:130});
+    (m,r,damage)=>{later(launchProjectile(m,'arrow',820),()=>hit(m,damage,670));},{range:130});
   passive('ac_makingarrow','Arrow Crafting',4,r=>'Técnicas de arco −'+5*r+' % de SP. Con DEX 20, la flecha básica atraviesa a un segundo enemigo.');
   offensive('ht_phantasmic','Phantasmic Arrow',5,r=>'Flecha espectral que perfora la fila por '+(105+r*20)+' % de ATQ.',8,3.4,.2,
     r=>bounds(1.05+.2*r),
     (m,r,damage)=>{
       const angle=Math.atan2(m.y-hero.y,m.x-hero.x), dx=Math.cos(angle),dy=Math.sin(angle);
       const length=hero.stats.range+32;
-      arrow({x:hero.x+length*dx,y:hero.y+length*dy},0);
+      const flight=launchProjectile({x:hero.x+length*dx,y:hero.y+length*dy},'arrow',880);
       for(const unit of around(hero,length)) {
         const x=unit.x-hero.x, y=unit.y-hero.y;
-        if(x*dx+y*dy>0 && Math.abs(x*dy-y*dx)<unit.radius+16) hit(unit,damage,185);
+        if(x*dx+y*dy>0 && Math.abs(x*dy-y*dx)<unit.radius+16) later(flight*(x*dx+y*dy)/length,()=>hit(unit,damage,185));
       }
     });
   passive('ht_falcon','Falconry Mastery',1,()=>'El halcón ataca gratis al disparar. La probabilidad aumenta con LUK.');
@@ -391,7 +402,7 @@ const {
 
   // Mage and Wizard.
   passive('mg_srecovery','Increase SP Recovery',5,r=>'SP máximos +'+6*r+' %. Regeneras '+(.45*r).toFixed(2)+' SP/s más.');
-  offensive('mg_firebolt','Fire Bolt',5,r=>(r+1)+' impactos de fuego de 105 % de MATK. Desde Nv. 2 y 4 salta a uno y dos vecinos.',r=>7+2*r,2.2,r=>.38+.13*r,
+  offensive('mg_firebolt','Fire Bolt',5,r=>(r+1)+' impactos de fuego de 105 % de MATK. Desde Nv. 2 y 4 salta a uno y dos vecinos.',r=>7+2*r,2.8,r=>.76+.14*r,
     r=>bounds(0,1.05),
     (m,r,damage)=>{
       barrage([m],r+1,damage,'fire');
@@ -400,24 +411,37 @@ const {
     });
   offensive('mg_fireball','Fire Ball',5,r=>'Explosión de fuego por '+(125+r*25)+' % de MATK.',14,3,.64,
     r=>bounds(0,1.25+.25*r),
-    (m,r,damage)=>pulse(m,116,damage,true,'fire'),{need:{mg_firebolt:2}});
+    (m,r,damage)=>{
+      const x=hero.x,y=hero.y-38,tx=m.x,ty=m.y-15,flight=Math.max(.14,Math.hypot(tx-x,ty-y)/430);
+      effects.push({type:'fireball',x,y,tx,ty,life:flight,max:flight});
+      later(flight,()=>{
+        const radius=gearRadius(116,true,false);
+        flash('detonate',tx,ty,radius*1.42,.48);
+        for(const u of around({x:tx,y:ty+15},radius))hit(u,damage,120,true);
+      });
+    },{sound:'ef_fireball',need:{mg_firebolt:2}});
   offensive('mg_firewall','Fire Wall',5,r=>'Barrera de 4 pulsos de '+(55+r*10)+' % de MATK que empuja a quien la cruce.',17,6,.55,
     r=>bounds(0,.55+.1*r),
     (m,r,damage)=>field(m,76,'#ffbf61',4,.5,f=>pulse(f,76,damage,true,'fire',430)),
     {need:{mg_fireball:1}});
-  offensive('mg_coldbolt','Cold Bolt',5,r=>(r+1)+' impactos de 95 % de MATK que ralentizan.',r=>7+2*r,2.4,r=>.36+.12*r,
+  offensive('mg_coldbolt','Cold Bolt',5,r=>(r+1)+' impactos de 95 % de MATK que ralentizan.',r=>7+2*r,2.9,r=>.76+.14*r,
     r=>bounds(0,.95),
     (m,r,damage)=>barrage([m],r+1,damage,'frost'));
-  offensive('mg_lightningbolt','Lightning Bolt',5,r=>'Descarga de '+(r+1)+' golpes de 100 % de MATK. Interrumpe.',r=>7+2*r,2.5,r=>.36+.12*r,
+  offensive('mg_lightningbolt','Lightning Bolt',5,r=>'Descarga de '+(r+1)+' golpes de 100 % de MATK. Interrumpe.',r=>7+2*r,3,r=>.76+.14*r,
     r=>bounds(0,1),
     (m,r,damage)=>barrage([m],r+1,damage,'lightning',100,true));
   offensive('mg_thunderstorm','Thunderstorm',5,r=>'Descarga de área con '+(r+1)+' pulsos de 85 % de MATK.',r=>14+2*r,5,.95,
     r=>bounds(0,.85),
     (m,r,damage)=>field(m,104,'#ede791',r+1,.24,f=>stormPulse(f,'lightning',damage,35)),
     {need:{mg_lightningbolt:2}});
-  offensive('mg_napalmbeat','Napalm Beat',5,r=>'Onda espectral de '+(105+25*r)+' % de MATK en área pequeña.',6,2,.28,
+  offensive('mg_napalmbeat','Napalm Beat',5,r=>'Onda espectral de '+(105+25*r)+' % de MATK en área pequeña.',6,2.7,.62,
     r=>bounds(0,1.05+.25*r),
-    (m,r,damage)=>pulse(m,82,damage,true,'#d5c1ff'));
+    (m,r,damage)=>{
+      for(const u of around(m,gearRadius(82,true,false))){
+        flash('napalm',u.x,u.y,54,.29);
+        hit(u,damage,120,true);
+      }
+    },{sound:'ef_napalmbeat'});
   active('mg_safetywall','Safety Wall',4,r=>'Crea un refugio fijo que anula '+(1+r)+' golpes durante 5 s.',14,11,.35,
     (_,r)=>{hero.wall={x:hero.x,y:hero.y,left:r+1,until:run.time+5};},{range:112,need:{mg_napalmbeat:1}});
   active('mg_energycoat','Energy Coat',3,r=>'Reduce el daño recibido un '+(15+5*r)+' % por 12 s.',10,16,.35,
@@ -427,9 +451,24 @@ const {
     play(freeze?'jack_frost':'_enemy_hit_wind2',.10);
     pulse(f,f.r,damage,true,f.color,force,freeze,freeze?'freeze':false);
   }
-  offensive('wz_stormgust','Storm Gust',5,r=>r+(r===1?' ráfaga':' ráfagas')+'. Daño total de '+(280+40*r)+' % de MATK. Radio '+(92+12*r)+'. Congela '+(.35+.08*r).toFixed(2)+' s.',r=>16+2*r,8,1.35,
-    r=>bounds(0,(2.8+.4*r)/r),
-    (m,r,damage)=>field(m,92+12*r,'#91efff',r,.47,f=>stormPulse(f,'frost',damage,85,.35+.08*r)));
+  offensive('wz_stormgust','Storm Gust',5,r=>'Ventisca de 4,5 s · 10 pulsos · '+(280+40*r)+' % de MATK total. Congela cada tres impactos.',r=>16+2*r,8,1.35,
+    r=>bounds(0,(2.8+.4*r)/10),
+    (m,r,damage)=>{
+      const s=book.wz_stormgust,n=Math.round(s.duration/s.interval);
+      const contacts=new WeakMap();
+      field(m,92+12*r,'#91efff',n,s.interval,f=>{
+        for(const u of around(f,f.r)){
+          const hp=u.hp;
+          hit(u,damage,45,true);
+          if(u.hp>=hp)continue;
+          const hits=(contacts.get(u)||0)+1;
+          contacts.set(u,hits);
+          if(hits%3===0)freezeMob(u,.35+.08*r);
+        }
+      });
+      Object.assign(hero.fields.at(-1),{blizzard:true,start:run.time,expiry:run.time+s.duration});
+      play('wizard_stormgust',.21);
+    },{duration:4.5,interval:.45});
   offensive('wz_jupitel','Jupitel Thunder',5,r=>(2+r)+' impactos con empuje. Daño total de '+(240+40*r)+' % de MATK.',r=>9+r,4,.8,
     r=>bounds(0,(2.4+.4*r)/(r+2)),
     (m,r,damage)=>barrage([m],r+2,damage,'lightning',480));
@@ -451,9 +490,9 @@ const {
     r=>spear(1.85+.5*r),
     (m,r,damage)=>{
       const a=Math.atan2(m.y-hero.y,m.x-hero.x),x=Math.cos(a),y=Math.sin(a);
-      arrow({x:hero.x+310*x,y:hero.y+310*y},0);
+      const flight=launchProjectile({x:hero.x+310*x,y:hero.y+310*y},'missile',820,0,14);
       for(const t of around(hero,310)) if((t.x-hero.x)*x+(t.y-hero.y)*y>0 &&
-        Math.abs((t.x-hero.x)*y-(t.y-hero.y)*x)<t.radius+24) hit(t,damage,250);
+        Math.abs((t.x-hero.x)*y-(t.y-hero.y)*x)<t.radius+24) later(flight*dist(hero,t)/310,()=>hit(t,damage,250));
     },{range:290,need:{kn_pierce:1}});
   // Tercera etapa. El daño de los ataques repetidos se reparte entre sus impactos.
   active('lk_aurablade','Aura Blade',5,r=>'Tus ataques básicos infligen un '+(12+3*r)+' % más de daño durante 8 s.',10,12,0,
@@ -494,9 +533,9 @@ const {
     (m,r,damage)=>{
       const d=dist(m,hero)||1,x=(m.x-hero.x)/d,y=(m.y-hero.y)/d,len=hero.stats.range+135;
       const along=t=>(t.x-hero.x)*x+(t.y-hero.y)*y;
-      arrow({x:hero.x+len*x,y:hero.y+len*y},0);
+      const flight=launchProjectile({x:hero.x+len*x,y:hero.y+len*y},'arrow',980);
       for(const t of around(hero,len).filter(t=>along(t)>=0&&Math.abs((t.x-hero.x)*y-(t.y-hero.y)*x)<=t.radius+21)
-        .sort((a,b)=>along(a)-along(b)).slice(0,8))damageMob(t,damage,150,false,true,true);
+        .sort((a,b)=>along(a)-along(b)).slice(0,8))later(flight*along(t)/len,()=>damageMob(t,damage,150,false,true,true));
     },{range:253});
   active('sn_windwalk','Wind Walk',5,r=>'Durante 8 s te mueves un '+(10+2*r)+' % más rápido y ganas 10 FLEE.',8,14,0,
     ()=>buff('sn_windwalk',8),{range:255});
@@ -622,6 +661,26 @@ const {
   };
   for (const id of ['ac_double','mg_firebolt','mg_coldbolt','mg_lightningbolt','wz_jupitel','mg_thunderstorm','wz_vermilion','wz_stormgust','ht_blitzbeat','kn_bowlingbash','doubleBash','kn_pierce','wz_meteorstorm','buster'])book[id].perHitSound=true;
   const school=createDisciplines({book,paths,rank,active,passive,aura,bounds,hit,cc,heal,buff,field,later,around,inside,withElement,gearRadius});
+  // Tiempo hasta liberar. La recarga empieza después y el básico conserva su reloj.
+  const preparation={
+    nv_magic:.47,al_holylight:.58,mg_fireball:.78,mg_thunderstorm:1.05,mg_firewall:.62,
+    wz_drive:.98,wz_quagmire:.55,hw_napalmvulcan:.62,hw_gravitation:1.12,
+    sa_volcano:.68,sa_deluge:.61,sa_violentgale:.49,pf_fogwall:.44,
+    ac_shower:.38,ht_phantasmic:.28,sn_sharpshooting:.52,sn_falconassault:.38,
+    lk_spiralpierce:.45,kn_spearboomerang:.3,cr_grandcross:.48,pa_judge:.62,
+    asc_breaker:.48,ws_shock:.23,am_plant:.52,am_demo:.68,cr_acid:.46,cr_burst:.74,
+    pr_magnus:1.06,pr_turn:.55,pr_lex:.28,hp_purity:.49,mo_asura:.5,
+    nj_petals:.4,nj_fire:.63,nj_dragon:.85,nj_snow:.48,nj_blade:.38,nj_jolt:.44,nj_wind:.62,nj_final:.55,
+    gs_track:.7,gs_pierce:.32,gs_buster:.34,gs_volley:.62
+  };
+  for(const [id,seconds] of Object.entries(preparation))book[id].cast=seconds;
+  // Los ataques de control dejan una ventana entre aplicaciones.
+  const recovery={rg_weapon:4.6,rg_armor:4.6,st_strip:5.2,ws_melt:4.8,gs_disarm:4.6,
+    pr_lex:5,gs_fling:4.8,as_venomknife:2.6,kn_spearboomerang:3.8,mg_thunderstorm:6,nj_wind:5.2};
+  for(const [id,seconds] of Object.entries(recovery))book[id].delay=seconds;
+  book.mg_earth.sound='wizard_earthspike';
+  book.mg_earth.cast=r=>.72+.1*r;
+  book.mg_earth.describe=r=>r+' espinas de tierra desde el suelo.';
   const sections=Object.fromEntries(Object.keys(jobs).map(id=>[id,[...lineage(id),...descendants(id)]]));
   const trees=Object.fromEntries(Object.keys(jobs).map(id=>[id,[...new Set(sections[id].flatMap(job=>paths[job]))]]));
   book.wz_jupitel.need={};
@@ -647,6 +706,7 @@ const {
     const id=hero.job==='knight' && gearInfo(profile,activeGear(profile,hero.job).weapon)?.type==='spear'
       ? 'kn_pierce' : signatures[hero.job];
     hero.newTier=true;
+    hero.lastSignature=id;
     if(hero.job==='alchemist')school.d().pet='Amistr';
     for(const skill of [id,jobs[hero.job].aura].filter(Boolean)){
       hero.signatures.add(skill);
@@ -767,7 +827,7 @@ const {
           extra=m;beyond=d;
         }
       }
-      if(extra) {arrow(extra,0);hit(extra,book.ac_makingarrow.damage(rank('ac_makingarrow')));}
+      if(extra)later(launchProjectile(extra,'arrow',800),()=>hit(extra,book.ac_makingarrow.damage(rank('ac_makingarrow'))));
     }
     if(target.hp>0 && rank('tf_double') && Math.random()<rank('tf_double')*.1) {
       const power=book.tf_double.damage();
@@ -790,7 +850,10 @@ const {
   }
   function castTime(skill,r) {
     const base=typeof skill.cast==='function'?skill.cast(r):skill.cast;
-    return base*(skill.target==='predictedPath'?1-.12*rank('ht_expert'):1)*hero.stats.cast*(1-.08*rank('pf_memorize'));
+    const speed=hero.stats.cast*(1-.08*rank('pf_memorize'));
+    // El 20 % de un conjuro es fijo. DEX y las canciones aceleran el resto.
+    if(skill.cooldownType==='magic')return base*(.2+.8*speed);
+    return base*(skill.target==='predictedPath'?1-.12*rank('ht_expert'):1)*speed;
   }
   function weaponNeeded(skill) {
     const type=hero.stats.weaponType;
@@ -856,7 +919,7 @@ const {
     gearCast(target);
     if(!skill.perHitSound)skillVisual(skill.id,target);
     floatText(skill.name,hero.x,hero.y-91,'#cff7ff',15);
-    if(!skill.perHitSound)play(skill.sound||jobs[hero.job].sound,.15);
+    if(!skill.perHitSound) play(skill.sound||jobs[hero.job].sound,.15);
   }
   // El mantenimiento corre con el reloj de combate, incluso al caminar o atacar.
   // El periodo ya pagado sigue siendo válido si se apaga y reactiva una canción.
@@ -999,14 +1062,12 @@ const {
         spark(hero.x+32*Math.cos(a),hero.y-8+11*Math.sin(a),5,color);
       }
     }
-    if(hero.cast && images.cast) {
-      ctx.save();
-      ctx.translate(hero.x,hero.y);
-      ctx.scale(1,.59);
-      ctx.rotate(run.time*2);
-      ctx.globalAlpha=.79;
-      ctx.drawImage(images.cast,-68,-68,136,136);
-      ctx.restore();
+    if(hero.cast && images.cast){
+      castCircle(hero.x,hero.y,68);
+      const {skill,target}=hero.cast;
+      if(target&&target!==hero&&target.hp>0&&skill.damageType==='magic'){
+        ctx.globalAlpha=.48;castCircle(target.x,target.y,skill.target==='densest'?53:29);ctx.globalAlpha=1;
+      }
     }
     if(rank('am_call')){
       const pet=school.d().pets.am_call,model=salonFrames.companions[school.d().pet||'Amistr'];
@@ -1027,6 +1088,7 @@ const {
       sprite(ctx,'falcon',(dive>.52?'dive':'fly')+d,run.time*12,x+tx*dive,y+ty*dive,.75,d>4);
     }
     for(const f of hero.fields) {
+      if(f.blizzard){drawBlizzard(f);continue}
       ctx.lineWidth=2;
       ctx.strokeStyle=f.color;
       ctx.globalAlpha=.23;
@@ -1090,7 +1152,7 @@ const {
     if(!skill.damage)return '';
     const hits=skill.damage(r);
     const format=({low,high})=>damageRange(low,high,hero.stats.strikeBonus);
-    if(skill.pattern)return 'Total '+format(hits)+(skill.hits>1?' · '+skill.hits+' impactos':'')+' · '+school.aims[skill.target]+
+    if(skill.pattern)return 'Total '+format(hits)+(skill.id==='mg_earth'?' · '+r+' impactos':skill.hits>1?' · '+skill.hits+' impactos':'')+' · '+school.aims[skill.target]+
       (['radial','zone','circle','trap','plant'].includes(skill.pattern)?' · radio '+skill.radius:' · alcance '+skill.range)+' · ';
     return (Array.isArray(hits)?'Golpes '+hits.map(format).join(' y '):'Por impacto '+format(hits))+' · ';
   }
@@ -1166,7 +1228,7 @@ const {
           <div>${heading(jobs[hero.job].name+' · Job '+hero.jobLevel,'Habilidades')}</div>
           ${action('close',hero.offers?'Volver a la elección':zone==='field'?'Continuar':'Volver',true)}
         </div>
-        ${zone==='town'?'':jobSummary()}
+        ${zone==='town'?'':jobSummary()+'<p class="pointLine">Firma gratuita · '+book[hero.lastSignature||signatures[hero.job]].name+'</p>'}
         ${progress}
         ${zone==='field'?school.controls():''}
         ${hero.copySkill?section('Plagiarism · 80 %',[hero.copySkill]):''}
@@ -1174,7 +1236,7 @@ const {
         <details class="skillHelp">
           <summary>Cómo funcionan las habilidades</summary>
           <p>Cada nivel ganado de Job da un punto. ${hero.job==='novice'?'Novice aprende un rango por punto.':'Cada elección suma de 1 a 3 rangos sin superar el máximo de la técnica.'} Puedes desactivar las automáticas para ahorrar SP.</p>
-          <p>El daño indica el total o cada impacto antes de aplicar defensa, elemento y críticos. Puedes mantener dos auras y reservar SP para una técnica.</p>
+          <p>El daño indica el total o cada impacto antes de aplicar defensa, elemento y críticos. Puedes mantener dos auras y reservar SP para una técnica. Para las filas 2 y 3 usa Alt o Mayús con 1–9.</p>
           ${ice?'<p>Congelación se rompe al recibir daño. Dura menos en élites y minijefes. Los MVP, muertos vivientes y enemigos con Endure son inmunes.</p>':''}
           ${options.length>1?'<p>Elige una rama por aventura. '+options.map(({to})=>[to,...descendants(to)].map(id=>jobs[id].name).join(' → ')).join(' · ')+'</p>':''}
         </details>

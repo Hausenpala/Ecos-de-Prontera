@@ -12,9 +12,41 @@ function normalizeLook(input){
 function appearanceOf(job){
   return career(profile,job).look;
 }
+// Mantener solo las poses de la profesión actual en la ruta de dibujo del mapa.
+// Alternar los dos atlas completos con el terreno podía forzar subidas de 53 MiB.
+let fieldAvatar=null;
+function prepareFieldAvatar(job){
+  if(!images.salon2||!images.salon||!jobs[job])return;
+  const look=appearanceOf(job),atlas=avatarAtlases[look.sex];
+  const key=job+'_'+look.sex+'_'+look.hair;
+  if(fieldAvatar?.key===key)return;
+  const ids=new Set();
+  for(const sequence of Object.values(atlas.clips[job])){
+    for(const [body,,,action,,,weapon] of sequence){
+      ids.add(body);
+      if(weapon)ids.add(weapon[0]);
+      for(const [head] of atlas.heads[look.hair][action]||[])ids.add(head);
+    }
+  }
+  if(job==='alchemist'||job==='creator'){
+    for(const pet of Object.values(salonFrames.companions))
+      for(const sequence of Object.values(pet))for(const [id] of sequence)ids.add(id);
+  }
+  const {width,height,boxes}=packFrames(ids,salonFrames.boxes,1024);
+  const sheet=document.createElement('canvas');
+  sheet.width=width;sheet.height=height;
+  const g=sheet.getContext('2d');
+  if(!g)return;
+  for(const [id,[x,y]] of boxes){
+    const [sx,sy,w,h,page]=salonFrames.boxes[id];
+    g.drawImage(page?images.salon2:images.salon,sx,sy,w,h,x,y,w,h);
+  }
+  fieldAvatar={key,job,sheet,boxes};
+}
 function drawSalonTile(context,[id,dx,dy],x,y,scale){
   const [sx,sy,w,h,page]=salonFrames.boxes[id];
-  context.drawImage(page?images.salon2:images.salon,sx,sy,w,h,Math.round((x+dx)*scale),Math.round((y+dy)*scale),
+  const tile=zone==='field'&&fieldAvatar?.boxes.get(id);
+  context.drawImage(tile?fieldAvatar.sheet:page?images.salon2:images.salon,tile?tile[0]:sx,tile?tile[1]:sy,w,h,Math.round((x+dx)*scale),Math.round((y+dy)*scale),
     Math.round(w*scale),Math.round(h*scale));
 }
 

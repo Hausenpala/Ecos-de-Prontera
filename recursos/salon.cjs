@@ -3,7 +3,7 @@
 const path=require('node:path');
 module.exports=function salon({read,paint,files,root,bodies,sexes,costume,icon}){
   const cuts=[1,3,5,8,12,17,23,29],actors={};
-  const actions=[0,1,10,11,12].flatMap(group=>Array.from({length:8},(_,i)=>group*8+i));
+  const actions=[0,1,6,10,11,12].flatMap(group=>Array.from({length:8},(_,i)=>group*8+i));
   const cache=new Map();
   function load(id){
     if(!cache.has(id))cache.set(id,read(id));
@@ -51,7 +51,7 @@ module.exports=function salon({read,paint,files,root,bodies,sexes,costume,icon})
         }
         for(let face=0;face<8;face++){
           const a=action+face;
-          sheet[name+face]=base[a].slice(0,name==='idle'?1:undefined).map((part,t)=>{
+          sheet[name+face]=base[a].slice(0,name==='idle'||name==='hurt'?1:undefined).map((part,t)=>{
             const frame=tile(id,part);
             if(!frame)throw Error('Cuerpo sin imagen '+id+' '+a+' '+t);
             const pose=[...frame,a,part.x,part.y];
@@ -60,7 +60,7 @@ module.exports=function salon({read,paint,files,root,bodies,sexes,costume,icon})
           });
         }
       }
-      motion('idle',0);motion('walk',8);motion('cast',96);motion('attack',null,attacks[job]);
+      motion('idle',0);motion('walk',8);motion('hurt',48);motion('cast',96);motion('attack',null,attacks[job]);
       if(job==='gunslinger')for(const [type,part] of Object.entries({shotgun:'샷건',gatling:'기관총',rifle:'라이플'}))motion(type,null,hand(body,part));
       if(job==='ninja')motion('dagger',null,hand(body,'단검'));
       if(['priest','highpriest'].includes(job))motion('book',null,hand('프리스트','책'));

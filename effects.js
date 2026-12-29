@@ -1,5 +1,52 @@
 'use strict';
 
+// La flecha SPR apunta hacia abajo. El extremo coincide con la colisión.
+function isArcher(m){return m.kind==='kobold_archer'||m.kind==='orc_archer'}
+function drawArrow(x,y,angle){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle-Math.PI/2);
+  ctx.drawImage(images.flecha,-4,-55,8,55);
+  ctx.restore();
+}
+function spellTile(id,x,y,w,h=w){
+  ctx.drawImage(images.conjuros,id%5*128,Math.floor(id/5)*128,128,128,x-w/2,y-h/2,w,h);
+}
+// 32 fases compartidas por todos los lanzadores, 2 MiB, sin filtros por cuadro.
+let castFrames;
+function prepareCastFrames(){
+  castFrames=document.createElement('canvas');
+  castFrames.width=1024;castFrames.height=512;
+  const g=castFrames.getContext('2d');
+  for(let i=0;i<32;i++){
+    g.save();g.translate(i%8*128+64,Math.floor(i/8)*128+64);g.rotate(i*TAU/32);
+    g.drawImage(images.cast,-64,-64,128,128);g.restore();
+  }
+}
+function castCircle(x,y,r,aspect=.57){
+  if(!castFrames)return;
+  const i=Math.floor(run.time*10)%32;
+  ctx.drawImage(castFrames,i%8*128,Math.floor(i/8)*128,128,128,x-r,y-r*aspect,r*2,r*2*aspect);
+}
+function drawBlizzard(f){
+  const age=run.time-f.start,r=f.r;
+  ctx.save();ctx.translate(f.x,f.y);ctx.scale(1,.83);
+  const fade=clamp((f.expiry-run.time)/.35,0,1);
+  ctx.globalAlpha=.36*fade;spellTile(5,0,0,r*2);
+  ctx.rotate(-age*2);
+  ctx.globalAlpha=.58*fade;spellTile(6,0,0,r*2.1);
+  for(let i=0;i<8;i++){
+    const a=i*2.4,phase=(age*1.7+i*.37)%1;
+    const x=Math.cos(a)*r*.6,y=Math.sin(a)*r*.6;
+    ctx.globalAlpha=fade*(.5+.42*Math.sin(phase*Math.PI));
+    spellTile(2+i%2,x+phase*20-10,y+phase*36-18,r*.86);
+  }
+  ctx.restore();
+}
+function launchProjectile(target,type='tracer',speed=650,offset=0,tile=15){
+  const x=hero.x,y=hero.y-38+offset,tx=target.x,ty=target.y-25;
+  const flight=Math.max(.08,Math.hypot(tx-x,ty-y)/speed);
+  effects.push({type,x,y,tx,ty,target:target.hp!=null?target:null,tile,life:flight,max:flight});
+  return flight;
+}
 function flash(type,x,y,radius=55,life=.42) {
   effects.push({type,x,y,radius,life,max:life});
 }
@@ -7,8 +54,8 @@ function skillVisual(id,target) {
   const {x,y}=target;
   if(/lightning|thunderstorm|jupitel|vermilion/.test(id)) {
     flash('lightning',x,y,id==='wz_vermilion'?145:id==='mg_thunderstorm'?95:38,.61);
-  } else if(/coldbolt|freezing|stormgust|nova/.test(id)) {
-    flash('frost',x,y,id==='mg_coldbolt'?41:119,.75);
+  } else if(/freezing|nova/.test(id)) {
+    flash('frost',x,y,119,.75);
   } else if(/meteorstorm|buster/.test(id)) flash('meteor',x,y,126,1.12);
   else if(/heal|firstaid|blessing|incagi|detox/.test(id)) flash('leaves',hero.x,hero.y,42,.86);
   else if(/bash|pierce|magnum|kn_brandish/.test(id)) flash('impact',x,y-18,65,.25);
@@ -35,6 +82,43 @@ function drawIce(unit,pose,alpha){
   ctx.restore();
 }
 function drawSpell(e,t) {
+  if(e.type==='flameBolt'||e.type==='iceBolt'){
+    ctx.translate(e.target.x,e.target.y-(1-t)*167-14);ctx.rotate(Math.PI/2+.12);
+    spellTile(e.type==='iceBolt'?14:13,0,0,83,44);
+    return true;
+  }
+  if(e.type==='missile'){
+    const dx=(e.target?.x??e.tx)-e.x,dy=(e.target?e.target.y-25:e.ty)-e.y;
+    ctx.translate(e.x+dx*t,e.y+dy*t);ctx.rotate(Math.atan2(dy,dx));
+    spellTile(e.tile,0,0,e.tile===9?15:34,e.tile===9?16:19);
+    return true;
+  }
+  if(e.type==='fireball'||e.type==='tracer'){
+    const x=e.x+t*(e.tx-e.x),y=e.y+t*(e.ty-e.y);
+    ctx.translate(x,y);ctx.rotate(Math.atan2(e.ty-e.y,e.tx-e.x));
+    if(e.type==='tracer')spellTile(15,0,0,22,7);
+    else{spellTile(13,-24,0,90,60);spellTile(15,0,0,42)}
+    return true;
+  }
+  if(e.type==='detonate'||e.type==='napalm'){
+    const r=e.radius*(.55+1.2*t);
+    spellTile(e.type==='napalm'?12:19,e.x,e.y-16,r);
+    if(e.type==='detonate')spellTile(16,e.x,e.y-r*.34,r,r*1.12);
+    return true;
+  }
+  if(e.type==='spike'){
+    const h=86*Math.min(1,t*3);
+    spellTile(8,e.x,e.y-h/2,37,h);
+    spellTile(10,e.x,e.y-6,56,31);
+    return true;
+  }
+  if(e.type==='sonic'){
+    const u=e.target,x=u.x,y=u.y-30,r=52+Math.sin(t*Math.PI*8)*3;
+    ctx.strokeStyle='#ffdc58';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();
+    spellTile(t<.28?0:1,x,y,70);
+    return true;
+  }
   if(e.type==='iceBreak'){
     const frames=freezeFrames.shards;
     drawIce(e,frames[Math.min(frames.length-1,Math.floor(t*frames.length))],.9);

@@ -159,9 +159,30 @@ function createDisciplines(api){
       return;
     }
     const list=patternTargets(m,s);
+    if(id==='mg_earth'){
+      for(let i=0;i<r;i++)later(i*.24,()=>{
+        if(!eligible(m))return;
+        flash('spike',m.x+(i%2?10:-7),m.y+4,38,.39);
+        apply(m,r,i);
+      });
+      return;
+    }
     if(['radial','circle','cross'].includes(s.pattern)){
       const at=s.pattern==='radial'?hero:m;ring(at.x,at.y,s.radius,color,.28);
-    }else if(s.pattern==='projectile'||s.pattern==='chain')flash(magic?'spirit':'impact',m.x,m.y-25,35,.22);
+    }else if(s.pattern==='projectile'){
+      for(let i=0;i<s.hits;i++)later(i*.12,()=>{
+        if(!eligible(m))return;
+        const bullet=s.weapon&&gunTypes.includes(s.weapon);
+        const tile=element==='fire'?13:element==='water'?14:magic?4:bullet?15:9;
+        const flight=launchProjectile(m,s.weapon==='archery'?'arrow':'missile',bullet?960:580,0,tile);
+        later(flight,()=>{
+          if(!eligible(m))return;
+          flash(magic?'napalm':'impact',m.x,m.y-20,28,.18);
+          apply(m,s.hits,i);
+        });
+      });
+      return;
+    }else if(s.pattern==='chain')flash('impact',m.x,m.y-25,35,.22);
     const count=id==='nj_huuma'&&R('nj_return')?2:s.hits;
     for(let i=0;i<count;i++)later(i*.12,()=>{for(const u of list)apply(u,count,i)});
   }
@@ -182,7 +203,7 @@ function createDisciplines(api){
       active(id,name,max,r=>role+' · '+Math.round(100*power*curve(r,max))+' % '+(opt.hybrid?'ATQ/MATK':magic?'MATK':'ATQ')+
         (opt.resource?' · '+opt.resource+(id.startsWith('mo_')?' esferas':' cargas'):'')+(opt.hp?' · '+Math.round(opt.hp*100)+' % HP':''),
         id==='mo_asura'?()=>Math.ceil(hero.maxSp*.3):opt.cost||cost,opt.delay||cd,magic?.32:0,(m,r)=>strike(book[id],m,r));
-      const skill=add(id,{pattern,role,target,range,radius:pattern==='radial'?range:105,damage,hits,magic,...opt});
+      const skill=add(id,{pattern,role,target,range,radius:pattern==='radial'?range:105,damage,magic,...opt,hits});
       if(skill.pattern==='radial')skill.range=skill.radius;
       if(opt.element)skillElements[id]=opt.element;
       if(!magic)physicalAttacks.add(id);
@@ -224,6 +245,16 @@ function createDisciplines(api){
   for(const id of ['sn_sharpshooting','as_grimtooth','ht_phantasmic'])book[id].target='lineMax';
   for(const id of ['ht_landmine','ht_claymoretrap','ht_anklesnare','ht_freezingtrap'])book[id].target='predictedPath';
   for(const id of ['tf_throwstone','sm_bash','sm_magnum','mg_firebolt','mg_coldbolt','mg_napalmbeat','nv_magic','nj_shuriken','cr_holycross'])book[id].copyable=true;
+  Object.assign(book.mg_stone,{target:'nearest',range:208,cast:.85,role:'Control',element:'earth',
+    cooldownType:'magic',sound:'_stonecurse',ready:u=>!u.king&&!(u.endureUntil>run.time)&&!(u.stoneUntil>run.time),
+    use:(u,r)=>{
+      if(!book.mg_stone.ready(u))return;
+      const time=1.3+.45*r;
+      interrupt(u,time);
+      u.stoneUntil=run.time+time*(u.elite?.67:1);
+      u.stunUntil=Math.max(u.stunUntil||0,u.stoneUntil);
+    }});
+  book.mg_stone.tags.control=true;
   book.al_heal.target='allyLowestHP';
   book.al_heal.use=(u,r)=>support('pr_heal',r,u);
   book.al_heal.ready=u=>u.hp<u.maxHp*.70||R('hp_overflow')&&u.hp>=u.maxHp;
@@ -259,6 +290,15 @@ function createDisciplines(api){
   function target(s){
     if(s.target==='self')return hero;
     if(s.target==='allyLowestHP')return patient();
+    if(s.id==='mg_stone'){
+      let best,limit=s.range;
+      for(const m of enemies){
+        if(!eligible(m)||!s.ready(m))continue;
+        const range=dist(m,hero)-m.radius;
+        if(range<=limit){limit=range;best=m}
+      }
+      return best||null;
+    }
     if(s.target==='nearest')return;
     const gate=branchTarget(range(s));
     const near=around(hero,range(s)).filter(eligible);

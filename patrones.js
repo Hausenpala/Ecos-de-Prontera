@@ -208,8 +208,12 @@ function drawLineMark(m,z,outline){
     if(m.progress==null)shooterCue(m.mob,(m.max+m.age)/p.windup,p.color);
     else{
       const x=z.from.x+(z.to.x-z.from.x)*m.progress,y=z.from.y+(z.to.y-z.from.y)*m.progress;
+      if(isArcher(m.mob))drawArrow(x,y,z.a);
+      else if(m.mob.kind==='roda_frog'||m.mob.kind==='poison_toad')spellTile(18,x,y,25,25);
+      else{
       ellipse(x,y,p.width,p.width,p.color);
       ellipse(x-2,y-2,p.width*.42,p.width*.42,'#fffbd9');
+      }
     }
   }
   if(outline)m.shown=true;

@@ -207,6 +207,7 @@ function storeEquipment(p,id,origin='campo',prize={quality:1}) {
   let uid=id;
   while(p.gear[uid])uid=id+'-'+(p.nextUid=(p.nextUid||1)+1);
   p.gear[uid]={...newGear(id),...newLootCopy(id,origin,prize),origin,owner:null,grade:prize.quality===4?1:0};
+  markObtained(p,'gear',uid);
   return uid;
 }
 function refreshOwners(p){

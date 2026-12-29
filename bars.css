@@ -4,6 +4,13 @@
   max-width:calc(100vw - 12px); left:50%; bottom:var(--inset); transform:translateX(-50%);
 }
 #skillDock #skills { position:static; transform:none; min-width:0; max-width:calc(100vw - 440px) }
+#skillDock #skills:has(button:nth-of-type(10)) {
+  display:grid;grid-template-columns:repeat(10,max-content);grid-auto-flow:row;
+  max-height: min(42vh, 216px);overflow:auto;
+}
+#skills:has(button:nth-of-type(10)) > .skill:first-child {grid-row:1 / span 2;align-self:start}
+#skills:has(button:nth-of-type(19)) > .skill:first-child {grid-row:1 / span 3}
+#skills:has(button:nth-of-type(28)) > .skill:first-child {grid-row:1 / span 4}
 #skillDock[data-dock=top] { top:calc(var(--inset) + 164px); bottom:auto }
 #game #skillDock.placed[style] {
   position:absolute; left:var(--bar-x); top:var(--bar-y); bottom:auto; transform:none; z-index:1;

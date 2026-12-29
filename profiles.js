@@ -20,6 +20,7 @@ function restoreProfile(data){
   check(object(data)&&data.version===2&&Array.isArray(data.unlocked)&&data.unlocked.includes(data.selected));
   check(baseJobs.includes(data.selected)&&data.unlocked.every(id=>Object.hasOwn(jobs,id)));
   inspect(data);
+  if(data.obtained!==undefined)check(object(data.obtained)&&count(data.obtained.seq)&&Object.values(data.obtained).every(count));
   for(const key of ['storage','gear','cards','records','characters','initialStats','loadouts','starters','cardSets'])check(object(data[key]));
   for(const key of ['nextUid',...Object.keys(supplies)])if(key in data)check(count(data[key]));
   for(const key of ['zeny','soul'])check(count(data[key]));

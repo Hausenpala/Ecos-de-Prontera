@@ -1,5 +1,9 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 20 · Combate y animación
+
+[Decisiones y comprobaciones](docs/SPRINT_20.md). Una firma gratis al empezar y al ascender. En **K** puedes consultar la última recibida. En combate usa **1–9**, **Alt + 1–9** y **Mayús + 1–9** según la fila, o toca los iconos. El orden **Obtenido ↓** muestra primero las adquisiciones más recientes en mochila, Kafra y forja.
+
 ## Sprint 19 · Profesiones y habilidades
 
 [Guía de las siete familias, controles y pruebas](docs/PROFESIONES.md). El Job Changer ofrece Acolyte y Merchant. En aventura, **K** permite reservar SP, administrar dos auras, elegir homúnculo y configurar las técnicas disponibles según el oficio.

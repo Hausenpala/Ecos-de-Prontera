@@ -221,6 +221,8 @@ function planLeap(mob,pattern){
   return zone;
 }
 function beginRoleAttack(mob,pattern,zone){
+  if(zone?.w&&pattern.shape==='shot'&&isArcher(mob))
+    pattern={...pattern,active:zone.w/330};
   const special=pattern.threatCost>0;
   const windup=special?tellTime(pattern):pattern.windup;
   const max=windup+pattern.active;

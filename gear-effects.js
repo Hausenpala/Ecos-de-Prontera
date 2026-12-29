@@ -133,7 +133,7 @@ function gearHit(m,skill,crit){
       const dx=unit.x-m.x,dy=unit.y-m.y,k=dx*x+dy*y;
       if(unit!==m&&unit.hp>0&&k>0&&k<nearest&&Math.abs(dx*y-dy*x)<unit.radius+12){nearest=k;next=unit}
     }
-    if(next){arrow(next,0);queueGearHit(next,t.pierceShot)}
+    if(next){launchProjectile(next,'arrow',880);queueGearHit(next,t.pierceShot)}
   }
 }
 function gearKill(m){

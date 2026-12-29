@@ -4,9 +4,9 @@
 
 [Abrir juego](index.html) · [Guía de diseño](DISENO.md) · [Mantenimiento](docs/MANTENIMIENTO.md#trabajo-pendiente)
 
-## Plan · Sprints 14 a 19
+## Plan · Sprints 14 a 20
 
-Sprints 14 a 19 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Quedan para el jugador el ritmo de Knight y la primera experiencia con Boya.
+Sprints 14 a 20 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Quedan para el jugador el ritmo de Knight y la primera experiencia con Boya.
 
 | Sprint | Qué cambia para el jugador | Qué comprobar |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ Sprints 14 a 19 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 | 18 | Regiones desbloqueables y mejores recompensas por avanzar | Ruta inicial viable, sin bloqueos de clases ni atajos de equipo |
 | 18.1–18.5 · Combate | [Rediseño de monstruos, amenazas, ramas y jefes](docs/PLAN_COMBATE.md) antes de añadir oficios | Probar Morroc y Geffen para el balance de 18.5 |
 | 19 · Incluye los antiguos 20 y 21 | Siete familias y 37 etapas, nuevas ramas y rediseño de habilidades | Ascensos, armas y ritmo de cada especialización |
+| 20 | [Efectos de combate y rendimiento](docs/SPRINT_20.md) | Ver identidad de hechizos y fluidez tras viajar |
 
 ### Sprint 14 · Mapas y rendimiento
 
@@ -109,12 +110,18 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 - [x] Dar una firma por ascenso, conservar rangos y sellos, separar los recursos de combate del Zeny y admitir dos auras y reserva de SP. Incorporar equipo y animaciones para las 16 etapas nuevas.
 - [ ] Validar en partida tres estilos por rama (grupos, jefe, utilidad), con varias semillas, cartas y equipos. Comparar ascenso temprano y tardío y ajustar el factor 0,75 de EXP de Job. Revisar peinados, armas y consumo de memoria.
 
+### Sprint 20 · Combate y animación
+
+- [x] [Efectos y sonidos, tiempos, pose de daño, acceso a las habilidades, orden de objetos y recortes compactos](docs/SPRINT_20.md).
+- [x] Auditar 198 activas, corregir impactos de Ninja y Gunslinger, separar recarga física y mágica y revisar casteos de todas las familias.
+- [x] Diferenciar las flechas de Kobold y Orc Archer de las burbujas de ranas. Usar el sprite de flecha con arco, incluido Novice y Sniper.
+- [ ] Contrastar la mezcla de sonidos y fluidez en el PC de trabajo y en pantalla táctil.
+
 ### Próximos cambios solicitados · sin implementar
 
 - [ ] Mostrar Dead Branch o Bloody Branch con su sprite y círculo antes de activar el evento. Comprobar visibilidad sobre distintos terrenos.
 - [ ] Medir tiempo de derrota de élites (15–30 s), guardianes (30–50 s) y finales (45–90 s). Probar más vida y DEF/MDEF en jefes y minijefes, recargas más cortas y áreas más anchas o largas. Conservar ventanas para esquivar y la ventaja de equiparse bien.
 - [ ] Estudiar niveles de propiedad elemental, resistencias e inmunidades y contrastar daño físico y mágico.
-- [ ] Diferenciar enemigos y proyectiles. Burbujas redondas para ranas, flechas para Orc Archer y sprites correctos de flecha para Novice y toda la familia Archer, incluido Sniper.
 - [ ] Medir memoria y tiempo de dibujo del botín con pantalla llena en equipos modestos. Revisar caché, recortes visibles y asignaciones por cuadro antes de cambiar la cantidad de objetos.
 
 ## Sprints anteriores y pruebas pendientes

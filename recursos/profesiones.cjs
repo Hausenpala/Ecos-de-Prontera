@@ -1,6 +1,7 @@
 'use strict';
 // Empaqueta las capas de los SPR/ACT locales, sin tocar el atlas original.
-const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
+const fs=require('node:fs'),path=require('node:path');
+const zlib=require('node:zlib');
 const root=path.join(__dirname,'..','..'),out=path.join(__dirname,'..','assets');
 const regionsOnly=process.argv.includes('--regiones');
 const files=new Map();
@@ -9,19 +10,7 @@ const bases=path.join(root,'sprite','Main Hands');
 for(const f of fs.readdirSync(bases,{recursive:true})){
   if(/\.spr$/i.test(f))files.set(kr.decode(Buffer.from(path.parse(f).name,'latin1')),path.join(bases,f));
 }
-function png(name,w,h,rgba){
-  function chunk(type,data){
-    const b=Buffer.alloc(data.length+12);
-    b.writeUInt32BE(data.length);b.write(type,4);data.copy(b,8);
-    b.writeUInt32BE(zlib.crc32(b.subarray(4,-4)),b.length-4);
-    return b;
-  }
-  const head=Buffer.alloc(13),stride=w*4;
-  head.writeUInt32BE(w);head.writeUInt32BE(h,4);head[8]=8;head[9]=6;
-  const raw=Buffer.alloc(h*(stride+1));
-  for(let y=0;y<h;y++)rgba.copy(raw,y*(stride+1)+1,y*stride,(y+1)*stride);
-  require('./exportar.cjs')(out,name+'.png',Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',head),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]));
-}
+const png=require('./png.cjs').bind(null,out);
 const itemsDir=path.join(root,'texture','À¯ÀúÀÎÅÍÆäÀÌ½º','item');
 const bmp=new Map(fs.readdirSync(itemsDir).map(f=>[kr.decode(Buffer.from(f,'latin1')).toLowerCase(),f]));
 function icon(id,source=id){
@@ -217,7 +206,7 @@ if(process.argv.includes('--taller')){
   const folders=base=>new Map(fs.readdirSync(base).map(f=>[kr.decode(Buffer.from(f,'latin1')),path.join(base,f)]));
   const backDirs=folders(path.join(root,'sprite','Accesorios'));
   const cloaks={},poses=[],poseIndex=new Map(),tiles=new Map();
-  const actions=[0,1,10,11,12].flatMap(group=>Array.from({length:8},(_,d)=>group*8+d));
+  const actions=[0,1,6,10,11,12].flatMap(group=>Array.from({length:8},(_,d)=>group*8+d));
   for(const [id,source] of Object.entries(backs)){
     const byJob=cloaks[id]={};
     for(const [sex,suffix] of Object.entries(sexes)){

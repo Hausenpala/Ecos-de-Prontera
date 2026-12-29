@@ -47,6 +47,11 @@ function check(){
     if(id==='sn_detonate')hero.fields.push({x:540,y:500,r:65,trap:true,expiry:11,trigger(){},count:1});
     assert.equal(rank(id),r,id);
     const label=s.describe(r);
+    if(s.use){
+      const seconds=castTime(s,r),delay=cooldownFor(s,stats);
+      assert(Number.isFinite(seconds)&&seconds>=0&&Number.isFinite(delay)&&delay>0,id+' tiempos');
+      if(s.pattern)assert(Number.isInteger(s.hits)&&s.hits>0,id+' impactos');
+    }
     assert(!String(label).includes('NaN'),id);
     const t=targetFor(s)||enemies[0];
     const sp=hero.sp,maxSp=hero.maxSp;
@@ -66,6 +71,9 @@ function check(){
       if(hero.buffs[id]>run.time||hero.fields.length)uptime++;
     }
     assert(enemies.every(m=>Number.isFinite(m.hp))&&Number.isFinite(hero.sp+hero.hp+damage),id);
+    // Auto Counter necesita un golpe entrante. Las demás ofensivas deben dañar al blanco de prueba.
+    if(!options.target&&!options.weapon&&s.use&&s.damage&&id!=='kn_autocounter')
+      assert(hits>0&&damage>0,id+' consumió SP sin golpear');
     if(options.skill||options.job)console.log(JSON.stringify({job,id,r,hits,targets:targets.size,damage,summons,procs,
       dps8s:damage/8,cast:s.use?castTime(s,r):0,sp:sp-hero.sp+(hero.maxSp-maxSp),control:control/10,uptime:uptime/10}));
   }

@@ -23,6 +23,7 @@ function cardRank(p,id){
 }
 function collectCard(p,id){
   if(!Object.hasOwn(cardTable,id))return;
+  markObtained(p,'card',id);
   p.cards[id]=Math.min(maxCardRank+1,(p.cards[id]||0)+1);
   return cardRank(p,id);
 }

@@ -169,7 +169,8 @@ function timerChecks(){
         stepRole(mob,120,52,0);
         const m=mob.intent;
         assert(m,kind+' '+p.shape);
-        assert.equal(m.pattern,p);
+        if(isArcher(mob)&&p.shape==='shot')assert.equal(m.pattern.active,m.zones[0].w/330);
+        else assert.equal(m.pattern,p);
         const z=m.zones[0],target={x:z.x,y:z.y};
         assert.equal(threatLoad(run.marks),p.threatCost);
         const before=impacts.length;
@@ -177,7 +178,7 @@ function timerChecks(){
         assert.equal(impacts.length,before);
         tickRoleAttack(mob,.02);
         if(p.shape==='aura')assert(inAura(ally));
-        if(p.active)tickRoleAttack(mob,p.active);
+        if(m.pattern.active)tickRoleAttack(mob,m.pattern.active);
         assert.equal(m.hits,p.maxHits,kind);
         assert.equal(impacts.length,before+p.maxHits);
         assert.equal(threatLoad(run.marks),0);

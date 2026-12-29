@@ -202,7 +202,7 @@ const radio=(()=>{
         </select></label>
         <div class="barPrefs">
           <label class="skinPicker">Atajos <select id="barKeys">
-            <option value="numbers">1–9</option><option value="function">F1–F9</option><option value="off">Sin teclas</option>
+            <option value="numbers">1–9 · Alt · Mayús</option><option value="function">F1–F9 · Alt · Mayús</option><option value="off">Sin teclas</option>
           </select></label>
           <label class="skinPicker">Habilidades <select id="barSide">
             <option value="bottom">Abajo</option><option value="top">Arriba</option><option value="free" disabled>Movida</option>

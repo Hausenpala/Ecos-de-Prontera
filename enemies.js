@@ -698,6 +698,9 @@ function drawThreats() {
       if(!z.r&&(mark.destination||mark.art?.shape==='formation')){rushCue(z);continue}
       ctx.save();
       ctx.translate(z.x,z.y);
+      if(armed&&z.vx!=null&&isArcher(mark.mob)){
+        drawArrow(0,0,Math.atan2(z.vy,z.vx));ctx.restore();continue;
+      }
       if (!z.r){ctx.rotate(z.a);ctx.globalAlpha*=.48}
       ctx.beginPath();
       if (z.r) {
@@ -925,8 +928,7 @@ function drawMobFrame(mob,atlas,frames,tick){
 
 function drawEnemy(mob) {
   if(mob.branchRole==='gate'){
-    ctx.save();ctx.translate(mob.x,mob.y-26);ctx.rotate(elapsed);
-    ctx.drawImage(images.cast,-35,-35,70,70);ctx.restore();
+    castCircle(mob.x,mob.y-26,35,1);
     label('◆ '+Math.ceil(100*mob.hp/mob.maxHp)+' %',mob.x,mob.y-66,15,'#edcdff');
     return;
   }
@@ -934,13 +936,7 @@ function drawEnemy(mob) {
   shadow(x,y,mob.radius+4);
   if (cast && cast.max&&!cast.pattern) {
     const size = mob.radius+36;
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.scale(1,.56);
-    ctx.rotate(elapsed*1.4);
-    if (images.cast) ctx.drawImage(images.cast,-size,-size,size*2,size*2);
-    else ellipse(0,0,size,size,'#ff763f77');
-    ctx.restore();
+    castCircle(x,y,size);
   }
   if (mob.wallUntil>run.time) ellipse(x,y,mob.radius+21,23,'#c937b5ad');
   if (elite) ellipse(x,y,mob.radius+4,13,'#ffd44f80');
@@ -971,10 +967,11 @@ function drawEnemy(mob) {
   } else {
     // Wolf solo tiene la pose compartida idle. Rocker y los líderes tienen ocho.
     const idle=clips['idle'+mob.face]?'idle'+mob.face:'idle';
-    const pose=mob.kind==='ant_egg'||mob.frozenUntil>run.time||mob.phaseAI==='recovery'||mob.exposedUntil>run.time?idle:mob.hit?'hit'+mob.face:mob.hunt&&!mob.hunt.awake?idle:'walk'+mob.face;
+    const pose=mob.kind==='ant_egg'||mob.frozenUntil>run.time||mob.stoneUntil>run.time||mob.phaseAI==='recovery'||mob.exposedUntil>run.time?idle:mob.hit?'hit'+mob.face:mob.hunt&&!mob.hunt.awake?idle:'walk'+mob.face;
     drawMobFrame(mob,atlas,clips[pose],mob.step);
   }
   if(raised)ctx.restore();
+  if(mob.stoneUntil>run.time&&!(mob.endureUntil>run.time))spellTile(7,x,y-mob.radius,2.7*mob.radius,3.2*mob.radius);
   if(mob.frozenUntil>run.time)drawIce(mob,freezeFrames.block,.72);
   const top = y-(mob.kind==='king' ? 151 : king ? 130 : mob.huntLeader ? 142 : elite ? 96 : 73);
   if(mob.huntLeader)label('★ '+monsters[mob.kind].name+' · '+elements[mobElements[mob.kind]],x,top-36,16,'#e9bcff');

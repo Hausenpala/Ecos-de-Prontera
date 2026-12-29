@@ -17,7 +17,7 @@ let bagOrder='smart',bagQuery='',usableOnly=false;
 const filterEquipment=tab=>tab==='all'||tab==='gear';
 const usableView=tab=>usableOnly&&filterEquipment(tab);
 const blockedBatch=tab=>!!bagQuery||usableView(tab);
-const bagOrders={smart:'Inteligente',name:'Nombre',count:'Cantidad',type:'Tipo'};
+const bagOrders={smart:'Inteligente',recent:'Obtenido ↓',name:'Nombre',count:'Cantidad',type:'Tipo'};
 const bagNames=new Intl.Collator('es',{numeric:true,sensitivity:'base'});
 const bagText=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function materialUses(p){
@@ -45,11 +45,13 @@ function sortItems(slots,p,job,order,query=''){
       priority=slot.active?0:now?1:slot.compatible?2:7;
     }else if(slot.kind==='card')priority=3;
     else priority=uses[slot.id]?4:['iron','ore','elunium','phracon','emveretarcon'].includes(slot.id)?5:6;
-    return {slot,name,group,priority,qty:item?1:slot.count,rare:Number(!!info?.rare),
+    const recent=(item?item.obtained:p.obtained?.[slot.kind+'_'+slot.id])||0;
+    return {slot,name,group,priority,recent,qty:item?1:slot.count,rare:Number(!!info?.rare),
       grade:item?.quality||0,plus:item?.plus||0,socket:Number(!!item?.slot),
       tags:info?modelText(item)+' '+gearSlots[info.place]+' '+(jobs[info.job]?.name||'')+' '+pieceLabel(item):(uses[slot.id]||[]).join(' ')};
   }).filter(row=>!needle||bagText(row.name+' '+row.tags).includes(needle));
   return rows.sort((a,b)=>{
+    if(order==='recent'&&a.recent!==b.recent)return b.recent-a.recent;
     if(order==='refine'&&a.plus!==b.plus)return b.plus-a.plus;
     if(order==='count'&&a.qty!==b.qty)return b.qty-a.qty;
     if(order==='smart'&&a.priority!==b.priority)return a.priority-b.priority;
@@ -61,7 +63,7 @@ function sortItems(slots,p,job,order,query=''){
   }).map(row=>row.slot);
 }
 let smithUid = '',smithOrder='smart';
-const smithOrders={smart:'Inteligente',type:'Tipo',refine:'Refinado',name:'Nombre'};
+const smithOrders={smart:'Inteligente',recent:'Obtenido ↓',type:'Tipo',refine:'Refinado',name:'Nombre'};
 const zenyLabel = amount => amount.toLocaleString('es-CL')+' z';
 
 function gearSlotsInBag(stored=false,includeWorn=false) {

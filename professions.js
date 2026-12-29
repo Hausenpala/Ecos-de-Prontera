@@ -49,8 +49,8 @@ function professionCatalog({job,attack:A,passive:P,boost:B,support:S,aura,share}
   S('pa_barrier','Shield Sacrifice','Escudo de hasta 15 % de HP',12,13);
   A('pa_judge','Holy Judgment','cross',5,{element:'holy',target:'priority'});
   job('mage');
-  A('mg_stone','Stone Curse','projectile',1.65,{max:3,element:'earth',magic:true,stun:1.4});
-  A('mg_earth','Earth Spike','strike',2.55,{element:'earth',magic:true,pierce:.18});
+  S('mg_stone','Stone Curse','Petrifica sin causar daño. No afecta a MVP ni a enemigos con Endure.',10,5);
+  A('mg_earth','Earth Spike','strike',2.55,{element:'earth',magic:true,range:212});
   job('wizard');A('wz_drive','Heaven’s Drive','circle',4.65,{element:'earth',magic:true});
   job('high');P('hw_mastery','Elemental Mastery',3,'Daño mágico elemental +4 % por rango');
   P('hw_after','Arcane Aftershock',3,'Onda tras un impacto mágico · 5 s');
