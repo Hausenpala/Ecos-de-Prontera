@@ -137,6 +137,10 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 - [ ] Priorizar Shield Chain, Asura y ejecuciones de Gunslinger. Contrastar [iconos repetidos y animaciones pendientes](docs/REFERENCIA.md#revisión-visual-de-habilidades) antes de incorporar arte.
 - [ ] Elegir una de las [tres rutas propuestas](docs/RUTAS_POST_GEFFEN.md) y decidir recompensas. Ninguna activa todavía.
 
+### 22.2 · Infestación y boletín
+- [x] Escalar las tres oleadas por región y tramo, separar las apariciones del jugador y verificar los 16 tramos junto a Endless Tower.
+- [x] Consolidar los seis sprints desde 18.6 en el boletín de acceso por categoría.
+
 ### 22.1 · Novedades y guardado
 
 - [x] Mostrar las tres últimas versiones después del acceso. Cerrar sesión o salir del juego devuelve a la portada. Guardar cambios locales cada cinco segundos y al ocultar el juego, con sincronización por lotes.

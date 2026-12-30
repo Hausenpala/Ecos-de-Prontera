@@ -18,6 +18,8 @@ module.exports=async({js,call,capture})=>{
       $('accountForm').requestSubmit($('accountForm').querySelector(register?'[value="new"]':'.primary'));
       await wait();
       verify(accounts.active&&dialog==='patchNotes','No se abrió el boletín al entrar');
+      const notes=document.querySelector('.patchNotes');
+      verify(notes.querySelectorAll('summary').length===6&&['Acolyte','Merchant','Geffen IV','30 %'].every(t=>notes.textContent.includes(t)),'Boletín por categoría');
       if(register)verify($('patchStatus').textContent.includes('Cuenta creada'),'Anuncio de alta');
       back();accounts.open();
     };

@@ -27,19 +27,39 @@ const accounts=(()=>{
     panel(note);
   }
   function notes(created=false){
-    showDialog('patchNotes',heading('Midgard · 22.1','Novedades')+`
+    showDialog('patchNotes',heading('Midgard · 18.6–22.2','Novedades')+`
       <section class="patchNotes">
         <p id="patchStatus" data-created="${created?1:0}" role="status"></p>
-        <h2>22.1 · Tu cuenta y tu partida</h2>
-        <p>El apodo aparece en línea. Puedes cambiarlo en Opciones → Cuenta y progreso. El juego guarda automáticamente tu avance.</p>
-        <h2>22 · Encuentros en el camino</h2>
-        <ul>
-          <li>Abre el mapa con <b>Tab</b> o toca el radar. Puedes completar varios eventos antes del jefe.</li>
-          <li>Infestación reúne 300 criaturas en tres rondas. Endless Tower culmina en una quinta oleada con minijefe.</li>
-          <li>Los guardianes resisten más. Grand Cross golpea tres veces y consume HP.</li>
-        </ul>
-        <h2>21 · Expediciones</h2>
-        <p>Extrae con <b>X</b> usando una Butterfly Wing o un portal para conservar todo lo recogido. Al morir o abandonar, solo arriesgas botín de esa salida.</p>
+        <p><b>Extrae con X para conservar todo el botín recogido.</b> Usa una Butterfly Wing o el portal que se abre durante 30 s tras derrotar al guardián.</p>
+        <details open><summary>Oficios · 7 familias y 37 etapas</summary><ul>
+          <li><b>Acolyte</b> puede seguir Priest → High Priest o Monk → Champion.</li>
+          <li><b>Merchant</b> puede seguir Blacksmith → Whitesmith o Alchemist → Creator.</li>
+          <li>Swordsman suma Crusader → Paladin y Thief suma Rogue → Stalker. Novice puede elegir Super Novice, Ninja o Gunslinger.</li>
+          <li>Reclama sellos en el Job Changer. Al ascender conservas las técnicas aprendidas y recibes una habilidad de firma gratis.</li>
+        </ul></details>
+        <details><summary>Expediciones · qué conservas al morir</summary><ul>
+          <li>Al morir o abandonar conservas al azar el 30 % del equipo y materiales nuevos y el 50 % del Zeny y las fichas Kafra de esa salida. Las cartas, los álbumes, los encargos y todo tu inventario anterior quedan a salvo.</li>
+          <li>Butterfly Wing dura una aventura. Puede caer de cofres (3,5 %), eventos de combate y carreras (4,5 %) o jefes de tramo (35 %). <b>F</b> usa Fly Wing dentro del mapa. <b>R</b> avanza o abre el resumen tras el MVP.</li>
+        </ul></details>
+        <details><summary>Encuentros · Infestación y Endless Tower</summary><ul>
+          <li><b>Tab</b> o el radar abre el mapa. Pulsa <b>T</b> para comparar eventos. Aparecen unos 3 o 4 por tramo y caducan al llegar el jefe.</li>
+          <li>Infestación pasa de 6 / 12 / 24 enemigos en Prontera I a 25 / 50 / 100 en Geffen IV. Los refuerzos aparecen a 380 unidades o más de tu personaje. El límite simultáneo sube de 9 a 24 según el tramo.</li>
+          <li>Endless Tower tiene cinco oleadas de 4, 7, 10, 13 y 16 enemigos. La última incluye un minijefe. En Migración debes interceptar a 3 de 6 viajeros.</li>
+          <li>El Acolyte concede de una a tres bendiciones durante 25 s. La probabilidad de poción roja al derrotar monstruos comunes sube un 10 % relativo.</li>
+        </ul></details>
+        <details><summary>Combate · guardianes y 321 técnicas</summary><ul>
+          <li>Los guardianes y líderes de rama triplican sus HP. Wolf recibe ×4 y Vagabond Wolf ×4,5. King Poring encadena saltos. La Pupa gana DEF y pierde toda su evasión.</li>
+          <li>Grand Cross tarda 3 s de base en lanzarse. Inmoviliza 1 s al descargar tres pulsos, consume el 20 % de tus HP actuales y devuelve parte del daño. Faith reduce el retroceso.</li>
+          <li>Con <b>K</b> ordena técnicas, fija el mínimo de objetivos y administra dos auras. Usa <b>1–9</b> y combina con Alt o Mayús para las otras filas.</li>
+        </ul></details>
+        <details><summary>Equipo · afijos, cartas y forja</summary><ul>
+          <li>Hay rasgos de equipo, afijos regionales, combinaciones de cartas y refinado protegido. Las piezas equipadas salen de la mochila. Pulsa una pieza en el personaje para retirarla.</li>
+          <li>Ordena por <b>Obtenido ↓</b> en mochila, Kafra y forja para ver primero lo más reciente.</li>
+        </ul></details>
+        <details><summary>Cuenta · guardado y controles</summary><ul>
+          <li>Tu apodo es público. Cámbialo en Opciones → Cuenta y progreso. Como invitado tu avance queda en este navegador.</li>
+          <li>El perfil guarda cambios cada 5 s. Cerrar el juego durante una aventura equivale a abandonarla. Con <b>O</b> puedes reasignar teclas y limitar los FPS.</li>
+        </ul></details>
         <div class="actions">${action('close','Entrar en Prontera',true)}<span id="reviewSync" hidden>${action('account','Revisar progreso')}</span></div>
       </section>`);
     refresh();

@@ -101,7 +101,7 @@ const offers={
   shop:['Merchant',1,0,'Compra una cura completa con 80 Zeny de esta aventura.','HP y SP'],
   race:['Carrera',1,24,'Llega al banderín antes del tiempo límite. Sin usar alas.','Zeny'],
   migration:['Migración',2,26,'Intercepta a tres viajeros antes de que salgan del mapa.','Zeny'],
-  swarm:['Infestación',2,135,'Elimina tres nidadas de 50, 100 y 150 criaturas.','Materiales'],
+  swarm:['Infestación',2,135,'Elimina las tres nidadas.','Materiales'],
   chest:['Treasure Chest',2,25,'Mantente junto al cofre durante 10 s. Los intrusos detienen la apertura.','Cofre'],
   rescue:['Rescate',2,28,'Protege al Novice durante 16 s. Tolera 5 s de contacto enemigo.','Materiales'],
   duel:['Desafío',3,19,'Derrota a dos élites antes de que expire el reloj.','Equipo o materiales'],
@@ -122,9 +122,24 @@ function siteForEvent(avoid=[],range=490,random=Math.random){
   }
   return best||run.navigation.safePoint(hero.x+500,hero.y,true);
 }
+// Primera nidada por región y tramo. Las siguientes duplican la anterior.
+const swarmSize={
+  campo: [6, 9,13,17],
+  payon: [7,10,14,19],
+  morroc:[8,11,16,22],
+  geffen:[9,13,18,25]
+};
 function createOffer(type,pos){
   const [name,risk,duration,goal,reward]=offers[type];
-  return {...pos,id:++run.eventSerial,type,name,risk,duration,goal,reward,state:'open',units:[],wave:0,progress:0};
+  const e={...pos,id:++run.eventSerial,type,name,risk,duration,goal,reward,state:'open',units:[],wave:0,progress:0};
+  if(type==='swarm'){
+    const n=swarmSize[run.route][run.sector];
+    e.sizes=[n,2*n,4*n];
+    e.limit=Math.min(24,n+3);
+    e.batch=Math.ceil(n/7);
+    e.goal=`Elimina tres nidadas de ${n}, ${2*n} y ${4*n} criaturas.`;
+  }
+  return e;
 }
 // Una tirada por segundo de simulación. La probabilidad es privada y no depende del render.
 function eventClock(seconds,random){
@@ -225,19 +240,33 @@ function resolveEvent(e,win){
   if(!['shop','aid','chest','warp'].includes(e.type)&&Math.random()<.045)butterfly(hero);
   notify(e.name+' · '+e.reward,3);
 }
+function swarmPoint(e,angle){
+  // Evitar que un borde, un obstáculo o el movimiento acerquen el refuerzo al jugador.
+  for(let i=0;i<16;i++){
+    const a=angle+i*2.4,r=420+Math.random()*120;
+    const x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;
+    if(fieldX(x)!==x||fieldY(y)!==y||Math.hypot(x-hero.x,y-hero.y)<380)continue;
+    if(!clearSite(x,y,18))continue;
+    const p=run.navigation.safePoint(x,y,true),radius=dist(p,e);
+    if(radius<420||radius>540||dist(p,hero)<380)continue;
+    if(!e.units.some(m=>dist(m,p)<34))return p;
+  }
+  // Reintentar en la próxima tanda, sin descontar esa unidad.
+}
 function eventWave(e,count){
   const wake=e.type==='wake',dir=Math.random()*TAU;
   const tower=e.type==='tower',swarm=e.type==='swarm',march=e.type==='migration';
   const roster=regions[run.route].mobs;
   let added=0;
   for(let i=0;i<count;i++){
+    const a=dir+i*TAU/count,r=march?119:tower?269:206;
+    const pos=swarm?swarmPoint(e,a):{x:e.x+r*Math.cos(a),y:e.y+r*Math.sin(a)};
+    if(!pos)continue;
     if(enemies.length>=mobLimit()){
       const j=enemies.findIndex(m=>distantCommon(m)&&beyondView(m.x,m.y));
       if(j<0)break;
       enemies.splice(j,1);
     }
-    const a=dir+i*TAU/count,r=swarm?178+Math.random()*76:march?119:tower?269:206;
-    const pos={x:e.x+r*Math.cos(a),y:e.y+r*Math.sin(a)};
     const leader=tower&&e.wave===5&&!e.leader;
     let kind=wake?(run.bosses[3]==='king'?'eddga':'king'):branchPools[run.route].wave;
     if(tower)kind=e.wave===5?towerGuard[run.route][leader?0:1]:roster[(e.wave-1+i%Math.min(e.wave,2))%roster.length];
@@ -442,7 +471,7 @@ const towerGuard={
 };
 function defendWaves(e){
   if(run.time<e.next)return;
-  const tower=e.type==='tower',sizes=tower?[4,7,10,13,16]:[50,100,150];
+  const tower=e.type==='tower',sizes=tower?[4,7,10,13,16]:e.sizes;
   e.units=e.units.filter(m=>m.hp>0);
   if(!e.pending&&!e.units.length){
     if(e.wave&&tower)eventPrize(e,'elite');
@@ -452,9 +481,9 @@ function defendWaves(e){
     return;
   }
   if(e.pending){
-    const batch=Math.min(e.pending,tower?16:5,32-e.units.length);
+    const batch=tower?e.pending:Math.min(e.pending,e.batch,e.limit-e.units.length);
     if(batch>0)e.pending-=eventWave(e,batch);
-    e.next=run.time+.15;
+    e.next=run.time+(tower?.15:.45);
   }
 }
 const encounterTiles=new Map();

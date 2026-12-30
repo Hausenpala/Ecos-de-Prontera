@@ -24,27 +24,40 @@ function check(){
     assert(total>33000&&total<37000&&max>5);
     console.log('OK · '+seconds+' s · '+total/1e4+' encuentros de media');
   }
-  for(const route of routes){
+  for(const route of routes)for(let sector=0;sector<4;sector++){
+    run.route=route;run.sector=sector;run.landSeed=2177;loadSector();
+    [hero.x,hero.y]=arrival;
     for(const type of ['swarm','tower']){
-      clear();run.route=route;
+      clear();
       const e=join(type),totals=[],mobs=new Set();
       let max=0;
       for(let i=0;i<1500&&run.activeEvent;i++){
+        if(type==='swarm'&&i===2)Object.assign(hero,run.navigation.safePoint(e.x+460,e.y,true));
         run.time+=.1;tickOffer(e,.1);
         max=Math.max(max,enemies.length);
         for(const m of enemies){
           assert(Number.isFinite(m.hp)&&m.summoned);
           if(!mobs.has(m)){
+            if(type==='swarm'){
+              assert(dist(m,e)>=419.99&&dist(m,e)<=540.01&&dist(hero,m)>=380);
+              assert(run.navigation.reachable(m.x,m.y));
+            }
             mobs.add(m);totals[e.wave-1]=(totals[e.wave-1]||0)+1;
             if(m.towerLeader){m.nextSkill=0;pickEnemySkill(m,50);assert(m.cast)}
           }
-          if(i%9===0)m.hp=0;
+          if(i%(type==='tower'?9:65)===0)m.hp=0;
         }
         enemies=enemies.filter(m=>m.hp>0);
       }
       assert.equal(e.state,'won');
-      assert.deepEqual(totals,type==='swarm'?[50,100,150]:[4,7,10,13,16]);
-      assert(max<=32);
+      const n=swarmSize[route][sector];
+      assert.deepEqual(totals,type==='swarm'?[n,2*n,4*n]:[4,7,10,13,16]);
+      if(type==='swarm'){
+        assert(n<=25&&max<=Math.min(24,n+3));
+        if(sector)assert(n>swarmSize[route][sector-1]);
+        assert(e.goal.includes(n+', '+2*n+' y '+4*n));
+        if(route==='geffen'&&sector===3)assert.equal(n,25);
+      }
       if(type==='tower'){
         assert.equal(e.leader.kind,towerGuard[route][0]);
         assert([...mobs].filter(m=>m.kind===towerGuard[route][1]).length>=7);
@@ -52,8 +65,8 @@ function check(){
       }
     }
   }
-  console.log('OK · 4 regiones, 300 de enjambre, 50 de torre, minijefe independiente');
-  clear();run.route='campo';
+  console.log('OK · 16 tramos, nidadas, distancias, cupos, terreno y torre independiente');
+  clear();run.route='campo';run.sector=0;loadSector();[hero.x,hero.y]=arrival;
   const e=join('migration');
   assert.equal(travelers().length,6);
   const origins=e.units.map(m=>({x:m.x,y:m.y}));
