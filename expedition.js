@@ -133,7 +133,7 @@ function createOffer(type,pos){
   const [name,risk,duration,goal,reward]=offers[type];
   const e={...pos,id:++run.eventSerial,type,name,risk,duration,goal,reward,state:'open',units:[],wave:0,progress:0};
   if(type==='swarm'){
-    const n=swarmSize[run.route][run.sector];
+    const n=Math.min(25,Math.round(swarmSize[run.route][run.sector]*challenge().swarm));
     e.sizes=[n,2*n,4*n];
     e.limit=Math.min(24,n+3);
     e.batch=Math.ceil(n/7);
@@ -274,10 +274,10 @@ function eventWave(e,count){
     m.event=e;m.summoned=true;m.nextHit=run.time+.9;
     if(leader){
       e.leader=m;m.huntLeader=m.towerLeader=true;m.scale=monsters[kind].size;m.radius=32;
-      m.hp=m.maxHp=Math.round((1050+540*run.sector)*regions[run.route].hp*(kind==='vagabond_wolf'?1.5:1));
+      m.hp=m.maxHp=Math.round((1050+540*run.sector)*regions[run.route].hp*challenge().boss*(kind==='vagabond_wolf'?1.5:1));
     }else if(wake){
       m.huntLeader=true;m.visitor=true;m.scale=monsters[kind].size;m.radius=35;
-      m.hp=m.maxHp=Math.round((460+290*run.sector)*regions[run.route].hp);
+      m.hp=m.maxHp=Math.round((460+290*run.sector)*regions[run.route].hp*challenge().boss);
     }else if(swarm){
       m.hp=m.maxHp=Math.max(6,Math.ceil(m.hp*.32));m.scale*=.83;m.nextSkill=Infinity;
     }else if(march){

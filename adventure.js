@@ -254,7 +254,7 @@ function cardChance(mob,scale=lootFactor(mob)){
   return (rare?dropRates.rareCard:dropRates.card)*scale;
 }
 function rollLoot(mob,random=Math.random,third=false,luck=1) {
-  const recoveryBonus=1+.5*luckCurve(luck);
+  const recoveryBonus=(1+.5*luckCurve(luck))*challenge().potions;
   const pool=rewards[mob.kind],r=dropRates,scale=lootFactor(mob);
   const earned={soul:0,iron:0,ore:0,gear:null,card:null,items:[]};
   const bonus=regions[mob.route||'campo'].loot*scale;
@@ -273,7 +273,7 @@ function rollLoot(mob,random=Math.random,third=false,luck=1) {
   if(random()<r.flywing*scale)earned.items.push('flywing');
   earned.zeny=mob.king?120*mob.stage:(mob.elite?10:1)+Math.ceil(pool.base/5);
   if(run?.receipts){
-    const z=earned.zeny*farmBonus(mob.route,false)+(run.fractionZ||0);
+    const z=earned.zeny*farmBonus(mob.route,false)*challenge().reward+(run.fractionZ||0);
     earned.zeny=Math.floor(z);run.fractionZ=z-earned.zeny;
   }
   if(hero?.skills?.mc_over){

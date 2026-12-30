@@ -164,7 +164,21 @@ async function check(){
           assert(await js("dialog==='guild'&&profile.selected==='thief'&&hero.job==='thief'&&$('heading').textContent==='Job Changer'"));
           await js("document.querySelector('.jobChoices [data-character=sword]').click()");
         }
-        if(id==='hats')assert(await js("!document.querySelector('[data-action=gacha]')"));
+        if(id==='hats'){
+          assert(await js("document.querySelectorAll('.recipe canvas').length===1&&!document.querySelector('[data-action=gacha]')"));
+          await js("document.querySelector('[data-pattern=griffinhat]').click()");
+          assert(await js("workshopPick==='griffinhat'&&document.querySelector('.recipe').innerText.includes('grifo')"));
+          await js("document.querySelector('[data-workshop=headMid]').click()");
+          assert(await js("!!document.querySelector('[data-pattern=trailgoggles]')"));
+        }
+        if(id==='expedition'){
+          const time=await js('modeId');
+          for(const level of ['easy','hard','medium']){
+            await js(`document.querySelector('[data-challenge=${level}]').click()`);
+            assert.equal(await js("document.querySelector('[data-challenge][aria-pressed=true]').dataset.challenge"),level);
+          }
+          assert.equal(await js('modeId'),time);
+        }
         if(id==='kafra'){
           await capture();
           await js("document.querySelector('[data-action=deposit]').click()");
@@ -172,7 +186,11 @@ async function check(){
         }
         await js('closeDialog()');
       }
-      await js("radio.open();document.getElementById('skinPicker').value='compact';document.getElementById('skinPicker').dispatchEvent(new Event('change'))");
+      await js('radio.open()');
+      for(const mix of ['chill','action','all','area']){
+        assert(await js(`(()=>{const s=$('byArea');s.value='${mix}';s.onchange({target:s});return s.value==='${mix}'&&$('tracks').children.length>2})()`));
+      }
+      await js("document.getElementById('skinPicker').value='compact';document.getElementById('skinPicker').dispatchEvent(new Event('change'))");
       assert(await js("document.getElementById('game').hasAttribute('data-compact') && !!document.getElementById('ambientVolume') && !document.getElementById('alertVolume') && document.querySelectorAll('.mix input').length===3"));
       await capture();await js("closeDialog()");
       await capture();
@@ -203,7 +221,7 @@ async function check(){
       if(process.argv.includes('--cartas'))await capture();
       await js("closeDialog()");
       if(process.argv.includes('--equipo')){
-        await js("profile.soul=500;storeEquipment(profile,'claymore');storeEquipment(profile,'guard')");
+        await js("profile.soul=500;storeEquipment(profile,'shirt','campo',{itemLevel:18});storeEquipment(profile,'claymore');storeEquipment(profile,'guard')");
         await visit('kafra');
         assert.equal(await js("document.querySelector('.kafraServices button').dataset.action"),'upgrades');
         await js("document.querySelector('[data-action=upgrades]').click();document.querySelector('[data-talent=hit]').click()");
@@ -215,13 +233,15 @@ async function check(){
         await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
         assert(await js("document.querySelector('.bagTools').scrollWidth<=document.querySelector('.bagTools').clientWidth+1"));
         await capture({x:0,y:0,width:390,height:844,scale:1});
-        await js("document.getElementById('bagUsable').click();closeDialog()");
+        await js("document.getElementById('bagUsable').click();cardDesk()");
+        assert(await js("Array.from(document.querySelectorAll('[data-card-place]'),b=>b.dataset.cardPlace).join()===dollRows.join()"));
+        await js("closeDialog()");
         await call('Emulation.clearDeviceMetricsOverride');
         await visit('smith');
         await js("document.querySelector('.slots [data-uid=blade]').click();document.querySelector('[data-gear-action=sort]').click()");
-        assert(await js("smithUid==='blade'&&smithOrder==='type'&&document.querySelector('.slots [aria-pressed=true]').dataset.uid==='blade'"));
+        assert(await js("smithUid==='blade'&&smithOrder==='recent'&&document.querySelector('.slots [aria-pressed=true]').dataset.uid==='blade'"));
         await capture();
-        for(const order of ['refine','name','smart']){
+        for(const order of ['level','type','refine','name','smart']){
           await js("document.querySelector('[data-gear-action=sort]').click()");
           assert.equal(await js("smithUid==='blade'&&smithOrder"),order);
         }

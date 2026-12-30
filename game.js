@@ -26,7 +26,7 @@ function loadRouteSheet(sheet){
 }
 const keys = new Set();
 const view = {x:0, y:0, w:0, h:0, scale:1};
-let mapId = 'campo', modeId = 'normal';
+let mapId = 'campo', modeId = 'normal', challengeId='medium';
 let hero, run, zone, dialog = '', joy, ready = false, elapsed = 0;
 let enemies = [], effects = [], numbers = [];
 let muted = false, persistent = true;
@@ -130,7 +130,7 @@ function start(zoneName) {
   effects = [];
   numbers = [];
   run = {
-    route:mapId,sector:0,sectorStart:0,tally:{},portal:null,background:null,opened:0,bosses:itinerary(mapId),time:0,kills:0,paidKills:0,spawn:.8,boss:null,regen:5,toast:0,shake:0,order:0,
+    route:mapId,challenge:town?'medium':challengeId,sector:0,sectorStart:0,tally:{},portal:null,background:null,opened:0,bosses:itinerary(mapId),time:0,kills:0,paidKills:0,spawn:.8,boss:null,regen:5,toast:0,shake:0,order:0,
     drops:[],stage:0,cleared:0,marks:[],loot:{zeny:0,materials:{},soul:0,stored:0,items:0,gear:[],cards:[],books:[]},duration:modes[modeId].seconds
   };
   run.startCL=run.clLevel=characterLevel(profile,job);
@@ -153,7 +153,7 @@ function start(zoneName) {
   updateCharacter();
   updateHUD();
   if (!town) {
-    notify(regions[mapId].name+' · '+modes[modeId].name+' · '+formatTime(run.duration),3);
+    notify(regions[mapId].name+' · '+modes[modeId].name+' · '+challenge().name+' · '+formatTime(run.duration),3);
     progress();
   }
   if(town)updateSquare(0);

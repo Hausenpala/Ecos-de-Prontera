@@ -179,6 +179,36 @@ function createDisciplines(api){
       return;
     }
     const list=patternTargets(m,s);
+    if(id==='pa_chain'){
+      for(let i=0;i<s.hits;i++)later(i*.12,()=>{
+        if(!eligible(m))return;
+        const flight=launchProjectile(m,'spinningShield',840,(i%2?1:-1)*9);
+        later(flight,()=>{
+          if(!eligible(m))return;
+          flash('impact',m.x,m.y-25,36,.18);
+          apply(m,s.hits,i);
+        });
+      });
+      return;
+    }
+    if(id==='mo_asura'){
+      flash('asura',m.x,m.y-24,96,.68);
+      apply(m,1,0);return;
+    }
+    if(id==='gs_track'||id==='gs_buster'||id==='gs_pierce'||id==='gs_suppress'||id==='gs_volley'){
+      const grenade=id==='gs_volley',line=s.pattern==='line';
+      const target=line?list.reduce((a,b)=>dist(hero,b)>dist(hero,a)?b:a,m):m;
+      for(let i=0;i<s.hits;i++)later(i*.12,()=>{
+        const flight=launchProjectile(target,grenade?'missile':'tracer',grenade?570:1210,0,grenade?29:15);
+        if(grenade)later(flight,()=>flash('detonate',m.x,m.y,s.radius,.42));
+        for(const u of list)later(line?flight*dist(hero,u)/Math.max(1,dist(hero,target)):flight,()=>{
+          if(!eligible(u))return;
+          if(!grenade)flash('gunBurst',u.x,u.y-22,id==='gs_buster'?84:45,.21);
+          apply(u,s.hits,i);
+        });
+      });
+      return;
+    }
     if(id==='cr_charge'){
       const target=list.reduce((far,u)=>dist(hero,u)>dist(hero,far)?u:far,m);
       const flight=launchProjectile(target,'spinningShield',590);
@@ -220,13 +250,17 @@ function createDisciplines(api){
       return;
     }
     if(['radial','circle','cross'].includes(s.pattern)){
-      const at=s.pattern==='radial'?hero:m;ring(at.x,at.y,s.radius,color,.28);
+      const at=s.pattern==='radial'?hero:m;
+      if(id==='gs_desperado'){
+        for(let i=0;i<8;i++)launchProjectile({x:hero.x+s.radius*Math.cos(i*TAU/8),y:hero.y+s.radius*Math.sin(i*TAU/8)},'tracer',990);
+      }else if(element==='holy')flash('holyStar',at.x,at.y-20,s.radius,.37);
+      else ring(at.x,at.y,s.radius,color,.28);
     }else if(s.pattern==='projectile'){
       for(let i=0;i<s.hits;i++)later(i*.12,()=>{
         if(!eligible(m))return;
-        const bullet=s.weapon&&gunTypes.includes(s.weapon);
-        const tile=element==='fire'?13:element==='water'?14:magic?4:bullet?15:9;
-        const flight=launchProjectile(m,s.weapon==='archery'?'arrow':'missile',bullet?960:580,0,tile);
+        const bullet=id.startsWith('gs_');
+        const tile=id==='gs_magic'?30:element==='fire'?13:element==='water'?14:magic?4:bullet?15:9;
+        const flight=launchProjectile(m,s.weapon==='archery'?'arrow':bullet&&id!=='gs_magic'?'tracer':'missile',bullet?960:580,0,tile);
         later(flight,()=>{
           if(!eligible(m))return;
           flash(magic?'napalm':'impact',m.x,m.y-20,28,.18);
@@ -234,6 +268,11 @@ function createDisciplines(api){
         });
       });
       return;
+    }else if(s.pattern==='cone'&&id.startsWith('gs_')){
+      const a=Math.atan2(m.y-hero.y,m.x-hero.x);
+      for(let i=-2;i<=2;i++)launchProjectile({x:hero.x+s.range*Math.cos(a+i*.27),y:hero.y+s.range*Math.sin(a+i*.27)},'tracer',1130);
+    }else if(s.pattern==='execution'||s.pattern==='strike'){
+      flash(id.startsWith('st_')||id.startsWith('nj_')?'shadowCut':'cut',m.x,m.y-24,66,.28);
     }else if(s.pattern==='chain')flash('impact',m.x,m.y-25,35,.22);
     const count=id==='nj_huuma'&&R('nj_return')?2:s.hits;
     for(let i=0;i<count;i++)later(i*.12,()=>{for(const u of list)apply(u,count,i)});

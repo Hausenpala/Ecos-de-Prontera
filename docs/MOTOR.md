@@ -136,7 +136,7 @@ O → Apariencia guarda basic, ecos, night o compact. Clásica compacta añade d
 
 ## Música y efectos sonoros
 
-[radio](../music.js) usa un reproductor BGM. Al montar intenta reproducir la pista de la ciudad al 16 %. Si el navegador lo bloquea, reintenta tras un gesto. Respeta la pausa, el silencio y la visibilidad. El regreso del campo reinicia la pista de la ciudad. `musicByArea` se activa salvo preferencia explícita en contrario. El modo manual permite recorrer la biblioteca completa. Las pistas fallidas se excluyen durante la sesión.
+[radio](../music.js) usa un reproductor BGM. El volumen inicial es 16 % salvo preferencia guardada. Si el navegador lo bloquea, reintenta tras un gesto. Respeta la pausa, el silencio y la visibilidad. Por zona, el regreso del campo reinicia la pista de la ciudad. `musicByArea` se activa salvo preferencia explícita en contrario. El modo manual permite elegir Tranquila, Acción o Biblioteca. Las pistas fallidas se excluyen durante la sesión.
 
 Las [listas por escena](../DISENO.md#opciones-y-música-local) se resuelven con los nombres de archivo de playlist.js. Editar `songs` y `returnSong` en cities.js, `regions[id].music` en catalog.js y `scores` en music.js. Para añadir MP3 ver [Mantenimiento](MANTENIMIENTO.md). El cambio de escena baja la pista saliente en 300 ms y sube la nueva en 500 ms. Un cambio posterior cancela el fundido en curso.
 

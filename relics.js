@@ -132,8 +132,9 @@ function pieceLabel(item,full=true){
 function equipmentComparison(item,place){
   const set=activeGear(profile,hero.job);
   const info=equipment[item.id];
-  const list=[modelText(item),occupies(info).map(k=>gearSlots[k]).join(' + '),
-    [regions[item.origin]?.origin,qualities[item.quality],affixLabel(item)||'Sin afijo'].filter(Boolean).join(' · ')];
+  const effects=intrinsicValues(item);
+  if(info.place==='feet'&&item.plus)effects.speed=(effects.speed||0)+item.plus*.3;
+  const list=[describeEffects(effects),item.affix?'◆ '+affixLabel(item):''];
   for(const k of occupies(info,place)){
     const uid=occupying(profile,set,k);
     if(uid&&uid!==set[place]&&profile.gear[uid]!==item)list.push('Retira '+itemLabel(uid));
@@ -143,11 +144,16 @@ function equipmentComparison(item,place){
     const old=profile.gear[set[slot]];
     if(!old||old===item)continue;
     const lost=!item.slot&&activeCard(profile,hero.job,slot,set);
-    list.push(gearSlots[slot]+' · Sustituye '+equipment[old.id].name+' · '+pieceLabel(old));
+    list.push('Reemplaza '+equipment[old.id].name+' · '+gearBonuses(pieceStats(old)));
+    const trait=describeEffects(intrinsicValues(old));
+    if(trait)list.push(trait);
+    if(old.affix)list.push('◆ '+affixLabel(old));
     if(lost)list.push('La carta de '+monsters[lost].name+' quedará inactiva.');
   }
   if(twoHanded(equipment[item.id])&&activeCard(profile,hero.job,'shield',set))list.push('Se desactiva la carta del escudo.');
-  return '<p class="qualityLine">'+list.filter(Boolean).join('<br>')+'</p>';
+  const [trait,affix,...diff]=list;
+  return (trait||affix?'<p class="qualityLine">'+[trait,affix].filter(Boolean).join('<br>')+'</p>':'')+
+    (diff.length?'<details class="qualityLine"><summary>Comparar</summary>'+diff.join('<br>')+'</details>':'');
 }
 function geffenOptions(id,mob,random=Math.random,job=hero.job,state=run){
   const pool=gearSources(mob.kind).filter(k=>k!==id);

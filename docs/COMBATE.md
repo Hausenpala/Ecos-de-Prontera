@@ -157,7 +157,7 @@ seedHunt elige un lugar alejado entre los sitios de tesoro libres en cada tramo.
 
 ### Escalado y densidad
 
-La dificultad **Fácil** se ajusta en [difficultyPresets.easy](../catalog.js). Cada fila se aplica al tramo donde nació el enemigo. Los factores de vida y daño se multiplican antes del redondeo. En jefes de dos fases se ajusta una sola vez la vida total antes de dividirla.
+La tabla base de **Media** está en [enemyDifficulty](../catalog.js). [Fácil y Difícil](SPRINT_24.md) aplican además los factores de la expedición. Cada fila se aplica al tramo donde nació el enemigo. Los factores de vida y daño se multiplican antes del redondeo. En jefes de dos fases se ajusta una sola vez la vida total antes de dividirla.
 
 | Tramo | Vida común, élite y cacería | Vida de minijefe o MVP | Daño enemigo | Acierto físico |
 | --- | --- | --- | --- | --- |

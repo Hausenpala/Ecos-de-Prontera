@@ -6,6 +6,8 @@ const radio=(()=>{
   try { saved=JSON.parse(localStorage.getItem('prontera-player'))||{}; }catch{}
   const scores={
     title:['Title',[1]],town:[townMap.name,townMap.songs],menu:['Preparación',[1,83]],
+    chill:['Tranquila',[12,3,5,15,101,84,154,128,58,83]],
+    action:['Acción',[38,85,105,159,164,125,106,89,147,47,86,7]],
     rush:['Combate intenso',[89,164,86]],loss:['Derrota',[61]],
     ...Object.fromEntries(Object.entries(regions).map(([id,r])=>[id,[r.name,r.music]])),
     boss:['Jefes',[7,159,85,66]]
@@ -15,6 +17,7 @@ const radio=(()=>{
   const all=playlist.map((_,i)=>i);
   // La clave anterior «auto» se guardaba incluso sin haber elegido música por zona.
   let sceneId='town',auto=saved.musicByArea!==false,brightness=Number.isFinite(saved.brightness)?Math.min(140,Math.max(60,saved.brightness)):100;
+  let mix=!auto&&['chill','action'].includes(saved.mix)?saved.mix:'all';
   let skin=['basic','ecos','night','compact'].includes(saved.skin)?saved.skin:'basic';
   let map=saved.map!==false,numbers=saved.numbers!==false,shake=saved.shake!==false;
   const prontera=playlist.findIndex(t=>t.file===String(townMap.returnSong).padStart(2,'0')+'.mp3');
@@ -22,12 +25,12 @@ const radio=(()=>{
   let ambience=level(saved.ambience,.38);
   let transition=0,gain=1;
   let index=Math.max(0,prontera);
-  let volume=.16;
+  let volume=level(saved.volume,.16);
   let fx=Number.isFinite(saved.fx)?Math.max(0,Math.min(1,saved.fx)):1;
-  let shuffle=!!saved.shuffle,paused=false,player,started=true,playing=false,lastSecond=-1;
+  let shuffle=!!saved.shuffle,paused=!!saved.paused,player,started=true,playing=false,lastSecond=-1;
   const history=[],failed=new Set(),lastTrack={};
   function persist(){
-    try {localStorage.setItem('prontera-player',JSON.stringify({fx,ambience,shuffle,musicByArea:auto,map,numbers,shake,brightness,skin}));}catch{}
+    try {localStorage.setItem('prontera-player',JSON.stringify({volume,paused,mix,fx,ambience,shuffle,musicByArea:auto,map,numbers,shake,brightness,skin}));}catch{}
   }
   function resizeTitle(){
     const song=$('song');
@@ -49,9 +52,9 @@ const radio=(()=>{
     $('deck').classList.toggle('playing',playing);
     if(dialog==='music'){
       $('radioTitle').textContent=label;
-      $('byArea').checked=auto;
-      $('areaHelp').hidden=!auto;
-      $('areaMusic').textContent=auto?'Selección · '+scores[sceneId][0]:'Biblioteca completa';
+      $('byArea').value=auto?'area':mix;
+      $('areaHelp').hidden=!auto&&mix==='all';
+      $('areaMusic').textContent=auto?scores[sceneId][0]:mix==='all'?'':scoreIds[mix].length+' pistas';
       $('radioPlay').textContent=playing?'Pausar':'Reproducir';
       $('radioShuffle').setAttribute('aria-pressed',String(shuffle));
       $('radioShuffle').textContent=shuffle?'Aleatorio ✓':'Aleatorio';
@@ -82,7 +85,7 @@ const radio=(()=>{
     paint();
   }
   function queue(){
-    return (auto||sceneId==='title'?scoreIds[sceneId]:all).filter(i=>!failed.has(i));
+    return (auto||sceneId==='title'?scoreIds[sceneId]:scoreIds[mix]||all).filter(i=>!failed.has(i));
   }
   function changeScene(next){
     if(next===undefined)return;
@@ -115,13 +118,18 @@ const radio=(()=>{
   }
   function environment(id,force=false){
     if(!player||(!force&&sceneId===id))return;
-    const returning=id==='town'&&sceneId!=='town'&&(sceneId!=='menu'||auto);
+    const fromTitle=sceneId==='title';
+    const returning=id==='town'&&sceneId!=='town'&&auto;
     sceneId=id;
+    if(!auto&&id!=='title'){
+      if(mix!=='all'&&(force||fromTitle))changeScene(queue()[0]);
+      return;
+    }
     if(returning&&prontera>=0&&!failed.has(prontera)){
       history.length=0;
       return changeScene(prontera);
     }
-    if(!auto&&id!=='title')return;
+
     history.length=0;
     const list=queue();
     // Volver al mismo mapa o llegar a otro jefe avanza la selección de esa zona.
@@ -154,7 +162,7 @@ const radio=(()=>{
     if(!player)return;
     if(muted) {paused=false;started=true;toggleSound();}
     else {paused=started&&!paused;started=true;}
-    sync();
+    persist();sync();
   }
   function mount(){
     display();
@@ -216,11 +224,11 @@ const radio=(()=>{
           <label><input type="checkbox" id="shake" ${shake?'checked':''}> Vibración de cámara</label>
         </div>
       </section>
-      <div class="musicMode"><label><input id="byArea" type="checkbox"> Cambiar música según la zona</label><b id="areaMusic"></b></div>
+      <div class="musicMode"><label>Música <select id="byArea"><option value="area">Por zona</option><option value="chill">Tranquila</option><option value="action">Acción</option><option value="all">Biblioteca</option></select></label><b id="areaMusic"></b></div>
       <div class="radioDisplay"><b id="radioTitle"></b><span id="radioTime"></span>
       <input id="seekSong" type="range" min="0" max="1000" aria-label="Posición de la canción"></div>
       <div class="radioButtons"><button id="radioPrev" aria-label="Anterior">◀◀</button><button id="radioPlay"></button><button id="radioNext" aria-label="Siguiente canción">▶▶</button><button id="radioShuffle"></button></div>
-      <div class="mix"><label title="Al abrir el juego, la música vuelve al 16 %">Música <input id="musicVolume" type="range" min="0" max="100" value="${Math.round(volume*100)}"></label>
+      <div class="mix"><label>Música <input id="musicVolume" type="range" min="0" max="100" value="${Math.round(volume*100)}"></label>
       <label>Efectos <input id="fxVolume" type="range" min="0" max="100" value="${Math.round(fx*100)}"></label>
       <label>Ambiente <input id="ambientVolume" type="range" min="0" max="100" value="${Math.round(ambience*100)}"></label>
       <button id="radioMute"></button></div>
@@ -229,7 +237,7 @@ const radio=(()=>{
       <p>Elige una acción y pulsa una letra libre. Esc cancela.</p><div id="bindings"></div>
       <small id="keyHint" role="status"></small><button id="resetKeys">Restablecer teclas</button></details>
       <input type="search" id="searchSong" placeholder="Buscar en las ${playlist.length} pistas por título o número" aria-label="Buscar canción">
-      <div id="tracks"></div><small id="areaHelp">Elegir otra canción fuera de esta lista desactiva la música por zona.</small>
+      <div id="tracks"></div><small id="areaHelp">Elegir otra pista fuera de la lista abre la biblioteca.</small>
       ${accounts.active?'':action('askReset','Borrar progreso')}</div>`,true);
     $('dialog').dataset.fromPause=fromPause?'1':'0';
     $('skinPicker').value=skin;
@@ -244,7 +252,7 @@ const radio=(()=>{
     $('showDamage').onchange=e=>{numbers=e.target.checked;persist()};
     $('shake').onchange=e=>{shake=e.target.checked;persist()};
     $('byArea').onchange=e=>{
-      auto=e.target.checked;history.length=0;
+      auto=e.target.value==='area';mix=auto?'all':e.target.value;history.length=0;
       if(!auto){transition++;gain=1;sync()}
       $('searchSong').value='';
       environment(sceneId,true);persist();filter();
@@ -252,14 +260,14 @@ const radio=(()=>{
     const filter=()=>{
       const query=$('searchSong').value.trim().toLowerCase();
       const list=$('tracks');list.replaceChildren();
-      const scope=auto&&!query?scoreIds[sceneId]:all;
+      const scope=query?all:auto?scoreIds[sceneId]:scoreIds[mix]||all;
       scope.forEach(i=>{
         const {title,file}=playlist[i];
         if(!(title+' '+file+' '+file.slice(0,-4).padStart(3,'0')).toLowerCase().includes(query))return;
         const b=document.createElement('button');
         b.textContent=file.slice(0,-4).padStart(3,'0')+'   '+title;
         b.dataset.track=i;b.onclick=()=>{
-          if(!scoreIds[sceneId].includes(i)&&auto){auto=false;history.length=0}
+          if(!queue().includes(i)){auto=false;mix='all';history.length=0}
           else history.push(index);
           failed.delete(i);choose(i);
         };
@@ -269,7 +277,7 @@ const radio=(()=>{
       paint();
     };
     $('searchSong').oninput=filter;
-    $('musicVolume').oninput=e=>{volume=e.target.value/100;player.volume=volume*gain};
+    $('musicVolume').oninput=e=>{volume=e.target.value/100;player.volume=volume*gain;persist()};
     $('ambientVolume').oninput=e=>{ambience=e.target.value/100;persist();soundscape.sync()};
     $('ambientVolume').onchange=()=>play('se_prtbird_01',.26,'ambience');
     $('fxVolume').oninput=e=>{fx=e.target.value/100;persist()};

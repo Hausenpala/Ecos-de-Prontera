@@ -52,6 +52,9 @@
 
 
 .patchNotes{max-width:32rem;text-align:left;font-size:14px;line-height:1.45}
+.patchNotes h2{font-size:16px;margin:6px 0}
+.patchNotes p{margin:.45em 0}
+.patchNotes details details{margin-left:.6em;font-size:13px}
 .patchNotes details{border-top:1px solid #bdcbe1;padding:.45em 0}
 .patchNotes summary{cursor:pointer;color:#234779;font-weight:700}
 .patchNotes summary:hover{text-decoration:underline}

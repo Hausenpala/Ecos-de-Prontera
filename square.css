@@ -67,7 +67,7 @@
 .cardPanes section{min-width:0;border:1px solid #9cb0c9;border-radius:5px;overflow:hidden}
 .cardPanes h2{margin:0;padding:6px;font-size:14px}
 .cardBody{display:grid;grid-template-columns:1fr 28% 1fr;gap:4px;padding:6px;background:#8cabc924}
-.cardBody canvas{grid-area:1/2/5/3;width:100%;align-self:center;image-rendering:pixelated}
+.cardBody canvas{grid-area:1/2/6/3;width:100%;align-self:center;image-rendering:pixelated}
 .cardBody button{display:grid;align-content:center;gap:3px;text-align:center;min-width:0;min-height:74px;font-size:12px;
   overflow-wrap:anywhere;border:1px solid #abbcd2;border-radius:5px;background:#eff5fc;color:#21395a;padding:4px}
 .cardBody small{font-size:11px}
@@ -87,9 +87,9 @@
 .quest .need span{min-width:0;overflow-wrap:anywhere}
 @media(max-width:720px){
   .cardPanes{grid-template-columns:1fr}
-  .cardBody{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px}
+  .cardBody{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:3px}
   .cardBody canvas{display:none}
-  .cardBody button{font-size:11px;padding:2px}
+  .cardBody button{font-size:11px;padding:2px;min-height:50px;gap:1px;overflow-wrap:anywhere}
   .cardDesk nav .secondary{padding:5px 7px}
   .cardOptions article{grid-template-columns:40px minmax(0,1fr) auto}
   .cardOptions article button{max-width:78px;padding:5px}

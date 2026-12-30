@@ -140,8 +140,9 @@ function ensureEquipment(p) {
     const starting=p.loadouts[family]?.body;
     const available=starting==='shirt' && !used.has('shirt');
     const shirt=p.starters[family] || (available||family==='novice'&&!used.has('shirt')?'shirt':'shirt_'+family);
+    // La entrada en starters registra la entrega aunque se haya vendido la camisa.
+    if(!p.starters[family])p.gear[shirt] ||= newGear('shirt');
     p.starters[family]=shirt;
-    p.gear[shirt] ||= newGear('shirt');
     for(const job of [family,...descendants(family)]){
       if(!p.unlocked.includes(job))continue;
       const base=job===family;
@@ -194,7 +195,7 @@ function rollEquipment(mob,earned,random=Math.random,bonus=regions[mob.route||'c
   if(random()<(mob.king?.32:r.elunium*bonus))earned.items.push('elunium');
   const chance=mob.stage===4 ? 1 : mob.king ? r.bossGear : mob.huntLeader ? r.huntGear :
     (mob.elite ? r.eliteGear : r.gear)*bonus;
-  if(random()>=chance)return;
+  if(random()>=chance*challenge().reward)return;
   const pool = gearSources(mob.kind);
   if (!pool.length) return;
   // Separar los grupos evita que el número de modelos decida la rareza.
@@ -206,7 +207,7 @@ function rollEquipment(mob,earned,random=Math.random,bonus=regions[mob.route||'c
 function storeEquipment(p,id,origin='campo',prize={quality:1}) {
   // Cada hallazgo conserva su propio refinado, ranura y procedencia.
   let uid=id;
-  while(p.gear[uid])uid=id+'-'+(p.nextUid=(p.nextUid||1)+1);
+  while(p.gear[uid]||Object.values(p.starters||{}).includes(uid))uid=id+'-'+(p.nextUid=(p.nextUid||1)+1);
   p.gear[uid]={...newGear(id),...newLootCopy(id,origin,prize),itemLevel:prize.itemLevel||Math.max(1,equipment[id].min),origin,owner:null,grade:prize.quality===4?1:0};
   markObtained(p,'gear',uid);
   return uid;
@@ -242,7 +243,7 @@ function activeGear(p,job){
       else if(place==='weapon'&&!result.weapon)result.weapon=spareWeapon(p,family);
       else if(place==='body'&&!result.body){
         const fallback=p.starters[family];
-        if(!p.gear[fallback]?.owner||p.gear[fallback].owner===family)result.body=fallback;
+        if(p.gear[fallback]&&!p.gear[fallback].stored&&(!p.gear[fallback].owner||p.gear[fallback].owner===family))result.body=fallback;
       }
     }
   }
@@ -336,8 +337,9 @@ function gearModifiers(p,job,level) {
 }
 function gearPrice(p,uid) {
   const item = p.gear[uid], info = gearInfo(p,uid);
-  if (!info || uid==='archerSpare' || [...Object.values(p.starters),...Object.values(starterWeapons)].includes(uid)) return 0;
+  if (!info || uid==='archerSpare' || Object.values(starterWeapons).includes(uid)) return 0;
   if (Object.values(p.loadouts).some(set=>Object.values(set).includes(uid))) return 0;
+  if(Object.values(p.starters).includes(uid)&&Object.keys(p.starters).some(f=>p.starters[f]===uid&&activeGear(p,f).body===uid))return 0;
   return Math.round((100+info.min*40+(item.quality-1)*50+item.plus*20)*(info.rare?1.3:1))+(item.slot?100:0);
 }
 function sellGear(p,uid) {
@@ -460,6 +462,7 @@ function craftHat(p,id) {
   if (hatHunts[id]&&huntProgress(p,id)<hatHunts[id][1])return false;
   if (!spendMaterials(p,cost)) return false;
   p.gear[id]=newGear(id);
+  markObtained(p,'gear',id);
   return true;
 }
 

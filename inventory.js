@@ -19,7 +19,7 @@ let bagOrder='smart',bagQuery='',usableOnly=false;
 const filterEquipment=tab=>tab==='all'||tab==='gear';
 const usableView=tab=>usableOnly&&filterEquipment(tab);
 const blockedBatch=tab=>!!bagQuery||usableView(tab);
-const bagOrders={smart:'Inteligente',recent:'Obtenido ↓',name:'Nombre',count:'Cantidad',type:'Tipo'};
+const bagOrders={smart:'Inteligente',recent:'Obtenido ↓',level:'Nivel de objeto ↓',name:'Nombre',count:'Cantidad',type:'Tipo'};
 const bagNames=new Intl.Collator('es',{numeric:true,sensitivity:'base'});
 const bagText=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function materialUses(p){
@@ -48,11 +48,12 @@ function sortItems(slots,p,job,order,query=''){
     }else if(slot.kind==='card')priority=3;
     else priority=uses[slot.id]?4:['iron','ore','elunium','phracon','emveretarcon'].includes(slot.id)?5:6;
     const recent=(item?item.obtained:p.obtained?.[slot.kind+'_'+slot.id])||0;
-    return {slot,name,group,priority,recent,qty:item?1:slot.count,rare:Number(!!info?.rare),
+    return {slot,name,group,priority,recent,level:item?lootLevel(item):0,qty:item?1:slot.count,rare:Number(!!info?.rare),
       grade:item?.quality||0,plus:item?.plus||0,socket:Number(!!item?.slot),
       tags:info?modelText(item)+' '+gearSlots[info.place]+' '+(jobs[info.job]?.name||'')+' '+pieceLabel(item):(uses[slot.id]||[]).join(' ')};
   }).filter(row=>!needle||bagText(row.name+' '+row.tags).includes(needle));
   return rows.sort((a,b)=>{
+    if(order==='level'&&a.level!==b.level)return b.level-a.level;
     if(order==='recent'&&a.recent!==b.recent)return b.recent-a.recent;
     if(order==='refine'&&a.plus!==b.plus)return b.plus-a.plus;
     if(order==='count'&&a.qty!==b.qty)return b.qty-a.qty;
@@ -65,7 +66,7 @@ function sortItems(slots,p,job,order,query=''){
   }).map(row=>row.slot);
 }
 let smithUid = '',smithOrder='smart';
-const smithOrders={smart:'Inteligente',recent:'Obtenido ↓',type:'Tipo',refine:'Refinado',name:'Nombre'};
+const smithOrders={smart:'Inteligente',recent:'Obtenido ↓',level:'Nivel de objeto ↓',type:'Tipo',refine:'Refinado',name:'Nombre'};
 const zenyLabel = amount => amount.toLocaleString('es-CL')+' z';
 
 function gearSlotsInBag(stored=false,includeWorn=false) {
@@ -117,8 +118,8 @@ function bagGrid(slots,selected,smith=false) {
     const active = slot.active ? '<i>E</i>' : '';
     const rare=piece&&equipment[profile.gear[slot.id].id].rare;
     const it=piece&&profile.gear[slot.id];
-    const quality=it?`<span class="gearQuality">${['','I','II','III','IV'][it.quality]}${it.affix?' ◆':''}</span>`:'';
-    const title = (rare?'Raro · ':'')+slot.name+(it?' · '+(regions[it.origin]?.origin||'Prontera')+' · '+modelText(it)+' · '+pieceLabel(it):'')+(slot.active?' · En tu conjunto':'')+(gear?' · '+gearJobs(profile.gear[slot.id].id):'');
+    const quality=it?`<span class="gearQuality" aria-hidden="true">${['','I','II','III','IV'][it.quality||1]}${it.affix?' ◆':''}</span>${(smith?smithOrder:bagOrder)==='level'?`<small class="itemLv">${lootLevel(it)}</small>`:''}`:'';
+    const title = (rare?'Raro · ':'')+slot.name+(it?' · Nv. objeto '+lootLevel(it)+' · '+(regions[it.origin]?.origin||'Prontera')+' · '+modelText(it)+' · '+pieceLabel(it):'')+(slot.active?' · En tu conjunto':'')+(gear?' · '+gearJobs(profile.gear[slot.id].id):'');
     return `<button title="${title}" aria-label="${title}" ${attrs} ${drag} aria-pressed="${i===selected}"
       class="${rare?'rarePiece ':''}${slot.compatible===false && !smith?'otherJob':''}">${icon(slot.icon)}${active}${quality}<b>${badge}</b></button>`;
   }).join('');
@@ -129,7 +130,12 @@ function gearBonuses(bonus) {
   const labels = [];
   for (const [key,name] of Object.entries(values)) if (bonus[key]) labels.push('+'+Number(bonus[key].toFixed(2))+' '+name);
   for (const [key,n] of Object.entries(bonus.stats)) if (n) labels.push('+'+Number(n.toFixed(2))+' '+attributes[key].name);
-  return labels.join(' · ') || 'Sin bonificaciones';
+  return labels.join(' · ') || 'Sin atributos base';
+}
+function activeEffects(traits){
+  const rows=Object.entries(traits).filter(([id,n])=>traitLabels[id]&&n>0)
+    .map(([id,n])=>`<div>${describeEffects({[id]:n})}</div>`);
+  return rows.length?`<details><summary>Efectos activos (${rows.length})</summary>${rows.join('')}</details>`:'';
 }
 function pieceType(info) {
   if (!info.weapon) return info.place==='ring' ? 'Accesorio' : occupies(info).map(k=>gearSlots[k]).join(' + ');
@@ -197,11 +203,12 @@ function pieceDetails(uid,selling) {
     }
     if (zone==='town') {
       if(withKafra&&price)controls.push(supplyButton('storePiece','Guardar en Kafra',1));
+      if (uid==='archerSpare'||Object.values(starterWeapons).includes(uid))note ||= 'Arma inicial · No se vende.';
       if (price) controls.push(gearButton('askSale','Vender · '+zenyLabel(price),uid));
     }
     if (zone==='town'&&owners.length) note += ' En uso por '+owners.join(', ')+'.';
   }
-  return `<p>${info.rare?'<strong class="rareLabel">★ Raro</strong> · ':''}${pieceType(info)}${['weapon','body'].includes(info.place)?' · '+elements[pieceElement(item,card)]:''} · Nivel de objeto ${lootLevel(item)} · CL ${info.min} · ${gearJobs(item.id)}</p>
+  return `<p>${info.rare?'<strong class="rareLabel">★ Raro</strong> · ':''}${pieceType(info)}${['weapon','body'].includes(info.place)?' · '+elements[pieceElement(item,card)]:''} · <small title="Nivel de objeto">iLv ${lootLevel(item)}</small> · CL ${info.min} · ${gearJobs(item.id)}</p>
     <p class="gearBonus">${gearBonuses(pieceStats(item))}</p>
     ${equipmentComparison(item,place||placeFor(uid))}<p>${socket}</p>
     ${note?`<p class="gearNote">${note}</p>`:''}<div class="itemActions">${controls.join('')}</div>`;
@@ -221,7 +228,7 @@ function slotDetails(slot,selling=false) {
   const title = `<div class="slotTitle">${icon(slot.icon)}<b>${slot.name}</b></div>`;
   if(slot.kind==='storedGear'){
     const item=profile.gear[slot.id],info=equipment[item.id];
-    return title+'<p>'+pieceType(info)+' · CL '+info.min+' · '+gearJobs(item.id)+'</p><p>'+
+    return title+'<p>'+pieceType(info)+' · iLv '+lootLevel(item)+' · CL '+info.min+' · '+gearJobs(item.id)+'</p><p>'+
       gearBonuses(pieceStats(item))+'</p>'+equipmentComparison(item,info.place)+supplyButton('retrieve','Retirar de Kafra',1);
   }
   if (slot.kind==='gear') return title+pieceDetails(slot.id,selling);
@@ -277,9 +284,10 @@ function mannequin(slot,inspected) {
     <div class="paperDoll"><div class="gearAvatar" data-drop="auto"><canvas width="130" height="166"></canvas></div>${cells}</div>
     <div class="gearSummary"><b>Bonificación activa</b>
       <p>${gearBonuses(bonus)}</p>
+      ${activeEffects(bonus.traits)}
       ${fallback.length?`<p>En uso hasta alcanzar el nivel requerido · ${fallback.join(', ')}</p>`:''}</div>
     ${others?`<details class="otherSets"><summary>Otros conjuntos y reservas</summary><div class="itemActions">${others}</div></details>`:''}
-    <p class="gearHelp">${zone==='town'?'Arrastra una pieza o pulsa Equipar. Las reservas se activan cuando cumples los requisitos de nivel y oficio.':'Arrastra una pieza o pulsa Equipar. Se usa tu CL al salir de Prontera.'}</p>
+    <small class="gearHelp">iLv · nivel de objeto &nbsp; CL · nivel requerido &nbsp; ◆ afijo</small>
     </section>`;
 }
 function bagTitle(image,title) {
@@ -327,9 +335,7 @@ function openBag(tab='all',index=0,message='',selling=false,inspected='') {
     if(tab==='all'||tab==='misc')quick+=supplyButton('misc','Varios a Kafra',1,blockedBatch(tab));
     if(tab==='all'||tab==='gear')quick+=supplyButton('duplicates','Duplicados a Kafra',1,blockedBatch(tab));
   }
-  const help=usableView(tab)?'Solo el equipo que puedes usar ahora.'+(withKafra?' Desmarca Usable para mover en lote.':''):zone!=='town'?'Los cambios de equipo se guardan en tu conjunto.':stored?'Job Changer, la Sombrerería y la forja usan primero la mochila y después Kafra. Retira el equipo para usarlo.':
-    !withKafra?'Habla con '+resident('kafra').name+' en Kafra para guardar objetos.':
-    'Duplicados conserva una copia por calidad y protege conjuntos, refinados, cartas y ranuras.';
+  const help=usableView(tab)&&withKafra?'Desmarca Usable para mover en lote.':stored?'Retira una pieza para equiparla.':'';
   renderInventory('bag',`
     ${bagTitle('pack',stored?'Almacén de Kafra':'Mochila y equipo')}
     <div class="inventoryPanes${stored?' warehouse':''}">
@@ -337,7 +343,7 @@ function openBag(tab='all',index=0,message='',selling=false,inspected='') {
         <div class="bagTools">
           <input id="bagSearch" type="search" aria-label="Buscar en esta pestaña" placeholder="Buscar objeto…">
           ${filterEquipment(tab)?`<label class="usableFilter" title="Mostrar solo el equipo que puedes usar ahora"><input id="bagUsable" type="checkbox" ${usableOnly?'checked':''}>Usable</label>`:''}
-          ${tab==='gear'&&zone==='town'?`<label>Nivel de objeto máx. <select id="itemLimit"><option value="0">Todos</option>${[...new Set(Object.values(profile.gear).map(lootLevel).concat(maxItemLevel))].filter(Boolean).sort((a,b)=>a-b).map(n=>`<option ${n===maxItemLevel?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
+          ${tab==='gear'&&zone==='town'?`<label>iLv máx. <select id="itemLimit"><option value="0">Todos</option>${[...new Set(Object.values(profile.gear).map(lootLevel).concat(maxItemLevel))].filter(Boolean).sort((a,b)=>a-b).map(n=>`<option ${n===maxItemLevel?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
           <label>Orden <select id="bagOrder">${Object.entries(bagOrders).map(([id,label])=>`<option value="${id}" ${id===bagOrder?'selected':''}>${label}</option>`).join('')}</select></label>
         </div>
         <div class="bagContents"><div class="bagTabs">${buttons}</div>${bagGrid(slots,selectedSlot)}</div>
@@ -556,8 +562,8 @@ function forgeDetails(uid) {
   const cost=smithCost(item), slot=smithCost(item,'slot'), chance=refineChance(item);
   const rule=refineRules[info.weapon||0];
   return `<div class="forgeTarget" data-drop="anvil">${icon(gearIcon(item))}
-    <b>${itemLabel(uid)}</b><small>${pieceType(info)} · Para equipar desde CL ${info.min}</small>
-    <small>${gearBonuses(pieceStats(item))}</small><small>${modelText(item)} · ${affixLabel(item)}</small></div>
+    <b>${itemLabel(uid)}</b><small>${pieceType(info)} · iLv ${lootLevel(item)} · CL ${info.min}</small>
+    <small>${gearBonuses(pieceStats(item))}</small><small>${describeEffects(intrinsicValues(item))}${item.affix?' · ◆ '+affixLabel(item):''}</small></div>
     ${cost?`<div class="quote">
       <b>Refinar a +${item.plus+1} · Éxito ${chance} %</b>
       <p>${gearBonuses(pieceStats({...item,plus:item.plus+1}))} · ${modelText({...item,plus:item.plus+1})}</p>
@@ -596,46 +602,58 @@ function catalogMenu(filter='all'){
     return `<article class="${m.rare?'rarePiece':''}">
       ${icon(gearIcon({id}))}<div><b>${m.rare?'★ ':''}${m.name}</b>
       <small>${pieceType(m)} · CL ${m.min} · ${gearJobs(id)}</small>
-      <small>${gearBonuses(pieceStats(newGear(id)))} · ${modelText(newGear(id))}</small>
+      <small>${gearBonuses(pieceStats(newGear(id)))} · ${describeEffects(intrinsicValues(newGear(id)))}</small>
       <small class="catalogSource">${where.join(' · ')||'???'}</small></div>
       ${owned.has(id)?'<strong title="En tu colección" aria-label="En tu colección">✓</strong>':''}</article>`;
   }).join('');
   showDialog('catalog',`
     <div class="bookHead"><h1 id="heading">Catálogo de equipo</h1><strong>${models.filter(([id])=>owned.has(id)).length} / ${models.length} en tu colección</strong>${action('close','Volver a la mochila',true)}</div>
     <div class="bookTabs">${Object.entries(tabs).map(([key,t])=>`<button data-catalog="${key}" aria-pressed="${filter===key}">${t}</button>`).join('')}</div>
-    <p class="record">✓ En tu colección · ★ Equipo raro. Encuentra monstruos para descubrir qué piezas dejan.</p>
+    <p class="record">✓ En tu colección · ★ Raro</p>
     <div class="catalogGrid">${tiles||'<p>Ya tienes todos los modelos.</p>'}</div>`,true);
 }
-let workshopTab='head';
-function hatMenu(tab='head'){
+let workshopTab='head',workshopPick='';
+const workshopCategories={head:'Sombreros',headMid:'Rostro',headBottom:'Boca',cloak:'Espalda',ready:'Fabricables',owned:'Colección'};
+function hatMenu(tab='head',pick=workshopPick){
   if(!atService('hats'))return;
-  workshopTab=tab==='cloak'?'cloak':'head';
-  const models=Object.keys(equipment).filter(id=>workshopTab==='cloak'?workshopFrames.cloaks[id]:
-    headPlaces.includes(equipment[id].place)&&!equipment[id].wings);
-  const hats=models.map(id=>{
-    const cost=hatRecipes[id],[kind,goal]=hatHunts[id]||[];
-    const count=huntProgress(profile,id),done=!kind||count>=goal;
-    const owned=hasModel(profile,id);
-    return `<article class="${equipment[id].rare?'rarePiece':''}"><b>${icon(gearIcon({id}))} ${equipment[id].rare?'★ ':''}${equipment[id].name}</b>
-      <canvas width="124" height="116" data-preview="${id}" aria-hidden="true"></canvas>
-      <small>${pieceType(equipment[id])} · CL ${equipment[id].min} · ${gearBonuses(pieceStats(newGear(id)))} · ${modelText(newGear(id))}</small>
-      ${equipment[id].job?'<small>'+gearJobs(id)+'</small>':''}
-      ${kind?`<strong>Derrota a ${monsters[kind].name} · ${count}/${goal} · ${missingLabel(Math.max(0,goal-count))}</strong>`:''}
-      <div class="price">${cost?forgePrice(cost):'Exclusivo del gacha · Raro'}</div>
-      <div class="itemActions">${owned?'<strong>En tu colección</strong>':cost?
-        gearButton('craft',kind?'Entregar materiales':'Fabricar',id,'',!done||!canPay(profile,cost)):'<small>Consulta a '+resident('kafra').name+' en Kafra</small>'}</div>
-    </article>`;
-  }).join('');
+  workshopTab=Object.hasOwn(workshopCategories,tab)?tab:'head';
+  const rows=[];
+  for(const [id,m] of Object.entries(equipment)){
+    const back=!!workshopFrames.cloaks[id];
+    if(!back&&!headPlaces.includes(m.place))continue;
+    const cost=hatRecipes[id],owned=hasModel(profile,id),[kind,goal]=hatHunts[id]||[];
+    const count=huntProgress(profile,id);
+    const ready=!!cost&&!owned&&(!kind||count>=goal)&&canPay(profile,cost);
+    if(workshopTab==='ready'?!ready:workshopTab==='owned'?!owned:(back?'cloak':m.place)!==workshopTab)continue;
+    rows.push({id,m,back,owned,cost,kind,goal,count,ready});
+  }
+  rows.sort((a,b)=>Number(b.ready)-Number(a.ready)||a.m.min-b.m.min||bagNames.compare(a.m.name,b.m.name));
+  const chosen=rows.find(row=>row.id===pick)||rows[0];
+  workshopPick=chosen?.id||'';
+  const tiles=rows.map(({id,m,owned,ready})=>`<button data-pattern="${id}" aria-pressed="${id===workshopPick}">
+    ${icon(gearIcon({id}))}<span>${m.name}</span><small>${owned?'✓':ready?'Listo':'CL '+m.min}</small></button>`).join('');
+  let recipe='';
+  if(chosen){
+    const {id,m,cost,kind,count,goal,ready,owned}=chosen;
+    const item=newGear(id),stats=gearBonuses(pieceStats(item));
+    recipe=`<article class="recipe"><b>${m.name}</b><canvas width="124" height="116" aria-label="Vista previa"></canvas>
+      <small>${pieceType(m)} · CL ${m.min}${m.job?' · '+gearJobs(id):''}</small>
+      <strong>${[stats==='Sin atributos base'?'':stats,describeEffects(intrinsicValues(item))].filter(Boolean).join(' · ')}</strong>
+      ${owned?'<b>✓ En tu colección</b>':!cost?'<b>Gacha · Kafra</b>':`
+        ${kind?`<b>${monsters[kind].name} · ${count}/${goal}</b>`:''}
+        <div class="price">${forgePrice(cost)}</div>
+        ${gearButton('craft','Fabricar',id,'',!ready)}`}</article>`;
+  }
   showDialog('hats',`
     ${heading('Prontera · '+zenyLabel(profile.zeny),'Sombrerería')}
-    <p class="record">Los encargos cuentan tus bajas entre aventuras. La entrega usa primero la mochila y luego Kafra. Las alas solo se obtienen en el gacha.</p>
-    <div class="bookTabs"><button data-workshop="head" aria-pressed="${workshopTab==='head'}">Gorros</button>
-      <button data-workshop="cloak" aria-pressed="${workshopTab==='cloak'}">Alas y mochilas</button></div>
-    <div class="actions">${action('album','Bestiario')}${action('close','Volver',true)}</div>
-    <div class="workshop">${hats}</div>`,true);
-  for(const canvas of $('dialog').querySelectorAll('[data-preview]')){
-    sprite(canvas.getContext('2d'),hero.job,workshopTab==='cloak'?'idle4':'idle7',0,62,101,.98,false,{[workshopTab]:canvas.dataset.preview});
-  }
+    <div class="bookTabs">${Object.entries(workshopCategories).map(([key,name])=>`<button data-workshop="${key}" aria-pressed="${workshopTab===key}">${name}</button>`).join('')}</div>
+    ${chosen?`<div class="workshop patternShop"><div class="patternList">${tiles}</div>${recipe}</div>`:'<p class="record">Sin piezas en esta categoría.</p>'}
+    <div class="actions">${action('album','Bestiario')}${action('close','Volver',true)}</div>`,true);
+  if(!chosen)return;
+  const root=$('dialog'),slot=chosen.back?'cloak':'head';
+  sprite(root.querySelector('.recipe canvas').getContext('2d'),hero.job,chosen.back?'idle4':'idle7',0,62,101,.98,false,{[slot]:chosen.id});
+  const list=root.querySelector('.patternList'),selected=list.querySelector('[aria-pressed=true]');
+  list.scrollTop=selected.offsetTop-(list.clientHeight-selected.offsetHeight)/2;
 }
 function smithMenu(uid='',message='') {
   if(!atService('smith'))return;

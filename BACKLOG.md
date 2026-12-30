@@ -4,6 +4,18 @@
 
 [Abrir juego](index.html) · [Guía de diseño](DISENO.md) · [Mantenimiento](docs/MANTENIMIENTO.md#trabajo-pendiente)
 
+## Sprints 23 y 24 · [Equipo, balance e identidad visual](docs/SPRINT_24.md)
+
+- [x] Conservar Media, integrar Fácil y Difícil en el director y separar los récords.
+- [x] Simplificar equipo, recetas y cartas. Vender camisas iniciales. Seis accesorios de cabeza nuevos.
+- [x] Diferenciar los 321 iconos, revisar impactos y ejecuciones y permitir música por ambiente o por zona.
+- [ ] Contrastar en partidas reales el tiempo de los jefes, las pociones por minuto y la diferencia de botín entre dificultades. Propiedades elementales por nivel pendientes.
+- [ ] Continuar la [revisión de efectos por técnica](docs/REFERENCIA.md#revisión-visual-de-habilidades). Un icono distinto no equivale a una animación exclusiva.
+
+## Sprint 25 · [Rendimiento y memoria](docs/RENDIMIENTO.md#sprint-25)
+
+- [ ] Medir primero objetos y etiquetas de suelo. Continuar con combate, terreno, cambios de tramo, audio y persistencia. Comparar con las mismas semillas y recompensas.
+
 ## Plan · Sprints 14 a 22
 
 Sprints 14 a 22 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Quedan para el jugador el ritmo de Knight y la primera experiencia con Boya.
@@ -134,7 +146,7 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 - [x] Identidad defensiva por especie, metamorfosis, guardianes más duraderos y saltos del rey. Cruces, escudos, Heaven’s Drive e iconos corregidos.
 - [x] Portada, invitado, cuenta, copias y presencia de prueba. Ajustes de pociones rojas y Butterfly Wing.
 - [ ] Probar en el PC de trabajo y móvil. Verificar acceso y presencia entre dos navegadores reales en Supabase, con un invitado y una cuenta.
-- [ ] Priorizar Shield Chain, Asura y ejecuciones de Gunslinger. Contrastar [iconos repetidos y animaciones pendientes](docs/REFERENCIA.md#revisión-visual-de-habilidades) antes de incorporar arte.
+- [x] Primera pasada de Shield Chain, Asura y ejecuciones de Gunslinger. Contrastar [iconos repetidos y animaciones pendientes](docs/REFERENCIA.md#revisión-visual-de-habilidades) antes de incorporar arte.
 - [ ] Elegir una de las [tres rutas propuestas](docs/RUTAS_POST_GEFFEN.md) y decidir recompensas. Ninguna activa todavía.
 
 ### 22.2 · Infestación y boletín

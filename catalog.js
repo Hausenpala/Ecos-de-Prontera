@@ -2,22 +2,34 @@
 
 // Dificultad interna independiente de la región y del reloj Clásico/Rush.
 // Cada fila corresponde a un tramo. La precisión se suma en puntos porcentuales.
-const difficultyPresets={
-  easy:[
+const enemyDifficulty=[
     {hp:1.10,bossHp:1.20,damage:1.03,accuracy:0},
     {hp:1.15,bossHp:1.25,damage:1.04,accuracy:0},
     {hp:1.22,bossHp:1.30,damage:1.06,accuracy:3},
     {hp:1.28,bossHp:1.35,damage:1.08,accuracy:5}
-  ]
+];
+// Valores relativos a 22.2. Independientes de la duración y del mapa.
+const challenges={
+  easy:{name:'Fácil',hp:.82,boss:.80,damage:.84,speed:.90,swift:-.04,potions:1.55,reward:1,density:.86,rate:.87,budget:-1,rest:1.14,swarm:.8,
+    hint:'Enemigos más lentos · Pociones +55 %'},
+  medium:{name:'Media',hp:1,boss:1,damage:1,speed:1,swift:0,potions:1,reward:1,density:1,rate:1,budget:0,rest:1,swarm:1,
+    hint:'Equilibrio clásico'},
+  hard:{name:'Difícil',hp:1.25,boss:1.38,damage:1.09,speed:1.05,swift:.09,potions:.72,reward:1.25,density:1.08,rate:1.12,budget:1,rest:.90,swarm:1.1,
+    hint:'Más veloces · Pociones −28 % · Zeny y equipo +25 %'}
 };
-const enemyDifficulty=difficultyPresets.easy;
+function challenge(){
+  return challenges[typeof run!=='undefined'&&run?.challenge]||challenges.medium;
+}
+function recordKey(route,mode,level){
+  return route+'-'+mode+(level&&level!=='medium'?'-'+level:'');
+}
 
 // Rutas, personajes y condiciones para cambiar de oficio.
 // Cada región mantiene sus cuatro jefes en orden. featured aumenta el peso de
 // ciertas especies sin excluir los materiales básicos en los tramos avanzados.
 const regions = {
   campo: {
-    difficulty:'I · Inicial',origin:'Prontera',prefix:'prt',music:[12,3,128,7],
+    difficulty:'I · Inicial',origin:'Prontera',prefix:'prt',music:[12,5,4,128],
     description:'Al sur de las murallas, el camino real cruza praderas y sigue el curso del río.',
     hp:1,sectorHp:.045,attack:1,density:1,loot:1,
     name:'Campos de Prontera',mobs:['poring','fabre','lunatic','hornet','rocker','roda_frog','creamy'],
@@ -34,7 +46,7 @@ const regions = {
     ]
   },
   payon: {
-    difficulty:'II · Difícil',origin:'Payon',prefix:'pay',music:[14,105,47,20,99],
+    difficulty:'II · Difícil',origin:'Payon',prefix:'pay',music:[3,14,105,47,20,99],
     description:'El sendero se estrecha entre los sauces. En el corazón del bosque apenas entra la luz.',
     hp:1.34,attack:1.14,density:1.1,loot:1.5,
     name:'Bosque de Payon',mobs:['wilow','zombie','spore','smokie','yoyo','wolf','savage','elder_wilow','poison_spore','bigfoot'],
@@ -54,7 +66,7 @@ const regions = {
     ]
   },
   morroc: {
-    name:'Desierto de Morroc',difficulty:'III · Experto',origin:'Morroc',prefix:'moc',music:[11,38,106,46],
+    name:'Desierto de Morroc',difficulty:'III · Experto',origin:'Morroc',prefix:'moc',music:[24,4,37,11,38,106,46],
     description:'Las caravanas cruzan un mar de arena entre paredes de piedra. Al atardecer, el viento borra sus huellas.',
     hp:1.51,attack:1.22,density:1.14,loot:1.7,
     mobs:['picky','drops','muka','desert_wolf_b','pecopeco','andre','piere','deniro','vitata','ant_egg','scorpion',
@@ -72,7 +84,7 @@ const regions = {
     ]
   },
   geffen: {
-    name:'Tierras de Geffen',difficulty:'IV · Maestro',origin:'Geffen',prefix:'gef',music:[13,125,162,44,48],
+    name:'Tierras de Geffen',difficulty:'IV · Maestro',origin:'Geffen',prefix:'gef',music:[25,13,125,162,44,48],
     description:'Más allá de la ciudad de los magos, un camino fronterizo lleva a una vieja aldea entre los árboles.',
     hp:1.68,attack:1.32,density:1.19,loot:1.9,
     mobs:['orc_baby','kobold_1','ork_warrior','orc_archer','orc_lady','orc_zombie','high_orc',

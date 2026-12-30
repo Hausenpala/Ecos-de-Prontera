@@ -685,7 +685,10 @@ const {
     pr_lex:5,gs_fling:4.8,as_venomknife:2.6,kn_spearboomerang:3.8,mg_thunderstorm:6,nj_wind:5.2};
   for(const [id,seconds] of Object.entries(recovery))book[id].delay=seconds;
   book.cr_charge.tags.projectile=true;
-  book.cr_charge.sound=book.cr_boomerang.sound='cru_shield_boomerang';
+  for(const id of ['ricochet','doubleBash','buster'])book[id].icon=professionIcons[id];
+  book.cr_charge.sound=book.cr_boomerang.sound=book.pa_chain.sound='cru_shield_boomerang';
+  book.mo_asura.sound='mon_asura';
+  for(const id of ['gs_track','gs_pierce','gs_buster','gs_dust','gs_spread','gs_desperado','gs_rapid','gs_volley','gs_suppress'])book[id].sound='gunfire';
   book.cr_holycross.sound='cru_holy_cross';
   book.cr_grandcross.sound='cru_grand_cross';
   book.wz_drive.sound='wizard_earthspike';

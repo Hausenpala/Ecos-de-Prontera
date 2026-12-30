@@ -1,5 +1,15 @@
 # Rendimiento en campo
 
+## Sprint 25
+
+Plan de medición. Mantener las recompensas y la calidad gráfica en las comparaciones. Tomar al menos tres repeticiones por escena, una en frío y dos en caliente. Registrar mediana, p95 y p99 por cuadro, cuadros superiores a 33 y 50 ms, memoria del proceso, heap y dimensiones de atlas decodificados. Contrastar 1080p, 4K y móvil real.
+
+1. **Botín.** Comparar 0, 100 y 400 objetos juntos y dispersos, con el héroe cerca y lejos. Separar coste de sombra, icono y texto. En [drawDrops](../drops.js) ya hay descarte fuera de cámara. El bucle de solapamiento de etiquetas recorre reiteradamente la lista. Probar una rejilla por filas y reutilizar buffers si domina el coste.
+2. **Combate.** Medir Envenom, Toad con crías, Infestación, torre y jefe con proyectiles en las tres dificultades. Separar navegación, decisión, colisiones, poses y efectos. Vigilar el primer uso de los atlas y el coste de GPU tras cada cambio.
+3. **Memoria.** Recorrer las cuatro regiones, volver a Prontera y repetir diez veces. Comparar texturas retenidas, objetos de evento, referencias a objetivos muertos y escuchas de interfaz. Investigar crecimiento persistente tras volver al mismo estado.
+4. **Interfaz, red y audio.** Perfilar mochila con 500 piezas, autoguardado, sincronización, cambios de música y reanudación. Separar el tiempo de serializar y de esperar red. Revisar cada pico al cambiar de Job y mapa.
+5. **Criterios.** Comparar semillas fijas y la misma secuencia de entradas. Objetivo de 16,7 ms a 60 FPS o 33,3 ms a 30. Verificar idénticas bajas, objetos recogidos, eventos, tiempos de ataque y legibilidad. Conservar diagnóstico fuera del juego publicado.
+
 ## Prontera y ataques básicos
 
 Sprints 14 y 15. Comparación con ed2fdb2 en Camino real, Edge 1920 × 1080, RTX 4080, 400 enemigos y efectos, caso [400,true] en measure. Tras 45 cuadros de calentamiento se tomaron 180 muestras por versión.

@@ -232,7 +232,7 @@ function ecology(m,distance){
       m.kind='creamy';tuneWild(m);m.initialHp=m.maxHp;
       m.hp=Math.max(1,Math.round(health*m.maxHp));
       m.model=null;m.scale=monsters.creamy.size*.77;
-      m.radius=monsters.creamy.radius*.77;setupRole(m,run.time);m.nextSkill=run.time+1;
+      m.radius=monsters.creamy.radius*.77;setupRole(m,run.time);m.speed*=challenge().speed;m.nextSkill=run.time+1;
     }
   }
   return false;

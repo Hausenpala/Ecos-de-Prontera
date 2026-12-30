@@ -94,7 +94,7 @@ function expedition(message='') {
   const region = regions[mapId];
   const milestones=region.sectors.map((area,i)=>`
     <div><b>${['I','II','III','IV'][i]}</b> ${area.postcard||area.name}</div>`).join('');
-  const record = profile.records[mapId+'-'+modeId];
+  const record = profile.records[recordKey(mapId,modeId,challengeId)];
   showDialog('expedition',`
     ${heading(townMap.name+' · '+jobs[hero.job].name,'Elige tu aventura')}
     ${message?`<p class="townNotice" role="status">${message}</p>`:journeyNotice()}
@@ -103,6 +103,9 @@ function expedition(message='') {
     <p class="mapAdvice"><b>${region.name} · ${region.sectors.length} tramos</b><br>${region.description}</p>
     <div class="milestones">${milestones}</div>
     <div class="actions modeChoice">${buttons}</div>
+    <div class="actions challengeChoice" role="group" aria-label="Dificultad">${Object.entries(challenges).map(([id,c])=>
+      `<button class="secondary" data-challenge="${id}" aria-pressed="${challengeId===id}">${c.name}</button>`).join('')}</div>
+    <p class="record">${challenges[challengeId].hint}</p>
     <p class="record">${formatTime(modes[modeId].seconds/4)} por tramo · EXP Base y Job ×${modes[modeId].xp}${record?' · Récord de '+record+' bajas':''}</p>
     <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>`,true);
   $('dialog').querySelectorAll('.destination').forEach(button=>{
@@ -318,7 +321,7 @@ function album(filter='all'){
 function pause() {
   if (dialog || zone!=='field') return;
   showDialog('pause',`
-    ${heading(regions[mapId].name+' · '+modes[modeId].name,'Pausa')}
+    ${heading(regions[mapId].name+' · '+modes[modeId].name+' · '+challenge().name,'Pausa')}
     ${run.landSeed!=null?'<p>'+currentSector().name+' · Semilla '+run.landSeed+'</p>':''}
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel} · ${formatTime(run.completedAt??run.time)}</p>
     <p class="record">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
@@ -349,7 +352,7 @@ function finish(won,returnToTitle=false) {
     recoverDrops();
   }else cashMarks();
   settleRun(won||run.extracted);
-  const record = run.route+'-'+modeId;
+  const record=recordKey(run.route,modeId,run.challenge);
   profile.records[record] = Math.max(profile.records[record] || 0,run.kills);
   saveInventory();
   $('toast').hidden = true;
@@ -398,9 +401,9 @@ function journalSummary(p,initial){
 function showSummary(){
   if(dialog!=='tally')return;
   if(profile.passport.choice.length)return showGeffenChoice();
-  const won=run.won,record=run.route+'-'+modeId;
+  const won=run.won,record=recordKey(run.route,modeId,run.challenge);
   showDialog('end',`
-    ${heading(regions[mapId].name+' · '+modes[modeId].name,won?'¡Aventura completada!':run.extracted?'Extracción segura':'Fin de la aventura')}
+    ${heading(regions[mapId].name+' · '+modes[modeId].name+' · '+challenge().name,won?'¡Aventura completada!':run.extracted?'Extracción segura':'Fin de la aventura')}
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel}</p>
     <p class="careerGain">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
     ${travelReport()}
@@ -479,6 +482,7 @@ function onMenuClick(event) {
   if(dialog==='bag'&&bagTab==='cards'&&data.chooseCard!==undefined)return changeCard(data.chooseCard);
   if (dialog==='bag' && (data.tab || data.slot!==undefined || data.supply)) return inventoryAction(data);
   if(dialog==='catalog'&&data.catalog)return catalogMenu(data.catalog);
+  if(dialog==='hats'&&data.pattern)return hatMenu(workshopTab,data.pattern);
   if(dialog==='hats'&&data.workshop)return hatMenu(data.workshop);
   if(data.talent)return buyTalent(data.talent);
   if(data.book)return bookMenu(data.book);
@@ -496,6 +500,7 @@ function onMenuClick(event) {
     if(!routeOpen(profile,data.map))return expedition(regions[data.map].name+' · '+regions[data.map].description+'<br>Completa '+regions[routes[routes.indexOf(data.map)-1]].name+' para abrir esta ruta.');
     mapId=data.map;return expedition();
   }
+  if(dialog==='expedition'&&Object.hasOwn(challenges,data.challenge)){challengeId=data.challenge;return expedition()}
   if (data.mode) { modeId=data.mode; return expedition(); }
   switch (data.action) {
     case 'archive':return handleArchive();

@@ -48,14 +48,15 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
   const info = monsters[kind], stats = enemyBook[kind];
   const elite = !king && !forcedKind && run.order>12 && run.order%19===0;
   const roll = !king && !elite && !branchLeaders.includes(kind) && run.order>7 ? Math.random() : 1;
-  const variant = roll < .08+progress*.08 ? 'sturdy' : roll < .15+progress*.12 ? 'swift' : '';
+  const rules=challenge();
+  const variant = roll < .08+progress*.08 ? 'sturdy' : roll < .15+progress*.12+rules.swift ? 'swift' : '';
   const factor = elite ? 1.42 : variant==='sturdy' ? 1.17 : variant==='swift' ? .87 : .92+Math.random()*.16;
   // En la segunda mitad resisten más los grupos, sobre todo los de aura violeta.
   const late=Math.max(0,2*progress-1);
   const baseHp = king ? [0,410,805,1630,4140][stage] : info.hp + 46*progress**1.34 + 35*late**2;
   const regionalHp=region.hp+run.sector*(region.sectorHp||0);
   const difficulty=enemyDifficulty[run.sector];
-  const hp = Math.round(baseHp*regionalHp*(king?difficulty.bossHp:difficulty.hp)*(elite ? 2.4+.6*late : variant==='sturdy' ? 1.55+.45*late : 1));
+  const hp = Math.round(baseHp*regionalHp*(king?difficulty.bossHp*rules.boss:difficulty.hp*rules.hp)*(elite ? 2.4+.6*late : variant==='sturdy' ? 1.55+.45*late : 1));
   const mob = {
     ...stats,kind,x,y,king,stage,elite,route:run.route,sector:run.sector,variant,hp,maxHp:hp,
     face:0,hit:0,step:Math.random()*10,kx:0,ky:0,slowUntil:0,stunUntil:0,frozenUntil:0,
@@ -76,6 +77,7 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
     mob.initialHp=mob.maxHp;
     reinforceMob(mob,run.threat.tier);
   }
+  mob.speed*=rules.speed;
   run.order++;
   enemies.push(mob);
   if (king) {
@@ -115,7 +117,7 @@ function enemyDamage(mob,multiplier=1) {
   const weight=mob.king?clamp(1+.1*Math.log2(mean/[0,50,90,160,800][mob.stage]),.87,1.14):1;
   const base = mob.king ? (10+3*mob.stage)*weight*attack/mean :
     4.2+.73*Math.sqrt(attack)+2.85*mapProgress();
-  return Math.round(base*multiplier*(mob.kind==='king'?1.10:1)*regions[mob.route].attack*enemyDifficulty[mob.sector??0].damage*(mob.elite?1.5:1)*(mob.phase===3?1.18:mob.phase===2?1.12:mob.enraged?1.32:1));
+  return Math.round(base*multiplier*(mob.kind==='king'?1.10:1)*regions[mob.route].attack*enemyDifficulty[mob.sector??0].damage*challenge().damage*(mob.elite?1.5:1)*(mob.phase===3?1.18:mob.phase===2?1.12:mob.enraged?1.32:1));
 }
 
 // Los estados se aplican sólo si conectó el golpe. Dormir/aturdir ralentiza
@@ -336,8 +338,8 @@ function releaseSpell(mark) {
   }
   if(mob.style){
     const more=mob.chain.length>0;
-    mob.restUntil=run.time+(mob.kind==='king'?(more?.22:.52):more?.4:mob.kind==='eddga'&&mob.phase===3?2.4:mob.stage===4?2:1.7);
-    mob.nextSkill=mob.restUntil+(more||mob.kind==='king'?0:1.3);
+    mob.restUntil=run.time+(mob.kind==='king'?(more?.22:.52):more?.4:mob.kind==='eddga'&&mob.phase===3?2.4:mob.stage===4?2:1.7)*(more?1:challenge().rest);
+    mob.nextSkill=mob.restUntil+(more||mob.kind==='king'?0:1.3*challenge().rest);
     if(!more)mob.exposedUntil=mob.restUntil;
     if(more)mob.attack.duration=.38;
     if(mark.art){releaseBossArt(mark);return}
@@ -472,7 +474,7 @@ function pickEnemySkill(mob,distance) {
     }
     markGround(mob,list[mob.cycle++%list.length]);
     if(b&&mob.kind==='kobold_archer')return;
-    mob.nextSkill=run.time+(b?.type==='bloody'?3.6:mob.enraged?2.25:5-mob.stage*.46)+Math.random()*.75;
+    mob.nextSkill=run.time+(b?.type==='bloody'?3.6:mob.enraged?2.25:5-mob.stage*.46)*challenge().rest+Math.random()*.75;
     return;
   }
   // Un solo lanzador común a la vez. La mayoría se limita al ataque cuerpo a cuerpo.
@@ -481,7 +483,7 @@ function pickEnemySkill(mob,distance) {
   if (!mob.opening && (!spell || distance>spell.range)) return;
   const skill = mob.opening || spell.id;
   if(!classicPermit(skill))return;
-  mob.nextSkill = run.time+(spell?.cooldown??5);
+  mob.nextSkill = run.time+(spell?.cooldown??5)*challenge().rest;
   if (mob.opening || mob.elite || Math.random()<Math.min(1,spell.chance*1.12)) {
     mob.opening = null;
     markGround(mob,skill);

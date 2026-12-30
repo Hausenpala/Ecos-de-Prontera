@@ -27,11 +27,28 @@ const accounts=(()=>{
     panel(note);
   }
   function notes(created=false){
-    showDialog('patchNotes',heading('Midgard · 18.6–22.2','Novedades')+`
+    showDialog('patchNotes',heading('Midgard · 24','Novedades')+`
       <section class="patchNotes">
         <p id="patchStatus" data-created="${created?1:0}" role="status"></p>
+        <h2>Elige tu dificultad</h2>
+        <p><b>Media</b> conserva el balance y tus récords. Prueba <b>Fácil</b> para aprender o <b>Difícil</b> para ganar más botín.</p>
+        <details><summary>Balance · Fácil y Difícil</summary><ul>
+          <li><b>Fácil</b> · Velocidad −10 %, daño −16 %, HP de jefes −20 % y pociones +55 %.</li>
+          <li><b>Difícil</b> · Más veloces, HP de jefes +38 %, pociones −28 %, Zeny y probabilidad de equipo +25 %.</li>
+          <li>Bonos de botín por bajas. Cada dificultad tiene sus propios récords.</li>
+        </ul></details>
+        <details><summary>Equipo · 6 recetas nuevas</summary><ul>
+          <li>Ordena por nivel de objeto en mochila, Kafra y forja. I–IV indica calidad y ◆ marca afijos.</li>
+          <li>Puedes vender camisas iniciales al desequiparlas. Las cartas siguen el orden del equipo.</li>
+          <li>Busca las orejas de gato o el yelmo de grifo en Sombrerería → Fabricables cuando tengas los materiales.</li>
+        </ul></details>
+        <details><summary>Habilidades y música</summary><ul>
+          <li>321 iconos distintos. Nuevos efectos para Asura Strike, Shield Chain y Gunslinger.</li>
+          <li>En Opciones elige música por zona, Tranquila, Acción o Biblioteca. Se recuerdan la pausa y el volumen.</li>
+        </ul></details>
+        <details><summary>Versiones 18.6–22.2</summary>
         <p><b>Extrae con X para conservar todo el botín recogido.</b> Usa una Butterfly Wing o el portal que se abre durante 30 s tras derrotar al guardián.</p>
-        <details open><summary>Oficios · 7 familias y 37 etapas</summary><ul>
+        <details><summary>Oficios · 7 familias y 37 etapas</summary><ul>
           <li><b>Acolyte</b> puede seguir Priest → High Priest o Monk → Champion.</li>
           <li><b>Merchant</b> puede seguir Blacksmith → Whitesmith o Alchemist → Creator.</li>
           <li>Swordsman suma Crusader → Paladin y Thief suma Rogue → Stalker. Novice puede elegir Super Novice, Ninja o Gunslinger.</li>
@@ -60,6 +77,7 @@ const accounts=(()=>{
           <li>Tu apodo es público. Cámbialo en Opciones → Cuenta y progreso. Como invitado tu avance queda en este navegador.</li>
           <li>El perfil guarda cambios cada 5 s. Cerrar el juego durante una aventura equivale a abandonarla. Con <b>O</b> puedes reasignar teclas y limitar los FPS.</li>
         </ul></details>
+        </details>
         <div class="actions">${action('close','Entrar en Prontera',true)}<span id="reviewSync" hidden>${action('account','Revisar progreso')}</span></div>
       </section>`);
     refresh();

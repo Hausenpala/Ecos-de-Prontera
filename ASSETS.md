@@ -4,6 +4,10 @@
 
 [Abrir catálogo visual](recursos/index.html) · [Candidatos de la propuesta por habilidad](recursos/habilidades.json) · [Plan de integración](PLAN.md)
 
+## Sprint 24 · Taller y habilidades
+
+Con el cliente local contiguo, ejecutar desde la raíz del juego `node recursos/profesiones.cjs --taller` para reconstruir accesorios y anclas en ambas variantes. `node recursos/profesiones.cjs --tecnicas` importa los BMP del diccionario `professionIcons`. Las técnicas propias usan iconos temáticos. `node recursos/conjuros.cjs` conserva los índices 0–19 y suma caracteres de Asura, impactos y tajos en el mismo atlas. También copia el audio local de Asura y disparo. Verificar los cambios binarios antes de publicar. No se descargan mezclas ni se incorpora un reproductor externo.
+
 ## Sprint 21 · Encuentros
 
 `node recursos/profesiones.cjs --expedicion` usa los SPR y ACT locales de `sprite/Monstruos y Pjs` para agrupar Pupa, Archer Skeleton, Rideword e Isis en `assets/encounters.png` y `assets/encounters.js`. Incluye muerte y evita cargar la hoja de otra región. También convierte los BMP locales de las dos ramas y Butterfly Wing. No hay descarga en tiempo de ejecución.

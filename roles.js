@@ -130,7 +130,7 @@ function hopSpeed(mob,dt){
 // El permiso vive en el aviso. Liberarlo no depende de que sobreviva el lanzador
 // ni de contabilizar por separado cada ruta de interrupción.
 function attackDirector(route){
-  return {budget:threatBudget[route],retryAt:0};
+  return {budget:Math.max(2,threatBudget[route]+challenge().budget),retryAt:0};
 }
 function roleLive(mark){
   if(mark.detached)return mark.age<mark.pattern.active;
@@ -234,7 +234,7 @@ function beginRoleAttack(mob,pattern,zone){
   mob.attack={age:0,windup,duration:max};
   if(special){
     mob.cast=mark;
-    mob.nextSkill=run.time+pattern.cooldown;
+    mob.nextSkill=run.time+pattern.cooldown*challenge().rest;
     if(mob.combat.alternate)mob.alternate=!mob.alternate;
     if(zone.from&&!pattern.teleport)mob.face=direction(zone.to.x-zone.from.x,zone.to.y-zone.from.y);
   }else mob.nextHit=run.time+pattern.cooldown*(inAura(mob)||mob.rushUntil>run.time?.8:1);

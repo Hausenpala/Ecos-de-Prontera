@@ -74,9 +74,9 @@ for(const s of Object.values(book)){
 }
 const shared=[...iconsByImage.values()].filter(g=>g.length>1);
 write(keys(book).length+' técnicas comprobadas, '+iconsByImage.size+' iconos distintos por contenido del PNG. '+shared.length+' imágenes compartidas. Una coincidencia puede ser intencional.','');
-table(['Imagen','Técnicas con el mismo PNG'],shared.map(g=>[icon(g[0].icon),g.map(s=>s.id).join(', ')]));
-const dedicated=new Set(['cr_charge','cr_holycross','cr_grandcross','cr_boomerang','mg_earth','wz_drive']);
-write('Pendientes de contraste visual. Agrupación por patrón de combate, sin afirmar que falte arte cuando hay efectos indirectos. Las seis técnicas revisadas en el sprint 22 se excluyen de la cola.','');
+if(shared.length)table(['Imagen','Técnicas con el mismo PNG'],shared.map(g=>[icon(g[0].icon),g.map(s=>s.id).join(', ')]));
+const dedicated=new Set(['cr_charge','cr_holycross','cr_grandcross','cr_boomerang','mg_earth','wz_drive','pa_chain','mo_asura','gs_track','gs_buster','gs_suppress','gs_pierce','gs_volley','gs_dust','gs_spread','gs_desperado','gs_rapid','gs_magic']);
+write('Pendientes de contraste visual. Agrupación por patrón de combate, sin afirmar que falte arte cuando hay efectos indirectos. Las técnicas con tratamiento específico de los sprints 22 y 24 se excluyen de la cola.','');
 const pending=Object.groupBy(active.filter(s=>!dedicated.has(s.id)),s=>s.pattern||(s.damage?'Daño con función propia':'Otros usos'));
 table(['Patrón','Cantidad','Técnicas por contrastar'],entries(pending).map(([name,g])=>[name,g.length,g.map(s=>s.id).join(', ')]));
 title('Regiones');

@@ -143,8 +143,8 @@ function pressureAt(table){
   const level=pressureLevel()-1,lo=Math.floor(level);
   return table[lo]+(table[Math.min(lo+1,table.length-1)]-table[lo])*(level-lo);
 }
-const mobLimit=()=>Math.round(pressureAt(pressure.limit));
-const waveRate=()=>pressureAt(pressure.rate)*regions[run.route].density;
+const mobLimit=()=>Math.round(pressureAt(pressure.limit)*challenge().density);
+const waveRate=()=>pressureAt(pressure.rate)*regions[run.route].density*challenge().rate;
 const patrolSight=()=>pressureAt(pressure.sight);
 const treasureSites=[[410,445],[1350,410],[2320,465],[2760,896],[495,1260],
   [910,1970],[1620,2100],[2490,1980],[1900,1050],[1020,1030],[2130,1540],[640,1660]];
@@ -223,7 +223,7 @@ function fieldWaves(dt) {
   refreshThreat();
   const p=mapProgress();
   if(run.time>=run.stockAt) {
-    run.stockAt=run.time+(18-9*p)/rhythm().rate;
+    run.stockAt=run.time+(18-9*p)/(rhythm().rate*challenge().rate);
     if(enemies.length<mobLimit()-9)scatterPatrols(2+Math.floor(4*p),1150);
   }
   if(run.time>=run.supplyAt && sectorTime()<sectorLength()) {

@@ -77,6 +77,12 @@ for(const id of ['bluewings','fairywings','fallenwings','urielwings']){
   m.occupies=['fallenwings','urielwings'].includes(id)?['headMid','headBottom']:['headMid'];
 }
 const regionalHats=[
+  ['flowerband','Diadema de flores',0,1,1,{clover:6,fluff:4}],
+  ['blackears','Orejas de gato negro',0,1,2,{hide:4,leaf:4,fluff:6}],
+  ['trailgoggles','Gafas de explorador',1,1,3,{iron:5,shell:4,antenna:3}],
+  ['ravenhat','Sombrero de cuervo',0,1,5,{feather:8,fang:5,wingDust:3}],
+  ['cowboyhat','Sombrero del desierto',0,1,7,{plume:8,wormhide:5,tail:4}],
+  ['griffinhat','Yelmo de grifo',0,1,9,{orcMark:6,orcNail:4,plume:6}],
   ['sunglasses','Gafas de sol',1,1,2,{wingDust:3,iron:3}],
   ['masquerade','Masquerade',1,1,5,{hide:5,leaf:4}],
   ['binoculars','Binoculares',1,1,4,{iron:5,plume:3}],
@@ -139,6 +145,7 @@ const modelTraits={
 const intrinsic={};
 for(const [key,[n,ids]] of Object.entries(modelTraits))for(const id of ids.split(' '))intrinsic[id]={[key]:n};
 Object.assign(intrinsic,{
+  flowerband:{healing:6},blackears:{dodge:3},trailgoggles:{pickup:12},ravenhat:{magic:5},cowboyhat:{shotRange:8},griffinhat:{elite:9},
   shirt:{speed:3},mirror:{magicGuard:15},earring:{magic:6},rosary:{magicGuard:8},safety:{heavyGuard:8},froghat:{regen:10,mana:10},
   bunny:{crit:4},thiefscarf:{poisoned:8},beret:{shotGuard:8},applearcher:{shotRange:10},wolfcap:{elite:10},
   sunglasses:{crit:3},masquerade:{windup:8},binoculars:{range:6},flumask:{poisonRes:10},gasmask:{poisonRes:20},opera:{dodge:5},herohelm:{heavyPhysical:15},

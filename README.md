@@ -1,8 +1,12 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## 24 · Equipo, dificultad y habilidades
+
+Elige **Fácil, Media o Difícil** junto al modo de aventura. Media conserva los récords anteriores. **Opciones → Música** permite elegir una lista o pausar solo la música. [Reglas, equipo y pruebas](docs/SPRINT_24.md) · [Plan de rendimiento](docs/RENDIMIENTO.md#sprint-25).
+
 ## 22.2 · Infestación y boletín acumulado
 
-Tras elegir cuenta o invitado verás un boletín por categoría con los seis sprints desde 18.6 hasta 22 y sus revisiones. Puedes volver a abrirlas desde **Opciones → Novedades**. El apodo de cuenta siempre es visible y puedes cambiarlo desde **Opciones → Cuenta y progreso**. Se revisan los cambios locales cada cinco segundos. **Salir del juego** y **Cerrar sesión** vuelven a la portada. En una aventura, salir equivale a abandonar. Para conservar el botín, extrae antes.
+Tras elegir cuenta o invitado verás las novedades. El apartado **Versiones 18.6–22.2** agrupa los seis sprints anteriores por categoría. Puedes volver a abrirlas desde **Opciones → Novedades**. El apodo de cuenta siempre es visible y puedes cambiarlo desde **Opciones → Cuenta y progreso**. Se revisan los cambios locales cada cinco segundos. **Salir del juego** y **Cerrar sesión** vuelven a la portada. En una aventura, salir equivale a abandonar. Para conservar el botín, extrae antes.
 
 [Diseño de las rutas después de Geffen](docs/RUTAS_POST_GEFFEN.md) · Solo propuesta.
 

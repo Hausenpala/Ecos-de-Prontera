@@ -130,7 +130,8 @@ function cardDesk(place,message=''){
   bagTab='cards';bagQuery='';
   cardPlace=place||Object.keys(gearSlots).find(open)||'weapon';
   const current=choices[cardPlace],item=profile.gear[set[cardPlace]],available=open(cardPlace);
-  const positions=Object.entries(gearSlots).map(([k,label])=>{
+  const positions=dollRows.map(k=>{
+    const label=gearSlots[k];
     const id=choices[k],gear=profile.gear[set[k]];
     const occupied=!gear&&occupying(profile,set,k);
     const state=occupied?'Ocupado por '+equipment[profile.gear[occupied].id].name:!gear?'Sin equipo':!gear.slot?'Sin ranura':id?'Activa':'Libre';
@@ -163,7 +164,7 @@ function cardDesk(place,message=''){
         <div class="cardOptions">${options||'<p>Aún no tienes cartas compatibles. Consulta el bestiario para ver las posiciones de las especies descubiertas.</p>'}</div>
       </section>
     </div>
-    <p class="record">Cada repetida sube un nivel hasta +100. Una carta solo puede estar asignada a un personaje. Si cambia el equipo y falta una ranura, queda inactiva.</p>
+    <p class="record">Duplicadas +1 hasta +100 · Sin ranura, la carta queda inactiva.</p>
     <div class="actions">${action('close',withKafra?'Volver a Kafra':zone==='town'?'Volver':'Continuar',true)}</div>
     </div>`,true);
   const root=$('dialog');

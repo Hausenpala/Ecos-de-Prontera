@@ -41,7 +41,7 @@ function branchSpawn(b,kind,angle,r,role='',center=b){
   m.nextHit=run.time+.8;m.nextSkill=run.time+1.5;
   if(role){
     const factor=role==='gate'?.34:role==='runner'?.77:b.type==='double'?.65:b.type==='bloody'?1.55:1;
-    m.hp=m.maxHp=Math.round((260+215*run.sector)*regions[run.route].hp*factor*(role==='leader'?(kind==='vagabond_wolf'?4.5:3):1));
+    m.hp=m.maxHp=Math.round((260+215*run.sector)*regions[run.route].hp*factor*(role==='leader'?challenge().boss:challenge().hp)*(role==='leader'?(kind==='vagabond_wolf'?4.5:3):1));
     m.radius=role==='gate'?27:monsters[kind].radius||35;
     m.scale=monsters[kind].size;
     m.huntLeader=role==='leader';

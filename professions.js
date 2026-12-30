@@ -1,5 +1,16 @@
 'use strict';
 const professionIcons=Object.fromEntries(`
+  nv_strike:mo_balkyoung nv_magic:hw_magiccrasher nv_adapt:hp_manarecharge nv_lucky:rl_richs_coin nv_determination:lk_fury nv_plus:su_basic_skill
+  nv_limit:all_full_throttle nv_harmony:ab_duplelight nv_diversity:wl_tetravortex nv_wisdom:sa_dragonology nv_jack:sa_abracadabra
+  nj_burst:ko_happokunai nj_return:ko_huumaranka nj_conceal:kg_kagemusya
+  gs_rhythm:gs_tripleaction gs_focus:rl_c_marker gs_posture:gs_increasing gs_scatter:rl_s_storm gs_sustain:rl_heat_barrel gs_suppress:rl_fire_rain gs_cool:rl_qd_shot gs_volley:rl_d_tail gs_blast:rl_am_blast gs_shell:rl_p_alter
+  asc_catalyst:asc_cdp asc_momentum:gc_crossimpact st_shadow:sc_fatalmenace st_opportunist:sc_weakness
+  sm_moving:cr_shrink pa_retribution:lg_shieldpress pa_providence:ab_praefatio pa_barrier:lg_prestige
+  ac_precise:ht_detecting ht_expert:ht_power sn_focus:ra_fearbreeze sn_detonate:ht_blastmine ba_rhythm:ba_whistle cg_resonance:wm_reverberation cg_focus:wm_lesson dc_momentum:dc_winkcharm gy_finale:wm_great_echo gy_step:wm_dance_with_wug
+  hw_mastery:wl_recognizedspell hw_after:wl_release sa_study:sa_advancedbook pf_fusion:sa_createcon pf_exchange:pf_soulchange pf_echo:wl_soulexpansion
+  bs_weapon:bs_hiltbinding ws_shock:sr_earthshaker ws_guard:am_cp_armor cr_mastery:am_biotechnology cr_reaction:gn_fire_expansion cr_burst:gn_spore_explosion
+  hp_overflow:ab_highnessheal hp_purity:ab_clearance hp_exorcist:al_crucis hp_renew:ab_renovatio ch_momentum:sr_dragoncombo ch_rising:sr_raisingdragon
+  ricochet:tf_throwstone_on doubleBash:kn_onehand buster:wz_meteor
   sanctuary:pr_sanctuary kn_charge:kn_chargeatk lk_parry:lk_parrying mg_earth:wz_earthspike wz_drive:wz_heavendrive cr_holycross cr_grandcross cr_charge:cr_shieldcharge cr_boomerang:cr_shieldboomerang cr_guard:cr_autoguard
   cr_reflect:cr_reflectshield cr_faith:cr_trust cr_defender cr_providence pa_chain:pa_shieldchain pa_martyr:pa_sacrifice
   pa_gospel pa_judge:pa_pressure mg_stone:mg_stonecurse as_react:as_poisonreact rg_backstab:rg_backstap rg_raid

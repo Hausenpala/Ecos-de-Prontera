@@ -56,7 +56,7 @@ function skillVisual(id,target) {
     flash('lightning',x,y,id==='wz_vermilion'?145:id==='mg_thunderstorm'?95:38,.61);
   } else if(/freezing|nova/.test(id)) {
     flash('frost',x,y,119,.75);
-  } else if(/meteorstorm|buster/.test(id)) flash('meteor',x,y,126,1.12);
+  } else if(/meteorstorm|^buster$/.test(id)) flash('meteor',x,y,126,1.12);
   else if(/heal|firstaid|blessing|incagi|detox/.test(id)) flash('leaves',hero.x,hero.y,42,.86);
   else if(/bash|pierce|magnum|kn_brandish/.test(id)) flash('impact',x,y-18,65,.25);
 }
@@ -82,6 +82,22 @@ function drawIce(unit,pose,alpha){
   ctx.restore();
 }
 function drawSpell(e,t) {
+  if(e.type==='asura'){
+    const r=42+Math.min(1,t*3)*68;
+    if(t<.55)spellTile(27,e.x,e.y,r);
+    for(let i=0;i<6;i++){
+      const f=clamp((t-i*.047)*6,0,1);
+      if(f)spellTile(20+i,e.x+(i-2.5)*23,e.y-36-f*12,24*f);
+    }
+    return true;
+  }
+  if(e.type==='cut'||e.type==='shadowCut'||e.type==='gunBurst'){
+    ctx.translate(e.x,e.y);
+    const r=e.radius*(.65+.65*t);
+    ctx.rotate((e.type==='gunBurst'?1.1:2.1)*t);
+    spellTile(e.type==='cut'?33:e.type==='shadowCut'?32:34,0,0,r);
+    return true;
+  }
   if(e.type==='spinningShield'){
     ctx.translate(e.x+t*((e.target?.x??e.tx)-e.x),e.y+t*((e.target?e.target.y-25:e.ty)-e.y));
     ctx.rotate(t*TAU*2);
@@ -172,15 +188,8 @@ function drawSpell(e,t) {
   } else if(e.type==='leaves') {
     for(let i=0;i<11;i++)spark(x+r*Math.sin(i*2.4),y-111*t-(i%3)*16,8,'#acfca7');
   } else if(e.type==='impact') {
-    for(let i=0;i<9;i++) {
-      const a=i*TAU/9,s=r*t;
-      ctx.lineWidth=5*(1-t)+1;
-      ctx.strokeStyle=i%2?'#fffde3':'#ffad54';
-      ctx.beginPath();
-      ctx.moveTo(x+Math.cos(a)*s*.45,y+Math.sin(a)*s*.45);
-      ctx.lineTo(x+Math.cos(a)*s,y+Math.sin(a)*s);
-      ctx.stroke();
-    }
+    const size=r*(.65+t);
+    spellTile(34,x,y,size);
   } else if(e.type==='fall') {
     const ox=x+105*(1-t),oy=y-220*(1-t);
     ctx.strokeStyle='#ff9a40b5';
