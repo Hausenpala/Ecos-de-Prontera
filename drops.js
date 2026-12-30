@@ -134,10 +134,10 @@ function takeDrop(d,quiet=false){
 }
 function updateDrops(){
   if(!run.drops.length)return;
-  const radius=hero.stats.pickup+24*(hero.skills.tf_pickstone||0);
+  const radius=hero.stats.pickup+24*(hero.skills.tf_pickstone||0),radius2=radius*radius;
   let kept=0,important=false;
   for(const d of run.drops){
-    if(d.carrier||run.time-d.at<(d.chest ? .55 : .28)||dist(hero,d)>radius||takeDrop(d)===false)run.drops[kept++]=d;
+    if(d.carrier||run.time-d.at<(d.chest ? .55 : .28)||(d.x-hero.x)**2+(d.y-hero.y)**2>radius2||takeDrop(d)===false)run.drops[kept++]=d;
     else{
       gearReward('findMana',4);
       if(d.kind==='supply'&&!pickups[d.id]||d.kind==='coin')unsavedLoot=true;
@@ -176,8 +176,56 @@ function lootIcon(g,d,x,y,size){
     g.restore();
   }
 }
+// Una etiqueta tapa como máximo dos filas candidatas. Marcar ambas evita
+// volver a recorrer todos los nombres cada vez que se sube 18 px.
+function dropLabelTop(state,x,top,width){
+  const rows=state.rows,stamp=++state.stamp;
+  for(let i=0;i<state.used;i++){
+    const prev=state.labels[i];
+    if(Math.abs(x-prev.x)>=width+prev.width)continue;
+    const delta=top-prev.top,k=Math.floor(delta/18);
+    if(k>=0&&delta-18*k<17)rows[k]=stamp;
+    if(k>=-1&&18*(k+1)-delta<17)rows[k+1]=stamp;
+  }
+  let row=0;
+  while(rows[row]===stamp)row++;
+  return top-18*row;
+}
+// El atlas vive en la expedición. Compartir los marcos e insignias ya compuestos.
+// Si la escala supera el presupuesto o se llena la hoja se usa el dibujo directo.
+function groundIcon(d,x,y,size){
+  const scale=Math.max(1,Math.ceil(view.scale*(view.ratio||1)));
+  if(scale>3||!images[d.icon]||run.drops.length<12)return lootIcon(ctx,d,x,y,size);
+  const key=d.icon+'|'+d.color+'|'+size+'|'+scale+'|'+(d.grade||0)+(d.piece?.affix?'a':'');
+  if(!run.lootSheet){
+    const sheet=run.lootSheet=document.createElement('canvas');
+    sheet.width=sheet.height=768;
+    run.lootTiles=new Map();
+    run.lootPen={x:0,y:0,h:0};
+  }
+  const sheet=run.lootSheet,tiles=run.lootTiles;
+  let tile=tiles.get(key);
+  if(!tile){
+    const p=run.lootPen;
+    const tag=d.id==='badge'||d.id==='concentration',r=Math.ceil(size*.65)+3;
+    const w=tag?Math.max(84,r*2):r*2,h=tag?2*r+20:r*2;
+    if(p.x+w*scale>sheet.width){p.y+=p.h;p.x=p.h=0}
+    if(p.y+h*scale>sheet.height)return lootIcon(ctx,d,x,y,size);
+    const g=sheet.getContext('2d');
+    g.save();g.imageSmoothingEnabled=false;g.translate(p.x,p.y);g.scale(scale,scale);
+    g.textAlign='center';g.font='bold 12px sans-serif';
+    lootIcon(g,d,w/2,r,size);
+    g.restore();
+    tile={x:p.x,y:p.y,w,h,r};tiles.set(key,tile);
+    p.x+=w*scale+1;p.h=Math.max(p.h,h*scale+1);
+  }
+  ctx.drawImage(sheet,tile.x,tile.y,tile.w*scale,tile.h*scale,x-tile.w/2,y-tile.r,tile.w,tile.h);
+}
 function drawDrops(){
-  const labels=[],unit=clamp(1/(view.scale||1),.7,1.5);
+  if(!run.drops.length)return;
+  const state=run.labelLayout??={rows:[],labels:[],stamp:0};
+  const {labels}=state,unit=clamp(1/(view.scale||1),.7,1.5);
+  state.used=0;
   ctx.save();
   for(const d of run.drops){
     if(d.carrier||d.x<view.x-50||d.x>view.x+view.w+50||d.y<view.y-40||d.y>view.y+view.h+80)continue;
@@ -187,17 +235,21 @@ function drawDrops(){
     const x=d.x+((d.chest?.x??d.x)-d.x)*k,base=d.y+((d.chest?.y??d.y)-d.y)*k;
     const y=base-16*unit-(t<1?Math.sin(Math.PI*t)*(d.chest?42:24):bob);
     shadow(x,base,14*unit);
-    lootIcon(ctx,d,x,y,size);
+    groundIcon(d,x,y,size);
     if(t<1)continue;
     if(rare)spark(x+size*.42,y-size*.42,(4+bob*.55)*unit,d.color);
-    if(dist(hero,d)<(rare?195:116)){
+    if((hero.x-d.x)**2+(hero.y-d.y)**2<(rare?195:116)**2){
       const value=d.name+(d.n>1?' ×'+d.n:'');
       const width=value.length*4+6;
-      let top=y-size*.66-10;
-      while(labels.some(l=>Math.abs(l.x-d.x)<width+l.width&&Math.abs(l.top-top)<17))top-=18;
-      labels.push({value,width,x:d.x,top,color:d.color});
+      const top=dropLabelTop(state,d.x,y-size*.66-10,width);
+      if(top<view.y-32)continue;
+      const row=labels[state.used]??={};
+      row.value=value;row.width=width;row.x=d.x;row.top=top;row.color=d.color;
+      state.used++;
     }
   }
-  for(const l of labels)label(l.value,l.x,l.top,14,l.color);
+  for(let i=0;i<state.used;i++){
+    const l=labels[i];label(l.value,l.x,l.top,14,l.color);
+  }
   ctx.restore();
 }

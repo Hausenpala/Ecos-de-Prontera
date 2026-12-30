@@ -34,8 +34,8 @@ function materialUses(p){
 }
 // Solo reordena la vista. Los UID, los conjuntos y el almacén se mantienen.
 function sortItems(slots,p,job,order,query=''){
-  const uses=materialUses(p),level=gearLevel(p,job),places=Object.keys(gearSlots);
-  const needle=bagText(query);
+  const needle=bagText(query),level=gearLevel(p,job),places=Object.keys(gearSlots);
+  const uses=(order==='smart'||needle)&&slots.some(s=>s.kind==='supply')?materialUses(p):{};
   const rows=slots.map(slot=>{
     const item=slot.kind==='gear'||slot.kind==='storedGear'?p.gear[slot.id]:null;
     const info=item&&equipment[item.id];
@@ -50,7 +50,7 @@ function sortItems(slots,p,job,order,query=''){
     const recent=(item?item.obtained:p.obtained?.[slot.kind+'_'+slot.id])||0;
     return {slot,name,group,priority,recent,level:item?lootLevel(item):0,qty:item?1:slot.count,rare:Number(!!info?.rare),
       grade:item?.quality||0,plus:item?.plus||0,socket:Number(!!item?.slot),
-      tags:info?modelText(item)+' '+gearSlots[info.place]+' '+(jobs[info.job]?.name||'')+' '+pieceLabel(item):(uses[slot.id]||[]).join(' ')};
+      tags:!needle?'':info?modelText(item)+' '+gearSlots[info.place]+' '+(jobs[info.job]?.name||'')+' '+pieceLabel(item):(uses[slot.id]||[]).join(' ')};
   }).filter(row=>!needle||bagText(row.name+' '+row.tags).includes(needle));
   return rows.sort((a,b)=>{
     if(order==='level'&&a.level!==b.level)return b.level-a.level;

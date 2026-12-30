@@ -8,7 +8,7 @@ const TAU = 2 * Math.PI;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const direction = (dx, dy) => (Math.round(Math.atan2(-dx, dy) * 4 / Math.PI) + 8) % 8;
-const formatTime = s => [Math.floor(s / 60), Math.floor(s % 60)].map(n => String(n).padStart(2, '0')).join(':');
+const formatTime = s => String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 const images = {};
 // Compartir la petición entre retratos y entrada al mapa. Reintentar si falla.
 const routeSheets={morroc:'desierto',geffen:'geffen'},sheetLoads=new Map();
@@ -751,6 +751,17 @@ function clearFinalBattle(){
   hero.ailments={};
   run.shake=0;
 }
+// Las listas son privadas del campo activo. Conservar el orden de impactos y
+// retirar referencias caducadas sin crear tres listas por paso de simulación.
+function tickVisuals(list,dt,rise){
+  let kept=0;
+  for(const e of list){
+    e.life-=dt;
+    if(rise)e.y-=(e.vy||61)*dt;
+    if(e.life>0)list[kept++]=e;
+  }
+  list.length=kept;
+}
 function update(dt) {
   elapsed += dt;
   if(run.completedAt!=null&&!run.fieldCleared)clearFinalBattle();
@@ -780,10 +791,8 @@ function update(dt) {
     run.regen += 5;
     if(!berserk()&&!afflicted('bleed'))hero.hp = Math.min(hero.maxHp,hero.hp+hero.stats.recovery);
   }
-  for (const e of effects) e.life -= dt;
-  for (const n of numbers) { n.life -= dt; n.y -= (n.vy||61)*dt; }
-  effects = effects.filter(e=>e.life>0);
-  numbers = numbers.filter(n=>n.life>0);
+  tickVisuals(effects,dt,false);
+  tickVisuals(numbers,dt,true);
   if(run.completedAt!=null){
     checkTreasure();
     return;
@@ -803,7 +812,9 @@ function update(dt) {
   if (hero.hp <= 0) return finish(false);
   autoAttack(dt);
   if(run.completedAt==null)tickGear(dt);
-  enemies = enemies.filter(mob=>mob.hp>0);
+  let alive=0;
+  for(const mob of enemies)if(mob.hp>0)enemies[alive++]=mob;
+  enemies.length=alive;
   if(run.completedAt!=null)return clearFinalBattle();
   soundscape.score(dt);
   progress();
@@ -909,13 +920,18 @@ function setText(id,value) {
   const node = $(id);
   if (node.textContent !== String(value)) node.textContent = value;
 }
+function gaugeWidth(bar,value){
+  if(bar._lastPercent===value)return;
+  bar._lastPercent=value;
+  bar.style.width=value+'%';
+}
 function gauge(id,text,value,max) {
   if (!Number.isFinite(max)) {
-    $(id).style.width = '100%';
+    gaugeWidth($(id),100);
     setText(text,'MAX');
     return;
   }
-  $(id).style.width = clamp(100*value/max,0,100)+'%';
+  gaugeWidth($(id),clamp(100*value/max,0,100));
   setText(text,Math.floor(value)+' / '+max);
 }
 function setHidden(id,hidden){
@@ -960,7 +976,7 @@ function updateHUD() {
     const bar=$('bossBar'),boss=run.boss;
     const phase=boss.style?.phases?'royal':String(boss.phase||'');
     if(bar.dataset.phase!==phase)bar.dataset.phase=phase;
-    bar.firstElementChild.style.width=100*boss.hp/boss.maxHp+'%';
+    gaugeWidth(bar.firstElementChild,100*boss.hp/boss.maxHp);
     setHidden('bossReserve',!boss.phase||phase==='royal');
   }
   updateSkillHUD();
@@ -970,8 +986,9 @@ function updateHUD() {
 function resize() {
   if (!hero) return;
   view.ratio = Math.min(2,window.devicePixelRatio || 1);
-  scene.width = Math.round(innerWidth*view.ratio);
-  scene.height = Math.round(innerHeight*view.ratio);
+  const width=Math.round(innerWidth*view.ratio),height=Math.round(innerHeight*view.ratio);
+  if(scene.width!==width)scene.width=width;
+  if(scene.height!==height)scene.height=height;
   const town = zone === 'town';
   const scale = Math.max(innerWidth/1310,innerHeight/862);
   view.scale = town ? scale : Math.max(.55, innerWidth/1860,innerHeight/1100,Math.min(innerHeight/890,innerWidth/1380));
@@ -996,9 +1013,20 @@ function ellipse(x,y,rx,ry,color) {
   ctx.ellipse(x,y,rx,ry,0,0,TAU);
   ctx.fill();
 }
+// Una sola textura para ambas elipses de cada sombra.
+let shadowSheet;
 function shadow(x,y,r) {
-  ellipse(x,y,r,r*.34,'#24193744');
-  ellipse(x,y,r*.72,r*.23,'#271e3429');
+  if(!shadowSheet){
+    const sheet=shadowSheet=document.createElement('canvas');
+    sheet.width=288;sheet.height=100;
+    const g=sheet.getContext('2d');
+    for(const [rx,ry,color] of [[144,144*.34,'#24193744'],[144*.72,144*.23,'#271e3429']]){
+      g.fillStyle=color;
+      g.beginPath();g.ellipse(144,50,rx,ry,0,0,TAU);g.fill();
+    }
+  }
+  const h=r*50/144;
+  ctx.drawImage(shadowSheet,x-r,y-h,2*r,2*h);
 }
 function label(value,x,y,size,color='#fff') {
   ctx.font = 'bold '+size+'px "Segoe UI", sans-serif';
@@ -1010,14 +1038,16 @@ function label(value,x,y,size,color='#fff') {
   ctx.fillStyle = color;
   ctx.fillText(value,x,y);
 }
+const rays=Array.from({length:8},(_,i)=>{
+  const a=Math.PI/4*i,k=i%2?.24:1;
+  return {x:Math.sin(a)*k,y:-Math.cos(a)*k};
+});
 function spark(x,y,size,color) {
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.moveTo(x,y-size);
   for (let i=1;i<8;i++) {
-    const angle = Math.PI/4*i;
-    const radius = size*(i%2 ? .24 : 1);
-    ctx.lineTo(x+radius*Math.sin(angle),y-radius*Math.cos(angle));
+    ctx.lineTo(x+size*rays[i].x,y+size*rays[i].y);
   }
   ctx.closePath();
   ctx.fill();

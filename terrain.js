@@ -22,10 +22,11 @@ function sectorObstacles(area){
 }
 
 // Una superficie por tramo. El lienzo se reutiliza entre mapas y en el radar.
-function paintSector(canvas,atlas,sector,scale=1,base=null,sources={},layers=null) {
+function paintSector(canvas,atlas,sector,scale=1,base=null,sources={},layers=null,reuse=null) {
   const {cols,rows,tileSize,stride,first,grounds}=terrainAtlas;
   const grid=grounds[sector.code]?.grid;
   const width=3168,height=2484;
+  // Al cambiar de mapa hay que descartar el búfer pendiente en la GPU.
   canvas.width=Math.round(width*scale);
   canvas.height=Math.round(height*scale);
   let g=canvas.getContext('2d');
@@ -105,7 +106,7 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={},layers=nul
   // superficie pequeña por árbol para ordenar las copas por los pies.
   function canopy(x,y,paint){
     if(!layers)return paint(g);
-    const sheet=document.createElement('canvas'),left=x-166,top=y-286;
+    const sheet=reuse?.pop()?.sheet||document.createElement('canvas'),left=x-166,top=y-286;
     sheet.width=Math.ceil(344*scale);sheet.height=Math.ceil(368*scale);
     const previous=g;
     g=sheet.getContext('2d');

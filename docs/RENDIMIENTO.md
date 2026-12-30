@@ -2,13 +2,36 @@
 
 ## Sprint 25
 
-Plan de medición. Mantener las recompensas y la calidad gráfica en las comparaciones. Tomar al menos tres repeticiones por escena, una en frío y dos en caliente. Registrar mediana, p95 y p99 por cuadro, cuadros superiores a 33 y 50 ms, memoria del proceso, heap y dimensiones de atlas decodificados. Contrastar 1080p, 4K y móvil real.
+### Qué cambió
 
-1. **Botín.** Comparar 0, 100 y 400 objetos juntos y dispersos, con el héroe cerca y lejos. Separar coste de sombra, icono y texto. En [drawDrops](../drops.js) ya hay descarte fuera de cámara. El bucle de solapamiento de etiquetas recorre reiteradamente la lista. Probar una rejilla por filas y reutilizar buffers si domina el coste.
-2. **Combate.** Medir Envenom, Toad con crías, Infestación, torre y jefe con proyectiles en las tres dificultades. Separar navegación, decisión, colisiones, poses y efectos. Vigilar el primer uso de los atlas y el coste de GPU tras cada cambio.
-3. **Memoria.** Recorrer las cuatro regiones, volver a Prontera y repetir diez veces. Comparar texturas retenidas, objetos de evento, referencias a objetivos muertos y escuchas de interfaz. Investigar crecimiento persistente tras volver al mismo estado.
-4. **Interfaz, red y audio.** Perfilar mochila con 500 piezas, autoguardado, sincronización, cambios de música y reanudación. Separar el tiempo de serializar y de esperar red. Revisar cada pico al cambiar de Job y mapa.
-5. **Criterios.** Comparar semillas fijas y la misma secuencia de entradas. Objetivo de 16,7 ms a 60 FPS o 33,3 ms a 30. Verificar idénticas bajas, objetos recogidos, eventos, tiempos de ataque y legibilidad. Conservar diagnóstico fuera del juego publicado.
+- Las etiquetas de [botín](../drops.js) marcan las filas ocupadas en una pasada por los nombres visibles. Conservan la separación anterior. La hoja de iconos solo se crea con 12 objetos o más y ocupa como máximo 768 × 768 píxeles (2,25 MiB RGBA sin contar copias del navegador). Si se llena, se dibuja directamente. Sombras compartidas, sin recortar recompensas.
+- El combate compacta las listas de efectos y enemigos en orden. La navegación almacena ocho vecinos por celda en memoria contigua. El radar descarta copas fuera de vista y reutiliza la cuadrícula de botín. Al viajar se reciclan los lienzos de árboles y se liberan los sobrantes. Se mantiene el reinicio del fondo porque limpiarlo a mano retrasó el cambio de zona.
+- Barras y botones actualizan solo los valores que cambian. El sonido ambiente reutiliza clips pausados. La mochila genera texto de búsqueda solo cuando hay una consulta. La reserva de expedición copia las piezas solo al recalcular propietarios. Se serializa de inmediato tanto para cuenta como para invitado.
+
+### Comparación local
+
+Edge temporal, RTX 4080, aceleración activa, 1920 × 1080. Versión 24 (`1c31079`) frente a 25. Milisegundos de trabajo JavaScript, mediana / percentil 95. El suelo incluye dibujo y HUD. No mide la presentación completa en pantalla.
+
+| Escena | 24 | 25 |
+| --- | ---: | ---: |
+| Sin objetos | 0,3 / 0,5 | 0,3 / 0,4 |
+| 100 dispersos | 0,8 / 1,0 | 0,6 / 0,7 |
+| 100 juntos | 1,1 / 1,4 | 0,6 / 0,9 |
+| 400 dispersos | 1,7 / 2,0 | 1,0 / 1,3 |
+| 400 juntos | 17,9 / 18,4 | 1,0 / 1,2 |
+| Ordenar 500 piezas | 1,3 / 1,6 | 0,2 / 0,5 |
+| Calcular y serializar reservas de 500 piezas | 0,5 / 0,6 | 0,2 / 0,3 |
+| 320 enemigos con efectos | 3,3 / 3,7 | 3,4 / 3,9 |
+
+La horda mantuvo la misma suma de posiciones (141809245) y cero intervalos sobre 25 ms en 180 cuadros después del calentamiento. No se aprecia una mejora en CPU en esa escena. A 3840 × 2160 se observaron 13 intervalos sobre 25 ms en la referencia y 2 y 4 en dos repeticiones finales. Aún hay picos, sobre todo al primer uso. Con 400 objetos juntos en 4K, las tres repeticiones dieron una mediana de 1,0 ms de trabajo.
+
+Tras diez vueltas por los cuatro primeros tramos, la memoria JS pasó de 11,2 a 10,6 MiB y los buffers externos de 0,8 a 1,1 MiB. En la versión 25, entre vueltas 1 y 10, hubo 635 nodos y 172 escuchas en ambos extremos. Estas cifras excluyen el coste total de las texturas y del proceso. Queda contrastar en móvil físico y equipos de poca RAM.
+
+En [Payon](#payon-con-pocos-enemigos), una primera baja con Envenom registró un intervalo de 660 ms, con 1,8 ms de simulación y 3,2 ms de envío de dibujo. En dos sesiones nuevas el mismo cuadro dio 10 y 10,1 ms. Las tres ejecuciones resolvieron las nueve bajas en cada variante. No hay causa confirmada para el pico. Mantener el caso abierto.
+
+### Repetición
+
+Desde la raíz, `node sprint25.cjs` comprueba 1.200 etiquetas frente a la búsqueda anterior, límite del atlas, recogida de 400 unidades y aislamiento del equipo en riesgo. `node navegador.cjs --rendimiento --perfil25` usa una partida temporal con semilla 2177, tres series por escena de 54 cuadros (se descartan seis, la tabla usa la segunda serie), 45 operaciones con la mochila y diez vueltas con recolección de memoria en las vueltas 1, 5 y 10. `--suelo25` limita la prueba al botín y `--viajes25` omite el suelo. Para las hordas usar `node navegador.cjs --rendimiento --carga`. Añadir `--4k` a cualquiera de las pruebas de navegador. Los bancos de pruebas no se cargan desde el juego.
 
 ## Prontera y ataques básicos
 

@@ -50,8 +50,11 @@ function loadSector(){
   run.trees=sectorObstacles(area).map(arenaPoint);
   run.navigation=createNavigation(area,run.trees);
   const base=terrainAtlas.grounds[area.code]?null:images[run.route];
+  const previous=run.canopies||[];
   run.canopies=[];
-  run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area,groundScale,base,images,run.canopies);
+  run.background=paintSector(run.background||document.createElement('canvas'),images.terrain,area,groundScale,base,images,run.canopies,previous);
+  for(const tree of previous)tree.sheet.width=0;
+  if(run.drawOrder)run.drawOrder.length=0;
   for(const tree of run.canopies){
     tree.x*=arena.zoom;tree.y*=arena.zoom;
     tree.left*=arena.zoom;tree.top*=arena.zoom;
@@ -332,7 +335,7 @@ function drawRadar(source,size) {
   map.fillStyle='#243a46';
   map.fillRect(0,0,size,size);
   map.drawImage(source,dx/arena.zoom,dy/arena.zoom,2*radius/arena.zoom,2*radius/arena.zoom,0,0,size,size);
-  for(const t of run.canopies)map.drawImage(t.sheet,(t.left-dx)*scale,(t.top-dy)*scale,t.width*scale,t.height*scale);
+  for(const t of run.canopies)if(t.left<dx+2*radius&&t.top<dy+2*radius&&t.left+t.width>dx&&t.top+t.height>dy)map.drawImage(t.sheet,(t.left-dx)*scale,(t.top-dy)*scale,t.width*scale,t.height*scale);
   const glow=map.createRadialGradient(center,center,center*.5,center,center,center);
   glow.addColorStop(0,'#10243800');
   glow.addColorStop(1,'#102438bc');
@@ -348,12 +351,13 @@ function drawRadar(source,size) {
     map.fillRect(center+x*factor-r,center+y*factor-r,r*2,r*2);
   }
   // Un icono por zona del radar. El equipo y las cartas tienen prioridad.
-  const lootCells=new Set();
+  const lootCells=run.radarCells??=new Set();
+  lootCells.clear();
   for(const kind of ['card','gear','treasure','supply'])for(const d of run.drops){
     if(d.kind!==kind)continue;
-    const dx=d.x-hero.x,dy=d.y-hero.y,distance=Math.hypot(dx,dy);
-    if(kind==='supply'&&distance>radius)continue;
-    const factor=Math.min(scale,(center-10)/(distance||1));
+    const dx=d.x-hero.x,dy=d.y-hero.y,squared=dx*dx+dy*dy;
+    if(kind==='supply'&&squared>radius*radius)continue;
+    const factor=squared<=((center-10)/scale)**2?scale:(center-10)/Math.sqrt(squared);
     const x=center+dx*factor,y=center+dy*factor;
     const cell=Math.floor(x/15)+32*Math.floor(y/15);
     if(lootCells.has(cell))continue;

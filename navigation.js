@@ -87,15 +87,20 @@ function createNavigation(area,obstacles){
   // Misma densidad de nodos por sector, sin multiplicar la cola y el grafo por el área.
   const step=Math.round(32*arena.zoom),cols=Math.ceil(arena.width/step),size=cols*Math.ceil(arena.height/step);
   const nodes=new Array(size),next=new Int32Array(size),queue=new Int32Array(size);
+  // Ocho vecinos por celda. Misma prioridad de pasos que antes, sin un array por nodo.
+  const links=new Int32Array(size*8),degree=new Uint8Array(size);
+  const sides=[-1,1,-cols,cols];
   for(let i=0;i<size;i++){
     const x=(i%cols)*step,y=Math.floor(i/cols)*step;
-    if(fieldX(x,150)===x && fieldY(y,148,196)===y && walkable(x,y,16))nodes[i]={x,y,links:[]};
+    if(fieldX(x,150)===x && fieldY(y,148,196)===y && walkable(x,y,16))nodes[i]={x,y};
   }
   for(let i=0;i<size;i++)if(nodes[i]){
-    for(const d of [-1,1,-cols,cols])if(nodes[i+d])nodes[i].links.push(i+d);
-    for(const h of [-1,1])for(const v of [-cols,cols]){
-      if(nodes[i+h] && nodes[i+v] && nodes[i+h+v])nodes[i].links.push(i+h+v);
+    let n=i*8;
+    for(const d of sides)if(nodes[i+d])links[n++]=i+d;
+    for(let h=-1;h<=1;h+=2)for(let v=-cols;v<=cols;v+=2*cols){
+      if(nodes[i+h]&&nodes[i+v]&&nodes[i+h+v])links[n++]=i+h+v;
     }
+    degree[i]=n-i*8;
   }
   function nearest(x,y,land=false){
     const center=Math.round(x/step)+cols*Math.round(y/step);
@@ -143,8 +148,10 @@ function createNavigation(area,obstacles){
     let end=1;
     for(let i=0;i<end;i++){
       const at=queue[i];
-      for(const n of nodes[at].links)if(next[n]<0){
-        next[n]=at;queue[end++]=n;
+      const stop=at*8+degree[at];
+      for(let j=at*8;j<stop;j++){
+        const n=links[j];
+        if(next[n]<0){next[n]=at;queue[end++]=n}
       }
     }
   }
@@ -168,10 +175,9 @@ function createNavigation(area,obstacles){
     const near=next[at],mid=next[next[near]];
     let far=mid;
     for(let i=0;i<4;i++)far=next[far];
-    for(const id of [far,mid,near]){
-      const p=nodes[id];
-      if(straight(unit,p))return p;
-    }
+    if(straight(unit,nodes[far]))return nodes[far];
+    if(mid!==far&&straight(unit,nodes[mid]))return nodes[mid];
+    if(near!==mid&&straight(unit,nodes[near]))return nodes[near];
     return nodes[at];
   }
   // Guardar la ruta de cada viajero al aparecer. El campo de los perseguidores

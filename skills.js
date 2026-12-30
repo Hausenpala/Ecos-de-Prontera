@@ -1385,11 +1385,17 @@ const {
     for(let i=0;i<buttons.length;i++) {
       const btn=buttons[i], id=btn.dataset.auto, skill=book[id];
       const fraction=i ? (hero.skillReady[id]-run.time)/(hero.skillCooldown[id]||skill.delay) : hero.cooldown/hero.stats.interval;
-      btn.querySelector('.recharge').style.height=Math.round(clamp(fraction||0,0,1)*100)+'%';
+      const percent=Math.round(clamp(fraction||0,0,1)*100);
+      if(percent!==btn._percent){
+        btn._percent=percent;
+        (btn._charge??=btn.querySelector('.recharge')).style.height=percent+'%';
+      }
       if(!i) continue;
       const singing=!!hero.auras[id];
-      btn.classList.toggle('lowSP',!singing&&(!!weaponNeeded(skill)||hero.sp<costFor(skill,rank(id))));
-      btn.classList.toggle('empowered',singing||(id==='hw_magicpower'&&!!hero.amplify)||activeBuff(id) || hero.cast?.skill.id===id);
+      const low=!singing&&(!!weaponNeeded(skill)||hero.sp<costFor(skill,rank(id)));
+      const lit=singing||(id==='hw_magicpower'&&!!hero.amplify)||activeBuff(id)||hero.cast?.skill.id===id;
+      if(btn._low!==low){btn._low=low;btn.classList.toggle('lowSP',low)}
+      if(btn._lit!==lit){btn._lit=lit;btn.classList.toggle('empowered',lit)}
     }
   }
   return {

@@ -27,9 +27,11 @@ const accounts=(()=>{
     panel(note);
   }
   function notes(created=false){
-    showDialog('patchNotes',heading('Midgard · 24','Novedades')+`
+    showDialog('patchNotes',heading('Midgard · 25','Novedades')+`
       <section class="patchNotes">
         <p id="patchStatus" data-created="${created?1:0}" role="status"></p>
+        <h2>Botín más fluido</h2>
+        <p>Menos tirones al juntar objetos y ordenar la mochila. Cae la misma cantidad de botín.</p>
         <h2>Elige tu dificultad</h2>
         <p><b>Media</b> conserva el balance y tus récords. Prueba <b>Fácil</b> para aprender o <b>Difícil</b> para ganar más botín.</p>
         <details><summary>Balance · Fácil y Difícil</summary><ul>

@@ -27,22 +27,33 @@ function subtractRisk(p,loot,extra){
     }else if(p[id]>0){p[id]--;loss.materials++}
   }
   if(removed.size){
+    let changed=false;
     for(const [job,set] of Object.entries(p.loadouts)){
       for(const [slot,uid] of Object.entries(set))if(removed.has(uid)){
+        changed=true;
         delete set[slot];
         const old=run.startingSets[job]?.[slot];
         if(old&&p.gear[old]&&!Object.values(p.loadouts).some(s=>Object.values(s).includes(old))&&
            (!['weapon','shield'].includes(slot)||!set.weapon&&!set.shield))set[slot]=old;
       }
     }
-    refreshOwners(p);
+    if(changed){
+      // Solo el cálculo de reservas escribe en los objetos supervivientes.
+      if(p!==profile)for(const id in p.gear)p.gear[id]={...p.gear[id]};
+      refreshOwners(p);
+    }
   }
   return loss;
 }
 function bankedProfile(){
   if(zone!=='field'||!run?.receipts||run.finished||run.completedAt!=null)return profile;
-  const p={...profile,gear:structuredClone(profile.gear),loadouts:structuredClone(profile.loadouts)};
-  subtractRisk(p,run.loot,exposure());
+  // Se serializa inmediatamente. No copiar todo el equipo por cada lote de monedas.
+  const p={...profile},risk=exposure();
+  if(risk.some(t=>t.kind==='gear')){
+    p.gear={...profile.gear};
+    p.loadouts=structuredClone(profile.loadouts);
+  }
+  subtractRisk(p,run.loot,risk);
   return p;
 }
 function settleRun(keep){

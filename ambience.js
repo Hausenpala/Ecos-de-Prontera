@@ -2,7 +2,7 @@
 
 // Reloj y secuencia independientes de las tiradas de combate.
 const soundscape=(()=>{
-  const playing=new Map();
+  const playing=new Map(),clips=new Map();
   let schedule=[],checkAt=0,pressure=0,loudUntil=0,coinAt=0;
   function reset(){
     for(const audio of playing.values())audio.pause();
@@ -28,7 +28,12 @@ const soundscape=(()=>{
     sync();
     for(const s of schedule){
       if(playing.size>=2||playing.has(s)||elapsed<s.at||volume(s)<.005)continue;
-      const a=new Audio('assets/'+s.list[s.index++%s.list.length]+'.wav');
+      const id=s.list[s.index++%s.list.length];
+      let a=clips.get(id);
+      if(!a){
+        clips.set(id,a=new Audio('assets/'+id+'.wav'));
+      }else if(a.paused)a.currentTime=0;
+      else a=new Audio('assets/'+id+'.wav');
       s.at=elapsed+s.period;
       playing.set(s,a);a.volume=volume(s);
       a.play().catch(()=>playing.delete(s));
@@ -38,7 +43,8 @@ const soundscape=(()=>{
     if(run.boss){pressure=loudUntil=0;return radio.environment('boss')}
     // Entrar tras presión sostenida y evitar que cambie la pista en cada oleada.
     if(!run.portal && run.time>=loudUntil && run.time>20){
-      const close=enemies.reduce((n,m)=>n+(Math.abs(m.x-hero.x)<310&&Math.abs(m.y-hero.y)<260?1:0),0);
+      let close=0;
+      for(const m of enemies)if(Math.abs(m.x-hero.x)<310&&Math.abs(m.y-hero.y)<260&&++close===12)break;
       pressure=clamp(pressure+dt*(close>=12?1:-2),0,5);
       if(pressure>=5){loudUntil=run.time+55;pressure=0}
     }

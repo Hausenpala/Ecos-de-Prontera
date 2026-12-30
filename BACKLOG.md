@@ -14,7 +14,8 @@
 
 ## Sprint 25 · [Rendimiento y memoria](docs/RENDIMIENTO.md#sprint-25)
 
-- [ ] Medir primero objetos y etiquetas de suelo. Continuar con combate, terreno, cambios de tramo, audio y persistencia. Comparar con las mismas semillas y recompensas.
+- [x] Optimizar etiquetas, iconos, sombras, navegación, radar, audio, barras, orden del inventario y guardado. Comparar suelo, hordas, Payon y viajes entre regiones con semillas fijas.
+- [ ] Revisar el pico aislado en la primera baja con Envenom en Payon 1 y los intervalos irregulares en 4K. Repetir en móvil real y un PC con memoria limitada.
 
 ## Plan · Sprints 14 a 22
 
@@ -165,7 +166,7 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 - [ ] Verificar contraste de los nuevos iconos de Dead Branch y Bloody Branch sobre distintos terrenos.
 - [ ] Medir tiempo de derrota de élites (15–30 s), guardianes (30–50 s) y finales (45–90 s). Probar más vida y DEF/MDEF en jefes y minijefes, recargas más cortas y áreas más anchas o largas. Conservar ventanas para esquivar y la ventaja de equiparse bien.
 - [ ] Estudiar niveles de propiedad elemental, resistencias e inmunidades y contrastar daño físico y mágico.
-- [ ] Medir memoria y tiempo de dibujo del botín con pantalla llena en equipos modestos. Revisar caché, recortes visibles y asignaciones por cuadro antes de cambiar la cantidad de objetos.
+- [ ] Medir memoria y tiempo de dibujo del botín con pantalla llena en equipos modestos. Contrastar con las muestras del sprint 25 sin reducir la cantidad de objetos.
 
 ## Sprints anteriores y pruebas pendientes
 

@@ -1,8 +1,12 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## 25 · Rendimiento
+
+Se reutilizan iconos, sombras y superficies del escenario. Las etiquetas del suelo buscan un espacio libre por filas. La cantidad de objetos y las reglas de extracción se mantienen. [Mediciones y pruebas](docs/RENDIMIENTO.md#sprint-25).
+
 ## 24 · Equipo, dificultad y habilidades
 
-Elige **Fácil, Media o Difícil** junto al modo de aventura. Media conserva los récords anteriores. **Opciones → Música** permite elegir una lista o pausar solo la música. [Reglas, equipo y pruebas](docs/SPRINT_24.md) · [Plan de rendimiento](docs/RENDIMIENTO.md#sprint-25).
+Elige **Fácil, Media o Difícil** junto al modo de aventura. Media conserva los récords anteriores. **Opciones → Música** permite elegir una lista o pausar solo la música. [Reglas, equipo y pruebas](docs/SPRINT_24.md).
 
 ## 22.2 · Infestación y boletín acumulado
 
