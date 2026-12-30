@@ -851,7 +851,8 @@ function checks() {
       }
       damageMob(m,1e6,0,true);
       assert.equal(run.cleared,0);assert(!run.boss&&!run.portal&&!run.branch);
-      assert.equal(run.drops.length,1);
+      assert.equal(run.drops.filter(d=>d.kind!=='butterfly').length,1);
+      assert(run.drops.filter(d=>d.kind==='butterfly').length<=1);
       const piece={...branchPrize(route,()=>.1),route,x:m.x,y:m.y};
       run.drops=[piece];
       const before=new Set(Object.keys(profile.gear));
@@ -1140,7 +1141,7 @@ function easyChecks(){
       const p=mapProgress(),t=Math.max(0,2*p-1);
       const hp=monsters.poring.hp+46*p**1.34+35*t*t;
       assert.equal(mob.hp,Math.round(hp*(1+i*.045)*[1.10,1.15,1.22,1.28][i]));
-      assert.equal(boss.totalHp,Math.round([410,805,1630,4140][i]*(1+i*.045)*[1.20,1.25,1.30,1.35][i]));
+      assert.equal(boss.totalHp,Math.round([410,805,1630,4140][i]*(1+i*.045)*[1.20,1.25,1.30,1.35][i])*(i===3?1:boss.kind==='vagabond_wolf'?4.5:3));
       assert.equal(enemyHitChance(mob,300),[15,15,18,20][i]);
       assert.equal(enemyHitChance(boss,0),Math.min(98,80+boss.hitRate+[0,0,3,5][i]));
       assert.equal(enemyDamage(boss,10),Math.round((13+3*i)*10*[1+.1*Math.log2(21/50),.87,1+.1*Math.log2(157.5/160),.87][i]*(i===3?1.1:1)*[1.03,1.04,1.06,1.08][i]));
@@ -1297,7 +1298,7 @@ function threatChecks(){
   const chest=run.chests[0];
   assert(chest&&dist(chest,hero)>450);
   const b=run.branch;
-  run.time=b.start;hero.x=b.x;hero.y=b.y;
+  announceBranch(b);hero.x=b.x;hero.y=b.y;
   branchTick(.9);assert(!b.awake);
   branchTick(.11);assert(b.awake);
   endBranch(b,false);

@@ -82,6 +82,33 @@ function drawIce(unit,pose,alpha){
   ctx.restore();
 }
 function drawSpell(e,t) {
+  if(e.type==='spinningShield'){
+    ctx.translate(e.x+t*((e.target?.x??e.tx)-e.x),e.y+t*((e.target?e.target.y-25:e.ty)-e.y));
+    ctx.rotate(t*TAU*2);
+    ctx.drawImage(images.shield_boomerang,-27,-28,54,56);
+    return true;
+  }
+  if(e.type==='holyStar'||e.type==='grandLight'){
+    const grand=e.type==='grandLight',r=e.radius,light=Math.sin(Math.PI*t);
+    ctx.translate(e.x,e.y);
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=light*.88;
+    if(grand){
+      const w=r*(.8+.35*light);
+      ctx.drawImage(images.glow01,-1.6*r,-w/2,3.2*r,w);
+      ctx.drawImage(images.glow01,-w/2,-1.6*r,w,3.2*r);
+      ctx.drawImage(images.star01,-r,-r*(1+t),2*r,2*r);
+      ctx.translate(0,-r*(.26+.31*t));
+    }else{
+      ctx.drawImage(images.glow01,-r,-r,2*r,2*r);
+      ctx.rotate(Math.PI*.25);
+      ctx.drawImage(images.cross1,-r*.65,-r*.65,r*1.3,r*1.3);
+      ctx.rotate(-Math.PI*.25);
+    }
+    const size=r*(.58+.42*light);
+    ctx.drawImage(images.cross1,-size,-size,2*size,2*size);
+    return true;
+  }
   if(e.type==='flameBolt'||e.type==='iceBolt'){
     ctx.translate(e.target.x,e.target.y-(1-t)*167-14);ctx.rotate(Math.PI/2+.12);
     spellTile(e.type==='iceBolt'?14:13,0,0,83,44);

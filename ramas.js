@@ -13,8 +13,11 @@ function branchKind(roll){
   const n=roll*100;
   return n<35?'elite':n<60?'horde':n<75?'double':n<90?'gates':n<98?'treasure':'bloody';
 }
-function branchWindow(seconds){
-  return seconds<=150?[22.5,85,125]:[45,200,250];
+function announceBranch(b,random=Math.random){
+  b.announced=true;b.id=++run.eventSerial;b.offer=branchKind(random());
+  b.name=b.offer==='bloody'?'Bloody Branch':b.offer==='gates'?'Invasión':'Dead Branch';
+  run.quarry=b;
+  notify('★ '+b.name+' · Mantente cerca para invocar',3);
 }
 function seedBranch(){
   run.branch=run.quarry=null;
@@ -23,8 +26,7 @@ function seedBranch(){
   const pool=far.length?far:run.sites;
   const site=pool[Math.floor(Math.random()*pool.length)];
   run.sites.splice(run.sites.indexOf(site),1);
-  const [start,last,close]=branchWindow(sectorLength());
-  run.branch={x:site[0],y:site[1],hp:1,start,last,close,hold:0,awake:false,units:[],targets:[],pool:branchPools[run.route]};
+  run.branch={x:site[0],y:site[1],hp:1,close:sectorLength(),hold:0,awake:false,units:[],targets:[],pool:branchPools[run.route]};
 }
 function branchSpawn(b,kind,angle,r,role='',center=b){
   if(enemies.length>=mobLimit()){
@@ -39,7 +41,7 @@ function branchSpawn(b,kind,angle,r,role='',center=b){
   m.nextHit=run.time+.8;m.nextSkill=run.time+1.5;
   if(role){
     const factor=role==='gate'?.34:role==='runner'?.77:b.type==='double'?.65:b.type==='bloody'?1.55:1;
-    m.hp=m.maxHp=Math.round((260+215*run.sector)*regions[run.route].hp*factor);
+    m.hp=m.maxHp=Math.round((260+215*run.sector)*regions[run.route].hp*factor*(role==='leader'?(kind==='vagabond_wolf'?4.5:3):1));
     m.radius=role==='gate'?27:monsters[kind].radius||35;
     m.scale=monsters[kind].size;
     m.huntLeader=role==='leader';
@@ -108,6 +110,7 @@ function endBranch(b,won){
   if(!won){if(b.awake)notify('★ Terminó el encuentro',2);return}
   if(b.targets.some(t=>t.huntLeader&&t.hp<=0))creditBaseQuests(profile,{route:run.route,mob:{kind:b.targets[0].kind,huntLeader:true}});
   const source=b.lastKill||b;
+  if(run.receipts&&Math.random()<.045)butterfly(source);
   const point=run.navigation.safePoint(source.x,source.y);
   const count=Math.random()<(hero.stats?.traits?.branch||0)/100?2:1;
   for(let i=0;i<count;i++)run.drops.push({...branchPrize(run.route,Math.random,b.type),x:point.x,y:point.y,route:run.route,at:run.time,color:'#ffdb86',chest:point});
@@ -124,14 +127,9 @@ function branchTick(dt){
   const b=run.branch;
   if(!b)return;
   const now=sectorTime();
-  if(now<b.start)return;
-  if(now>=b.close||!b.awake&&now>b.last)return endBranch(b,false);
+  if(!b.announced&&!b.awake)return;
+  if(now>=b.close)return endBranch(b,false);
   if(!b.awake){
-    if(!b.announced){
-      b.announced=true;b.id=++run.eventSerial;b.offer=branchKind(Math.random());
-      b.name=b.offer==='bloody'?'Bloody Branch':b.offer==='gates'?'Invasión':'Dead Branch';
-      notify('★ '+b.name+' · Mantente cerca para invocar',3);
-    }
     run.quarry=b;
     b.hold=dist(hero,b)<85?b.hold+dt:0;
     if(b.hold<1)return;
@@ -188,7 +186,7 @@ function branchTarget(range){
 function drawBranch(){
   const b=run.branch;
   if(!b||b.awake||run.quarry!==b)return;
-  castCircle(b.x,b.y,52,.75+.15*Math.sin(run.time*3));
+  eventTile('ring',b.x,b.y);
   const image=b.offer==='bloody'?images.bloody:images.branch;
   if(image)ctx.drawImage(image,b.x-17,b.y-24,34,34);
   label(b.hold?'Invocando '+Math.floor(b.hold*100)+' %':b.name||'Dead Branch',b.x,b.y-34,15,'#f5e3ff');

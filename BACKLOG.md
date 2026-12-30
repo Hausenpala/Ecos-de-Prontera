@@ -4,9 +4,9 @@
 
 [Abrir juego](index.html) · [Guía de diseño](DISENO.md) · [Mantenimiento](docs/MANTENIMIENTO.md#trabajo-pendiente)
 
-## Plan · Sprints 14 a 21
+## Plan · Sprints 14 a 22
 
-Sprints 14 a 21 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Quedan para el jugador el ritmo de Knight y la primera experiencia con Boya.
+Sprints 14 a 22 disponibles en arenas. El piloto de tamaño y retorno de enemigos se limita a Prontera. El contacto y los básicos cambian en todas las regiones. Quedan para el jugador el ritmo de Knight y la primera experiencia con Boya.
 
 | Sprint | Qué cambia para el jugador | Qué comprobar |
 | --- | --- | --- |
@@ -18,7 +18,8 @@ Sprints 14 a 21 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 | 18.1–18.5 · Combate | [Rediseño de monstruos, amenazas, ramas y jefes](docs/PLAN_COMBATE.md) antes de añadir oficios | Probar Morroc y Geffen para el balance de 18.5 |
 | 19 · Incluye los antiguos 20 y 21 | Siete familias y 37 etapas, nuevas ramas y rediseño de habilidades | Ascensos, armas y ritmo de cada especialización |
 | 20 | [Efectos de combate y rendimiento](docs/SPRINT_20.md) | Ver identidad de hechizos y fluidez tras viajar |
-| 21 | [Expediciones, riesgo y combate](docs/SPRINT_21.md) | Elegir entre tres eventos, extraer y contrastar el ritmo del autocast |
+| 21 | [Expediciones, riesgo y combate](docs/SPRINT_21.md) | Extraer y contrastar el ritmo del autocast |
+| 22 | [Mapa, eventos, combate y acceso](docs/SPRINT_22.md) | Lectura de los avisos, reto de la torre y sincronización |
 
 ### Sprint 14 · Mapas y rendimiento
 
@@ -121,11 +122,20 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 ### Sprint 21 · Expediciones, riesgo y combate
 
 - [x] Separar impacto, tambaleo, reserva e interrupción. Orden de autocast por familia y mínimo de objetivos. Ruwach orbital, venenos, sigilo y Plagiarism.
-- [x] Alternar presión y exploración. Dos rondas de ofertas por tramo más las ramas, portales de extracción, Butterfly Wing temporal y resumen con pérdidas. Filtro de venta por nivel del objeto.
+- [x] Alternar presión y exploración. Ofertas por tramo y ramas (frecuencia revisada en el sprint 22), portales de extracción, Butterfly Wing temporal y resumen con pérdidas. Filtro de venta por nivel del objeto.
 - [x] Añadir variantes regionales, invocaciones de élite, auras de MVP, controles reasignables y límite de dibujo con simulación independiente.
 - [ ] Probar en móvil la lectura de varios avisos y contrastar la frecuencia de extracción, el valor de la oferta fácil y la duración de la torre. Evaluar fichas y Zeny cuando la cantidad es impar.
 - [ ] Evaluar fichas propias de bestiario y recompensas para las variantes. Validar el equilibrio de cada especialización con partidas reales.
 - [ ] Definitivas de Lord Knight, Crusader, Whitesmith y Stalker aplazadas por decisión de diseño.
+
+### Sprint 22 · Encuentros y exploración
+
+- [x] Mapa en Tab, accesos plegables y barra adaptativa. Llegadas progresivas, Migración marcada, tres nidadas y cinco oleadas. Acolyte independiente y círculos en caché.
+- [x] Identidad defensiva por especie, metamorfosis, guardianes más duraderos y saltos del rey. Cruces, escudos, Heaven’s Drive e iconos corregidos.
+- [x] Portada, invitado, cuenta, copias y presencia de prueba. Ajustes de pociones rojas y Butterfly Wing.
+- [ ] Probar en el PC de trabajo y móvil. Verificar acceso y presencia entre dos navegadores reales en Supabase, con un invitado y una cuenta.
+- [ ] Priorizar Shield Chain, Asura y ejecuciones de Gunslinger. Contrastar [iconos repetidos y animaciones pendientes](docs/REFERENCIA.md#revisión-visual-de-habilidades) antes de incorporar arte.
+- [ ] Elegir una de las [tres rutas propuestas](docs/SPRINT_22.md#tres-rutas-en-estudio) y decidir recompensas. Ninguna activa todavía.
 
 ### Próximos cambios solicitados · sin implementar
 

@@ -70,8 +70,11 @@ module.exports=async({js,call,capture})=>{
     };
     Object.assign(onlineConfig,{url:endpoint,publishableKey:'sb_publishable_demo'});
     window.confirm=()=>true;
-    accounts.open();
+    accounts.welcome();
+    back();
+    verify(accounts.entering&&dialog==='account','Se exige una opción');
     await login(true);
+    verify(!accounts.entering,'Acceso desde la portada');
     verify($('accountMessage').dataset.tone==='success','Anuncio de alta');
     verify(cloud.profile.zeny===112&&!names.length,'Primer guardado privado');
     $('publicAlias').checked=true;

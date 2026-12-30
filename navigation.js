@@ -174,8 +174,23 @@ function createNavigation(area,obstacles){
     }
     return nodes[at];
   }
+  // Guardar la ruta de cada viajero al aparecer. El campo de los perseguidores
+  // vuelve al jugador al principio del siguiente paso de movimiento.
+  function trail(origin,exit){
+    const target=safePoint(exit.x,exit.y);
+    routeTo(target);
+    let at=nearest(origin.x,origin.y);
+    const path=[];
+    while(at>=0&&nodes[at]&&path.length<nodes.length){
+      path.push(nodes[at]);
+      if(at===goal)break;
+      at=next[at];
+    }
+    path.push(target);
+    return path;
+  }
   function reachable(x,y){
     return goal>=0 && walkable(x,y) && accessible(x,y) && next[nearest(x,y)]>=0;
   }
-  return {dry,walkable,move,safePoint,routeTo,aim,reachable,straight};
+  return {trail,dry,walkable,move,safePoint,routeTo,aim,reachable,straight};
 }

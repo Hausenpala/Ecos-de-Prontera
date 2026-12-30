@@ -27,9 +27,9 @@ const bossStyles={
   deviling:{move:'flank',scale:1.62,radius:41,escort:'poporing',
     first:[['darkBanks','spiral'],'hex'],second:[['darkBanks','spiral'],'eclipseRing','shadowBolt']},
   king:{move:'hop',scale:.54,radius:49,escort:'poring',phases:['Rebote real','Banquete real','Furia real'],
-    first:[['bounce','royalWave'],'court','jellyFan'],
-    second:[['pincer','feast','feastJump'],'jellyFan'],
-    third:[['bounce','rebound','royalSlam'],['royalWave','royalWave'],'sticky']},
+    first:[['bounce','royalWave'],['bounce','court'],['bounce','jellyFan']],
+    second:[['bounce','pincer','feast','feastJump'],['bounce','jellyFan']],
+    third:[['bounce','rebound','royalSlam'],['bounce','royalWave'],['bounce','sticky']]},
   vagabond_wolf:{move:'stalk',scale:1.46,radius:37,escort:'wolf',
     first:[['howl','alphaRush'],'tusk'],second:[['howl','alphaRush','tusk'],'returnRush']},
   choco:{move:'flank',scale:1.98,radius:31,escort:'yoyo',
@@ -165,6 +165,7 @@ function prepareBoss(mob){
   mob.phase=1;
   mob.radius=style.radius;
   mob.scale=style.scale;
+  if(mob.stage<4)mob.maxHp=mob.hp=Math.round(mob.hp*(mob.kind==='vagabond_wolf'?4.5:3));
   mob.totalHp=mob.hp;
   if(!style.phases)mob.hp=mob.maxHp=Math.round(mob.totalHp*.55);
   mob.nextSkill=run.time+.9;

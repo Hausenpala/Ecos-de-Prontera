@@ -280,6 +280,8 @@ function rollLoot(mob,random=Math.random,third=false,luck=1) {
     const bonus=(run.tradeFraction||0)+earned.zeny*.04*hero.skills.mc_over;
     earned.zeny+=Math.floor(bonus);run.tradeFraction=bonus%1;
   }
-  if(healDrop(mob,pool.food,third,random,recoveryBonus))earned.items.push('potion');
+  const potion=healDrop(mob,pool.food,third,random,recoveryBonus);
+  if(potion)earned.items.push('potion');
+  if(potion==='red')earned.redOnly=true;
   return earned;
 }

@@ -4,7 +4,7 @@
 
 ## Cambio de dispositivo
 
-En la plaza, abre **Cuenta (U)** en la barra personal. También puedes entrar desde **Opciones → Cuenta y progreso**. El número en el botón indica las cuentas conectadas. Un signo de exclamación avisa de un problema de guardado. Elige una de estas vías.
+La portada permite entrar, crear una cuenta o jugar con el perfil invitado local. En la plaza, abre **Cuenta (U)** en la barra personal. También puedes entrar desde **Opciones → Cuenta y progreso**. El número indica las conexiones visibles, agrupadas por navegador. Un signo de exclamación avisa de un problema de guardado. Elige una de estas vías.
 
 - **Por archivo**. Pulsa **Descargar copia**, lleva el JSON al otro dispositivo y usa **Abrir archivo** desde el perfil local. Comprueba clase, CL, Zeny, piezas y cartas. **Usar este perfil** guarda primero el anterior en ese navegador. **Copia anterior** permite recuperarlo. Esta copia rota en cada importación. Guarda tus archivos en privado.
 - **Por cuenta**. Empieza en el equipo que tiene tu progreso. Elige un usuario o correo y una contraseña de al menos ocho caracteres. Pulsa **Crear cuenta** y espera el aviso verde. No se envían correos. Conserva tu contraseña y una copia de respaldo. Si dejaste pendiente el registro del piloto anterior, crea la cuenta una vez con el nuevo sistema. En el primer acceso se copia el perfil de ese dispositivo si la cuenta está vacía. Cuando ya hay progreso se abre el de la cuenta. El invitado local se conserva aparte. Antes de pasar al otro equipo vuelve a Prontera, pulsa **Sincronizar** y verifica la versión. En el otro juego entra con la misma cuenta o pulsa **Sincronizar** si ya estaba abierta.
@@ -21,7 +21,9 @@ Cada escritura envía la revisión leída. La revisión 0 solo permite crear. El
 
 ## Quién aparece
 
-Solo cuentan las cuentas autenticadas con actividad durante los últimos 90 segundos. La pestaña visible informa cada 30 segundos y al cambiar de zona. Cada usuario cuenta una vez y aparece en aventura si al menos una sesión está en campo. El apodo de la sesión más reciente se publica únicamente si el jugador lo activa y pulsa **Aplicar**. Desmarcar la casilla y aplicar retira ese apodo. Se admiten 3 a 20 letras, números y guiones. Se muestran hasta 50 apodos. No son identificadores únicos. La respuesta no incluye correos ni identificadores de los demás usuarios. Las entradas vencidas se eliminan con la siguiente llamada de presencia.
+La sala pública `ecos-plaza-v1` usa [Presence de Supabase](https://supabase.com/docs/guides/realtime/presence). Al entrar se comunica el apodo y si se está en aventura. La clave de agrupación es aleatoria, local al navegador y se renueva al abrir en otro día. Varias pestañas de ese perfil cuentan una vez, varios dispositivos pueden contar por separado. Se retira la presencia al ocultar la página. El invitado recibe un seudónimo temporal y conserva su partida en este navegador, independiente del seudónimo. No se publica el usuario de acceso, el correo ni el guardado. El contador es orientativo y admite clientes modificados. No usarlo como prueba para clasificaciones.
+
+Si la sala no está disponible, los usuarios con cuenta reciben el recuento anterior por RPC. En este respaldo solo cuentan las cuentas autenticadas con actividad durante los últimos 90 segundos. La pestaña visible informa cada 30 segundos y al cambiar de zona. Cada usuario cuenta una vez y aparece en aventura si al menos una sesión está en campo. El apodo de la sesión más reciente se publica únicamente si el jugador lo activa y pulsa **Aplicar**. Desmarcar la casilla y aplicar retira ese apodo. Se admiten 3 a 20 letras, números y guiones. Se muestran hasta 50 apodos. No son identificadores únicos. La respuesta no incluye correos ni identificadores de los demás usuarios. Las entradas vencidas se eliminan con la siguiente llamada de presencia.
 
 ## Activación en arenas
 

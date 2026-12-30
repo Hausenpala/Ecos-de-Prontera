@@ -64,6 +64,21 @@ for(const [job,ids] of [...entries(paths),['other',other]]){
   }));
 }
 
+title('Revisión visual de habilidades');
+const iconsByImage=new Map();
+const active=Object.values(book).filter(s=>s.use);
+for(const s of Object.values(book)){
+  const data=fs.readFileSync(path.join(root,'assets',s.icon+'.png')).toString('base64');
+  if(!iconsByImage.has(data))iconsByImage.set(data,[]);
+  iconsByImage.get(data).push(s);
+}
+const shared=[...iconsByImage.values()].filter(g=>g.length>1);
+write(keys(book).length+' técnicas comprobadas, '+iconsByImage.size+' iconos distintos por contenido del PNG. '+shared.length+' imágenes compartidas. Una coincidencia puede ser intencional.','');
+table(['Imagen','Técnicas con el mismo PNG'],shared.map(g=>[icon(g[0].icon),g.map(s=>s.id).join(', ')]));
+const dedicated=new Set(['cr_charge','cr_holycross','cr_grandcross','cr_boomerang','mg_earth','wz_drive']);
+write('Pendientes de contraste visual. Agrupación por patrón de combate, sin afirmar que falte arte cuando hay efectos indirectos. Las seis técnicas revisadas en el sprint 22 se excluyen de la cola.','');
+const pending=Object.groupBy(active.filter(s=>!dedicated.has(s.id)),s=>s.pattern||(s.damage?'Daño con función propia':'Otros usos'));
+table(['Patrón','Cantidad','Técnicas por contrastar'],entries(pending).map(([name,g])=>[name,g.length,g.map(s=>s.id).join(', ')]));
 title('Regiones');
 table(['Ruta','Dificultad','HP inicial','HP extra por tramo','Daño','Densidad','Botín','Cacería + 4 escoltas','BGM'],
   entries(regions).map(([id,r])=>[id,r.difficulty,r.hp,r.sectorHp||0,r.attack,r.density,r.loot,'Dead Branch + '+r.hunt.guard,r.music.join(', ')]));
@@ -128,6 +143,9 @@ table(['ID','Nombre','Propiedad','Nv.','HP','Vel.','HIT / FLEE','ATK','DEF / MDE
   const b=enemyBook[id], s=fieldSpells[id];
   return [id,m.name,elements[mobElements[id]],b.level,m.hp??'por etapa',b.speed,b.hitRate+' / '+b.flee,b.min+'–'+b.max,b.def+' / '+b.mdef,[b.delay,b.windup,b.recovery].join(' / '),meleeProcs[id],s?compact(s):enemyCycles[id]?.join(' → ')];
 }));
+const physique=get('physique');
+write('Ajustes de campo tras aplicar la dificultad. Los aumentos de DEF, MDEF y FLEE son puntos. Guardianes, eventos y formas alternativas tienen ajustes adicionales en [Sprint 22](SPRINT_22.md).','');
+table(['Especie','HP ×','DEF +','MDEF +','FLEE +'],[...new Set(routes.flatMap(r=>regions[r].mobs))].map(id=>[id,...physique(id).map(v=>+v.toFixed(4))]));
 table(['ID','Base / Job','Material','Exclusivo','Recuperación','Equipo','Carta +0','Posición','Mejora','Efectos'],entries(rewards).map(([id,r])=>{
   const {text,...effects}=cardTable[id];
   return [id,r.base+' / '+r.job,r.misc,r.special,r.food,gearSources(id).join(', '),text,cardPosition(id),cardGrowth(id),compact(effects)];
@@ -202,7 +220,7 @@ table(['ID','Etiqueta','Coincidencias JS'],[...html.matchAll(/<(\w+)\b[^>]*\bid=
 }));
 title('Funciones');
 write('En orden de carga y declaración. Funciones con nombre, constantes y variables de primer nivel, incluidas las constantes de las clausuras de skills y music. Buscar los manejadores anónimos por evento o ID de DOM.','');
-for(const f of [...keys(src),'tests.cjs','geografia.cjs','balance.cjs','navegador.cjs','evaluar.cjs','economia.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/riberas.cjs','recursos/habilidades.cjs']){
+for(const f of [...keys(src),'tests.cjs','geografia.cjs','balance.cjs','navegador.cjs','sprint22.cjs','sprint22-ui.cjs','evaluar.cjs','economia.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/riberas.cjs','recursos/habilidades.cjs']){
   write('### ['+f+'](../'+f+')','');
   const list=[];
   read(f).split('\n').forEach((s,i)=>{

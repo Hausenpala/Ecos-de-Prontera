@@ -8,6 +8,8 @@ Todos los comandos parten del directorio **data**. Usar Node 24. Los archivos .c
 
 | Objetivo | Comando | Alcance |
 | --- | --- | --- |
+| [Encuentros y combate](SPRINT_22.md) | `node Survivors/sprint22.cjs` | Simula llegadas y comprueba las rondas, la metamorfosis y las ráfagas. |
+| Portada, mapa y barra | `node Survivors/navegador.cjs --encuentros` | Prueba cinco tamaños, 24 habilidades, radar, caché y presencia simulada. Añadir `--rendimiento --muestra` para medir los tres NPC. |
 | [Caídas de Payon](RENDIMIENTO.md#payon-con-pocos-enemigos) | `node Survivors/navegador.cjs --rendimiento --payon` | Perfil temporal. Compara Envenom con y sin caída y un golpe directo. Comprueba Assassin con Bigfoot presente y consulta las capacidades gráficas del proceso de prueba. |
 | [Rendimiento con hordas](RENDIMIENTO.md) | `node Survivors/navegador.cjs --rendimiento` | Perfil temporal. Cuatro escenas sintéticas a 1080p. Añadir `--4k --carga` para medir solo 320 enemigos con efectos a 3840 × 2160. |
 | Geometría de los 16 tramos | `node Survivors/geografia.cjs` | Comprueba los cruces, el agua, los obstáculos, los sitios y la conectividad sin iniciar una partida. |

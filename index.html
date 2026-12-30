@@ -116,10 +116,11 @@
         <button id="sound" class="square" aria-label="Silenciar" title="Silenciar (M)"><span class="speaker"></span></button>
         <button id="pause" class="square fieldOnly" title="Pausa (Esc)" aria-label="Pausa"><span class="bars"></span></button>
       </div>
-      <div class="panel map"><canvas id="map" width="208" height="208" aria-label="Minimapa"></canvas><span>N</span></div>
+      <div class="panel map"><canvas id="map" width="208" height="208" aria-label="Minimapa"></canvas><span>N</span><button class="fieldOnly" id="expandMap" title="Mapa del tramo (Tab)" aria-label="Abrir mapa del tramo (Tab)">⛶</button></div>
     </aside>
+    <button title="Viajar (R)" id="warp" class="primary fieldOnly" hidden>Warp listo · Viajar (R)</button>
+    <button id="menuFold" type="button" aria-controls="shortcuts" aria-expanded="true" title="Mostrar u ocultar menús">Menús ▾</button>
     <nav id="shortcuts" aria-label="Menús personales">
-      <button title="Viajar (R)" id="warp" class="primary fieldOnly" hidden>Warp listo · Viajar (R)</button>
       <button id="statsButton" title="Atributos (C)" aria-label="Atributos (C)"><img src="assets/stats.png" alt="">Atributos<b id="statPoints" hidden></b></button>
       <button id="skillsButton" title="Habilidades (K)" aria-label="Habilidades (K)"><img src="assets/skills.png" alt="">Habilidades</button>
       <button id="bagButton" title="Mochila (I o Alt + E)" aria-label="Mochila (I o Alt + E)"><img src="assets/pack.png" alt="">Mochila</button>
@@ -149,7 +150,7 @@
     <div id="overlay" hidden>
       <section id="dialog" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section>
     </div>
-    <div id="loading">Preparando Prontera…</div>
+    <div id="loading"><span>Preparando Prontera…</span></div>
   </main>
 </body>
 </html>

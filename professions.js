@@ -1,6 +1,6 @@
 'use strict';
 const professionIcons=Object.fromEntries(`
-  sanctuary cr_holycross cr_grandcross cr_charge:cr_shieldcharge cr_boomerang:cr_shieldboomerang cr_guard:cr_autoguard
+  sanctuary:pr_sanctuary kn_charge:kn_chargeatk lk_parry:lk_parrying mg_earth:wz_earthspike wz_drive:wz_heavendrive cr_holycross cr_grandcross cr_charge:cr_shieldcharge cr_boomerang:cr_shieldboomerang cr_guard:cr_autoguard
   cr_reflect:cr_reflectshield cr_faith:cr_trust cr_defender cr_providence pa_chain:pa_shieldchain pa_martyr:pa_sacrifice
   pa_gospel pa_judge:pa_pressure mg_stone:mg_stonecurse as_react:as_poisonreact rg_backstab:rg_backstap rg_raid
   rg_intimidate rg_weapon:rg_stripweapon rg_armor:rg_striparmor rg_snatch:rg_snatcher rg_tunnel:rg_tunneldrive rg_copy:rg_plagiarism
@@ -32,7 +32,7 @@ function professionCatalog({job,attack:A,passive:P,boost:B,support:S,aura,share}
   job('lord');P('lk_parry','Sword Parry',3,'Parada reactiva con espada a dos manos',{weapon:'twoHandSword'});
   job('crusader');
   A('cr_holycross','Holy Cross','strike',2.75,{element:'holy',hits:2});
-  A('cr_grandcross','Grand Cross','radial',3.9,{element:'holy',hits:3,radius:132});
+  A('cr_grandcross','Grand Cross','radial',3.9,{element:'holy',hits:3,radius:132,magic:true,hybrid:true});
   A('cr_charge','Shield Charge','line',2.7,{force:350,max:3,stun:1,shield:true});
   A('cr_boomerang','Shield Boomerang','chain',2.45,{shield:true});
   P('cr_guard','Auto Guard',3,'Bloquea un impacto periódicamente');

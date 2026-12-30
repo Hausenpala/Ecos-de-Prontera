@@ -51,8 +51,18 @@ const hudBars=(()=>{
   }
   function layout(){
     if(!mounted||drag)return;
+    const status=$('status').getBoundingClientRect();
+    $('game').style.setProperty('--menuTop',Math.ceil(status.bottom)+3+'px');
+    $('game').style.setProperty('--menuLeft',Math.max(4,Math.floor(status.left))+'px');
     $('skillDock').dataset.dock=dock;
-    position($('skillDock'),positions.skills);
+    const bar=$('skillDock');
+    $('game').style.setProperty('--dockHeight',bar.offsetHeight+'px');
+    position(bar,positions.skills);
+    if(positions.skills){
+      const b=bar.getBoundingClientRect(),m=$('shortcuts').getBoundingClientRect();
+      if(m.width&&b.left<m.right&&b.top<m.bottom&&b.bottom>m.top)
+        bar.style.setProperty('--bar-y',Math.min(innerHeight-b.height-4,m.bottom+4)+'px');
+    }
   }
   function bind(bar,id){
     const grip=bar.querySelector('.barGrip');
@@ -78,10 +88,21 @@ const hudBars=(()=>{
   }
   function mount(){
     mounted=true;
+    const fold=$('menuFold');
+    function collapse(hidden){
+      $('shortcuts').hidden=hidden;
+      fold.setAttribute('aria-expanded',String(!hidden));
+      fold.textContent=hidden?'Menús ▸':'Menús ▾';
+    }
+    try{collapse(localStorage.getItem('prontera-fold')==='1')}catch{}
+    fold.onclick=()=>{
+      collapse(!$('shortcuts').hidden);layout();
+      try{localStorage.setItem('prontera-fold',Number($('shortcuts').hidden))}catch{}
+    };
     bind($('skillDock'),'skills');
     if(typeof ResizeObserver!=='undefined'){
       const observer=new ResizeObserver(layout);
-      observer.observe($('skillDock'));
+      observer.observe($('skillDock'));observer.observe($('status'));
     }
     window.addEventListener('resize',layout);
     layout();

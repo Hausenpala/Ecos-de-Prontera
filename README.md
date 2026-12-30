@@ -1,8 +1,14 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## Sprint 22 · Encuentros y exploración
+
+[Reglas y pruebas](docs/SPRINT_22.md) · [Cuenta, invitado y sincronización](docs/CUENTAS.md) · [Iconos compartidos y efectos por revisar](docs/REFERENCIA.md#revisión-visual-de-habilidades)
+
+Al abrir el juego elige una cuenta o entra como invitado local. **Menús** bajo Información básica despliega los accesos personales. **Tab** o el botón del radar abre el mapa del tramo y pausa la acción. **M** conserva su función de sonido. Los encuentros aparecen de forma gradual y puedes hacer varios hasta la llegada del jefe. La ayuda del Acolyte es automática al acercarte.
+
 ## Sprint 21 · Expediciones en arenas
 
-[Reglas, controles y pruebas](docs/SPRINT_21.md). **T** compara tres encuentros y permite aceptar uno al llegar. **X** extrae el botín con una Butterfly Wing o con el portal abierto tras un guardián. **R** conserva su función de avanzar o cerrar la victoria. Morir o abandonar arriesga una parte de lo recogido en la salida actual. El inventario anterior queda a salvo.
+[Reglas, controles y pruebas](docs/SPRINT_21.md). **T** compara los encuentros disponibles y permite aceptar uno al llegar. **X** extrae el botín con una Butterfly Wing o con el portal abierto tras un guardián. **R** conserva su función de avanzar o cerrar la victoria. Morir o abandonar arriesga una parte de lo recogido en la salida actual. El inventario anterior queda a salvo.
 
 Arrastra las habilidades según la prioridad deseada o usa **K** para ordenarlas y fijar un mínimo de enemigos. **O** permite cambiar las teclas y el límite de cuadros. Las definitivas quedan pendientes.
 
@@ -72,7 +78,7 @@ Prontera tiene ocho itinerarios y Payon tiene un guardián fijo por tramo. Elige
 
 Prontera prueba campos un 35 % más grandes por eje. Los básicos siguen el ritmo de ASPD al lanzar habilidades. Los enemigos comunes reaccionan más rápido si intentas atravesarlos.
 
-☠ marca la amenaza (1–6). Las oleadas incorporan especies y refuerzan las anteriores. ◆ cuenta los tesoros que aparecen mientras exploras. ★ señala un evento Dead Branch opcional por tramo. El bestiario permite comparar los valores de combate con las [76 fichas de referencia](docs/REFERENCIA.md#fichas-de-referencia-de-ro).
+☠ marca la amenaza (1–6). Las oleadas incorporan especies y refuerzan las anteriores. ◆ cuenta los tesoros que aparecen mientras exploras. ★ señala una rama opcional cuando aparece. El bestiario permite comparar los valores de combate con las [76 fichas de referencia](docs/REFERENCIA.md#fichas-de-referencia-de-ro).
 
 **C** permite repartir hasta diez niveles por clic. Base concede puntos al subir cada nivel, con 1225 ganados hasta 99 y 48 iniciales. [Diseño](DISENO.md#atributos-experiencia-y-daño) · [Jefes](docs/COMBATE.md#piloto-de-prontera-y-payon) · [Pruebas del jugador](BACKLOG.md#sprint-9--jefes-y-música).
 

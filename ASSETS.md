@@ -170,3 +170,10 @@ Para llevar un sprite al juego, comprobar la pareja SPR/ACT, la acción de repos
 ## BGM del juego
 
 La colección en [BGM](BGM) está dentro de Survivors y se contabiliza aparte del archivo fuente. Son 174 MP3. Se extrajeron 172 títulos de los metadatos ID3. Se muestran 01b y 02b por identificador, ambas duran 10 segundos. Edge reconoció la duración de las 174 pistas. El [índice](playlist.js) permite reproducirlas sin servidor ni copias. Para regenerarlo usar `node Survivors/indexar-bgm.cjs` desde la carpeta de datos.
+
+
+## Sprint 22 · Portada, señales y Crusader
+
+Desde la carpeta del juego, `node recursos/profesiones.cjs --portada` toma del árbol local de datos las cargas 00, 03 y 05, los efectos `cross1`, `shield_boomerang`, `glow01` y `star01`, tres WAV de Crusader y cuatro iconos. Heaven’s Drive reutiliza su PNG existente. La portada elige una de dos ilustraciones tras la carga inicial. No se consulta una galería externa.
+
+Al arrancar, `encounterTile` compone una vez los recortes de Acolyte, Merchant, Novice y el círculo estático. Cuatro superficies de 140 × 150 píxeles, unos 328 KiB RGBA en total. Se dibujan solo en cámara. Los casteos reales mantienen su atlas de fases. Para revisar imágenes compartidas ejecutar `node docs/indice.cjs --actualizar` y consultar la [lista automática](docs/REFERENCIA.md#revisión-visual-de-habilidades).

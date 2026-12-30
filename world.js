@@ -230,6 +230,7 @@ function fieldWaves(dt) {
     run.supplyAt=run.time+sectorLength()*(.15+.065*Math.random());
     if(run.chests.length<5) addChest('random');
   }
+  if(['tower','swarm'].includes(run.activeEvent?.type))return;
   run.spawn-=dt;
   if(run.spawn>0) return;
   if(enemies.length<mobLimit()) {
@@ -258,7 +259,7 @@ function crossMap() {
   hero.vx=hero.vy=0;
   cancelCharge('change');hero.attack=hero.skillPose=hero.falcon=null;
   if(hero.discipline)Object.assign(hero.discipline,{pets:{},decoy:null,focusTarget:null,combo:0,lastHit:null});
-  hero.orbit=null;hero.crowding=1;hero.stumbleUntil=0;
+  hero.rootUntil=0;hero.orbit=null;hero.crowding=1;hero.stumbleUntil=0;
   hero.fields=[];
   hero.strikes=[];
   hero.wall=null;
@@ -277,7 +278,7 @@ function crossMap() {
 }
 function addChest(kind) {
   if(!run.sites.length) return;
-  const choices=run.sites.filter(([x,y])=>Math.hypot(x-hero.x,y-hero.y)>450&&!enemies.some(m=>m.hp>0&&(m.x-x)**2+(m.y-y)**2<80**2));
+  const choices=run.sites.filter(([x,y])=>Math.hypot(x-hero.x,y-hero.y)>450&&!run.events?.some(e=>Math.hypot(x-e.x,y-e.y)<120)&&!enemies.some(m=>m.hp>0&&(m.x-x)**2+(m.y-y)**2<80**2));
   if (!choices.length) return;
   const site=choices[Math.floor(Math.random()*choices.length)];
   run.sites.splice(run.sites.indexOf(site),1);
@@ -377,6 +378,11 @@ function drawRadar(source,size) {
     }
     map.restore();
   }
+  for(const m of travelers()){
+    const dx=m.x-hero.x,dy=m.y-hero.y,k=Math.min(scale,(center-9)/(Math.hypot(dx,dy)||1));
+    map.fillStyle='#74ffff';map.strokeStyle='#143545';map.lineWidth=2;
+    map.beginPath();map.arc(center+dx*k,center+dy*k,5,0,TAU);map.fill();map.stroke();
+  }
   const quarry=run.quarry;
   if(quarry?.hp>0){
     const dx=quarry.x-hero.x,dy=quarry.y-hero.y;
@@ -394,4 +400,37 @@ function drawRadar(source,size) {
     map.beginPath();map.arc(center+dx*k,center+dy*k,6,0,TAU);
     map.lineWidth=3;map.strokeStyle='#6cffff';map.stroke();
   }
+}
+
+
+function travelers(){
+  return run.activeEvent?.type==='migration'?run.activeEvent.units.filter(m=>m.hp>0):[];
+}
+function showFieldMap(){
+  if(zone!=='field'||dialog&&dialog!=='pause')return;
+  const pauseOrigin=dialog==='pause',pins=[],rows=[];
+  function mark(p,title,color,sign){
+    const code=sign||String(rows.length+1);
+    const style=`--pin:${color};left:${100*p.x/arena.width}%;top:${100*p.y/arena.height}%`;
+    pins.push(`<i style="${style}" title="${title}">${code}</i>`);
+    if(!sign||!rows.some(row=>row.includes('>'+code+'</i>')))rows.push(`<div><i style="--pin:${color}">${code}</i>${title}</div>`);
+  }
+  mark(hero,'Tú','#fff','▲');
+  for(const e of visibleEvents()){
+    if(e.state==='active'&&e.type==='migration'){
+      for(const m of travelers())mark(m,'Viajero','#74ffff','◆');
+    }else mark(eventTarget(e),e.name+(e.state==='active'?' · en curso':' · '+e.risk+'/3'),eventColors[e.risk]);
+  }
+  if(run.quarry?.hp>0)mark(run.quarry,run.branch?.name||'Rama','#e5baff','★');
+  if(run.portal)mark(run.portal,'Portal','#87ffff','◎');
+  if(run.boss?.hp>0)mark(run.boss,'Jefe','#ff987c','!');
+  for(const c of run.chests)if(chestInRange(c.x-hero.x,c.y-hero.y))mark(c,'Cofre cercano','#ffe26d','♦');
+  const left=Math.ceil(sectorLength()-sectorTime());
+  showDialog('fieldMap',heading('Mapa del tramo',currentSector().name)+
+    `<div class="fieldChart"><div><canvas id="chart" width="1056" height="${Math.round(1056*arena.height/arena.width)}"></canvas>${pins.join('')}</div>
+    <section>${left>0&&!run.boss&&!run.portal?'Jefe en '+left+' s':''}${rows.join('')}${action('close','Volver · Tab',true)}</section></div>`,true);
+  $('dialog').dataset.fromMapPause=pauseOrigin?'1':'0';
+  const c=$('chart'),g=c.getContext('2d'),s=c.width/arena.width;
+  g.drawImage(fieldImage(),0,0,c.width,c.height);
+  for(const t of run.canopies)g.drawImage(t.sheet,t.left*s,t.top*s,t.width*s,t.height*s);
 }

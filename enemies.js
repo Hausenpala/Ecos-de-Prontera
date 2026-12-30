@@ -10,6 +10,22 @@ function initEnemies() {
   run.formation = 0;
 }
 
+// La ficha base sigue siendo la fuente del nivel y la precisión.
+function physique(kind){
+  const ref=roMonsters[kind]||{};
+  if(kind==='wolf')return [4,2,0,5];
+  if(['drops','picky','poring','lunatic','desert_wolf_b','orc_baby'].includes(kind))return [1,0,0,0];
+  if(['ant_egg','golem','deniro','andre','piere','kobold_2','ork_warrior'].includes(kind))return [1.75,14,4,-6];
+  if(['bigfoot','savage','mummy','zombie','orc_zombie','argiope','high_orc','pecopeco','spore','wilow'].includes(kind))return [2.35,4,0,-8];
+  if(['creamy','hornet','hunter_fly','steel_chonchon','yoyo','side_winder'].includes(kind))return [1.18,0,4,14];
+  if(['nightmare','elder_wilow','ghoul','sand_man','vitata'].includes(kind))return [1.55,0,17,3];
+  return [1.35+Math.min(.55,(ref.vit||0)/80),ref.size==='Large'?6:0,ref.race==='Demon'?8:0,0];
+}
+function tuneWild(m){
+  const [hp,def,mdef,flee]=physique(m.kind);
+  m.maxHp=m.hp=Math.round(m.hp*hp);
+  m.def+=def;m.mdef+=mdef;m.flee=Math.max(0,m.flee+flee);
+}
 function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*150, forcedKind, point, encounter='wave') {
   let x=point?.x,y=point?.y;
   if(!point){
@@ -47,6 +63,7 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
     scale:king ? (info.bossSize||info.size)*.83 : info.size*.77*factor,radius:king ? 34+stage*6 : info.radius*.77*factor,
     nextHit:0,procReady:0,attack:null,cast:null,cycle:0,nextSkill:run.time+(king ? 1.4 : 1+Math.random()*3)
   };
+  if(!king&&Number.isFinite(hp))tuneWild(mob);
   if(wave&&fieldRoles[kind])setupRole(mob,run.time);
   if(wave&&run.events){
     const waveProfile=rhythm();
@@ -56,7 +73,7 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
   }
   if(wave&&run.threat.active.includes(kind)){
     mob.tier=mob.unlock=Math.min(fieldUnlock(run.route,kind),run.threat.tier);
-    mob.initialHp=hp;
+    mob.initialHp=mob.maxHp;
     reinforceMob(mob,run.threat.tier);
   }
   run.order++;
@@ -319,8 +336,8 @@ function releaseSpell(mark) {
   }
   if(mob.style){
     const more=mob.chain.length>0;
-    mob.restUntil=run.time+(more?.4:mob.kind==='eddga'&&mob.phase===3?2.4:mob.stage===4?2:1.7);
-    mob.nextSkill=mob.restUntil+(more?0:1.3);
+    mob.restUntil=run.time+(mob.kind==='king'?(more?.22:.52):more?.4:mob.kind==='eddga'&&mob.phase===3?2.4:mob.stage===4?2:1.7);
+    mob.nextSkill=mob.restUntil+(more||mob.kind==='king'?0:1.3);
     if(!more)mob.exposedUntil=mob.restUntil;
     if(more)mob.attack.duration=.38;
     if(mark.art){releaseBossArt(mark);return}
@@ -444,7 +461,7 @@ function pickEnemySkill(mob,distance) {
   if(mob.king||mob.huntLeader){
     const b=mob.hunt;
     if(b?.type==='double'&&b.targets.every(t=>t.hp>0)&&b.targets[b.turn]!==mob)return;
-    const list=mob.visitor||b?.type==='bloody'?branchVisitors[mob.kind]:b?(mob.kind==='kobold_archer'?['bowShot','bowShot','bowRain']:
+    const list=mob.towerLeader?['bash','pierce']:mob.visitor||b?.type==='bloody'?branchVisitors[mob.kind]:b?(mob.kind==='kobold_archer'?['bowShot','bowShot','bowRain']:
       mob.kind==='kobold_leader'?['shieldRush','hammerArc']:mob.kind==='high_orc'?['shieldBash','shieldRush','riposte']:
       mob.kind==='desert_wolf'?['charge','pierce','bash']:mob.kind==='vagabond_wolf'?['charge','pierce','bash']:branchLeaders.includes(mob.kind)?enemyCycles[mob.kind]:
       mob.kind==='orc_archer'?['arrows']:mob.kind==='golem'?['earth','bash']:['bash','pierce']):enemyCycles[mob.kind];
@@ -570,10 +587,12 @@ function moveEnemies(dt) {
       else mob.patrol=false;
     }
     if(mob.event?.type==='migration'&&mob.stunUntil<=run.time&&!mob.frozenUntil){
-      const p=mob.event.goalPoint,d=dist(mob,p);
-      if(d<65){mob.hp=0;mob.escaped=true;continue}
+      const trail=mob.trail;
+      while(trail.length&&dist(mob,trail[0])<9)trail.shift();
+      if(!trail.length){mob.hp=0;mob.escaped=true;continue}
+      const p=trail[0],d=dist(mob,p);
       mob.face=direction(p.x-mob.x,p.y-mob.y);mob.step+=dt*9;
-      shiftEnemy(mob,(p.x-mob.x)*dt*86/d,(p.y-mob.y)*dt*86/d);continue;
+      shiftEnemy(mob,(p.x-mob.x)*dt*mob.flight/d,(p.y-mob.y)*dt*mob.flight/d);continue;
     }
     if(mob.branchRole==='gate')continue;
     if(mob.branchRole==='runner'){moveRunner(mob,dt);continue}

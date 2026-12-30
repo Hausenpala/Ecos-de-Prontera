@@ -24,3 +24,28 @@
 .accountPanel #onlineNames {max-height:90px;overflow:auto}
 .accountPanel #resolve {padding:9px;background:#cc923b30;border-radius:5px}
 .accountPanel small {font-size:13px;line-height:1.4}
+
+
+#game #loading,#game #overlay.entry{
+  background:linear-gradient(90deg,#0b22484d,#102c5744),var(--art,url("assets/loading00.jpg")) center/cover;
+  backdrop-filter:none
+}
+#loading span{background:#152d50ed;padding:10px 28px;border-radius:6px;border:1px solid #c4dcfa}
+#game #overlay.entry #dialog{width:min(405px,95vw);max-height:94dvh;box-shadow:0 12px 50px #0f284e88}
+.arrival h1{font:700 28px Georgia,serif;letter-spacing:-.6px}
+.arrival small{display:block;line-height:1.4}
+.arrival .actions{display:grid;grid-template-columns:1fr 1fr}
+.arrival button{min-height:38px}
+#guestStart{width:100%;margin:3px 0 8px}
+.accountPanel details.accountBlock{display:block}
+.accountPanel summary{cursor:pointer;font-weight:bold}
+#guestPresence{display:block;max-height:80px;overflow:auto;color:#245489}
+
+
+#game .arrival .welcomeTitle{display:block;font:700 27px/1.3 Georgia,serif;color:#224d82;letter-spacing:-.7px}
+#game[data-night] .arrival .welcomeTitle{color:#edf5ff}
+#game .arrival form label{text-align:left}
+#game #overlay.entry .arrival .primary{background:linear-gradient(#5183c9,#23529b);border-color:#214e93;color:white;text-shadow:0 1px #163c76;font-weight:700}
+#game #overlay.entry .arrival .primary:hover{background:#2c6dc1}
+#game #overlay.entry .arrival button{min-height:34px}
+#game .arrival .actions{margin:4px 0}

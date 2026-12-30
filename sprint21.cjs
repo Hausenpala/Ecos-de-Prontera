@@ -66,7 +66,7 @@ function check(){
       if(run.time>1)keys.clear();
       update(dt);
     },hz===144?0:hz);
-    assert(!dialog&&run.time>9.99&&run.events.length===3);
+    assert(!dialog&&run.time>9.99&&run.eventClock.second===10);
     return {x:hero.x,y:hero.y,sp:hero.sp,hp:hero.hp,ready:hero.skillReady,kills:run.kills,
       waves:enemies.map(m=>[m.x,m.y,m.hp,m.kind]),offers:run.events.map(e=>e.type)};
   }
@@ -126,11 +126,13 @@ function check(){
     assert.equal(bankedProfile().zeny,z+127);
   }
   console.log('OK · perfil protegido, sorteo, doble cobro, muerte y ambas salidas');
-  reset();run.time=11;expeditionTick(.1);
-  assert.deepEqual(run.events.map(e=>e.risk),[1,2,3]);
+  reset();run.eventClock.random=()=>0;run.time=6;expeditionTick(.1);
+  assert(run.events.length>=5&&run.branch.announced);
+  const old=run.events.slice();run.time++;expeditionTick(.1);
+  assert(old.every(e=>run.events.includes(e))&&run.events.length>old.length);
   const types=Object.keys(offers);
   for(const k of types){
-    reset();run.time=13;run.round=2;hero.invincible=30;
+    reset();run.time=13;run.eventClock=null;hero.invincible=30;
     const e=createOffer(k,{x:hero.x,y:hero.y});
     run.events=[e];run.nearEvent=e;run.loot.zeny=100;profile.zeny+=100;
     const original={enemies,drops:run.drops,nav:run.navigation};
@@ -141,6 +143,7 @@ function check(){
       if(k==='race')Object.assign(hero,e.goalPoint);
       if(k==='curse')run.kills=7;
       for(const u of e.units)u.hp=0;
+      for(let j=enemies.length-1;j>=0;j--)if(enemies[j].hp<=0)enemies.splice(j,1);
     }
     assert.equal(e.state,'won',k);
     if(k==='warp'){

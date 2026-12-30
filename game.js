@@ -277,7 +277,7 @@ function showDialog(mode, content, wide = false) {
   dialog = mode;
   for (const el of document.querySelectorAll('#game > :not(#overlay)')) el.inert = true;
   $('dialog').classList.toggle('wide', wide);
-  const close=['level','end','prize'].includes(mode)?'':'<button class="skinClose" data-action="close" aria-label="Cerrar" title="Cerrar (Esc)"></button>';
+  const close=accounts.entering||['level','end','prize'].includes(mode)?'':'<button class="skinClose" data-action="close" aria-label="Cerrar" title="Cerrar (Esc)"></button>';
   const panel=$('dialog');
   const person=zone==='town' && townServices.find(n=>n.id===mode);
   if(person)content='<div class="greeting"><b>'+person.name+'</b> · '+person.greeting+'</div>'+content;
@@ -305,6 +305,7 @@ $('rosterButton').onclick = () => roster();
 $('bestiaryButton').onclick = ()=>album();
 $('sound').onclick = toggleSound;
 $('pause').onclick = pause;
+$('expandMap').onclick = showFieldMap;
 $('statsButton').onclick = () => showStats();
 $('skillsButton').onclick = () => showSkills();
 $('bagButton').onclick = () => openBag();
@@ -322,6 +323,11 @@ window.addEventListener('keydown', event => {
   if (!ready || event.metaKey || event.ctrlKey) return;
   if (event.altKey && event.code !== 'KeyE' && !/^Digit[1-9]$/.test(event.code)) return;
   if(settings.capture(event))return;
+  if(event.code==='Tab'&&!event.shiftKey&&zone==='field'&&(!dialog||dialog==='fieldMap')){
+    event.preventDefault();
+    if(!event.repeat)dialog?back():showFieldMap();
+    return;
+  }
   const code = event.altKey?event.code:settings.map(event.code);
   if(dialog==='account'){
     if(code==='Escape'){event.preventDefault();back()}
@@ -405,6 +411,7 @@ scene.addEventListener('pointermove', event => {
 scene.addEventListener('lostpointercapture', event => { if (event.pointerId === joy?.id) joy = null; });
 
 function moveHero(dt) {
+  if(zone==='field'&&hero.rootUntil>run.time){hero.vx=hero.vy=0;hero.moving=false;return}
   const held = (a,b) => Number(keys.has(a) || keys.has(b));
   let dx = held('KeyD','ArrowRight') - held('KeyA','ArrowLeft');
   let dy = held('KeyS','ArrowDown') - held('KeyW','ArrowUp');
@@ -422,7 +429,7 @@ function moveHero(dt) {
   const castingSpeed=hero.cast ? .78+.22*(hero.skills.sa_freecast||0)/3 : 1;
   const t=hero.stats.traits,boost=t?.hasteHit&&gearState('hasteHit').until>run.time?Math.min(20-(t.speed||0),t.hasteHit):0;
   const resist=1-(t?.slowRes||0)/100;
-  const speed = zone === 'town' ? 155 : hero.stats.speed * (hero.stumbleUntil>run.time?impactRules.slow:1) * (hero.crowding||1) * castingSpeed * (1+boost/(100+(t?.speed||0))) * (1-(hero.slow>0?.28:hero.mildSlow>0?.15:0)*resist);
+  const speed = zone === 'town' ? 155 : hero.stats.speed * (run.agiUntil>run.time?1.15:1) * (hero.stumbleUntil>run.time?impactRules.slow:1) * (hero.crowding||1) * castingSpeed * (1+boost/(100+(t?.speed||0))) * (1-(hero.slow>0?.28:hero.mildSlow>0?.15:0)*resist);
   const weight = 1 - Math.exp(-dt * (length ? 21 : 29));
   if (length) hero.face = direction(dx,dy);
   hero.vx += (speed * dx / (length || 1) - hero.vx) * weight;
@@ -536,7 +543,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const factor=(court(mob)?.guard||1)*matchup(mob,magic,element)*(source?.periodic?1:gearDamage(mob,magic,skill,element))*(primary||hero.damageCast?.secondary?school.factor(mob,skill,element,magic):1);
   const bypass=magic?0:Math.min(.6,(mob.stripped>run.time?mob.stripDef:0)+(skill?hero.damageCast?.pierce||0:0)+.02*(hero.skills?.bs_research||0));
   const defense=defenseFactor(mob,magic)*(1-bypass)+bypass;
-  const amount = Math.max(1,Math.round(rolled*factor*(primary?traitDamage(mob,skill):1)*(skill?1:basicFactor())*s.strikeBonus*(afflicted('curse')?.8:1)*affinity*(crit?1:defense+(magic?0:(1-defense)*(s.traits?.pierce||0)/100))*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
+  const amount = Math.max(1,Math.round(rolled*factor*(run.powerUntil>run.time?1.12:1)*(primary?traitDamage(mob,skill):1)*(skill?1:basicFactor())*s.strikeBonus*(afflicted('curse')?.8:1)*affinity*(crit?1:defense+(magic?0:(1-defense)*(s.traits?.pierce||0)/100))*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
   if(mob.frozenUntil>run.time)breakIce(mob);
   const royal=!!mob.style?.phases;
   const dealt=royal?Math.min(amount,mob.hp-royalThreshold(mob)):mob.phase===1?Math.min(mob.hp,amount):amount;
@@ -779,6 +786,7 @@ function update(dt) {
     return;
   }
   if (run.stage===run.sector && !run.boss && sectorTime()+1e-7 >= sectorLength()) {
+    closeEncounters();
     run.stage++;
     spawn(run.stage,Math.random()*TAU,421,run.bosses[run.stage-1]);
   }
@@ -1269,7 +1277,7 @@ function animate(now) {
   requestAnimationFrame(animate);
 }
 async function init() {
-  const files = ['encounters.png','branch.png','bloody.png','butterfly.png','falls.png','freeze.png','ico_location.png','ico_destination.png','icon_list_npc.png','terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','conjuros.png','flecha.png','headgear.png','workshop.png','salon.png','salon2.png','field.png','icicle.png','ice.png','bolt.png'];
+  const files = ['cross1.png','glow01.png','star01.png','shield_boomerang.png','encounters.png','branch.png','bloody.png','butterfly.png','falls.png','freeze.png','ico_location.png','ico_destination.png','icon_list_npc.png','terrain.png','riberas.png','water000.jpg','regional.png','advanced.png','sprites.png',townMap.file,'campo.webp','angel.png','anvil.png','payon.webp','cast.png','conjuros.png','flecha.png','headgear.png','workshop.png','salon.png','salon2.png','field.png','icicle.png','ice.png','bolt.png'];
   const icons=['card','oca','mystic','zenybag','kafraCoin',...Object.values(fieldItems).flatMap(g=>g.icons),...townServices.map(n=>n.icon).filter(Boolean),...Object.keys(supplies),...Object.keys(pickups),...Object.keys(equipment).map(id=>gearIcon({id}))];
   files.push(...icons.map(id=>id+'.png'));
   const pending=[...new Set(files)];
@@ -1303,6 +1311,8 @@ async function init() {
   updateSound();
   start('town');
   sprite($('mobIcon').getContext('2d'),'poring','idle',0,18,30,.96);
+  for(const id of ['ring','acolyte','novice','merchant'])encounterTile(id);
+  accounts.welcome();
   $('loading').hidden = true;
   window.addEventListener('resize',resize);
   requestAnimationFrame(animate);

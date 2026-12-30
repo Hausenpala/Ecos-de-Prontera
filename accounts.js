@@ -10,6 +10,72 @@ const accounts=(()=>{
   const maxBytes=900*1024;
   const nickPattern=/^[a-zA-Z0-9ÁÉÍÓÚÜÑáéíóúüñ_-]{3,20}$/;
   let current=null,preview=null,busy=false,sdk;
+  let entering=false,joined=false,guest='',channel,roster,sessionKey,connecting=false,subscribed=false;
+  function guestAlias(){
+    const pick=a=>a[Math.floor(Math.random()*a.length)];
+    return [pick(['Poring','Fabre','Lunatic','Yoyo','Kobold','Spore','Mimic']),
+      pick(['Glotón','Bailarín','Pícaro','Dormilón','Patudo','Chasquilla']),
+      pick(['Azul','Verde','Rosa','Dorado','Rojo','Lila']),10+Math.floor(Math.random()*90)].join(' ');
+  }
+  function welcome(){
+    entering=true;
+    guest=guestAlias();
+    $('overlay').classList.add('entry');
+    $('overlay').style.setProperty('--art',Math.random()<.5?'url("assets/loading03.jpg")':'url("assets/loading05.jpg")');
+    radio.environment('title',true);
+    panel();
+  }
+  function enter(){
+    entering=false;joined=true;
+    $('overlay').classList.remove('entry');
+    if(!current){closeDialog();radio.environment('town');tick()}
+  }
+  function readLobby(state){
+    const info={online:0,playing:0,names:[]};
+    for(const tabs of Object.values(state)){
+      if(!Array.isArray(tabs)||!tabs.length)continue;
+      info.online++;
+      if(tabs.some(t=>t?.playing===true))info.playing++;
+      const name=tabs.find(t=>t?.alias)?.alias;
+      if(typeof name==='string'&&/^[a-zA-Z0-9ÁÉÍÓÚÜÑáéíóúüñ_ -]{3,40}$/.test(name)&&info.names.length<50)info.names.push(name);
+    }
+    return info;
+  }
+  // Sala pública sin credenciales del jugador. Una clave aleatoria por navegador y día.
+  async function lobby(){
+    if(!joined||!configured()||(!channel&&connecting))return;
+    try{
+      if(channel){
+        if(!subscribed)return;
+        if(document.hidden)await channel.untrack();
+        else await channel.track({alias:current?current.nickname:guest,playing:zone==='field'});
+        return;
+      }
+      if(document.hidden)return;
+      connecting=true;
+      const api=await library();
+      sessionKey=crypto.randomUUID();
+      try{
+        const date=new Date().toISOString().slice(0,10),key='prontera-room';
+        const [day,uid]=(localStorage.getItem(key)||'').split('/');
+        if(day===date&&/^[a-f0-9-]{36}$/.test(uid))sessionKey=uid;
+        else localStorage.setItem(key,date+'/'+sessionKey);
+      }catch{}
+      const client=api.createClient(onlineConfig.url,onlineConfig.publishableKey,{
+        auth:{storageKey:'ecos-lobby',persistSession:false,detectSessionInUrl:false,autoRefreshToken:false}
+      });
+      channel=client.channel('ecos-plaza-v1',{config:{presence:{key:sessionKey}}});
+      channel.on('presence',{event:'sync'},()=>{
+        roster=readLobby(channel.presenceState());refresh();
+      });
+      channel.subscribe(state=>{
+        subscribed=state==='SUBSCRIBED';
+        if(subscribed)lobby();
+        else{roster=null;refresh()}
+      });
+    }catch{roster=null}
+    finally{connecting=false}
+  }
   function library(){
     if(!sdk)sdk=new Promise((ok,fail)=>{
       const script=document.createElement('script');
@@ -38,18 +104,22 @@ const accounts=(()=>{
     return 'Sincronizado · versión '+s.rev;
   }
   function refresh(){
-    const s=current,info=s?.online;
+    const s=current,info=roster||s?.online;
     const activity=info?info.online+' en línea · '+info.playing+' en aventura':'Sin conexión con la plaza';
     const indicator=$('onlineStatus');
     const warning=!!(s?.conflict||s?.error);
-    const label='Cuenta y progreso (U)'+(s?' · '+(warning?'Revisar progreso':activity):'');
+    const label='Cuenta y progreso (U)'+(s||info?' · '+(warning?'Revisar progreso':activity):'');
     $('accountButton').dataset.tip=label;
     $('accountButton').setAttribute('aria-label',label);
-    indicator.hidden=!s;
-    if(!s)return;
+    indicator.hidden=!s&&!info;
     indicator.textContent=warning?'!':info?.online??'–';
     indicator.classList.toggle('warning',warning);
     if(dialog!=='account')return;
+    if(!s){
+      const publicInfo=$('guestPresence');
+      if(publicInfo)publicInfo.textContent=[guest,activity,...(info?.names||[]).filter(n=>n!==guest)].join(' · ');
+      return;
+    }
     $('syncState').textContent=status();
     $('presenceCount').textContent=activity;
     $('onlineNames').textContent=info?.names.length?info.names.join(' · '):'Sin apodos visibles';
@@ -124,6 +194,7 @@ const accounts=(()=>{
     return s.pulse;
   }
   function tick(){
+    lobby();
     const s=current;
     if(!s||s.closing||document.hidden)return;
     if(unsavedLoot)saveInventory();
@@ -215,7 +286,7 @@ const accounts=(()=>{
         cache(s);
       }
       current=s;
-      install(selected);
+      enter();install(selected);
       s.heartbeat=setInterval(tick,30000);
       panel(register?'Cuenta creada. Guardando tu progreso…':'Sesión iniciada.');
       await flush(s);
@@ -295,7 +366,7 @@ const accounts=(()=>{
     if(id==='alias'){
       const name=$('publicAlias').checked?$('nickname').value.trim():'';
       if($('publicAlias').checked&&!nickPattern.test(name))return message('Usa de 3 a 20 letras, números, guiones o guiones bajos.');
-      s.nickname=name;
+      s.nickname=name;lobby();
       await presence(s);
       message(!s.online?'Sin conexión. Se reintentará al actualizar la presencia.':name?'Apodo visible durante esta sesión.':'Tu nombre está oculto.');
     }
@@ -349,22 +420,30 @@ const accounts=(()=>{
     }
     let hasBackup=false;
     try{hasBackup=!!localStorage.getItem(backupKey)}catch{}
-    showDialog('account',`<div class="accountPanel">${heading('Prontera','Cuenta y progreso')}
+    if(entering){
+      showDialog('account',`<div class="accountPanel arrival">${heading('Midgard','Ecos de Prontera')}
+        <strong class="welcomeTitle">Ecos de Prontera</strong>
+        <p id="accountMessage" role="status" aria-live="polite"></p>${content}
+        <button class="secondary" id="guestStart">Entrar como invitado</button>
+        <small>${persistent?'Tu progreso queda solo en este navegador.':'Sin almacenamiento. Perderás el progreso al cerrar esta pestaña.'} Aparecerás en línea como <b>${guest}</b>.</small></div>`);
+      $('guestStart').onclick=()=>{if(!busy)enter()};
+    }else showDialog('account',`<div class="accountPanel">${heading('Prontera','Cuenta y progreso')}
       <p id="accountMessage" role="status" aria-live="polite"></p>
       <p><b>${s?'Cuenta':'En este dispositivo'}</b> · ${summary(profile)}</p>
+      ${!s?'<small id="guestPresence"></small>':''}
       ${content}
-      <div class="accountBlock"><b>Trasladar progreso</b>
+      <details class="accountBlock"><summary>Trasladar progreso</summary>
       <small>Incluye personajes, objetos, cartas y récords. La aventura en curso, el sonido y la pantalla se quedan en este dispositivo.</small>
       <div class="actions">${button('download','Descargar copia')}
       ${!s&&!preview?`<button class="secondary" type="button" id="chooseFile">Abrir archivo</button>
-        <input id="profileFile" hidden type="file" accept=".json,application/json">${hasBackup?button('restore','Copia anterior'):''}`:''}</div></div>
+        <input id="profileFile" hidden type="file" accept=".json,application/json">${hasBackup?button('restore','Copia anterior'):''}`:''}</div></details>
       <div class="actions">${action('close','Listo',true)}</div></div>`);
     if(s){
       $('nickname').value=s.nickname;
       $('publicAlias').checked=!!s.nickname;
     }else if(!preview){
-      $('chooseFile').onclick=()=>$('profileFile').click();
-      $('profileFile').onchange=e=>task(()=>previewFile(e.target.files[0]));
+      if(!entering)$('chooseFile').onclick=()=>$('profileFile').click();
+      if(!entering)$('profileFile').onchange=e=>task(()=>previewFile(e.target.files[0]));
       if(configured())$('accountForm').onsubmit=e=>{
         e.preventDefault();
         task(()=>login(e.submitter?.value==='new'));
@@ -378,5 +457,5 @@ const accounts=(()=>{
     preview=null;
     panel();
   }
-  return {open,tick,save,handle:id=>task(()=>handle(id)),get busy(){return busy},get active(){return !!current}};
+  return {open,welcome,get entering(){return entering},tick,save,handle:id=>task(()=>handle(id)),get busy(){return busy},get active(){return !!current}};
 })();

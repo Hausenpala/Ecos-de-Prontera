@@ -95,26 +95,26 @@ function farmBonus(route,gear){
   const rate=(gear?{geffen:.16,payon:.06}:{morroc:.14,geffen:.05})[route]||0;
   return 1+rate+Math.min(.18,Math.floor((run?.time||0)/60)*.018);
 }
-// Nombre, riesgo, duración, condiciones, premio. Se elige una oferta por ronda.
+// Nombre, riesgo, duración, condiciones, premio. Cada encuentro es independiente.
 const offers={
-  aid:['Acolytes',1,0,'Recupera 35 % de HP y SP y recibe protección durante 20 s.','Bendición'],
-  shop:['Merchant',1,0,'Compra una Butterfly Wing con 80 Zeny recogidos en esta aventura.','Salida portátil'],
-  race:['Carrera',1,24,'Llega al banderín antes del tiempo límite. Sin usar alas.','Butterfly Wing'],
+  aid:['Acolyte',1,0,'Acércate para recibir una o más bendiciones.','Auxilio'],
+  shop:['Merchant',1,0,'Compra una cura completa con 80 Zeny de esta aventura.','HP y SP'],
+  race:['Carrera',1,24,'Llega al banderín antes del tiempo límite. Sin usar alas.','Zeny'],
   migration:['Migración',2,26,'Intercepta a tres viajeros antes de que salgan del mapa.','Zeny'],
-  swarm:['Infestación',2,31,'Elimina las tres nidadas del foco.','Materiales'],
+  swarm:['Infestación',2,135,'Elimina tres nidadas de 50, 100 y 150 criaturas.','Materiales'],
   chest:['Treasure Chest',2,25,'Mantente junto al cofre durante 10 s. Los intrusos detienen la apertura.','Cofre'],
-  rescue:['Rescate',2,28,'Protege al Novice durante 16 s. Tolera 5 s de contacto enemigo.','Materiales y ala'],
+  rescue:['Rescate',2,28,'Protege al Novice durante 16 s. Tolera 5 s de contacto enemigo.','Materiales'],
   duel:['Desafío',3,19,'Derrota a dos élites antes de que expire el reloj.','Equipo o materiales'],
   curse:['Maldición',3,22,'Recibe 30 % más daño y derrota a siete enemigos en 22 s.','Dos premios'],
   wake:['Despertar',3,36,'Despierta al visitante y véncelo antes de que vuelva a dormir.','Premio de MVP'],
-  tower:['Endless Tower',3,44,'Supera tres pisos de dificultad creciente. Sal del círculo para retirarte con lo ganado.','Un premio por piso'],
+  tower:['Endless Tower',3,150,'Resiste cinco oleadas y vence al líder con su escolta. Sal del círculo para retirarte con lo ganado.','Un premio por oleada'],
   warp:['Warp Portal',2,32,'Entra al refugio oculto y derrota a sus cuatro guardias. Volverás al portal.','Cofre secreto']
 };
 const eventColors=['','#92f5db','#ffda86','#ff9896'];
-function siteForEvent(avoid=[],range=490){
+function siteForEvent(avoid=[],range=490,random=Math.random){
   let best,score=-1;
   for(let i=0;i<32;i++){
-    const x=fieldX(Math.random()*arena.width,240),y=fieldY(Math.random()*arena.height,230,255);
+    const x=fieldX(random()*arena.width,240),y=fieldY(random()*arena.height,230,255);
     if(!clearSite(x,y,64))continue;
     const pos={x,y},d=Math.min(...avoid.map(a=>dist(a,pos)));
     if(d>score){score=d;best=pos}
@@ -126,29 +126,51 @@ function createOffer(type,pos){
   const [name,risk,duration,goal,reward]=offers[type];
   return {...pos,id:++run.eventSerial,type,name,risk,duration,goal,reward,state:'open',units:[],wave:0,progress:0};
 }
-function seedEvents(){
-  run.eventSerial??=0;run.events=[];run.round=0;run.eventAt=9;
-  run.activeEvent=run.nearEvent=null;run.blessUntil=0;
+// Una tirada por segundo de simulación. La probabilidad es privada y no depende del render.
+function eventClock(seconds,random){
+  return {random,step:.00026*(300/seconds)**2,misses:0,second:0,count:0,branchAt:random()<.5?1:2};
 }
-function dealEvents(){
-  const list=[],avoid=[hero];if(run.branch)avoid.push(run.branch);
-  for(const level of [1,2,3]){
-    const pool=Object.keys(offers).filter(k=>offers[k][1]===level&&!run.previousOffers?.includes(k));
-    const type=pool[Math.floor(Math.random()*pool.length)];
-    const e=createOffer(type,siteForEvent(avoid));
-    list.push(e);avoid.push(e);
+function rollEvent(clock){
+  const chance=Math.min(1,(clock.misses+1)*clock.step);
+  if(clock.random()>=chance){clock.misses++;return false}
+  clock.misses=0;clock.count++;return true;
+}
+function seedEvents(){
+  run.eventSerial??=0;run.events=[];
+  run.eventClock=eventClock(sectorLength(),landscapeRandom(run.landSeed^Math.imul(run.sector+1,0x38103)));
+  run.activeEvent=run.nearEvent=null;run.blessUntil=run.agiUntil=run.powerUntil=0;
+  run.aidAt=sectorLength()*(.18+.25*run.eventClock.random());
+  run.previousOffers??=[];
+}
+function addEncounter(clock){
+  const random=clock.random;
+  if(clock.count===clock.branchAt&&run.branch&&!run.branch.awake&&!run.branch.announced){
+    announceBranch(run.branch,random);return;
   }
-  for(const e of run.events)e.state='closed';
-  run.events=list;run.previousOffers=list.map(o=>o.type);run.round++;
-  run.eventAt=sectorTime()+Math.max(55,sectorLength()*.45); // Próxima ronda.
-  notify('Elige un evento · '+list.map(o=>o.name).join(' / '),4);
+  const poolTypes=Object.keys(offers).filter(k=>k!=='aid');
+  const idle=poolTypes.filter(k=>!run.events.some(e=>e.type===k));
+  const fresh=idle.filter(k=>!run.previousOffers.includes(k));
+  const pool=fresh.length?fresh:idle.length?idle:poolTypes;
+  const type=pool[Math.floor(random()*pool.length)];
+  const avoid=[hero,...run.events,...run.chests];
+  if(run.branch)avoid.push(run.branch);
+  const e=createOffer(type,siteForEvent(avoid,530,random));
+  run.events.push(e);
+  run.previousOffers=[type,...run.previousOffers.slice(0,2)];
+  notify(e.name+' · Riesgo '+e.risk+'/3 · Tab para ver el mapa',3);
+}
+function eventTarget(e){
+  return e.type==='race'&&e.state==='active'?e.goalPoint:e;
+}
+function visibleEvents(){
+  return run.activeEvent?.outside?[run.activeEvent]:run.events||[];
 }
 function eventMenu(){
   const e=run?.nearEvent;
   if(zone==='field'&&!dialog&&!e)return eventGuide();
   if(zone!=='field'||dialog||!e||e.state!=='open'||dist(hero,e)>102)return;
   showDialog('encounter',heading('Riesgo '+e.risk+'/3 · '+e.reward,e.name)+
-    `<p>${e.goal} ${e.duration?e.duration+' s.':''}</p><p>Al elegir, las otras ofertas se retiran. La rama sigue disponible.</p>
+    `<p>${e.goal} ${e.duration?e.duration+' s.':''}</p><p>Los demás encuentros siguen disponibles hasta que llegue el jefe.${e.duration>sectorLength()-sectorTime()?' Quedan solo '+Math.ceil(sectorLength()-sectorTime())+' s.':''}</p>
     <div class="actions">${action('close','Seguir explorando')}${action('joinEvent','Aceptar',true)}</div>`);
 }
 function acceptEvent(){
@@ -156,18 +178,20 @@ function acceptEvent(){
   if(dialog!=='encounter'||!e||dist(hero,e)>102||e.state!=='open'||run.activeEvent||run.finished)return;
   closeDialog();
   if(e.type==='shop'&&run.loot.zeny<80)return notify('Necesitas 80 Zeny de esta aventura');
-  for(const o of run.events)if(o!==e)o.state='closed';
-  run.events=[e];run.nearEvent=null;run.activeEvent=e;e.state='active';e.start=e.next=run.time;
-  e.end=e.start+e.duration;e.kills=run.kills;e.safe=5;
+  run.nearEvent=null;run.activeEvent=e;e.state='active';e.start=e.next=run.time;
+  e.end=e.start+Math.min(e.duration,sectorLength()-sectorTime());e.kills=run.kills;e.safe=5;
   if(e.type==='shop'){
-    profile.zeny-=80;run.loot.zeny-=80;run.butterflies++;saveInventory();return resolveEvent(e,true);
+    profile.zeny-=80;run.loot.zeny-=80;hero.hp=hero.maxHp;hero.sp=hero.maxSp;saveInventory();return resolveEvent(e,true);
   }
-  if(e.type==='aid'){
-    hero.hp=Math.min(hero.maxHp,hero.hp+Math.ceil(.35*hero.maxHp));
-    hero.sp=Math.min(hero.maxSp,hero.sp+Math.ceil(.35*hero.maxSp));
-    run.blessUntil=run.time+20;return resolveEvent(e,true);
+  if(e.type==='aid')return visitAcolyte(e);
+  if(e.type==='race')e.goalPoint=siteForEvent([hero],760);
+  if(e.type==='migration'){
+    const x=fieldX(e.x<arena.width/2?0:arena.width),y=fieldY(e.y<arena.height/2?0:arena.height);
+    const exits=[{x,y:e.y},{x:e.x,y},{x:arena.width-x,y:e.y},{x:e.x,y:arena.height-y}];
+    e.goalPoint=exits.sort((a,b)=>Math.abs(dist(a,e)-1300)-Math.abs(dist(b,e)-1300))[0];
+    eventWave(e,6);
+    notify('Intercepta a tres viajeros · puntos turquesa en el radar',3);
   }
-  if(e.type==='race'||e.type==='migration')e.goalPoint=siteForEvent([hero],760);
   if(e.type==='warp')enterVault(e);
   if(e.type==='wake')notify('¡MVP despierto! · '+(run.bosses[3]==='king'?'Eddga':'King Poring'),3);
 }
@@ -183,25 +207,28 @@ function eventPrize(e,type){
 }
 function resolveEvent(e,win){
   if(e!==run.activeEvent||e.state!=='active')return;
-  e.state=win?'won':'failed';run.activeEvent=null;run.events=[];run.nearEvent=null;
+  e.state=win?'won':'failed';run.activeEvent=null;run.events=run.events.filter(o=>o!==e);run.nearEvent=null;
   for(const m of e.units){if(m.intent)endRoleAttack(m,true);m.hp=0}
   run.marks=run.marks.filter(m=>m.mob?.event!==e);
   if(e.outside)leaveVault(e);
   if(!win)return notify(e.name+' · Encuentro terminado',2);
   switch(e.type){
     case 'aid':case 'shop':case 'tower':break;
-    case 'race':butterfly(hero);break;
-    case 'rescue':butterfly(e);eventPrize(e,'horde');break;
+    case 'race':eventPrize(hero,'coin');break;
+    case 'rescue':eventPrize(e,'horde');break;
     case 'swarm':eventPrize(e,'horde');break;
     case 'chest':case 'warp':scatterChest({...e,kind:'random'});break;
     case 'migration':eventPrize(hero,'coin');break;
     case 'curse':eventPrize(e,'horde');eventPrize(e,'double');break;
     default:eventPrize(e,e.type==='wake'?'bloody':'elite');
   }
+  if(!['shop','aid','chest','warp'].includes(e.type)&&Math.random()<.045)butterfly(hero);
   notify(e.name+' · '+e.reward,3);
 }
 function eventWave(e,count){
   const wake=e.type==='wake',dir=Math.random()*TAU;
+  const tower=e.type==='tower',swarm=e.type==='swarm',march=e.type==='migration';
+  const roster=regions[run.route].mobs;
   let added=0;
   for(let i=0;i<count;i++){
     if(enemies.length>=mobLimit()){
@@ -209,21 +236,34 @@ function eventWave(e,count){
       if(j<0)break;
       enemies.splice(j,1);
     }
-    const a=dir+i*TAU/count,r=e.type==='migration'?72:206;
-    const pos=run.navigation.safePoint(e.x+r*Math.cos(a),e.y+r*Math.sin(a),true);
-    const kind=wake?(run.bosses[3]==='king'?'eddga':'king'):branchPools[run.route].wave;
+    const a=dir+i*TAU/count,r=swarm?178+Math.random()*76:march?119:tower?269:206;
+    const pos={x:e.x+r*Math.cos(a),y:e.y+r*Math.sin(a)};
+    const leader=tower&&e.wave===5&&!e.leader;
+    let kind=wake?(run.bosses[3]==='king'?'eddga':'king'):branchPools[run.route].wave;
+    if(tower)kind=e.wave===5?towerGuard[run.route][leader?0:1]:roster[(e.wave-1+i%Math.min(e.wave,2))%roster.length];
     const m=spawn(0,0,0,kind,pos,'event');
     m.event=e;m.summoned=true;m.nextHit=run.time+.9;
-    if(wake){
+    if(leader){
+      e.leader=m;m.huntLeader=m.towerLeader=true;m.scale=monsters[kind].size;m.radius=32;
+      m.hp=m.maxHp=Math.round((1050+540*run.sector)*regions[run.route].hp*(kind==='vagabond_wolf'?1.5:1));
+    }else if(wake){
       m.huntLeader=true;m.visitor=true;m.scale=monsters[kind].size;m.radius=35;
       m.hp=m.maxHp=Math.round((460+290*run.sector)*regions[run.route].hp);
+    }else if(swarm){
+      m.hp=m.maxHp=Math.max(6,Math.ceil(m.hp*.32));m.scale*=.83;m.nextSkill=Infinity;
+    }else if(march){
+      const p=e.goalPoint;
+      m.exit={x:p.x===e.x?fieldX(p.x+(i-2.5)*84):p.x,y:p.y===e.y?fieldY(p.y+(i-2.5)*84):p.y};
+      m.trail=run.navigation.trail(m,m.exit);
+      m.flight=Math.max(52,m.trail.reduce((len,p,i,a)=>len+dist(p,a[i-1]||m),0)/21);
     }else{
       if(fieldRoles[kind])setupRole(m,run.time);
-      if(e.type==='duel'||e.type==='tower'&&i<=e.wave)promoteElite(m);
+      if(e.type==='duel'||tower&&e.wave>=3&&i===0&&e.wave<5)promoteElite(m);
     }
     e.units.push(m);added++;
   }
-  if(added)e.wave++;
+  if(added&&!tower&&!swarm)e.wave++;
+  if(march)run.navigation.routeTo(hero);
   return added;
 }
 function tickOffer(e,dt){
@@ -241,31 +281,55 @@ function tickOffer(e,dt){
     }
     return;
   }
-  if(type==='tower'&&d>370)return resolveEvent(e,false);
+  if(type==='tower'&&d>440)return resolveEvent(e,false);
+  if(type==='swarm'||type==='tower')return defendWaves(e);
   if(type==='migration'&&e.wave){
     if(e.units.filter(m=>m.hp<=0&&!m.escaped).length>=3)resolveEvent(e,true);
     else if(e.units.every(m=>m.hp<=0))resolveEvent(e,false);
     return;
   }
   if(e.units.some(m=>m.hp>0)||run.time<e.next)return;
-  if(e.wave&&type==='tower')eventPrize(e,'elite');
-  if(e.wave>=(['tower','swarm'].includes(type)?3:1))return resolveEvent(e,true);
+  if(e.wave)return resolveEvent(e,true);
   const count={duel:2,wake:1,migration:6,warp:4}[type]||3+e.wave;
   e.next=run.time+(eventWave(e,count)?1:.4);
+}
+function closeEncounters(){
+  // Al salir de un refugio hay que restaurar el mapa antes de colocar al jefe.
+  if(run.activeEvent)resolveEvent(run.activeEvent,false);
+  if(run.branch)endBranch(run.branch,false);
+  run.events=[];run.nearEvent=null;run.eventClock=null;
 }
 function expeditionTick(dt){
   if(!run.events)return;
   run.nearEvent=null;
-  if(run.portal||run.boss||sectorTime()>=sectorLength()-1){
-    if(run.activeEvent)resolveEvent(run.activeEvent,false);
-    run.events=[];return;
+  const t=sectorTime(),clock=run.eventClock;
+  if(run.portal||run.boss||t>=sectorLength()){
+    if(clock||run.activeEvent||run.events.length||run.branch)closeEncounters();
+    return;
   }
-  if(run.activeEvent)return tickOffer(run.activeEvent,dt);
-  const t=sectorTime();
-  if(t>=run.eventAt&&run.round<2&&sectorLength()-t>49)dealEvents();
+  if(run.activeEvent)tickOffer(run.activeEvent,dt);
+  if(clock){
+    const now=Math.floor(t+1e-7);
+    if(t>=run.aidAt&&!run.activeEvent?.outside){
+      run.aidAt=Infinity;
+      run.events.push(createOffer('aid',siteForEvent([hero,...run.events],450,clock.random)));
+      notify('Acolyte · Acércate para recibir ayuda',3);
+    }
+    while(clock.second<now){
+      clock.second++;
+      if(run.activeEvent?.outside)continue;
+      if(rollEvent(clock))addEncounter(clock);
+    }
+  }
+  if(!run.activeEvent?.outside){
+    const aid=run.events.find(o=>o.type==='aid');
+    if(aid&&dist(hero,aid)<96)visitAcolyte(aid);
+  }
+  if(run.activeEvent)return;
+  let nearest=100;
   for(const e of run.events){
-    if(t+e.duration>=sectorLength()-1)e.state='closed';
-    if(e.state==='open'&&dist(hero,e)<100)run.nearEvent=e;
+    const d=dist(hero,e);
+    if(e.state==='open'&&d<nearest){nearest=d;run.nearEvent=e}
   }
 }
 function eventSignal(point,text,color,slot,active=false){
@@ -273,7 +337,7 @@ function eventSignal(point,text,color,slot,active=false){
   const left=view.x+Math.min(view.w*.28,82*s),right=view.x+view.w-Math.min(view.w*.28,82*s);
   const top=view.y+Math.min(view.h*.35,100*s),bottom=view.y+view.h-Math.min(view.h*.33,95*s);
   if(x>=view.x&&x<=view.x+view.w&&y>=view.y&&y<=view.y+view.h){
-    if(!active)castCircle(x,y,49,.72+.15*Math.sin(run.time*3));
+    if(!active)eventTile('ring',x,y);
     label(text,x,y-53,14*s,color);return;
   }
   const cx=(left+right)/2,cy=(top+bottom)/2,dx=x-cx,dy=y-cy;
@@ -288,21 +352,25 @@ function eventSignal(point,text,color,slot,active=false){
 }
 function drawEvents(){
   if(!run.events||run.completedAt!=null)return;
-  if(run.activeEvent?.outside){
+  if(run.activeEvent?.outside||run.activeEvent?.type==='tower'){
     const e=run.activeEvent;
-    ctx.save();ctx.lineWidth=5;ctx.strokeStyle='#bcb4eead';ctx.beginPath();ctx.arc(e.x,e.y,410,0,TAU);ctx.stroke();ctx.restore();
+    ctx.save();ctx.lineWidth=5;ctx.strokeStyle='#bcb4eead';ctx.beginPath();ctx.arc(e.x,e.y,e.outside?410:440,0,TAU);ctx.stroke();ctx.restore();
   }
   run.arrowSlots=[];
-  for(const e of run.events){
-    if(e.state==='closed')continue;
-    const active=e.state==='active',target=e.type==='race'&&active?e.goalPoint:e;
+  for(const e of visibleEvents()){
+    const active=e.state==='active',target=eventTarget(e);
     if(!active||e.type==='rescue'){
       const actor={aid:'acolyte',rescue:'novice',shop:'merchant'}[e.type];
-      if(actor&&Math.abs(e.x-hero.x)<900)sprite(ctx,actor,'idle0',0,e.x,e.y,.92,false,false);
+      if(actor)eventTile(actor,e.x,e.y);
     }
     if(e.type==='chest')sprite(ctx,'chest','idle',elapsed*10,e.x,e.y,1);
     const n=Math.ceil(e.end-run.time);
-    const progress=e.type==='chest'?Math.floor(e.progress)+'/10':e.type==='rescue'?Math.ceil(e.safe)+' ♥':e.type==='curse'?Math.min(7,run.kills-e.kills)+'/7':e.type==='tower'?'P'+e.wave:'';
+    if(active&&e.type==='migration'){
+      const done=e.units.filter(m=>m.hp<=0&&!m.escaped).length;
+      for(const m of travelers())eventSignal(m,`◆ ${done}/3 · ${n} s`,'#74ffff',e.id,true);
+      continue;
+    }
+    const progress=e.type==='chest'?Math.floor(e.progress)+'/10':e.type==='rescue'?Math.ceil(e.safe)+' ♥':e.type==='curse'?Math.min(7,run.kills-e.kills)+'/7':e.type==='tower'?'Oleada '+Math.max(1,e.wave)+'/5':e.type==='swarm'?`${e.wave}/3 · ${(e.pending||0)+e.units.length} restantes`:'';
     eventSignal(target,e.name+(active?' '+progress+' '+n+' s':' · '+e.risk+'/3'),eventColors[e.risk],e.id,active);
   }
   const b=run.branch;
@@ -337,14 +405,13 @@ function limitVault(){
 }
 
 function offerList(){
-  const list=(run.events||[]).filter(e=>e.state!=='closed');
+  const list=visibleEvents();
   if(!list.length)return '';
   const row=e=>{
-    const p=e.type==='race'&&e.state==='active'?e.goalPoint:e;
+    const p=eventTarget(e);
     const dir=Math.round(Math.atan2(p.y-hero.y,p.x-hero.x)*4/Math.PI);
     const icon='→↘↓↙←↖↑↗'[(dir+8)%8];
-    const until=run.round===1&&sectorLength()-run.eventAt>49?run.eventAt-sectorTime():Infinity;
-    const remaining=e.state==='active'?e.end-run.time:Math.min(until,sectorLength()-sectorTime()-1-e.duration);
+    const remaining=e.state==='active'?e.end-run.time:sectorLength()-sectorTime();
     return `<article><strong>${icon} ${e.name} · ${e.risk}/3</strong><b>${e.reward}</b><span>${e.goal}</span><small>${e.state==='active'?'Tiempo restante':'Disponible durante'} ${Math.max(0,Math.ceil(remaining))} s</small></article>`;
   };
   return `<section class="offerList">${list.map(row).join('')}</section>`;
@@ -353,6 +420,59 @@ function eventGuide(){
   const list=offerList();
   if(!list)return;
   showDialog('eventGuide',heading(currentSector().name,run.activeEvent?'Evento activo':'Encuentros cercanos')+
-    list+'<p>Acércate al que prefieras y pulsa '+settings.label('KeyT')+' para participar. Solo puedes aceptar uno de cada grupo.</p>'+
+    list+'<p>Acércate al que prefieras y pulsa '+settings.label('KeyT')+' para participar. Puedes completar varios, uno a la vez, hasta que aparezca el jefe.</p>'+
     action('close','Continuar',true));
+}
+
+function visitAcolyte(e,random=Math.random){
+  const buffs=[['Angelus','blessUntil'],['Increase AGI','agiUntil'],['Blessing','powerUntil']];
+  const roll=random(),count=roll<.03?3:roll<.18?2:1,names=[];
+  for(let i=0;i<count;i++){
+    const [name,key]=buffs.splice(Math.floor(random()*buffs.length),1)[0];
+    run[key]=run.time+25;names.push(name);
+  }
+  e.reward=names.join(' + ')+' · 25 s';
+  if(e===run.activeEvent)return resolveEvent(e,true);
+  run.events=run.events.filter(o=>o!==e);
+  notify(e.reward,3);
+}
+const towerGuard={
+  campo:['mastering','poring'],payon:['vagabond_wolf','wolf'],
+  morroc:['ancient_mummy','mummy'],geffen:['kobold_leader','kobold_1']
+};
+function defendWaves(e){
+  if(run.time<e.next)return;
+  const tower=e.type==='tower',sizes=tower?[4,7,10,13,16]:[50,100,150];
+  e.units=e.units.filter(m=>m.hp>0);
+  if(!e.pending&&!e.units.length){
+    if(e.wave&&tower)eventPrize(e,'elite');
+    if(e.wave===sizes.length)return resolveEvent(e,true);
+    e.pending=sizes[e.wave++];
+    e.next=run.time+(e.wave===1?0:1.25);
+    return;
+  }
+  if(e.pending){
+    const batch=Math.min(e.pending,tower?16:5,32-e.units.length);
+    if(batch>0)e.pending-=eventWave(e,batch);
+    e.next=run.time+.15;
+  }
+}
+const encounterTiles=new Map();
+function encounterTile(id){
+  let c=encounterTiles.get(id);
+  if(!c){
+    c=document.createElement('canvas');c.width=140;c.height=150;
+    const g=c.getContext('2d');
+    if(id==='ring'){
+      if(!images.cast)return;
+      g.globalAlpha=.72;g.drawImage(images.cast,20,90,100,60);
+    }else sprite(g,id,'idle0',0,70,120,.92,false,false);
+    encounterTiles.set(id,c);
+  }
+  return c;
+}
+function eventTile(id,x,y){
+  if(x<view.x-80||x>view.x+view.w+80||y<view.y-80||y>view.y+view.h+130)return;
+  const c=encounterTile(id);
+  if(c)ctx.drawImage(c,Math.round(x)-70,Math.round(y)-120);
 }

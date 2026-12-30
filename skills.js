@@ -276,7 +276,7 @@ const {
     (_,r)=>field(hero,96,'#aaffcc',3,1,f=>{
       ring(f.x,f.y,f.r,f.color);
       if(dist(hero,f)<=f.r)heal(Math.ceil(hero.maxHp*(.03+.01*r)));
-    }),{icon:'al_heal',ready:()=>hero.hp<hero.maxHp*.7,sound:'_heal_effect'});
+    }),{icon:'pr_sanctuary',ready:()=>hero.hp<hero.maxHp*.7,sound:'_heal_effect'});
   offensive('doubleBash','Double Bowling Bash',5,r=>'De 2 a 5 impactos de '+(80+15*r)+' % de ATQ según el grupo.',18,6,.45,
     r=>bounds(.8+.15*r),
     (m,r,damage)=>{
@@ -673,7 +673,7 @@ const {
     wz_drive:.98,wz_quagmire:.55,hw_napalmvulcan:.62,hw_gravitation:1.12,
     sa_volcano:.68,sa_deluge:.61,sa_violentgale:.49,pf_fogwall:.44,
     ac_shower:.38,ht_phantasmic:.28,sn_sharpshooting:.52,sn_falconassault:.38,
-    lk_spiralpierce:.45,kn_spearboomerang:.3,cr_grandcross:.48,pa_judge:.62,
+    lk_spiralpierce:.45,kn_spearboomerang:.3,cr_grandcross:3,pa_judge:.62,
     asc_breaker:.48,ws_shock:.23,am_plant:.52,am_demo:.68,cr_acid:.46,cr_burst:.74,
     pr_magnus:1.06,pr_turn:.55,pr_lex:.28,hp_purity:.49,mo_asura:.5,
     nj_petals:.4,nj_fire:.63,nj_dragon:.85,nj_snow:.48,nj_blade:.38,nj_jolt:.44,nj_wind:.62,nj_final:.55,
@@ -684,6 +684,14 @@ const {
   const recovery={rg_weapon:4.6,rg_armor:4.6,st_strip:5.2,ws_melt:4.8,gs_disarm:4.6,
     pr_lex:5,gs_fling:4.8,as_venomknife:2.6,kn_spearboomerang:3.8,mg_thunderstorm:6,nj_wind:5.2};
   for(const [id,seconds] of Object.entries(recovery))book[id].delay=seconds;
+  book.cr_charge.tags.projectile=true;
+  book.cr_charge.sound=book.cr_boomerang.sound='cru_shield_boomerang';
+  book.cr_holycross.sound='cru_holy_cross';
+  book.cr_grandcross.sound='cru_grand_cross';
+  book.wz_drive.sound='wizard_earthspike';
+  book.cr_grandcross.ready=()=>hero.hp>hero.maxHp*.25;
+  const grandText=book.cr_grandcross.describe;
+  book.cr_grandcross.describe=r=>grandText(r)+' · Tres pulsos. Consume 20 % de HP actual y parte del daño causado. Faith reduce el retroceso. Automático sobre 25 % HP.';
   book.mg_earth.sound='wizard_earthspike';
   book.mg_earth.cast=r=>.72+.1*r;
   book.mg_earth.describe=r=>r+' espinas de tierra desde el suelo.';
@@ -1021,7 +1029,7 @@ const {
       }
       return true;
     }
-    if(hero.skillPose)return false;
+    if(hero.skillPose||hero.rootUntil>run.time)return false;
     const queue=hero.autoSkills;
     for(let i=0;i<queue.length;i++) {
       const id=queue[i], skill=book[id], r=rank(id);
@@ -1354,6 +1362,9 @@ const {
     const timers=$('boostTimers');
     const active=Object.entries(hero.buffs).filter(([,end])=>end>run.time)
       .map(([id,end])=>[id,Math.ceil(end-run.time)]);
+    for(const [until,id] of [[run.blessUntil,'al_angelus'],[run.agiUntil,'al_incagi'],[run.powerUntil,'al_blessing']]){
+      if(until>run.time)active.push([id,Math.ceil(until-run.time)]);
+    }
     if(hero.amplify)active.push(['hw_magicpower','']);
     const resources=school.info();
     const value=resources+'|'+active.join('|')+'|'+(hero.boosts.badge?.grade||0)+(hero.boosts.concentration?.grade||0);

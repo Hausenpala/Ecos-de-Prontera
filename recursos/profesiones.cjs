@@ -28,6 +28,18 @@ function exportBitmap(id,p){
   }
   png(id,w,h,pixels);
 }
+if(process.argv.includes('--portada')){
+  for(const name of ['wz_earthspike','lk_parrying','kn_chargeatk','pr_sanctuary'])icon(name);
+  for(const name of ['grand cross','holy cross','shield boomerang']){
+    fs.copyFileSync(path.join(root,'wav','effect','cru_'+name+'.wav'),path.join(out,'cru_'+name.replace(' ','_')+'.wav'));
+  }
+  for(const name of ['cross1','shield_boomerang','glow01','star01'])exportBitmap(name,path.join(root,'texture','effect',name+'.bmp'));
+  for(const id of ['00','03','05']){
+    const file='loading'+id+'.jpg';
+    fs.copyFileSync(path.join(itemsDir,'..',file),path.join(out,file));
+  }
+  process.exit(0);
+}
 if(process.argv.includes('--viaje')){
   const items={flywing:'파리의날개',oca:'낡은카드첩',mystic:'낡은카드첩_까망',
     orangePot:'주홍포션',yellowPot:'노란포션',whitePot:'하얀포션',greenHerb:'초록허브',

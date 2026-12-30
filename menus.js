@@ -326,7 +326,7 @@ function pause() {
     <p>${settings.label('KeyF')} · Ala de mosca ×${run.wings} · ${settings.label('KeyQ')} · Habilidad · ${settings.label('KeyR')} · Warp · ${settings.label('KeyX')} · Extraer</p>
     ${offerList()}
     ${riskReport()}${bag(run.loot)}
-    <div class="actions">${action('close','Continuar',true)}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat',run.completedAt!=null?'Ver resumen':'Volver a Prontera')}</div>`);
+    <div class="actions">${action('close','Continuar',true)}${action('fieldMap','Mapa · Tab')}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat',run.completedAt!=null?'Ver resumen':'Volver a Prontera')}</div>`);
 }
 // Acreditar la ruta al vencer, incluso si se cierra la pestaña antes del resumen.
 function secureVictory(){
@@ -427,7 +427,7 @@ function back() {
   if(dialog==='book')return cardDesk(cardPlace);
   if(dialog==='prize')return;
   if(dialog==='account'){
-    if(!accounts.busy)closeDialog();
+    if(!accounts.busy&&!accounts.entering)closeDialog();
     return;
   }
   if(dialog==='tally')return showSummary();
@@ -458,6 +458,7 @@ function back() {
     if(albumFrom==='pause')pause();
     return;
   }
+  if(dialog==='fieldMap'&&$('dialog').dataset.fromMapPause==='1'){closeDialog();return pause()}
   if (dialog==='retreat') { closeDialog(); return pause(); }
   closeDialog();
 }
@@ -519,6 +520,7 @@ function onMenuClick(event) {
     case 'album': album(); break;
     case 'extract':extractRun();break;
     case 'joinEvent':acceptEvent();break;
+    case 'fieldMap':showFieldMap();break;
     case 'retreat':
       if(run.completedAt!=null)return finish(true);
       showDialog('retreat',`<h1 id="heading">¿Volver a Prontera?</h1>

@@ -5,7 +5,7 @@ const radio=(()=>{
   let saved={};
   try { saved=JSON.parse(localStorage.getItem('prontera-player'))||{}; }catch{}
   const scores={
-    town:[townMap.name,townMap.songs],menu:['Preparación',[1,83]],
+    title:['Title',[1]],town:[townMap.name,townMap.songs],menu:['Preparación',[1,83]],
     rush:['Combate intenso',[89,164,86]],loss:['Derrota',[61]],
     ...Object.fromEntries(Object.entries(regions).map(([id,r])=>[id,[r.name,r.music]])),
     boss:['Jefes',[7,159,85,66]]
@@ -82,7 +82,7 @@ const radio=(()=>{
     paint();
   }
   function queue(){
-    return (auto?scoreIds[sceneId]:all).filter(i=>!failed.has(i));
+    return (auto||sceneId==='title'?scoreIds[sceneId]:all).filter(i=>!failed.has(i));
   }
   function changeScene(next){
     if(next===undefined)return;
@@ -121,7 +121,7 @@ const radio=(()=>{
       history.length=0;
       return changeScene(prontera);
     }
-    if(!auto)return;
+    if(!auto&&id!=='title')return;
     history.length=0;
     const list=queue();
     // Volver al mismo mapa o llegar a otro jefe avanza la selección de esa zona.

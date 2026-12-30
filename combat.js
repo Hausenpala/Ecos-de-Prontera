@@ -197,7 +197,9 @@ function regionalForm(m){
   const v=wildlife[m.route];if(!v||v.kind!==m.kind||m.summoned)return;
   m.model=v.model;
   setupRole(m,run.time,Math.random,v.role);
-  if(m.model==='isis')m.flank=true;
+  if(m.model==='isis'){m.flank=true;m.flee+=18;m.mdef+=8}
+  if(m.model==='skel_archer'){m.flee+=12;m.def+=6}
+  if(m.model==='rideword'){m.def+=16;m.flee=Math.max(0,m.flee-14)}
 }
 function releaseCarried(m){
   if(!m.cargo)return;
@@ -217,9 +219,19 @@ function ecology(m,distance){
   if(m.kind==='fabre'&&!m.patrol){
     m.moltAt??=run.time+30;
     if(run.time>=m.moltAt&&!m.intent&&!m.cast){
-      if(m.model!=='pupa'){m.model='pupa';m.hatchAt=run.time+6;m.attack=null}
+      if(m.model!=='pupa'){
+        m.model='pupa';m.hatchAt=run.time+6;m.attack=null;
+        m.shell=m.initialHp||m.maxHp;
+        m.hp*=3;m.maxHp*=3;m.initialHp=m.shell*3;
+        m.def=42;m.mdef=12;m.flee=0;
+      }
       if(run.time<m.hatchAt)return true;
-      m.kind='creamy';m.model=null;m.scale=monsters.creamy.size*.77;
+      const health=m.hp/m.maxHp;
+      Object.assign(m,enemyBook.creamy);
+      m.hp=Math.round(m.shell/physique('fabre')[0]*monsters.creamy.hp/monsters.fabre.hp);
+      m.kind='creamy';tuneWild(m);m.initialHp=m.maxHp;
+      m.hp=Math.max(1,Math.round(health*m.maxHp));
+      m.model=null;m.scale=monsters.creamy.size*.77;
       m.radius=monsters.creamy.radius*.77;setupRole(m,run.time);m.nextSkill=run.time+1;
     }
   }

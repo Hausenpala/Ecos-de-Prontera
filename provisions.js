@@ -18,7 +18,11 @@ function healDrop(mob,food,third,random,recoveryBonus=1){
   if(mob.king)return false;
   if(third)return true;
   const chance=(mob.elite||mob.huntLeader) ? .05 : food==='potion' ? .012 : dropRates.potion;
-  return random()<chance*recoveryBonus;
+  const roll=random();
+  if(roll<chance*recoveryBonus)return true;
+  // Ampliar solo la banda roja en un 10 % relativo, sin mover los otros grados.
+  const red=fieldOdds[mob.sector??0][0]/100;
+  return roll<chance*recoveryBonus*(1+.10*red)?'red':false;
 }
 function rollGrade(mob,id,random=Math.random,third=false){
   if(id==='potion'&&third)return 1;
@@ -78,6 +82,7 @@ function canLand(x,y){
   return !run.marks.some(m=>(m.pattern?roleLive(m)&&!m.pattern.support:m.mob.hp>0)&&m.zones.some(z=>insideThreat(z,x,y)));
 }
 function flyWing(){
+  if(hero?.rootUntil>run.time)return;
   if(run?.activeEvent&&['race','warp'].includes(run.activeEvent.type))return notify('Sin alas durante este evento');
   if(zone!=='field'||dialog||!run.wings||hero.hp<=0||hero.deadUntil>run.time||afflicted('stagger')||
     run.finished||run.portal&&run.time>=run.portal.deadline)return;

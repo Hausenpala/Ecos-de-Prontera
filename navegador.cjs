@@ -83,6 +83,14 @@ async function check(){
       await wait(100);
     }
     assert(await js("document.getElementById('loading')?.hidden"),await js("document.body.innerText.slice(-240)"));
+    assert(await js("accounts.entering&&dialog==='account'&&!!$('guestStart')"));
+    await js("back();onlineConfig.url='https://ecos-test.supabase.co';onlineConfig.publishableKey='';$('guestStart').click()");
+    assert(await js("!dialog&&!accounts.entering"));
+    if(process.argv.includes('--encuentros')){
+      await require('./sprint22-ui.cjs')({js,call,assert});
+      if(errors.length)throw Error(errors.join('\n'));
+      return;
+    }
     if(process.argv.includes('--cuentas')){
       await require('./supabase/navegador.cjs')({js,call,capture});
       if(errors.length)throw Error(errors.join('\n'));

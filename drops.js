@@ -20,7 +20,7 @@ function collectLoot(mob,loot=rollLoot(mob,Math.random,run.paidKills===3,hero.st
     let y=fieldY(mob.y+Math.sin(angle)*r,175,228);
     if(run.navigation)({x,y}=run.navigation.safePoint(x,y));
     const color=kind==='card'?'#ffaaff':kind==='gear'?(equipment[id].rare?'#deb0ff':'#ffdc68'):id==='potion'?'#ff9992':id==='honey'?'#ffcf59':pickups[id]?.duration?'#b8ff83':'#c4fcff';
-    const grade=fieldItems[id]?rollGrade(mob,id,Math.random,run.paidKills===3):1;
+    const grade=fieldItems[id]?rollGrade(mob,id,Math.random,run.paidKills===3||loot.redOnly):1;
     const field=fieldItem(id,grade);
     const name=kind==='card'?'Carta de '+monsters[id].name:kind==='gear'?(equipment[id].rare?'★ ':'')+equipment[id].name:(field||supplies[id]).name;
     const icon=kind==='card'?'card':kind==='gear'?gearIcon({id}):field?.icon||id;
@@ -37,7 +37,7 @@ function collectLoot(mob,loot=rollLoot(mob,Math.random,run.paidKills===3,hero.st
       d.name=gearName(d.piece);
     }
   }
-  if(run.receipts&&Math.random()<(mob.king?.18:mob.elite?.027:.0018))butterfly(mob);
+  if(run.receipts&&mob.king&&Math.random()<.35)butterfly(mob);
   if(loot.card)drop('card',loot.card);
 }
 // El cofre sortea al abrirse. Su contenido se acredita solo al recogerlo.
@@ -61,6 +61,7 @@ function scatterChest(chest,random=Math.random){
     if(random()<chestOdds.greenHerb)add('greenHerb');
     if(random()<chestOdds.flywing)add('flywing');
   }
+  if(run.receipts&&random()<.035)butterfly(chest);
   const start=Math.atan2(chest.y-hero.y,chest.x-hero.x);
   for(const [i,d] of loot.entries()){
     let point;

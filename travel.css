@@ -49,3 +49,48 @@
   #game #travelKeys button{flex-direction:column;min-width:42px;gap:0;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.bookReveal,#newRoute{animation:none}}
+
+
+#game #menuFold,#game #shortcuts {
+  position:absolute;left:var(--menuLeft);top:var(--menuTop);bottom:auto;transform:none;
+  width:max-content;max-width:94vw;justify-content:flex-start;gap:3px
+}
+#game #menuFold{padding:2px 9px;background:#224371eb;color:white;border:1px solid #adcaef;border-radius:5px;pointer-events:auto;font:700 12px/16px Tahoma,sans-serif}
+#game #shortcuts{margin-top:23px}
+#game #shortcuts[hidden]{display:none}
+#game #shortcuts button:not(#warp){width:34px;height:32px;min-height:0;padding:2px;justify-content:center;font-size:0;gap:0}
+#game #shortcuts button img{width:23px;height:23px}
+#game #skillDock #skills {
+  --cell:clamp(24px,min((100vw - 86px)/10,7.8vh),42px);
+  max-width:calc(100vw - 48px);gap:2px;padding:3px;max-height:30vh;overflow:auto
+}
+#game #skillDock #skills .skill{width:var(--cell);height:var(--cell);min-width:0;min-height:0}
+#game #skillDock #skills .skill img{width:90%;height:90%;max-width:100%;object-fit:contain}
+#game #skillDock #skills :is(kbd,b){font-size:clamp(9px,1vw,11px);padding:0 2px}
+#game #skillDock[data-dock=top]:not(.placed){top:calc(var(--menuTop) + 60px)}
+@media(max-width:880px){
+  #game #skillDock:not(.placed)[data-dock=bottom]{bottom:47px}
+  #game.field #warp{bottom:calc(56px + var(--dockHeight,44px))}
+}
+@media(max-width:750px){
+  #game #travelKeys{bottom:calc(55px + var(--dockHeight,44px));flex-direction:row;right:7px}
+  #game #travelKeys button{min-width:38px;font-size:11px;padding:3px}
+}
+@media(max-height:560px) and (min-width:751px){
+  #game #travelKeys{flex-direction:column;bottom:51px}
+}
+#game #expandMap{pointer-events:auto;position:absolute;right:1px;bottom:1px;width:30px;height:30px;padding:0;color:white;background:#19365dda;border:1px solid #ceebff;font:22px/1 sans-serif}
+#game #dialog.wide:has(.fieldChart){width:min(1060px,97vw);max-width:97vw}
+.fieldChart{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:15px;align-items:center;padding:5px}
+.fieldChart>div{position:relative}
+.fieldChart canvas{width:100%;display:block;border-radius:6px;filter:brightness(.8)}
+.fieldChart i{display:inline-grid;place-items:center;background:var(--pin);color:#112744;border:2px solid #182c46;border-radius:50%;font:bold 13px/1 Tahoma,sans-serif;width:23px;height:23px}
+.fieldChart>div i{position:absolute;transform:translate(-50%,-50%);box-shadow:0 1px 4px #000a}
+.fieldChart>div i:first-of-type{z-index:1}
+.fieldChart section div{margin:6px 0;font-size:13px}
+.fieldChart section i{margin-right:6px}
+@media(max-width:640px) and (orientation:portrait){
+  .fieldChart{grid-template-columns:1fr}
+  .fieldChart section{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .fieldChart section div{margin:0}
+}

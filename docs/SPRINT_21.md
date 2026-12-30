@@ -10,6 +10,8 @@ Plan sobre arenas, revisión inicial 1e1a4bc. Fuente de diseño aportada por el 
 Los valores de balance son parámetros de prueba del proyecto. Cambios solo en arenas.
 
 
+> Registro histórico. Para el mapa, los encuentros y el botín temporal rigen las [reglas del sprint 22](SPRINT_22.md).
+
 ## Cómo jugar
 
 - **T** abre la comparación de eventos. Cerca del señalado abre su propuesta y permite aceptarla. El botón de pantalla cumple la misma función. Las ofertas muestran objetivo, distancia relativa por flecha, premio, riesgo y tiempo disponible. Cada elección descarta las otras dos de la ronda. La rama sigue disponible.

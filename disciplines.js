@@ -158,7 +158,59 @@ function createDisciplines(api){
       hero.fields.at(-1).technique=id;
       return;
     }
+    if(id==='cr_grandcross'){
+      const {x,y}=hero,cell=s.radius/4;
+      hero.rootUntil=run.time+1;
+      const pay=n=>{hero.hp=Math.max(1,hero.hp-Math.ceil(n))};
+      pay(hero.hp*.20);
+      for(let i=0;i<3;i++)later(.32*i,()=>{
+        if(hero.hp<=0)return;
+        flash('grandLight',x,y,s.radius,.4);
+        let dealt=0;
+        for(const u of around({x,y},s.radius+cell)){
+          const dx=Math.round(Math.abs(u.x-x)/cell),dy=Math.round(Math.abs(u.y-y)/cell);
+          if(dx+dy>3&&!(dx+dy===4&&dx*dy===0))continue;
+          const before=u.hp;
+          apply(u,3,i);
+          dealt+=Math.max(0,before-Math.max(0,u.hp));
+        }
+        pay(Math.min(.02*dealt,.02*hero.maxHp)*(1-.2*R('cr_faith')));
+      });
+      return;
+    }
     const list=patternTargets(m,s);
+    if(id==='cr_charge'){
+      const target=list.reduce((far,u)=>dist(hero,u)>dist(hero,far)?u:far,m);
+      const flight=launchProjectile(target,'spinningShield',590);
+      const range=Math.max(1,dist(hero,target));
+      for(const u of list)later(flight*dist(hero,u)/range,()=>apply(u,1,0));
+      return;
+    }
+    if(id==='cr_holycross'){
+      for(let i=0;i<2;i++)later(i*.16,()=>{
+        if(!eligible(m))return;
+        flash('holyStar',m.x,m.y-27,44+i*9,.31);
+        apply(m,2,i);
+      });
+      return;
+    }
+    if(id==='cr_boomerang'){
+      const flight=launchProjectile(m,'spinningShield',610);
+      later(flight,()=>{
+        for(const u of list)apply(u,1,0);
+        effects.push({type:'spinningShield',x:m.x,y:m.y-25,target:hero,life:flight,max:flight});
+      });
+      return;
+    }
+    if(id==='wz_drive'){
+      const {x,y}=m;
+      for(let i=0;i<7;i++)later(i*.04,()=>{
+        const a=i*TAU/6,d=i===6?0:s.radius*.65;
+        flash('spike',x+Math.cos(a)*d,y+Math.sin(a)*d,52,.48);
+      });
+      for(const u of list)apply(u,1,0);
+      return;
+    }
     if(id==='mg_earth'){
       for(let i=0;i<r;i++)later(i*.24,()=>{
         if(!eligible(m))return;

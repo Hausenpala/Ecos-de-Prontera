@@ -36,8 +36,7 @@ function passChecks(){
       assert(['iron','ore'].includes(key)||materialSources(key).some(k=>sources.includes(k)),id+' · '+key);
     }
   }
-  assert.deepEqual(branchWindow(300),[45,200,250]);
-  assert.deepEqual(branchWindow(150),[22.5,85,125]);
+  assert.equal(eventClock(150,Math.random).step,eventClock(300,Math.random).step*4);
   for(const [i,route] of routes.entries()){
     const state={route,sector:3,cleared:4,bosses:itinerary(route)};
     assert(!victoryEligible(state,false));
@@ -181,7 +180,8 @@ function itemChecks(){
   assert(healDrop({},null,true,()=>.9999));
   for(const [mob,food,rate] of [[{},null,.008],[{},'potion',.012],[{elite:true},null,.05],[{huntLeader:true},null,.05]]){
     assert(healDrop(mob,food,false,()=>rate-.00001));
-    assert(!healDrop(mob,food,false,()=>rate));
+    assert.equal(healDrop(mob,food,false,()=>rate),'red');
+    assert(!healDrop(mob,food,false,()=>rate*1.101));
   }
   assert.equal(rollGrade({sector:3},'potion',()=>.999,true),1);
   assert.equal(rollGrade({sector:0,huntLeader:true},'badge',()=>0),2);
