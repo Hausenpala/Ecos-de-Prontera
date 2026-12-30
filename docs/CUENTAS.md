@@ -2,16 +2,22 @@
 
 [Manual](../README.md) · [Datos persistentes](DATOS.md) · [Pruebas pendientes](../BACKLOG.md#sprint-10--cuentas-y-presencia)
 
+## Inicio y salida en 22.1
+
+Al entrar con cuenta o invitado aparecen las notas de versión. Para volver a leerlas en la plaza, usa **Opciones → Novedades**. **Cerrar sesión** y **Salir del juego** regresan al título. Desde el campo se pide confirmar el abandono y se muestra lo que está en riesgo. Salir de una partida en curso conserva solo la parte asegurada. Extraer primero conserva todo lo recogido. Al reabrir o recargar se vuelve al título.
+
 ## Cambio de dispositivo
 
 La portada permite entrar, crear una cuenta o jugar con el perfil invitado local. En la plaza, abre **Cuenta (U)** en la barra personal. También puedes entrar desde **Opciones → Cuenta y progreso**. El número indica las conexiones visibles, agrupadas por navegador. Un signo de exclamación avisa de un problema de guardado. Elige una de estas vías.
 
 - **Por archivo**. Pulsa **Descargar copia**, lleva el JSON al otro dispositivo y usa **Abrir archivo** desde el perfil local. Comprueba clase, CL, Zeny, piezas y cartas. **Usar este perfil** guarda primero el anterior en ese navegador. **Copia anterior** permite recuperarlo. Esta copia rota en cada importación. Guarda tus archivos en privado.
-- **Por cuenta**. Empieza en el equipo que tiene tu progreso. Elige un usuario o correo y una contraseña de al menos ocho caracteres. Pulsa **Crear cuenta** y espera el aviso verde. No se envían correos. Conserva tu contraseña y una copia de respaldo. Si dejaste pendiente el registro del piloto anterior, crea la cuenta una vez con el nuevo sistema. En el primer acceso se copia el perfil de ese dispositivo si la cuenta está vacía. Cuando ya hay progreso se abre el de la cuenta. El invitado local se conserva aparte. Antes de pasar al otro equipo vuelve a Prontera, pulsa **Sincronizar** y verifica la versión. En el otro juego entra con la misma cuenta o pulsa **Sincronizar** si ya estaba abierta.
+- **Por cuenta**. Empieza en el equipo que tiene tu progreso. Elige un usuario o correo y una contraseña de al menos ocho caracteres. Pulsa **Crear cuenta** y comprueba el mensaje de creación y sincronización en Novedades. No se envían correos. Conserva tu contraseña y una copia de respaldo. Si dejaste pendiente el registro del piloto anterior, crea la cuenta una vez con el nuevo sistema. En el primer acceso se copia el perfil de ese dispositivo si la cuenta está vacía. Cuando ya hay progreso se abre el de la cuenta. El invitado local se conserva aparte. Antes de pasar al otro equipo vuelve a Prontera, pulsa **Sincronizar** y verifica la versión. En el otro juego entra con la misma cuenta o pulsa **Sincronizar** si ya estaba abierta.
 
-Se traslada el perfil v2 con sus personajes, experiencia de personaje, mejoras, aspecto, clases, atributos iniciales, misiones, cartas, equipo, materiales, almacén y récords. Una aventura en curso permanece en memoria. El dispositivo conserva su audio, pantalla y disposición de atajos. La sesión de cuenta termina al cerrar o recargar la página. **Cerrar sesión** vuelve al invitado sin borrar su partida. El borrado de progreso solo se ofrece al invitado.
+Se traslada el perfil v2 con sus personajes, experiencia de personaje, mejoras, aspecto, clases, atributos iniciales, misiones, cartas, equipo, materiales, almacén y récords. Una aventura en curso permanece en memoria. El dispositivo conserva su audio, pantalla y disposición de atajos. La sesión de cuenta termina al cerrar o recargar la página. **Cerrar sesión** devuelve al título sin borrar al invitado. El borrado de progreso solo se ofrece al invitado.
 
 ## Sincronización y conflictos
+
+El juego comprueba cada cinco segundos si hay cambios sin guardar. Agrupa bajas, monedas y materiales. Equipo, cartas, álbumes, premios y liquidación se guardan de inmediato. Al ocultar la pestaña o salir se intenta completar el guardado y el envío pendiente. Una petición de red puede quedar interrumpida al cerrar el navegador. No se reanuda la posición dentro del mapa.
 
 [saveInventory](../game.js) conserva la ruta local del invitado. Con cuenta, [accounts.js](../accounts.js) guarda primero una copia pendiente por proyecto y usuario en este navegador. Se agrupan escrituras durante 1,5 s en ciudad o 12 s en campo. El cambio de zona, el regreso a la pestaña y la reconexión también intentan sincronizar. Sin red, vuelve a entrar desde el navegador que tiene los cambios. No borres sus datos antes de confirmar la subida. En navegadores con Web Locks se impide abrir dos veces la misma cuenta en pestañas del mismo origen.
 
@@ -21,9 +27,11 @@ Cada escritura envía la revisión leída. La revisión 0 solo permite crear. El
 
 ## Quién aparece
 
+El apodo se guarda como `publicName` en el perfil. Usa el nombre de cuenta de 3 a 20 caracteres si es compatible. Los correos y nombres incompatibles reciben un nombre de juego generado, sin mostrar ninguna parte del correo. El apodo puede editarse desde **Opciones → Cuenta y progreso → Apodo público**. Se sincroniza como el resto del perfil y no cambia las credenciales. El invitado conserva su seudónimo aleatorio durante la sesión.
+
 La sala pública `ecos-plaza-v1` usa [Presence de Supabase](https://supabase.com/docs/guides/realtime/presence). Al entrar se comunica el apodo y si se está en aventura. La clave de agrupación es aleatoria, local al navegador y se renueva al abrir en otro día. Varias pestañas de ese perfil cuentan una vez, varios dispositivos pueden contar por separado. Se retira la presencia al ocultar la página. El invitado recibe un seudónimo temporal y conserva su partida en este navegador, independiente del seudónimo. No se publica el usuario de acceso, el correo ni el guardado. El contador es orientativo y admite clientes modificados. No usarlo como prueba para clasificaciones.
 
-Si la sala no está disponible, los usuarios con cuenta reciben el recuento anterior por RPC. En este respaldo solo cuentan las cuentas autenticadas con actividad durante los últimos 90 segundos. La pestaña visible informa cada 30 segundos y al cambiar de zona. Cada usuario cuenta una vez y aparece en aventura si al menos una sesión está en campo. El apodo de la sesión más reciente se publica únicamente si el jugador lo activa y pulsa **Aplicar**. Desmarcar la casilla y aplicar retira ese apodo. Se admiten 3 a 20 letras, números y guiones. Se muestran hasta 50 apodos. No son identificadores únicos. La respuesta no incluye correos ni identificadores de los demás usuarios. Las entradas vencidas se eliminan con la siguiente llamada de presencia.
+Si la sala no está disponible, los usuarios con cuenta reciben el recuento anterior por RPC. En este respaldo solo cuentan las cuentas autenticadas con actividad durante los últimos 90 segundos. La pestaña visible informa cada 30 segundos y al cambiar de zona. Cada usuario cuenta una vez y aparece en aventura si al menos una sesión está en campo. Se muestra el apodo de la sesión más reciente. Se admiten 3 a 20 letras, números y guiones. Se muestran hasta 50 apodos. No son identificadores únicos. La respuesta no incluye correos ni identificadores de los demás usuarios. Las entradas vencidas se eliminan con la siguiente llamada de presencia.
 
 ## Activación en arenas
 

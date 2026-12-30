@@ -4,7 +4,7 @@ module.exports=async({assert,call,js})=>{
     await js("onlineConfig.publishableKey='sb_publishable_demo';accounts.welcome()");
     await new Promise(ok=>setTimeout(ok,500));
     assert(await js("!!$('accountForm')&&accounts.entering"));
-    await js("onlineConfig.publishableKey='';$('guestStart').click();start('field')");
+    await js("onlineConfig.publishableKey='';$('guestStart').click();back();start('field')");
     await new Promise(ok=>setTimeout(ok,600));
     assert(await js("zone==='field'&&!accounts.entering"));
     await js("start('town')");
@@ -65,7 +65,7 @@ module.exports=async({assert,call,js})=>{
       window.supabase={createClient:()=>({channel:()=>({
         on(type,config,cb){this.sync=cb;return this},
         subscribe(cb){setTimeout(()=>cb('SUBSCRIBED'),0)},
-        track(p){messages.push(p);this.sync()},
+        async untrack(){},track(p){messages.push(p);this.sync()},
         presenceState(){return {guest:[messages.at(-1)],tabs:[{playing:true,alias:'Doble'},{playing:false,alias:'Doble'}],hidden:[{alias:'<img>'}]}}
       })})};
       script.onload();
@@ -80,6 +80,22 @@ module.exports=async({assert,call,js})=>{
       messages[0].alias.split(' ').length===4,!messages[0].playing,messages.at(-1).playing,Object.keys(messages[0]).length===2];
   })()`);
   assert(people.every(Boolean),JSON.stringify(people));
+  assert(await js(`(async()=>{
+    start('town');
+    profile.zeny+=27;unsavedLoot=true;
+    const stored=()=>JSON.parse(localStorage.getItem(saveKey)).zeny;
+    for(let i=0;i<60&&unsavedLoot;i++)await new Promise(ok=>setTimeout(ok,100));
+    const saved=stored()===profile.zeny&&!unsavedLoot;
+    profile.zeny+=14;unsavedLoot=true;
+    window.dispatchEvent(new Event('pagehide'));
+    radio.open();document.querySelector('[data-action="exitGame"]').click();
+    back();if(dialog!=='music')return false;
+    document.querySelector('[data-action="exitGame"]').click();
+    document.querySelector('[data-action="returnTitle"]').click();
+    await new Promise(ok=>setTimeout(ok,30));
+    return saved&&stored()===profile.zeny&&dialog==='title'&&accounts.entering;
+  })()`));
+  console.log('OK · autoguardado, ocultar, cancelar y salir a portada');
   console.log('OK · presencia simulada, dos pestañas y apodos');
   console.log('OK · mapa, menús, 24 técnicas, caché de actores, migración y técnicas sagradas');
 };

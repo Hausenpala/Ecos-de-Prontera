@@ -191,7 +191,7 @@ const radio=(()=>{
     const fromPause=dialog==='pause';
     showDialog('music',`
       <div class="radioMenu">
-      <div class="radioHead"><h1 id="heading">Opciones</h1>${zone==='town'?action('account','Cuenta y progreso'):''}${action('close',fromPause?'Volver a la pausa':'Listo',true)}</div>
+      <div class="radioHead"><h1 id="heading">Opciones</h1>${zone==='town'?action('account','Cuenta y progreso')+action('news','Novedades'):''}${action('exitGame','Salir del juego')}${action('close',fromPause?'Volver a la pausa':'Listo',true)}</div>
       <section class="viewSettings">
         <label class="brightness">Brillo del mapa <input id="brightness" type="range" min="60" max="140" step="5" value="${brightness}"><output id="percent">${brightness} %</output></label>
         <label class="skinPicker">Apariencia <select id="skinPicker">

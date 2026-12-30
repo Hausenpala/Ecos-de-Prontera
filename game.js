@@ -41,7 +41,10 @@ try {
 } catch {persistent=false;}
 initRoster(profile);
 let unsavedLoot = false;
-window.addEventListener('pagehide',()=>{ if (unsavedLoot) saveInventory(); });
+function autosave(){
+  if(ready&&unsavedLoot&&persistent)saveInventory();
+}
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 function saveInventory() {
   if (!persistent) return;
   try {
@@ -329,7 +332,7 @@ window.addEventListener('keydown', event => {
     return;
   }
   const code = event.altKey?event.code:settings.map(event.code);
-  if(dialog==='account'){
+  if(dialog==='account'||dialog==='title'){
     if(code==='Escape'){event.preventDefault();back()}
     return;
   }
@@ -1312,6 +1315,7 @@ async function init() {
   start('town');
   sprite($('mobIcon').getContext('2d'),'poring','idle',0,18,30,.96);
   for(const id of ['ring','acolyte','novice','merchant'])encounterTile(id);
+  window.setInterval(autosave,5000);
   accounts.welcome();
   $('loading').hidden = true;
   window.addEventListener('resize',resize);

@@ -8,7 +8,7 @@ function collectLoot(mob,loot=rollLoot(mob,Math.random,run.paidKills===3,hero.st
   }
   if(loot.soul || (mob.king&&loot.zeny))soundscape.coin();
   unsavedLoot=true;
-  if(run.kills%10===0)saveInventory();
+  // El guardado periódico reúne las bajas comunes sin clonar el inventario por enemigo.
   const items=[...loot.items];
   if(hero.skills.tf_steal && Math.random()<.004*hero.skills.tf_steal*lootFactor(mob))items.push(rewards[mob.kind].misc);
   if(loot.iron)items.push('iron');
@@ -135,16 +135,17 @@ function takeDrop(d,quiet=false){
 function updateDrops(){
   if(!run.drops.length)return;
   const radius=hero.stats.pickup+24*(hero.skills.tf_pickstone||0);
-  let kept=0,changed=false;
+  let kept=0,important=false;
   for(const d of run.drops){
     if(d.carrier||run.time-d.at<(d.chest ? .55 : .28)||dist(hero,d)>radius||takeDrop(d)===false)run.drops[kept++]=d;
     else{
       gearReward('findMana',4);
-      if(d.kind!=='supply'||!pickups[d.id])changed=true;
+      if(d.kind==='supply'&&!pickups[d.id]||d.kind==='coin')unsavedLoot=true;
+      else if(['card','album','gear','treasure'].includes(d.kind))important=true;
     }
   }
   run.drops.length=kept;
-  if(changed)saveInventory();
+  if(important)saveInventory();
 }
 // Al viajar o confirmar el resumen se conservan las cartas, equipos y materiales del jefe pendientes.
 function recoverDrops(){

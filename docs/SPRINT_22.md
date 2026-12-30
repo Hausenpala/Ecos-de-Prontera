@@ -31,13 +31,7 @@ Holy Cross muestra las dos estrellas. Shield Charge aplica impactos durante el v
 
 ## Tres rutas en estudio
 
-Cada ruta dura tres tramos de seis minutos. Solo son conceptos. Falta acordar el orden de desbloqueo, las recompensas y los recursos disponibles.
-
-| Ruta | Primer tramo | Segundo tramo | Tercer tramo |
-|---|---|---|---|
-| Izlude, arrecife sumergido | Bucear entre bolsas de aire y recuperar tres brújulas | Activar compuertas para desviar corrientes y abrir atajos | Interrumpir el canto de la guardiana apagando los corales que la protegen |
-| Alberta, ruta mercante | Elegir entre escoltar carga pesada o varios envíos rápidos | Defender el carro y decidir cuándo parar a reparar | Llevar la carga al muelle mientras el capitán pirata bloquea rutas alternas |
-| Aldebaran, torre del reloj | Recuperar engranajes siguiendo las campanadas | Sincronizar dos mecanismos en ventanas de tiempo sucesivas | Invertir el péndulo para exponer al relojero y esquivar sus ataques repetidos |
+La revisión 22.1 traslada los objetivos especiales a posibles dungeons y mantiene los campos con progresión sencilla. Ver [rutas posteriores a Geffen](RUTAS_POST_GEFFEN.md).
 
 ## Verificación local
 

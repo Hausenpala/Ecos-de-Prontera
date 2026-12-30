@@ -135,7 +135,14 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 - [x] Portada, invitado, cuenta, copias y presencia de prueba. Ajustes de pociones rojas y Butterfly Wing.
 - [ ] Probar en el PC de trabajo y móvil. Verificar acceso y presencia entre dos navegadores reales en Supabase, con un invitado y una cuenta.
 - [ ] Priorizar Shield Chain, Asura y ejecuciones de Gunslinger. Contrastar [iconos repetidos y animaciones pendientes](docs/REFERENCIA.md#revisión-visual-de-habilidades) antes de incorporar arte.
-- [ ] Elegir una de las [tres rutas propuestas](docs/SPRINT_22.md#tres-rutas-en-estudio) y decidir recompensas. Ninguna activa todavía.
+- [ ] Elegir una de las [tres rutas propuestas](docs/RUTAS_POST_GEFFEN.md) y decidir recompensas. Ninguna activa todavía.
+
+### 22.1 · Novedades y guardado
+
+- [x] Mostrar las tres últimas versiones después del acceso. Cerrar sesión o salir del juego devuelve a la portada. Guardar cambios locales cada cinco segundos y al ocultar el juego, con sincronización por lotes.
+- [x] Mostrar un apodo público obligatorio y guardar el cambio en el perfil. Nunca publicar direcciones de correo.
+- [x] Diseñar [Izlude, Alberta y Aldebaran](docs/RUTAS_POST_GEFFEN.md) como sucesoras de Geffen, con tres etapas de seis minutos, enemigos y materiales vinculados a las siete familias actuales.
+- [ ] Antes de programar las rutas, separar el hito de Geffen de la cantidad de victorias y revisar los límites de las cuatro etapas. Mantener las dungeons narrativas en estudio.
 
 ### Próximos cambios solicitados · sin implementar
 
@@ -172,11 +179,11 @@ Motor de oleadas en `arenas`. El [plan de combate](docs/PLAN_COMBATE.md) recoge 
 
 - [x] **Perfil portátil** · Descargar, revisar e importar un perfil desde la plaza, con copia anterior recuperable. Conservar el modo local.
 - [x] **Integración en pruebas** · Correo y contraseña, copia inicial, guardado por revisión, cambios pendientes y elección ante conflictos. Separar el invitado de cada cuenta.
-- [x] **Presencia en pruebas** · Contar cuentas conectadas y en aventura. Apodos voluntarios por sesión, ocultos por defecto. Validar permisos en PostgreSQL y flujo de navegador con respuestas simuladas.
+- [x] **Presencia en pruebas** · Contar cuentas conectadas y en aventura. Apodos obligatorios desde 22.1. Validar permisos en PostgreSQL y flujo de navegador con respuestas simuladas.
 - [x] **Conexión de arenas** · [Configurar el proyecto de pruebas](docs/CUENTAS.md#activación-en-arenas), aplicar la migración y verificar permisos, revisiones y presencia en Supabase.
 - [x] **Alta inmediata** · Usuario o correo como identificador, sin confirmación ni recuperación por correo. Mostrar el resultado del primer guardado al crear la cuenta.
 - [ ] **Jugador** · Pasar un personaje con equipo refinado y cartas del celular al PC. Comprobar CL, inventario, fichas, Kafra y récords. Probar dos cambios simultáneos y la recuperación de una copia.
-- [ ] **Jugador** · Comparar el contador en plaza y campo. Verificar que una cuenta en dos dispositivos cuenta una vez, y que al ocultar el apodo desaparece de la lista.
+- [ ] **Jugador** · Comparar el contador en plaza y campo. Verificar que el apodo cambia en la sala y se conserva al iniciar sesión en otro dispositivo.
 - [ ] **Más adelante** · Ladder con resultados verificados en servidor. Mantener fuera de la clasificación el perfil editable y los archivos importados.
 
 ### Sprint 9 · Disponible para probar en arenas

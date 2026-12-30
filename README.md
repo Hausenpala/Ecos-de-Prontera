@@ -1,5 +1,11 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## 22.1 · Novedades y autoguardado
+
+Tras elegir cuenta o invitado verás las notas de las tres últimas versiones. Puedes volver a abrirlas desde **Opciones → Novedades**. El apodo de cuenta siempre es visible y puedes cambiarlo desde **Opciones → Cuenta y progreso**. Se revisan los cambios locales cada cinco segundos. **Salir del juego** y **Cerrar sesión** vuelven a la portada. En una aventura, salir equivale a abandonar. Para conservar el botín, extrae antes.
+
+[Diseño de las rutas después de Geffen](docs/RUTAS_POST_GEFFEN.md) · Solo propuesta.
+
 ## Sprint 22 · Encuentros y exploración
 
 [Reglas y pruebas](docs/SPRINT_22.md) · [Cuenta, invitado y sincronización](docs/CUENTAS.md) · [Iconos compartidos y efectos por revisar](docs/REFERENCIA.md#revisión-visual-de-habilidades)
@@ -184,7 +190,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [playlist.js](playlist.js), [music.js](music.js), [ambience.js](ambience.js) | Catálogo musical, reproductor, música por escena y fuentes ambientales. |
 | [effects.js](effects.js) | Representación de efectos especiales. Seguir también drawEffect y drawSkillEffects. |
 | [drops.js](drops.js) | Separación de recompensa inmediata y botín físico, recogida, curación y potenciadores temporales. |
-| [profiles.js](profiles.js) y [accounts.js](accounts.js) | Validación, copia portátil, sesión, guardado de cuenta y presencia opcional. |
+| [profiles.js](profiles.js) y [accounts.js](accounts.js) | Validación, copia portátil, sesión, guardado de cuenta y presencia con apodo público. |
 | [game.js](game.js) | Composición final. Estado global, guardado, inicio, entradas, reloj, daño, cámara, sprites y HUD. |
 | [style.css](style.css) → [equipment.css](equipment.css) → [skills.css](skills.css) → [journey.css](journey.css) → [sprint.css](sprint.css) → [basic.css](basic.css) → [square.css](square.css) | Cascada de estilos. Localizar la regla ganadora en el inspector antes de modificar la base. |
 | [tests.cjs](tests.cjs), [evaluar.cjs](evaluar.cjs) | Contexto aislado, pruebas por aserción y simulaciones de balance. |

@@ -326,7 +326,7 @@ function pause() {
     <p>${settings.label('KeyF')} · Ala de mosca ×${run.wings} · ${settings.label('KeyQ')} · Habilidad · ${settings.label('KeyR')} · Warp · ${settings.label('KeyX')} · Extraer</p>
     ${offerList()}
     ${riskReport()}${bag(run.loot)}
-    <div class="actions">${action('close','Continuar',true)}${action('fieldMap','Mapa · Tab')}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat',run.completedAt!=null?'Ver resumen':'Volver a Prontera')}</div>`);
+    <div class="actions">${action('close','Continuar',true)}${action('fieldMap','Mapa · Tab')}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat',run.completedAt!=null?'Ver resumen':'Volver a Prontera')}${action('exitGame','Salir del juego')}</div>`);
 }
 // Acreditar la ruta al vencer, incluso si se cierra la pestaña antes del resumen.
 function secureVictory(){
@@ -339,7 +339,7 @@ function secureVictory(){
   cashMarks();
   saveInventory();
 }
-function finish(won) {
+function finish(won,returnToTitle=false) {
   if(run.finished)return;
   run.finished=true;
   run.wings=0;
@@ -353,6 +353,7 @@ function finish(won) {
   profile.records[record] = Math.max(profile.records[record] || 0,run.kills);
   saveInventory();
   $('toast').hidden = true;
+  if(returnToTitle)return;
   play(won||run.extracted?'st_job_level_up':'king_poring_die',.27);
   run.won=won;
   if(!won&&!run.extracted)radio.environment('loss');
@@ -424,6 +425,12 @@ function confirmReset(){
     <div class="actions">${action('close','Cancelar',true)}${action('reset','Sí, borrar progreso')}</div>`);
 }
 function back() {
+  if(dialog==='title')return;
+  if(dialog==='exitGame'){
+    if(accounts.busy)return;
+    closeDialog();
+    return zone==='field'?pause():radio.open();
+  }
   if(dialog==='book')return cardDesk(cardPlace);
   if(dialog==='prize')return;
   if(dialog==='account'){
@@ -497,6 +504,9 @@ function onMenuClick(event) {
     case 'deposit': if(dialog==='kafra')openBag();break;
     case 'settings': radio.open();break;
     case 'account': accounts.open();break;
+    case 'news': accounts.notes();break;
+    case 'exitGame': accounts.askExit();break;
+    case 'returnTitle': accounts.quit();break;
     case 'askReset': confirmReset();break;
     case 'reset': resetProgress();break;
     case 'storage': if(zone==='town')openBag('storage');break;

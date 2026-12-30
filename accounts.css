@@ -49,3 +49,12 @@
 #game #overlay.entry .arrival .primary:hover{background:#2c6dc1}
 #game #overlay.entry .arrival button{min-height:34px}
 #game .arrival .actions{margin:4px 0}
+
+
+.patchNotes{max-width:32rem;text-align:left;font-size:14px;line-height:1.45}
+.patchNotes h2{margin:.85em 0 .35em;font-size:15px}
+.patchNotes ul{padding-left:1.3em;margin:.35em 0}
+.patchNotes li{margin:.3em 0}
+.patchNotes #patchStatus{font-size:13px;text-align:center;font-weight:600}
+.patchNotes .actions{justify-content:center}
+#game #dialog:has(.patchNotes) .skinBody{padding:12px 18px}

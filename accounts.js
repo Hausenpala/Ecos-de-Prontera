@@ -8,7 +8,6 @@ const accounts=(()=>{
   };
   const backupKey='prontera-backup-v2';
   const maxBytes=900*1024;
-  const nickPattern=/^[a-zA-Z0-9ÁÉÍÓÚÜÑáéíóúüñ_-]{3,20}$/;
   let current=null,preview=null,busy=false,sdk;
   let entering=false,joined=false,guest='',channel,roster,sessionKey,connecting=false,subscribed=false;
   function guestAlias(){
@@ -17,18 +16,38 @@ const accounts=(()=>{
       pick(['Glotón','Bailarín','Pícaro','Dormilón','Patudo','Chasquilla']),
       pick(['Azul','Verde','Rosa','Dorado','Rojo','Lila']),10+Math.floor(Math.random()*90)].join(' ');
   }
-  function welcome(){
+  function welcome(note=''){
+    joined=false;preview=null;roster=null;
+    if(subscribed&&channel)channel.untrack().catch(()=>{});
     entering=true;
     guest=guestAlias();
     $('overlay').classList.add('entry');
     $('overlay').style.setProperty('--art',Math.random()<.5?'url("assets/loading03.jpg")':'url("assets/loading05.jpg")');
     radio.environment('title',true);
-    panel();
+    panel(note);
+  }
+  function notes(created=false){
+    showDialog('patchNotes',heading('Midgard · 22.1','Novedades')+`
+      <section class="patchNotes">
+        <p id="patchStatus" data-created="${created?1:0}" role="status"></p>
+        <h2>22.1 · Tu cuenta y tu partida</h2>
+        <p>El apodo aparece en línea. Puedes cambiarlo en Opciones → Cuenta y progreso. El juego guarda automáticamente tu avance.</p>
+        <h2>22 · Encuentros en el camino</h2>
+        <ul>
+          <li>Abre el mapa con <b>Tab</b> o toca el radar. Puedes completar varios eventos antes del jefe.</li>
+          <li>Infestación reúne 300 criaturas en tres rondas. Endless Tower culmina en una quinta oleada con minijefe.</li>
+          <li>Los guardianes resisten más. Grand Cross golpea tres veces y consume HP.</li>
+        </ul>
+        <h2>21 · Expediciones</h2>
+        <p>Extrae con <b>X</b> usando una Butterfly Wing o un portal para conservar todo lo recogido. Al morir o abandonar, solo arriesgas botín de esa salida.</p>
+        <div class="actions">${action('close','Entrar en Prontera',true)}<span id="reviewSync" hidden>${action('account','Revisar progreso')}</span></div>
+      </section>`);
+    refresh();
   }
   function enter(){
     entering=false;joined=true;
     $('overlay').classList.remove('entry');
-    if(!current){closeDialog();radio.environment('town');tick()}
+    if(!current){closeDialog();radio.environment('town');tick();notes()}
   }
   function readLobby(state){
     const info={online:0,playing:0,names:[]};
@@ -114,7 +133,13 @@ const accounts=(()=>{
     indicator.hidden=!s&&!info;
     indicator.textContent=warning?'!':info?.online??'–';
     indicator.classList.toggle('warning',warning);
-    if(dialog!=='account')return;
+    if(dialog==='patchNotes'){
+      $('patchStatus').textContent=s?($('patchStatus').dataset.created==='1'?'Cuenta creada · ':'')+s.nickname+' · '+status():
+        guest+(persistent?' · Progreso local en este navegador':' · Sin guardado local');
+      $('reviewSync').hidden=!warning;
+      return;
+    }
+    if(dialog!=='account'||entering)return;
     if(!s){
       const publicInfo=$('guestPresence');
       if(publicInfo)publicInfo.textContent=[guest,activity,...(info?.names||[]).filter(n=>n!==guest)].join(' · ');
@@ -124,6 +149,7 @@ const accounts=(()=>{
     $('presenceCount').textContent=activity;
     $('onlineNames').textContent=info?.names.length?info.names.join(' · '):'Sin apodos visibles';
     $('resolve').hidden=!s.conflict;
+    $('nickname').disabled=!!s.conflict;
     if(s.conflict)$('compare').textContent='En la nube · '+summary(s.conflict.profile);
   }
   // Guardar primero en el dispositivo. Los cambios durante una petición esperan al siguiente envío.
@@ -187,7 +213,7 @@ const accounts=(()=>{
     if(s!==current||(!leaving&&(s.closing||document.hidden)))return;
     s.pulse=(async()=>{
       try{
-        s.online=await rpc(s,'online',{activity:leaving?'leave':zone,alias_name:s.nickname||null});
+        s.online=await rpc(s,'online',{activity:leaving?'leave':zone,alias_name:s.nickname});
       }catch{s.online=null}
       finally{s.pulse=null;refresh()}
     })();
@@ -201,9 +227,18 @@ const accounts=(()=>{
     presence(s);
     flush(s);
   }
-  document.addEventListener('visibilitychange',tick);
+  function checkpoint(){
+    autosave();
+    if(current&&!current.closing)flush(current);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)checkpoint();
+    tick();
+  });
+  window.addEventListener('pagehide',checkpoint);
   window.addEventListener('online',tick);
   function install(p){
+    if(current)current.nickname=p.publicName||current.defaultName;
     profile=p;
     smithUid='';
     unsavedLoot=false;
@@ -213,20 +248,38 @@ const accounts=(()=>{
     clearTimeout(s.timer);
     clearInterval(s.heartbeat);
     try{await s.client.auth.signOut({scope:'local'})}catch{}
-    await s.client.auth.stopAutoRefresh();
+    try{await s.client.auth.stopAutoRefresh()}catch{}
     s.release?.();
   }
   async function logout(){
     const s=current;
-    s.closing=true;
-    if(s.sending)await s.sending;
-    await flush(s);
-    await presence(s,true);
-    current=null;
-    refresh();
-    install(s.guest);
-    await disconnect(s);
-    panel(s.pending?'Cambios pendientes en este navegador. Vuelve a entrar aquí para sincronizarlos.':'Sesión cerrada. Volviste al perfil local.');
+    joined=false;
+    if(s)s.closing=true;
+    if(zone==='field'&&!run.finished)finish(run.completedAt!=null,true);
+    if(unsavedLoot)saveInventory();
+    if(s){
+      if(s.sending)await s.sending;
+      await flush(s);
+      await presence(s,true);
+      await disconnect(s);
+      current=null;
+      install(s.guest);
+    }else start('town');
+    welcome(s?.pending?'Cambios pendientes en este navegador. Vuelve a entrar aquí para sincronizarlos.':'');
+  }
+  function askExit(){
+    if(busy||!['pause','music'].includes(dialog))return;
+    const inField=zone==='field';
+    const notice=!persistent?'No hay guardado local disponible. Si sales, puedes perder los cambios.':current?'Se guardará el progreso y se cerrará la sesión.':'Se guardará el progreso en este navegador.';
+    showDialog('exitGame',heading('Ecos de Prontera','¿Volver al título?')+
+      (inField&&run.completedAt==null?'<p>Abandonarás esta aventura. Para conservar todo lo recogido, vuelve al juego y extrae primero.</p>'+riskReport():'')+
+      '<p>'+notice+'</p>'+
+      '<div class="actions">'+action('close','Cancelar')+action('returnTitle','Volver al título',true)+'</div>');
+  }
+  async function quit(){
+    if(dialog!=='exitGame'||busy)return;
+    busy=true;
+    try{await logout()}finally{busy=false}
   }
   async function ownTab(s){
     if(!navigator.locks)return true;
@@ -240,7 +293,8 @@ const accounts=(()=>{
   async function login(register){
     if(!configured()||!persistent)return message('Comprueba que este navegador permite guardar el progreso.');
     const {url,publishableKey}=onlineConfig;
-    const username=$('accountEmail').value.normalize('NFKC').trim().toLowerCase(),password=$('accountPassword').value;
+    const accountName=$('accountEmail').value.normalize('NFKC').trim();
+    const username=accountName.toLowerCase(),password=$('accountPassword').value;
     if(username.length<3)return message('Usa al menos 3 caracteres como usuario o correo.');
     const encoder=new TextEncoder();
     if(encoder.encode(password).length>72)return message('La contraseña es demasiado larga. Usa hasta 72 bytes.');
@@ -253,7 +307,8 @@ const accounts=(()=>{
       auth:{persistSession:false,detectSessionInUrl:false,autoRefreshToken:true},
       global:{fetch:(input,options)=>fetch(input,{...options,signal:options?.signal||AbortSignal.timeout(15000)})}
     });
-    const s={client,guest:profile,nickname:'',rev:0};
+    const defaultName=validNickname(accountName)?accountName:'Poring'+Math.floor(10000+Math.random()*90000);
+    const s={client,guest:profile,defaultName,nickname:defaultName,rev:0};
     try{
       if(register){
         const response=await fetch(url+'/functions/v1/crear-cuenta',{
@@ -282,15 +337,18 @@ const accounts=(()=>{
         s.rev=remote.rev;
       }else{
         selected=restoreProfile(profile);
+        delete selected.publicName;
+      }
+      if(!selected.publicName){
+        selected.publicName=defaultName;
         s.pending=JSON.stringify(selected);
         cache(s);
       }
       current=s;
       enter();install(selected);
       s.heartbeat=setInterval(tick,30000);
-      panel(register?'Cuenta creada. Guardando tu progreso…':'Sesión iniciada.');
+      notes(register);
       await flush(s);
-      if(register)message(s.pending?'Cuenta creada. Tu progreso sigue pendiente de subir.':'¡Cuenta creada! Tu progreso se guardó en la nube.',s.pending?'warning':'success');
     }finally{
       if(s!==current)await disconnect(s);
     }
@@ -304,7 +362,7 @@ const accounts=(()=>{
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   }
   function message(text,tone=''){
-    if(dialog!=='account')return;
+    if(!['title','account'].includes(dialog))return;
     const box=$('accountMessage');
     box.textContent=text;
     box.dataset.tone=tone;
@@ -364,11 +422,16 @@ const accounts=(()=>{
     if(id==='sync')await sync(s);
     if(id==='logout')await logout();
     if(id==='alias'){
-      const name=$('publicAlias').checked?$('nickname').value.trim():'';
-      if($('publicAlias').checked&&!nickPattern.test(name))return message('Usa de 3 a 20 letras, números, guiones o guiones bajos.');
-      s.nickname=name;lobby();
-      await presence(s);
-      message(!s.online?'Sin conexión. Se reintentará al actualizar la presencia.':name?'Apodo visible durante esta sesión.':'Tu nombre está oculto.');
+      const name=$('nickname').value.normalize('NFKC').trim();
+      if(!validNickname(name))return message('Usa de 3 a 20 letras, números, guiones o guiones bajos.');
+      if(s.conflict)return message('Resuelve antes el conflicto de progreso.');
+      if(name!==s.nickname){
+        profile.publicName=s.nickname=name;
+        saveInventory();
+        lobby();
+      }
+      await Promise.all([presence(s),flush(s)]);
+      message(s.pending||!persistent?'Apodo pendiente de sincronización.':!s.online?'Se actualizará al reconectar.':'Apodo actualizado.');
     }
     if(id==='cloud'||id==='local'){
       const question=id==='cloud'?'¿Reemplazar los cambios pendientes de este dispositivo por la copia de la nube?':'¿Reemplazar la versión de la nube por los cambios de este dispositivo?';
@@ -376,7 +439,7 @@ const accounts=(()=>{
     }
   }
   async function task(fn){
-    if(busy||zone!=='town'||dialog!=='account')return;
+    if(busy||zone!=='town'||!['title','account'].includes(dialog))return;
     busy=true;
     const body=$('dialog').querySelector('.skinBody');
     body.inert=true;
@@ -403,10 +466,10 @@ const accounts=(()=>{
         <div class="actions">${button('cancel','Cancelar')}${button('applyFile','Usar este perfil',true)}</div>`;
     }else if(!s){
       content=configured()?`<form id="accountForm">
-        <label>Usuario o correo<input type="text" id="accountEmail" required autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="254"></label>
+        <label>Usuario público o correo privado<input type="text" id="accountEmail" required autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="254"></label>
         <label>Contraseña (mínimo 8 caracteres)<input type="password" id="accountPassword" required autocomplete="current-password" minlength="8" maxlength="128"></label>
         <div class="actions"><button type="submit" class="primary">Entrar</button><button type="submit" value="new" class="secondary">Crear cuenta</button></div>
-        <small>Al crear tu cuenta se guarda el progreso de este dispositivo. Guarda tus datos de acceso. No enviamos correos de confirmación ni recuperación.</small>
+        <small>No necesitas confirmar tu correo.</small>
       </form>`:`<p>El servicio de cuentas aún no está conectado en esta edición. Para cambiar de dispositivo, descarga tu perfil y ábrelo desde el otro equipo.</p>`;
     }else{
       content=`<div class="accountBlock"><b id="syncState" role="status"></b>
@@ -414,18 +477,18 @@ const accounts=(()=>{
         <div class="actions">${button('cloud','Usar la nube')}${button('local','Conservar este dispositivo')}</div></div>
         <div class="actions">${button('sync','Sincronizar',true)}${button('logout','Cerrar sesión')}</div></div>
         <div class="accountBlock"><b id="presenceCount"></b><p id="onlineNames"></p>
-        <label><input id="publicAlias" type="checkbox"> Mostrar mi apodo en esta sesión</label>
-        <div class="aliasRow"><input id="nickname" aria-label="Apodo" maxlength="20" placeholder="Apodo opcional" autocomplete="off">${button('alias','Aplicar')}</div>
+        <label for="nickname">Apodo público</label>
+        <div class="aliasRow"><input id="nickname" aria-label="Apodo" maxlength="20" required minlength="3" placeholder="Apodo público" autocomplete="off">${button('alias','Aplicar')}</div>
         <small>Los demás jugadores ven los totales y hasta 50 apodos. Tu correo se mantiene privado.</small></div>`;
     }
     let hasBackup=false;
     try{hasBackup=!!localStorage.getItem(backupKey)}catch{}
     if(entering){
-      showDialog('account',`<div class="accountPanel arrival">${heading('Midgard','Ecos de Prontera')}
+      showDialog('title',`<div class="accountPanel arrival">${heading('Midgard','Ecos de Prontera')}
         <strong class="welcomeTitle">Ecos de Prontera</strong>
         <p id="accountMessage" role="status" aria-live="polite"></p>${content}
         <button class="secondary" id="guestStart">Entrar como invitado</button>
-        <small>${persistent?'Tu progreso queda solo en este navegador.':'Sin almacenamiento. Perderás el progreso al cerrar esta pestaña.'} Aparecerás en línea como <b>${guest}</b>.</small></div>`);
+        <small>Si entras como invitado, ${persistent?'tu progreso se guarda solo en este navegador.':'perderás tu progreso al cerrar esta pestaña porque el guardado está bloqueado.'} Aparecerás como <b>${guest}</b>.</small></div>`);
       $('guestStart').onclick=()=>{if(!busy)enter()};
     }else showDialog('account',`<div class="accountPanel">${heading('Prontera','Cuenta y progreso')}
       <p id="accountMessage" role="status" aria-live="polite"></p>
@@ -440,7 +503,6 @@ const accounts=(()=>{
       <div class="actions">${action('close','Listo',true)}</div></div>`);
     if(s){
       $('nickname').value=s.nickname;
-      $('publicAlias').checked=!!s.nickname;
     }else if(!preview){
       if(!entering)$('chooseFile').onclick=()=>$('profileFile').click();
       if(!entering)$('profileFile').onchange=e=>task(()=>previewFile(e.target.files[0]));
@@ -457,5 +519,5 @@ const accounts=(()=>{
     preview=null;
     panel();
   }
-  return {open,welcome,get entering(){return entering},tick,save,handle:id=>task(()=>handle(id)),get busy(){return busy},get active(){return !!current}};
+  return {open,welcome,notes,askExit,quit,get entering(){return entering},tick,save,handle:id=>task(()=>handle(id)),get busy(){return busy},get active(){return !!current}};
 })();

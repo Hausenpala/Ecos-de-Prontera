@@ -12,12 +12,14 @@ module.exports=async({js,call,capture})=>{
       document.querySelector('[data-account="'+id+'"]').click();
       await wait();
     };
-    const login=async(register=false)=>{
-      $('accountEmail').value=register?'Lunático':'lunático';
+    const login=async(register=false,user=register?'Lunático':'lunático')=>{
+      $('accountEmail').value=user;
       $('accountPassword').value='demo-de-prueba';
       $('accountForm').requestSubmit($('accountForm').querySelector(register?'[value="new"]':'.primary'));
       await wait();
-      verify(accounts.active,'No se pudo abrir el perfil');
+      verify(accounts.active&&dialog==='patchNotes','No se abrió el boletín al entrar');
+      if(register)verify($('patchStatus').textContent.includes('Cuenta creada'),'Anuncio de alta');
+      back();accounts.open();
     };
     const transfer=async data=>{
       const files=new DataTransfer();
@@ -72,24 +74,22 @@ module.exports=async({js,call,capture})=>{
     window.confirm=()=>true;
     accounts.welcome();
     back();
-    verify(accounts.entering&&dialog==='account','Se exige una opción');
+    verify(accounts.entering&&dialog==='title','Se exige una opción');
     await login(true);
     verify(!accounts.entering,'Acceso desde la portada');
-    verify($('accountMessage').dataset.tone==='success','Anuncio de alta');
-    verify(cloud.profile.zeny===112&&!names.length,'Primer guardado privado');
-    $('publicAlias').checked=true;
-    $('nickname').value='Lunático';
+    verify(cloud.profile.zeny===112&&names[0]==='Lunático'&&!$('publicAlias'),'Apodo automático');
+    $('nickname').value='';
     await click('alias');
-    verify(names[0]==='Lunático','Apodo');
-    $('publicAlias').checked=false;
+    verify(names[0]==='Lunático','No se puede ocultar el apodo');
+    $('nickname').value='Búho_Azul';
     await click('alias');
-    verify(names.length===0,'Ocultar el apodo');
+    verify(names[0]==='Búho_Azul'&&cloud.profile.publicName==='Búho_Azul','Apodo sincronizado');
     start('field');
     await new Promise(ok=>setTimeout(ok,80));
     verify(activity==='field','Estado de aventura');
     start('town');
     accounts.open();
-    cloud={revision:2,profile:{...cloud.profile,zeny:715}};
+    cloud={revision:cloud.revision+1,profile:{...cloud.profile,zeny:715}};
     profile.zeny=489;
     saveInventory();
     await click('sync');
@@ -101,18 +101,30 @@ module.exports=async({js,call,capture})=>{
     saveInventory();
     await click('sync');
     await click('logout');
-    verify(!accounts.active&&profile.zeny===112,'Invitado aislado');
+    verify(!accounts.active&&profile.zeny===112&&dialog==='title'&&accounts.entering,'Portada con invitado aislado');
+    verify($('accountMessage').textContent.includes('pendientes'),'Copia pendiente visible');
     offline=false;
     await login();
-    verify(cloud.profile.zeny===810&&profile.zeny===810,'Reconexión');
+    verify(cloud.profile.zeny===810&&profile.zeny===810&&$('nickname').value==='Búho_Azul','Reconexión con apodo');
     await click('logout');
-    cloud={revision:4,profile:{...cloud.profile,zeny:924}};
+    cloud={revision:cloud.revision+1,profile:{...cloud.profile,zeny:924}};
     await login();
     verify(profile.zeny===924,'Abrir cuenta con avance de otro dispositivo');
     verify(!JSON.stringify(localStorage).includes('demo-de-prueba'),'Contraseña guardada');
-    return cloud.revision;
+    const rev=cloud.revision;
+    await click('logout');
+    cloud=null;
+    await login(true,'privado@example.test');
+    verify(/^Poring[0-9]+$/.test(names[0])&&names[0]===cloud.profile.publicName,'No exponer el correo');
+    back();start('field');pause();
+    document.querySelector('[data-action="exitGame"]').click();
+    verify(dialog==='exitGame','Confirmar abandono');
+    document.querySelector('[data-action="returnTitle"]').click();
+    await wait();
+    verify(dialog==='title'&&!accounts.active&&zone==='town'&&profile.zeny===112,'Salir al título desde una aventura');
+    return rev;
   }
-  assert.equal(await js('('+simulate.toString()+')()'),4);
+  assert.equal(await js('('+simulate.toString()+')()'),5);
   for(const [width,height] of [[1366,768],[390,844],[800,360]]){
     await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     assert(await js("$('dialog').scrollWidth<=$('dialog').clientWidth+2"),'Desborde a '+width);

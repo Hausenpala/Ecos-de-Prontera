@@ -1,5 +1,7 @@
 'use strict';
 
+const validNickname=name=>typeof name==='string'&&/^[a-zA-Z0-9ÁÉÍÓÚÜÑáéíóúüñ_-]{3,20}$/.test(name);
+
 // Límite común para archivos y nube. Los datos de juego solo usan IDs, enteros y booleanos.
 function restoreProfile(data){
   const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -14,7 +16,8 @@ function restoreProfile(data){
     check(typeof value==='object');
     for(const [key,item] of Object.entries(value)){
       check(validId(key)||(key==='prototype'&&value===data.records));
-      inspect(item,depth+1);
+      if(value===data&&key==='publicName')check(validNickname(item));
+      else inspect(item,depth+1);
     }
   }
   check(object(data)&&data.version===2&&Array.isArray(data.unlocked)&&data.unlocked.includes(data.selected));
