@@ -822,7 +822,7 @@ const {
       auraGuard:(1-song('bd_drumbattlefield',.08,0))*(1-song('cg_hermode',.06,.04)),
       hp:1, sp:1+.06*level('mg_srecovery'),
       regen:.45*level('mg_srecovery')+song('dc_serviceforyou',0,.4), crit:(katar?.02*level('asc_katar'):0)+.01*level('ac_owl')+(sight?.08:0)+song('dc_fortunekiss',.05,.03),
-      range:15*level('ac_vulture')+3*reach+4*music, def:0
+      range:(dexWeapon(gear.weaponType)?15*level('ac_vulture'):0)+3*reach+4*music, def:0
     },unit,gear);
   }
   function skillGuard(damage,mob,magic,element,shape) {
@@ -903,6 +903,8 @@ const {
     if(['ba_musicalstrike','ba_musicallesson'].includes(skill.id)&&type!=='instrument')return 'Requiere instrumento';
     if(['dc_throwarrow','dc_dancinglesson'].includes(skill.id)&&type!=='whip')return 'Requiere látigo';
     if(skill.id==='cg_arrowvulcan'&&!['instrument','whip'].includes(type))return 'Requiere instrumento o látigo';
+    if(skill.id==='as_sonicblow'&&!['dagger','katar'].includes(type))return 'Requiere daga o katar';
+    if(skill.id==='sn_sharpshooting'&&type!=='bow')return 'Requiere arco';
     if(['as_katar','asc_katar'].includes(skill.id)&&type!=='katar')return 'Requiere katar';
     if(skill.id==='kn_spearmastery'&&type!=='spear')return 'Requiere lanza';
     if(skill.id==='sm_sword'&&!['sword','twoHandSword','dagger'].includes(type))return 'Requiere espada o daga';

@@ -73,6 +73,11 @@ function gearDamage(m,magic,skill,element){
   const tags=gearTags(m);
   let n=(magic?t.magic:t.physical)||0;
   if(!magic&&skill)n+=t.physicalSkill||0;
+  if(!magic&&!skill&&(t.closeHit||t.edgeHit)){
+    const gap=dist(hero,m)-(m.radius||0);
+    if(gap<=32)n+=t.closeHit||0;
+    if(gap>=hero.stats.range*.75&&gap<=hero.stats.range)n+=t.edgeHit||0;
+  }
   for(const k of ['normal','elite','windup','recovery','heavy','controlled','poisoned'])if(tags[k])n+=t[k]||0;
   if(element!=='neutral')n+=t.elemental||0;
   if(m.hp<m.maxHp*.25)n+=t.execute||0;

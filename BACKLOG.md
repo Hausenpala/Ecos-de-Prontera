@@ -4,6 +4,16 @@
 
 [Abrir juego](index.html) · [Guía de diseño](DISENO.md) · [Mantenimiento](docs/MANTENIMIENTO.md#trabajo-pendiente)
 
+## Sprint 27 · [Equipo compartido y fabricación](docs/SPRINT_27.md)
+
+En `arenas` local, pendiente de prueba personal. Producción sigue en 25.
+
+- [x] Revisar el equipo de las siete familias y sus 37 oficios. Compartir armas, reservar por rama y conservar las piezas anteriores.
+- [x] Separar alcance y ritmo de los básicos. Revisar selección de blancos, manos, habilidades, buscador y filtro Usable.
+- [x] Incorporar Cross Shield, seis sombreros, seis afijos y materiales en los seis pedidos renovables de Boya.
+- [x] Registrar compatibilidades, actualizar las novedades y probar el catálogo, el guardado y la interfaz.
+- [ ] **Jugador** · Comparar con el mismo Swordsman una Stiletto, un Sable y una Claymore. Probar Priest con nudillos, Rogue con arco y Sage con Bible. Valorar el coste de los sombreros y el ritmo de los encargos.
+
 ## Sprint 26 · [Profundidad de combate](docs/SPRINT_26.md)
 
 Implementado en `arenas`. Referencia de producción 25.
@@ -78,10 +88,10 @@ Resueltos en el [sprint 26](docs/SPRINT_26.md) con botón de atributos y elecci�
 ### Sprint 17 · Descubrimiento y misiones
 
 - [x] Ur presenta el paisaje y las zonas de cada región. Los encuentros se revelan en la aventura.
-- [x] Boya separa las misiones de personajes de las [seis búsquedas piloto](docs/REFERENCIA.md#misiones-y-comercio). Tres puestos con renovación independiente, encargos persistentes y premios provisionales en Zeny.
+- [x] Boya separa las misiones de personajes de las [seis búsquedas piloto](docs/REFERENCIA.md#misiones-y-comercio). Tres puestos con renovación independiente, encargos persistentes y premios en Zeny y materiales desde 27.
 - [x] Mostrar cantidades y usos compartidos antes de gastar materiales. El bestiario recuerda los hallazgos y el resumen recoge los avances incluso al perder.
 - [ ] **Jugador** · En móvil o PC, revisar si se entiende qué aceptar, qué se puede entregar al volver y si vale la pena desviarse por un cofre. Comprobar también una salida sin encargos y una derrota.
-- [ ] **Más adelante** · Definir los premios de las búsquedas renovables de Boya. Valorar cambiar un pedido, seguir uno en combate y añadir historias opcionales o un diario regional.
+- [ ] **Más adelante** · Revisar los materiales de Boya tras las partidas. Valorar cambiar un pedido, seguir uno en combate y añadir historias opcionales o un diario regional.
 
 ### Sprint 18 · Regiones, clases y valor del botín
 

@@ -75,7 +75,8 @@ function statsFor(hero, profile) {
   const magicLow=Math.min(magic,.9*(intellect+Math.floor(intellect/7)**2)*focus+.0025*mastery*magic);
   // El aprendizaje se completa en Base 15 o al cambiar de oficio.
   const learning = hero.job==='novice' ? Math.max(0,(15-hero.level)/14) : 0;
-  const delay = (job.delay+.23*learning) * ({rifle:1.18,shotgun:1.25,gatling:.8,grenadeLauncher:1.35,axe:1.07,spear:1.13,twoHandSword:1.09,dagger:.87,katar:.95}[weaponType] || 1);
+  const meleeProfile=meleeProfiles[weaponType];
+  const delay = (job.delay+.23*learning) * (meleeProfile?.delay||{rifle:1.18,shotgun:1.25,gatling:.8,grenadeLauncher:1.35}[weaponType]||1);
   const buffs=fieldModifiers(hero,gear.affixes);
   const rawDelay=delay/rate('haste')*(1-.004*agi)*(bonus.interval??1)/(1+soulBonus(profile,'haste',hero.job));
   const interval=Math.max(.2,rawDelay*buffs.interval),beforePotion=Math.max(.2,rawDelay*buffs.base);
@@ -85,6 +86,8 @@ function statsFor(hero, profile) {
   const sp = Math.floor(rate('sp')*(gear.sp+(job.sp+growth*(rod?2.4:1.55))*(1+int/100)*(bonus.sp ?? 1)));
   const melee=!ranged&&!rod;
   const reachBonus=2*Math.min(10,tens(agi));
+  // El arco prestado conserva distancia de tiro incluso en una familia de cuerpo a cuerpo.
+  const baseReach=weaponType==='bow'&&job.family==='thief'?jobs.archer.range:job.range;
   const angle=melee?(weaponType==='dagger'?118:weaponType==='whip'?126:154)+5*Math.min(10,tens(str)):0;
   const agiCDR=Math.min(.20,agi*.002);
   const physicalCDR=cdr(agiCDR+(1-agiCDR)*bonus.bragi,'physicalCdr');
@@ -102,9 +105,9 @@ function statsFor(hero, profile) {
     criticalFactor:1.4*rate('critPower')*(1+soulBonus(profile,'critical',hero.job)),ward:soulBonus(profile,'ward',hero.job),
     pickup:8*(hero.skills?.mc_scavenge||0)+(gear.affixes.walk||0)+rate('pickup')*(63+gear.pickup)*(1+soulBonus(profile,'reach',hero.job)),
     aspd:Math.floor(200-50*interval),hit:1+Math.floor(growth)+Math.floor(mastery/3)+dex+(bonus.hit||0)+soulBonus(profile,'hit',hero.job),flee:1+Math.floor(growth)+agi+gear.flee+(bonus.flee||0),
-    range:rate('range')*(ranged?rate('shotRange'):weaponType==='spear'?rate('line'):1)*(reachBonus+(ranged||rod ? job.range+(bonus.range||0)-(ranged?24*learning:0) :
+    range:rate('range')*(ranged?rate('shotRange'):weaponType==='spear'?rate('line'):1)*(reachBonus+(ranged||rod ? baseReach+(bonus.range||0)-(ranged?24*learning:0) :
       weaponType==='whip'?84+Math.floor((bonus.range||0)/5):
-      weaponType==='fist'?40:twoHanded({type:weaponType})?(weaponType==='spear'?82:70)+(bonus.range||0):weaponType==='dagger'?47:55)),
+      (meleeProfile?.reach??40)+(twoHanded({type:weaponType})?(bonus.range||0):0))),
     crit:Math.min(.75,((1+Math.min(25,gear.crit+(t.crit||0))+Math.floor(luck*.3))/100+(bonus.crit||0))*(weaponType==='katar'?2:1)),
     ...defenseFor(job.family,gear,bonus,vit,int),
     speed:123*rate('speed')*buffs.speed*(bonus.speed ?? 1)*(1+soulBonus(profile,'stride',hero.job)), cast:Math.max(.2,(1-dex/150)*(1-bonus.bragi)),

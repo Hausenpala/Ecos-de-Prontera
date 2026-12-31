@@ -57,12 +57,12 @@ En las fórmulas siguientes, piso redondea hacia abajo. Los nombres coinciden co
 | magic | Con I = f(INT), máximo (I + piso(I/5)²) × foco. Foco es bonus.magic, multiplicado por 1 + A/65 con vara o grimorio. |
 | magicLow | 0,9 × (I + piso(I/7)²) × foco + 0,0025 × niveles de Job ganados × magic, limitado a magic. |
 | Aprendizaje a | Solo novice usa max(0,(15−BL)/14). Resta 12a a la base de HP y 24a al rango de arco, añade 0,23a al retraso y reduce recuperación. |
-| Intervalo de ataque | max(0,2 s, (job.delay + 0,23a) × arma × (1 − 4 AGI/1000) × bonus.interval). Lanza 1,13, espada de dos manos 1,09, daga 0,87, katar 0,95, resto 1. ASPD mostrado = piso(200 − 50 × intervalo). |
+| Intervalo de ataque | Intervalo del oficio y aprendizaje × factor del arma, ajustado por AGI, habilidades, equipo, mejoras y poción. Mínimo 0,2 s. Daga ×0,87, espada ×1, espadón y hacha a dos manos ×1,16, hacha simple ×1,07, lanza ×1,13 y katar ×0,95. ASPD mostrado = piso(200 − 50 × intervalo). |
 | Crecimiento g | min(24, (BL−1) × 0,30). HIT = 1 + piso(g) + DEX + bonos. FLEE usa AGI, equipo y bonos. |
 | HP | piso(((job.hp − 12a + g × factor) × (1 + VIT/100) + gear.hp) × bonus.hp × modificador de Eddga). Familia sword usa 4,25, demás 3,8. Eddga multiplica por 0,8. |
 | SP | gear.sp + piso((job.sp + g × factor) × (1 + INT/100) × bonus.sp). Vara o grimorio usan 2,4, demás 1,55. |
 | Regeneración de SP/s | 3,4 con vara o grimorio, 2,65 para familia archer sin vara y 2,15 para el resto. Sumar piso(INT/6) × 0,42, SP máximo / 100 y bonus.regen. |
-| Alcance | Puño 40, daga 47, una mano 55, dos manos 70 y lanza 82. Látigo 84 + piso(bonus.range/5) con barrido inicial de 126°. Dominio a dos manos añade 3 por rango a la espada. Arco, instrumento, vara y grimorio usan job.range, bonus.range y el aprendizaje aplicable. Cada 10 AGI suman 2 de alcance, hasta 20. |
+| Alcance | Hasta el borde del objetivo. Sin arma 40, daga 47, nudillos, maza y hacha 55, espada 60, katar 70, espadón y hacha doble 76, lanza 82. Látigo 84 + piso(bonus.range/5). Dominio a dos manos suma 3 por rango con espadón. Arco, instrumento, vara y grimorio parten del alcance del oficio. Los arcos de la familia Thief toman el de Archer. Cada 10 AGI suman 2 de alcance, hasta 20. [Perfiles de armas](SPRINT_27.md). |
 | Crítico | min(0,75, (1 + gear.crit + piso(LUK × 0,3))/100 + bonus.crit). |
 | Velocidad y cast | Velocidad de marcha 123 × bonus.speed. Multiplicador de cast max(0,2, 1 − DEX/150). |
 

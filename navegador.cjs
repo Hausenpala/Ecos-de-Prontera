@@ -114,6 +114,11 @@ async function check(){
       assert.equal(await js('dialog'),id);
     };
     await js('muted=true;updateSound()');
+    if(process.argv.includes('--equipo27')){
+      await require('./sprint27-ui.cjs')({js,call,visit,assert});
+      if(errors.length)throw Error(errors.join('\n'));
+      return;
+    }
     if(bench){
       await call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:process.argv.includes('--4k')?2:1,mobile:false});
       if(process.argv.includes('--perfil25'))await require('./perfil25.cjs')({js,call,assert});

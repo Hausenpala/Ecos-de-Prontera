@@ -24,20 +24,47 @@ for(const [id,name,job,min,attack,,,sources] of careerWeapons){
 }
 const weaponProfiles={battleaxe:2,axe:1,knuckle:1,huuma:2,revolver:2,rifle:2,shotgun:2,gatling:2,grenadeLauncher:2,sword:1,twoHandSword:2,bow:2,spear:2,katar:2,dagger:1,rod:1,book:1,instrument:1,whip:1,mace:1};
 const families={
-  merchant:{starter:'axe'},acolyte:{starter:'mace'},novice:{starter:'training',share:['bow','stiletto']},archer:{starter:'bow',reserve:'archerSpare'},
+  merchant:{starter:'axe'},acolyte:{starter:'mace'},novice:{starter:'training'},archer:{starter:'bow'},
   sword:{starter:'blade'},thief:{starter:'knife'},mage:{starter:'rod'}
 };
-for(const [id,j] of Object.entries(jobs)){
-  j.capabilities=[...new Set(Object.values(equipment).filter(m=>m.job===id&&m.type).map(m=>'weapon:'+m.type))];
-  if(id==='super')j.capabilities.push('weapon:rod','weapon:book');
-  if(id==='novice')j.capabilities.push('weapon:bow','weapon:dagger');
-  j.starter=starterWeapons[j.family];
-  j.masteries=j.capabilities.map(t=>t.slice(7));
+const reserveOwners={};
+for(const [id,f] of Object.entries(families)){
+  f.reserve=id+'Spare';
+  reserveOwners[f.reserve]=id;
 }
+// Base sin bonificaciones. La cadencia multiplica el intervalo del oficio.
+const meleeProfiles={
+  dagger:{name:'Daga',reach:47,delay:.87},sword:{name:'Espada',reach:60,delay:1},
+  twoHandSword:{name:'Espadón',reach:76,delay:1.16},battleaxe:{name:'Hacha',reach:76,delay:1.16},
+  axe:{name:'Hacha',reach:55,delay:1.07},mace:{name:'Maza',reach:55,delay:1},
+  spear:{name:'Lanza',reach:82,delay:1.13},katar:{name:'Katar',reach:70,delay:.95},
+  knuckle:{name:'Puño',reach:55,delay:1}
+};
+// Una fila por grupo de modelos. Las ramas heredan el permiso de su raíz.
+const modelAccess={};
+for(const [models,roots] of [
+  ['knife stiletto gladius damascus','novice sword thief archer mage merchant'],
+  ['blade','novice sword thief merchant'],
+  ['saber fireblend icefalchion mail','sword thief merchant'],
+  ['pike spear lance fullplate','sword'],
+  ['battleaxe','sword merchant'],
+  ['axe','novice sword thief merchant'],
+  ['mace morningstar','novice sword acolyte merchant'],
+  ['rod wand staff arcwand skullstaff survivalrod','mage acolyte super'],
+  ['bible grimoire','priest sage'],
+  ['knuckle','monk priest'],
+  ['circlet','mage acolyte'],
+  ['robe','sword mage acolyte merchant'],
+  ['applearcher','sword thief mage archer acolyte merchant super ninja gunslinger'],
+  ['bow','archer thief novice'],
+  ['crossbow composite gakkung','archer thief'],
+  ['katana','sword super']
+])for(const id of models.split(' '))modelAccess[id]=roots.split(' ');
 function capabilities(job){
   return new Set(lineage(job).flatMap(id=>jobs[id].capabilities||[]));
 }
 const newModels=[
+  ['crossshield','Cross Shield','buckler',6,{icon:'crossshield',job:'crusader',def:4,rare:true},'high_orc ork_hero'],
   ['shield','Escudo de torre','buckler',5,{def:4},'ork_warrior orc_archer'],
   ['stoneguard','Rodela de piedra','guard',8,{def:5,rare:true},'golem ancient_mummy phreeoni'],
   ['formal','Traje formal','leather',6,{def:3,rare:true},'choco kobold_leader'],
@@ -77,6 +104,12 @@ for(const id of ['bluewings','fairywings','fallenwings','urielwings']){
   m.occupies=['fallenwings','urielwings'].includes(id)?['headMid','headBottom']:['headMid'];
 }
 const regionalHats=[
+  ['pupcap','Gorro de cachorro',0,1,1,{fluff:5,jelly:5,feather:3}],
+  ['leafhelm','Casco de hojas',0,1,3,{leaf:4,root:6,shell:4}],
+  ['plumecap','Sombrero de plumas',0,1,4,{feather:7,wingDust:3,clover:6}],
+  ['wizardhat','Sombrero de mago',0,1,5,{spores:7,fang:4,wingDust:4}],
+  ['snakehat','Turbante de serpiente',0,1,7,{tail:6,hide:6,wormhide:4}],
+  ['royalcap','Gorra de la guardia',0,1,9,{orcMark:5,iron:8,hammer:4}],
   ['flowerband','Diadema de flores',0,1,1,{clover:6,fluff:4}],
   ['blackears','Orejas de gato negro',0,1,2,{hide:4,leaf:4,fluff:6}],
   ['trailgoggles','Gafas de explorador',1,1,3,{iron:5,shell:4,antenna:3}],
@@ -101,7 +134,7 @@ for(const [id,name,start,n,min,cost] of regionalHats){
 const rolesByEffect={
   Slayer:'elite normal pierce execute hunter controlled recovery heavy windup',
   Reaper:'cleave area physicalArea extra pierceShot kingPulse wave',
-  Duelist:'haste crit critPower streak physical physicalSkill projectile speed range line shotRange stride hasteHit',
+  Duelist:'closeHit edgeHit haste crit critPower streak physical physicalSkill projectile speed range line shotRange stride hasteHit',
   Vanguard:'density block reflect seal',
   Sentinel:'small physicalGuard heavyGuard heavyPhysical magicGuard chargeGuard shotGuard areaGuard guardAll dodge poisonRes slowRes hp',
   Battlemage:'echo magic steady',Elementalist:'elemental fire trail',Controller:'chill poison venom spread controlArea poisoned',
@@ -109,6 +142,7 @@ const rolesByEffect={
   Summoner:'summon',TreasureHunter:'loot pickup branch affixPower'
 };
 const traitLabels={
+  closeHit:'daño básico a 32 px o menos',edgeHit:'daño básico en el último 25 % del alcance',
   normal:'daño a normales',elite:'daño a élites y jefes',execute:'daño bajo 25 % de HP del blanco',pierce:'DEF ignorada',hunter:'daño por impacto al mismo blanco (5 cargas, 3 s)',
   controlled:'daño a enemigos controlados',recovery:'daño durante recuperación',heavy:'daño a pesados',windup:'daño durante preparación',
   cleave:'ATQ en barrido cada 5 básicos · 1 s',extra:'ATQ adicional cada 5 básicos',pierceShot:'ATQ a otro blanco en línea cada 5 básicos',
@@ -145,6 +179,8 @@ const modelTraits={
 const intrinsic={};
 for(const [key,[n,ids]] of Object.entries(modelTraits))for(const id of ids.split(' '))intrinsic[id]={[key]:n};
 Object.assign(intrinsic,{
+  pupcap:{normal:5},leafhelm:{areaGuard:8},plumecap:{haste:5},wizardhat:{efficiency:7},
+  snakehat:{poison:24},royalcap:{windup:10},crossshield:{physicalSkill:7,heavyGuard:8},
   flowerband:{healing:6},blackears:{dodge:3},trailgoggles:{pickup:12},ravenhat:{magic:5},cowboyhat:{shotRange:8},griffinhat:{elite:9},
   shirt:{speed:3},mirror:{magicGuard:15},earring:{magic:6},rosary:{magicGuard:8},safety:{heavyGuard:8},froghat:{regen:10,mana:10},
   bunny:{crit:4},thiefscarf:{poisoned:8},beret:{shotGuard:8},applearcher:{shotRange:10},wolfcap:{elite:10},
@@ -171,7 +207,13 @@ for(const [id,m] of Object.entries(equipment)){
   m.occupies??=m.place==='weapon'&&weaponProfiles[m.type]===2?['weapon','shield']:[m.place];
   m.budget=m.weapon&&m.occupies.length===2?130:m.occupies.reduce((s,k)=>s+slotBudget[k],0);
   m.refineProfile=['headMid','headBottom','ring'].includes(m.place)?null:m.place;
-  m.requires??=m.job?{lineage:m.job}:{};
+  m.requires??=modelAccess[id]?{lineages:modelAccess[id]}:m.job?{lineage:m.job}:{};
   m.effects=Object.entries(intrinsic[id]||{}).map(([id,value])=>({id,value,trigger:eventKey(id)}));
   m.roles=[Object.keys(rolesByEffect).find(r=>rolesByEffect[r].split(' ').includes(m.effects[0]?.id))||'Duelist'];
+}
+for(const [id,j] of Object.entries(jobs)){
+  const types=Object.values(equipment).filter(m=>m.type&&fitsJob(m,id)).map(m=>m.type);
+  j.masteries=[...new Set(types)];
+  j.capabilities=j.masteries.map(t=>'weapon:'+t);
+  j.starter=starterWeapons[j.family];
 }

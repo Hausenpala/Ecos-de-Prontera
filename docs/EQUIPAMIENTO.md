@@ -1,4 +1,12 @@
-# 18.7 · Mochila y equipo
+# Mochila y equipo
+
+## 27 · Familias y armas
+
+La ficha indica la clase que habilita la pieza. Sus evoluciones heredan el permiso. Una ficha que dice Hunter permite también Sniper. La búsqueda por clase usa los nombres que muestra la ficha. **Usable** exige oficio, CL, disponibilidad y manos libres ahora. En la plaza, abre **Otros conjuntos y reservas** para mover armas compatibles o retirar una reserva de otra rama. Las cartas siguen al personaje, el refinado y la ranura siguen al objeto.
+
+[Alcance, oficios y fabricación](SPRINT_27.md) · [Tabla de los 140 modelos](REFERENCIA.md#equipo)
+
+## Distribución
 
 | Izquierda | Derecha |
 | --- | --- |
@@ -26,5 +34,5 @@ El eco del grimorio y del aro arcano pasa del 35 % al 60 % de ATQ mágico cada c
 
 1. Registrar el modelo, la familia, la ocupación, los destinos y el rasgo en `catalog.js` y `armory.js`. Comprobar descripciones, icono, receta y pertenencia a un oficio. Usar `relics.js` para afijos y migración. No volver a sortear una pieza al cargar.
 2. Resolver los efectos temporales por ejemplar en `gear-effects.js`. Los golpes secundarios no encadenan activaciones. Revisar límites por categoría, cartas y sustitución de piezas en `equipment.js` y `cards.js`.
-3. Ejecutar `node armory.cjs` y `node tests.cjs`. Para comparar versiones usar `node armory.cjs --csv`. Son 189 combinaciones de oficio, configuración y progreso, cada una contra un objetivo y contra cuatro. El daño medido en 30 s sirve para comparar configuraciones. Falta contrastar el objetivo del 10–20 % de aporte secundario con partidas reales.
+3. Ejecutar `node armory.cjs` y `node tests.cjs`. Para comparar versiones usar `node armory.cjs --csv`. Son 333 combinaciones de oficio, configuración y progreso, cada una contra un objetivo y contra cuatro. El daño medido en 30 s sirve para comparar configuraciones. Falta contrastar el objetivo del 10–20 % de aporte secundario con partidas reales.
 4. Ejecutar `node navegador.cjs --plaza --cartas --equipo` para probar servicios, mochila, forja y fallo protegido con un perfil temporal. Ejecutar `node navegador.cjs` para recorrer los 16 tramos y verificar la recogida tras el MVP. Regenerar las tablas con `node docs/indice.cjs --actualizar` y comprobar con `node docs/indice.cjs`.

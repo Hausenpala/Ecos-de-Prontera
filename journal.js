@@ -8,16 +8,21 @@ const orderSlots={
   travel:{name:'Exploración',rotation:['letters','provisions']}
 };
 const orderBook={
-  samples:{title:'El primer pedido',type:'item',target:'jelly',goal:5,prize:{zeny:60}},
-  lining:{title:'Forro para las botas',type:'item',target:'fluff',goal:4,prize:{zeny:70}},
-  wings:{title:'Una molestia alada',type:'kill',target:'hornet',goal:20,prize:{zeny:100}},
-  garden:{title:'Huerto en peligro',type:'kill',target:'lunatic',goal:25,prize:{zeny:100}},
-  letters:{title:'Cartas de viaje',type:'area',goal:3,prize:{zeny:120}},
-  provisions:{title:'Inventario de campo',type:'supply',goal:2,prize:{zeny:100}}
+  samples:{title:'El primer pedido',type:'item',target:'jelly',goal:5,prize:{zeny:60,feather:2}},
+  lining:{title:'Forro para las botas',type:'item',target:'fluff',goal:4,prize:{zeny:70,shell:1}},
+  wings:{title:'Una molestia alada',type:'kill',target:'hornet',goal:20,prize:{zeny:100,wingDust:1}},
+  garden:{title:'Huerto en peligro',type:'kill',target:'lunatic',goal:25,prize:{zeny:100,phracon:1}},
+  letters:{title:'Cartas de viaje',type:'area',goal:3,prize:{zeny:120,elunium:1}},
+  provisions:{title:'Inventario de campo',type:'supply',goal:2,prize:{zeny:100,iron:2}}
 };
 const orderPrizes={
   zeny:{icon:'zenybag',label:n=>n+' Zeny',grant:(p,n)=>{p.zeny+=n}}
 };
+for(const key of new Set(Object.values(orderBook).flatMap(q=>Object.keys(q.prize)))){
+  if(!orderPrizes[key])orderPrizes[key]={
+    icon:key,label:n=>n+' × '+supplies[key].name,grant:(p,n)=>receive(p,key,n)
+  };
+}
 const orderText={
   item:q=>'Entrega '+q.goal+' × '+supplies[q.target].name,
   kill:q=>'Derrota a '+q.goal+' '+monsters[q.target].name,

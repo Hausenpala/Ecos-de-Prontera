@@ -92,7 +92,7 @@ function branchPrize(route,random=Math.random,type='elite'){
   if(type!=='horde'&&(roll<.35||type==='gates'||type==='double')){
     const models=region.mobs.flatMap(gearSources);
     const pool=models.filter(id=>type==='double'?equipment[id].place==='ring':
-      type!=='elite'||!equipment[id].job||jobs[equipment[id].job].family===jobs[hero?.job]?.family);
+      type!=='elite'||fitsJob(equipment[id],hero?.job)||jobs[equipment[id].job]?.family===jobs[hero?.job]?.family);
     const id=pick(pool.length?pool:models);
     let piece=makePrize(id,{route,huntLeader:true},run,random);
     if(type==='gates')piece=imprintLoot(id,piece.quality,route,random,newAffixes.find(a=>a.effect==='elemental'));

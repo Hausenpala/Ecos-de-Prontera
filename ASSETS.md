@@ -116,6 +116,8 @@ Desde data, `node Survivors/recursos/profesiones.cjs --piel` convierte nueve BMP
 
 ### Equipamiento · 18.7
 
+En 27, `--taller` también exporta `pupcap`, `leafhelm`, `plumecap`, `wizardhat`, `snakehat` y `royalcap` para ambos modelos y el icono `crossshield`. Las fuentes son los SPR/ACT e iconos BMP locales. Guardar los siete PNG junto con `assets/workshop.js` y `assets/workshop.png`. [Lista de recetas y verificación](docs/SPRINT_27.md).
+
 El taller ya incluye los diez accesorios regionales con sus propios SPR/ACT e iconos y el icono de protección de forja (`무기제련권`). Las alas conservan el anclaje de espalda aunque se equipan en cabeza. Para comprobar el atlas local usar `node recursos/profesiones.cjs --taller --verificar` desde la raíz del juego.
 
 ### Geffen · 18.4c

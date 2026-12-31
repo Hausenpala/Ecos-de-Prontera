@@ -49,6 +49,12 @@ const affixCatalog=[
 ].map(([id,name,route,slots,weight,effect,values])=>({id,name,route,slots:slots.split(' '),weight,effect,values}));
 // Los doce originales continúan siendo válidos para copias guardadas.
 const newAffixes=[
+  ['closeHit','Feroz','campo','weapon ring',5,10],
+  ['edgeHit','Certero','morroc','weapon ring',6,12],
+  ['efficiency','Austero','payon','head cloak',3,6],
+  ['poisoned','Tóxico','morroc','cloak ring',6,12],
+  ['heavyGuard','Robusto','campo','shield body',4,8],
+  ['windup','Oportunista','geffen','head weapon',6,12],
   ['elite','Brutal','geffen','weapon ring',6,12],
   ['sustain','Voraz','campo','body feet ring',1,3],
   ['pierce','Penetrante','morroc','weapon ring',5,12],

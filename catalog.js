@@ -541,7 +541,7 @@ const equipment = {
   elvenbow:{name:'Arco élfico',min:14,job:'hunter',place:'weapon',type:'bow',weapon:3,attack:15,rare:true,crit:3,stats:{agi:3}},
   arcwand:{name:'Vara arcana',min:6,job:'mage',place:'weapon',type:'rod',weapon:2,attack:8,sp:12},
   skullstaff:{name:'Báculo de calavera',min:12,job:'mage',place:'weapon',type:'rod',weapon:3,attack:12,rare:true,stats:{dex:4,int:2}},
-  assassindagger:{name:'Daga del asesino',min:9,job:'thief',place:'weapon',type:'dagger',weapon:3,attack:13,rare:true,crit:3,stats:{agi:2}},
+  assassindagger:{name:'Daga del asesino',min:9,job:'assassin',place:'weapon',type:'dagger',weapon:3,attack:13,rare:true,crit:3,stats:{agi:2}},
   angeldagger:{name:'Daga angelical',min:6,job:'novice',place:'weapon',type:'dagger',weapon:2,attack:10,mdef:3,stats:{int:2}},
   fullplate:{name:'Armadura de placas',min:10,job:'knight',place:'body',rare:true,hp:25,def:9,stats:{vit:2}},
   leather:{name:'Chaqueta de cuero',min:2,place:'body',def:3,hp:10,stats:{agi:1}},

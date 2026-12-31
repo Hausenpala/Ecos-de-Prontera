@@ -8,6 +8,7 @@ Todos los comandos parten del directorio **data**. Usar Node 24. Los archivos .c
 
 | Objetivo | Comando | Alcance |
 | --- | --- | --- |
+| [Armas compartidas](SPRINT_27.md) | `node Survivors/sprint27.cjs` y `node Survivors/navegador.cjs --equipo27` | Cruces de oficios y equipo, préstamos, ascensos, pedidos, afijos y mochila en cuatro tamaños. |
 | [Encuentros y combate](SPRINT_22.md) | `node Survivors/sprint22.cjs` | Simula llegadas y comprueba las rondas, la metamorfosis y las ráfagas. |
 | Portada, mapa y barra | `node Survivors/navegador.cjs --encuentros` | Prueba cinco tamaños, 24 habilidades, radar, caché y presencia simulada. Añadir `--rendimiento --muestra` para medir los tres NPC. |
 | [Caídas de Payon](RENDIMIENTO.md#payon-con-pocos-enemigos) | `node Survivors/navegador.cjs --rendimiento --payon` | Perfil temporal. Compara Envenom con y sin caída y un golpe directo. Comprueba Assassin con Bigfoot presente y consulta las capacidades gráficas del proceso de prueba. |

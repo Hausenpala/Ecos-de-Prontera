@@ -57,7 +57,8 @@ function audit(){
   assert(equipGear(alt,'sage',1,grimoire,'weapon',true));
   assert.equal(activeGear(alt,'professor').weapon,grimoire);
   for(const job of ['mage','wizard','high'])assert(!fitsJob(equipment.grimoire,job));
-  assert(!fitsJob(equipment.survivalrod,'professor'));
+  for(const job of ['mage','professor','acolyte','highpriest'])assert(fitsJob(equipment.survivalrod,job));
+  assert(!fitsJob(equipment.survivalrod,'knight'));
   for(const id of Object.keys(jobs)){
     if(jobs[id].from&&!p.unlocked.includes(id))assert(guildQuests[id],id);
   }
@@ -284,7 +285,7 @@ function audit(){
   assert.equal(activeGear(loaded,'knight').cloak,'poringpack');
   const earned=statsFor({...unit,jobLevel:15},p);
   const inherited=statsFor({...unit,job:'knight',pastJob:14},p);
-  assert.equal(base.range,55);
+  assert.equal(base.range,60);
   const addStat=(key,n)=>statsFor({...unit,powers:{...unit.powers,[key]:n}},p);
   const dex=addStat('dex',40),agi=addStat('agi',40);
   const cd=(id,s)=>cooldownFor({id,delay:10},s);

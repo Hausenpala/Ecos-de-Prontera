@@ -50,7 +50,7 @@ function sortItems(slots,p,job,order,query=''){
     const recent=(item?item.obtained:p.obtained?.[slot.kind+'_'+slot.id])||0;
     return {slot,name,group,priority,recent,level:item?lootLevel(item):0,qty:item?1:slot.count,rare:Number(!!info?.rare),
       grade:item?.quality||0,plus:item?.plus||0,socket:Number(!!item?.slot),
-      tags:!needle?'':info?modelText(item)+' '+gearSlots[info.place]+' '+(jobs[info.job]?.name||'')+' '+pieceLabel(item):(uses[slot.id]||[]).join(' ')};
+      tags:!needle?'':info?modelText(item)+' '+gearSlots[info.place]+' '+gearJobs(info.id)+' '+pieceLabel(item):(uses[slot.id]||[]).join(' ')};
   }).filter(row=>!needle||bagText(row.name+' '+row.tags).includes(needle));
   return rows.sort((a,b)=>{
     if(order==='level'&&a.level!==b.level)return b.level-a.level;
@@ -76,7 +76,7 @@ function gearSlotsInBag(stored=false,includeWorn=false) {
       (stored||includeWorn||!item.owner&&!selected.includes(uid)))
     .map(([id,item])=>({
       id,kind:stored?'storedGear':'gear',count:'+'+item.plus,icon:gearIcon(item),name:itemLabel(id),active:selected.includes(id),
-      compatible:fitsJob(equipment[item.id],planJob(equipment[item.id]))&&(!item.owner||item.owner===jobs[hero.job].family)
+      compatible:reserveFits(id,jobs[hero.job].family)&&fitsJob(equipment[item.id],planJob(equipment[item.id]))&&(!item.owner||item.owner===jobs[hero.job].family)
     }))
     .sort((a,b)=>Number(b.compatible)-Number(a.compatible));
 }
@@ -139,23 +139,35 @@ function activeEffects(traits){
 }
 function pieceType(info) {
   if (!info.weapon) return info.place==='ring' ? 'Accesorio' : occupies(info).map(k=>gearSlots[k]).join(' + ');
-  return 'Arma Nv. '+info.weapon+' · '+(twoHanded(info)?'2 manos':'1 mano');
+  const melee=meleeProfiles[info.type],hands=twoHanded(info)?'2 manos':'1 mano';
+  const pace=melee?.delay<1?'rápido':melee?.delay>1?'lento':'normal';
+  return (melee?.name||'Arma')+' Nv. '+info.weapon+' · '+hands+(melee?' · '+melee.reach+' px · Ritmo '+pace:'');
 }
 function placeFor(uid) {
   const info = gearInfo(profile,uid), set = bagOutfit();
   if (info.place==='ring' && set.ring && set.ring!==uid) return 'ring2';
   return info.place;
 }
-function planJob(info){
+function plannedBranches(info){
+  if(zone==='field'||fitsJob(info,hero.job))return [];
+  return (info.requires?.lineages||[info.job]).filter(id=>jobs[id]?.family===hero.job);
+}
+function planJob(info,uid){
   if(zone==='field')return hero.job;
-  return info.job && jobs[info.job].from && jobs[info.job].family===hero.job ? info.job : hero.job;
+  // Una reserva antigua se puede retirar aunque hoy la pieza sirva a toda la familia.
+  if(uid&&profile.gear[uid]?.owner===hero.job){
+    const equipped=[hero.job,...descendants(hero.job)].find(id=>Object.values(profile.loadouts[id]||{}).includes(uid));
+    if(equipped)return equipped;
+  }
+  const choices=plannedBranches(info);
+  return choices.find(id=>profile.unlocked.includes(id))||choices[0]||hero.job;
 }
 function equipBlock(uid) {
   const info = gearInfo(profile,uid), set = bagOutfit();
   if(!info)return 'La pieza no está en tu mochila.';
   if(zone==='field'&&info.min>gearLevel(profile,hero.job))return 'Requiere CL '+info.min+' al iniciar la aventura.';
   if (!fitsJob(info,planJob(info))) return 'Tu oficio no puede usar esta pieza.';
-  if(uid==='archerSpare'&&hero.job!=='archer'&&jobs[hero.job].family!=='archer')return 'Arco de reserva de Archer.';
+  if(!reserveFits(uid,jobs[hero.job].family))return 'Reserva de '+jobs[reserveOwners[uid]].name+'.';
   const owner=profile.gear[uid].owner;
   if(owner && owner!==jobs[hero.job].family)return 'Para transferir, retírala primero con '+jobs[owner].name+'.';
   if(!profile.unlocked.includes(planJob(info)))return 'Falta el sello de '+jobs[planJob(info)].name+'.';
@@ -169,7 +181,7 @@ function usableNow(uid){
 function pieceDetails(uid,selling) {
   const item = profile.gear[uid], info = equipment[item.id];
   const set = bagOutfit();
-  const selected = Object.values(zone==='field'?set:profile.loadouts[planJob(info)]||{}).includes(uid);
+  const selected = Object.values(zone==='field'?set:profile.loadouts[planJob(info,uid)]||{}).includes(uid);
   const owners = Object.keys(profile.loadouts).filter(job=>job!==hero.job && profile.unlocked.includes(job) &&
     Object.values(profile.loadouts[job]).includes(uid)).map(job=>jobs[job].name);
   const blocked = equipBlock(uid);
@@ -189,21 +201,24 @@ function pieceDetails(uid,selling) {
     }else if (selected) {
       controls.push(gearButton('remove',pending?'Cancelar reserva':'Desequipar',uid));
       if (pending) note = 'Disponible desde CL '+info.min+' al comenzar una aventura.';
-    } else if(zone==='town'&&item.owner&&item.owner!==hero.job&&uid!=='archerSpare'&&
-        ['bow','stiletto'].includes(item.id)&&fitsJob(info,hero.job)){
+    } else if(zone==='town'&&item.owner&&item.owner!==hero.job&&!Object.hasOwn(reserveOwners,uid)&&
+        info.place==='weapon'&&profile.loadouts[item.owner]?.weapon===uid&&fitsJob(info,hero.job)){
       note=jobs[item.owner].name+' volverá a usar su arma inicial.'+(pending?' Reserva para CL '+info.min+'.':'');
       controls.push(gearButton('share','Mover de '+jobs[item.owner].name+' a '+jobs[hero.job].name,uid,`data-from="${item.owner}"`));
     } else if (blocked) note = blocked;
     else {
       const label = planJob(info)!==hero.job?'Reservar para '+jobs[planJob(info)].name:pending ? 'Reservar para CL '+info.min : 'Equipar';
-      if (info.place==='ring' && set.ring && set.ring2) {
+      const branches=plannedBranches(info).filter(id=>profile.unlocked.includes(id));
+      if(branches.length>1){
+        for(const id of branches)controls.push(gearButton('equip','Reservar para '+jobs[id].name,uid,`data-tier="${id}"`));
+      }else if (info.place==='ring' && set.ring && set.ring2) {
         for (const place of ['ring','ring2']) controls.push(gearButton('equip',label+' '+(place==='ring'?'I':'II'),uid,`data-place="${place}"`));
       } else controls.push(gearButton('equip',label,uid));
       if (twoHanded(info) && set.shield) note = 'Al equiparla se retira el escudo.';
     }
     if (zone==='town') {
       if(withKafra&&price)controls.push(supplyButton('storePiece','Guardar en Kafra',1));
-      if (uid==='archerSpare'||Object.values(starterWeapons).includes(uid))note ||= 'Arma inicial · No se vende.';
+      if (protectedWeapon(uid))note ||= 'Arma inicial · No se vende.';
       if (price) controls.push(gearButton('askSale','Vender · '+zenyLabel(price),uid));
     }
     if (zone==='town'&&owners.length) note += ' En uso por '+owners.join(', ')+'.';
@@ -486,7 +501,7 @@ function inspectPiece(uid,message='',selling=false) {
   const i = inventorySlots(tab).findIndex(slot=>slot.kind==='gear' && slot.id===uid);
   openBag(tab,Math.max(0,i),message,selling,i<0?uid:'');
 }
-function modifyEquipment(uid,place,remove=false) {
+function modifyEquipment(uid,place,remove=false,tier) {
   if (dialog!=='bag'||inStorage(bagTab)||!gearInfo(profile,uid))return;
   if(zone==='field'){
     const blocked=equipBlock(uid);
@@ -497,15 +512,16 @@ function modifyEquipment(uid,place,remove=false) {
     saveGear();
     return inspectPiece(uid,remove?'Pieza retirada.':'Equipo actualizado.');
   }
-  const job=planJob(gearInfo(profile,uid)),set=profile.loadouts[job];
+  const info=gearInfo(profile,uid);
+  if(tier&&(!plannedBranches(info).includes(tier)||!profile.unlocked.includes(tier)))return;
+  const job=tier||planJob(info,uid),set=profile.loadouts[job];
   if(!set)return;
   if (remove) {
     const current = Object.keys(set).find(k=>set[k]===uid);
     if (!current) return;
     delete set[current];
     if(current==='weapon'&&!jobs[job].from&&uid!==starterWeapon(job)){
-      const fallback=starterWeapon(job);
-      if(!profile.gear[fallback]?.owner)set.weapon=fallback;
+      set.weapon=spareWeapon(profile,job,uid);
     }
     refreshOwners(profile);
   } else {
@@ -568,7 +584,7 @@ function forgeDetails(uid) {
       <b>Refinar a +${item.plus+1} · Éxito ${chance} %</b>
       <p>${gearBonuses(pieceStats({...item,plus:item.plus+1}))} · ${modelText({...item,plus:item.plus+1})}</p>
       <div class="price">${forgePrice(cost)}</div>
-      <p>${chance===100?'Refinado seguro hasta +'+rule.safe+'.':'Si falla, baja a +'+(item.plus-1)+'.'+(info.weapon?' En el '+weaponBreakRate*100+' % de los fallos el arma se rompe ('+Number(((100-chance)*weaponBreakRate).toFixed(2))+' % por intento). Conservas la carta en tu colección.'+(Object.values(starterWeapons).includes(uid)?' Se repone el arma inicial sin mejoras.':''):' Conservas la pieza y la ranura.')}</p>
+      <p>${chance===100?'Refinado seguro hasta +'+rule.safe+'.':'Si falla, baja a +'+(item.plus-1)+'.'+(info.weapon?' En el '+weaponBreakRate*100+' % de los fallos el arma se rompe ('+Number(((100-chance)*weaponBreakRate).toFixed(2))+' % por intento). Conservas la carta en tu colección.'+(protectedWeapon(uid)?' Se repone el arma inicial sin mejoras.':''):' Conservas la pieza y la ranura.')}</p>
       <div class="itemActions">${gearButton('upgrade',chance===100?'Refinar':'Intentar refinado · '+chance+' %',uid,'',!canPay(profile,cost))}${chance<100?gearButton('protected','Proteger · 1 sello ('+materialBalance(profile,'protection').total+')',uid,'',!canPay(profile,smithCost(item,'protected'))):''}</div>${chance<100?'<small>Con protección se consume un sello y conservas pieza y nivel si falla.</small>':''}</div>`
       :'<p>'+(!info.refineProfile?'Esta posición no admite refinado.':'Refinado máximo +10.')+'</p>'}
     <div class="quote">
@@ -688,7 +704,7 @@ function onGearClick(data) {
       saveGear();
       return inspectPiece(uid,'Equipo transferido.');
     }
-    if (op==='equip'||op==='remove') return modifyEquipment(uid,place,op==='remove');
+    if (op==='equip'||op==='remove') return modifyEquipment(uid,place,op==='remove',data.tier);
     if (op==='inspect'||op==='askSale') return inspectPiece(uid,'',op==='askSale');
     if (op==='sell' && zone==='town' && sellGear(profile,uid)) {
       saveGear();

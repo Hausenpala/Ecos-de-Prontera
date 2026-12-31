@@ -167,7 +167,8 @@ table(['Especie','Movimiento','Fase I','Fase II','Fase III','Escolta'],entries(b
 title('Hechizos enemigos');
 table(['ID','Nombre','Cast base','Factor','Propiedad'],entries(enemySpells).map(([id,s])=>[id,...s,elements[bossArts[id]?.element||enemyElements[id]||'neutral']]));
 title('Equipo');
-write('La profesión indicada incluye descendientes. Un guion en esa columna permite cualquier familia. Fuentes por monstruo según gearSources.','');
+table(['Básico','Tipo','Alcance base (px)','Intervalo ×'],entries(get('meleeProfiles')).map(([id,p])=>[id,p.name,p.reach,p.delay]));
+write('Cada profesión indicada incluye a sus descendientes. Fuentes por monstruo según gearSources.','');
 table(['Modelo','Nombre','Lugar','CL','Profesión','Propiedades del modelo','Fuente','Icono'],entries(equipment).map(([id,item])=>{
   const {name,min,job,icon:ignored,id:key,place:slot,requires,occupies,refineProfile,effects,roles,...stats}=item;
   const place=occupies.join(' + ');
@@ -176,7 +177,7 @@ table(['Modelo','Nombre','Lugar','CL','Profesión','Propiedades del modelo','Fue
   if(drawGear.normal.includes(id)||drawGear.rare.includes(id))sources.push('gacha');
   if(Object.values(guildQuests).some(q=>q.weapon===id))sources.push('gremio');
   if(Object.values(starterWeapons).includes(id)||id==='shirt') sources.push('inicial');
-  return [id,name,place,min,['stiletto','bow'].includes(id)?job+' / novice':job,compact(stats)+' · '+get(`modelText(newGear("${id}"))`),sources.join(', '),icon(gearIcon({id}))];
+  return [id,name,place,min,get(`gearJobs("${id}")`),compact(stats)+' · '+get(`modelText(newGear("${id}"))`),sources.join(', '),icon(gearIcon({id}))];
 }));
 title('Suministros');
 table(['ID e icono','Nombre','Precio de venta','Propiedades'],entries(supplies).map(([id,s])=>{
@@ -220,7 +221,7 @@ table(['ID','Etiqueta','Coincidencias JS'],[...html.matchAll(/<(\w+)\b[^>]*\bid=
 }));
 title('Funciones');
 write('En orden de carga y declaración. Funciones con nombre, constantes y variables de primer nivel, incluidas las constantes de las clausuras de skills y music. Buscar los manejadores anónimos por evento o ID de DOM.','');
-for(const f of [...keys(src),'tests.cjs','geografia.cjs','balance.cjs','navegador.cjs','sprint22.cjs','sprint22-ui.cjs','evaluar.cjs','economia.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/riberas.cjs','recursos/habilidades.cjs']){
+for(const f of [...keys(src),'tests.cjs','geografia.cjs','balance.cjs','navegador.cjs','sprint22.cjs','sprint22-ui.cjs','sprint27.cjs','sprint27-ui.cjs','evaluar.cjs','economia.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/riberas.cjs','recursos/habilidades.cjs']){
   write('### ['+f+'](../'+f+')','');
   const list=[];
   read(f).split('\n').forEach((s,i)=>{

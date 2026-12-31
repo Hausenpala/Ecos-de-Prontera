@@ -27,10 +27,12 @@ const accounts=(()=>{
     panel(note);
   }
   function notes(created=false){
-    showDialog('patchNotes',heading('Midgard · 26','Novedades')+`
+    showDialog('patchNotes',heading('Midgard · 27','Novedades')+`
       <section class="patchNotes">
         <p id="patchStatus" data-created="${created?1:0}" role="status"></p>
-        <h2>Novice y cambios de oficio</h2>
+        <h2>Armas para más oficios</h2>
+        <p>La clase indicada incluye sus evoluciones. Prueba una daga rápida, una espada con más alcance o un espadón más lento. En la mochila puedes mover armas desde <b>Otros conjuntos y reservas</b>.</p>
+        <p><b>Versión 26</b> · Novice y cambios de oficio</p>
         <p>Novice recibe First Aid gratis y Basic Skill sube automáticamente. En Job 10 elige una rama desbloqueada. Super Novice reúne las seis primeras clases y puede ascender en Job 40.</p>
         <p>Los demás ascensos se ofrecen en Job 15, 20 y 25. <b>Recuperar</b> cambia un punto de habilidad por HP y SP completos.</p>
         <details><summary>Combate · Elementos y dificultad</summary><ul>
@@ -41,7 +43,9 @@ const accounts=(()=>{
           <li><b>Difícil</b> · Más veloces, HP de jefes +38 %, pociones −28 %, Zeny y probabilidad de equipo +25 %.</li>
           <li>Bonos de botín por bajas. Cada dificultad tiene sus propios récords.</li>
         </ul></details>
-        <details><summary>Equipo · 6 recetas nuevas</summary><ul>
+        <details><summary>Equipo · 6 recetas y 6 afijos nuevos</summary><ul>
+          <li>Feroz premia golpear de cerca y Certero, desde el límite del alcance. Cross Shield es exclusivo de Crusader y sus evoluciones.</li>
+          <li>Los encargos de Boya dan materiales además de Zeny. Busca el Turbante de serpiente o el Sombrero de mago en Sombrerería.</li>
           <li>Ordena por nivel de objeto en mochila, Kafra y forja. I–IV indica calidad y ◆ marca afijos.</li>
           <li>Puedes vender camisas iniciales al desequiparlas. Las cartas siguen el orden del equipo.</li>
           <li>Busca las orejas de gato o el yelmo de grifo en Sombrerería → Fabricables cuando tengas los materiales.</li>

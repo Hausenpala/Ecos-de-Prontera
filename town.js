@@ -161,7 +161,7 @@ function orderCard(slot){
     icon(stock?q.target:q.type==='area'?'ico_destination':'pack');
   const details=stock?`<small>Mochila ${stock.bag} · Kafra ${stock.stored} · ${missingLabel(Math.max(0,q.goal-total))}</small>`:'';
   const meter=entry.active?`<div class="orderMeter"><progress value="${Math.min(total,q.goal)}" max="${q.goal}"></progress>${total}/${q.goal}</div>`:'';
-  let controls=entry.active?(ready?button('claim',stock?'Entregar ×'+q.goal:'Cobrar '+reward):stock?'':'<small>'+missingLabel(q.goal-total)+'</small>'):button('accept','Aceptar');
+  let controls=entry.active?(ready?button('claim',stock?'Entregar ×'+q.goal:'Cobrar'):stock?'':'<small>'+missingLabel(q.goal-total)+'</small>'):button('accept','Aceptar');
   if(stock&&ready&&confirmOrder===entry.id){
     const uses=materialUses(profile)[q.target]||[];
     controls=`<div class="orderWarning">Quedarán ${total-q.goal} × ${supplies[q.target].name}.

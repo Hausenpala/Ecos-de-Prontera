@@ -188,6 +188,8 @@ if(process.argv.includes('--taller')){
   Object.assign(crafts,{sunglasses:'선글래스',masquerade:'나비가면',binoculars:'망원경',flower:'꽃잎',pipe:'파이프담배',
     flumask:'마스크',gasmask:'가스마스크',opera:'오페라가면',herohelm:'오크히어로투구',majestic:'마제스틱고우트'});
   Object.assign(crafts,{flowerband:'꽃머리띠',blackears:'검은고양이귀',trailgoggles:'고글',ravenhat:'까마귀모자',cowboyhat:'검은색카우보이모자',griffinhat:'그리폰모자'});
+  Object.assign(crafts,{pupcap:'강아지모자',leafhelm:'나뭇잎투구',plumecap:'깃털모자',wizardhat:'마법사의모자',snakehat:'똬리튼뱀모자1',royalcap:'근위병의모자'});
+  icon('crossshield','크로스쉴드');
   icon('protection','무기제련권');
   const backs={"poringpack":"포링가방","fallenwings":"타락천사의날개","bluewings":"C_BlueAngeling_Wing","urielwings":"우리엘의날개","fairywings":"요정의파란날개"};
   const equipmentIcons={"saber":"세이버","claymore":"크레이모어","composite":"컴포지트보우","elvenbow":"엘븐보우","arcwand":"아크완드","skullstaff":"해골지팡이","assassindagger":"어새신대거","angeldagger":"천사날개단검","fullplate":"플레이트","buckler":"버클러","mirror":"미러쉴드","hood":"후드","sandals":"샌들","shoes":"슈즈","tidal":"타이달슈즈","brooch":"브로치","earring":"이어링","glove":"글러브","rosary":"로자리","criticalring":"크리티컬링","goldring":"금반지","zenybag":"금화","silkrobe":"실크로브","leather":"가죽재킷"};

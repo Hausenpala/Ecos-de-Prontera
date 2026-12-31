@@ -29,13 +29,15 @@ function trial(job,mapid,mode,gear=true,move=true,seed=2177) {
   profile=emptyProfile(); profile.unlocked=gear?Object.keys(jobs):[job];profile.selected=job;initRoster(profile);
   if (gear) {profile.characters[job].xp=characterXP(20);profile.gear[starterWeapon(job)].plus=4;profile.gear[profile.starters[job]].plus=3;}
   const p=profile;
-  if(gear)for(const [id,info] of Object.entries(equipment)){
-    if(!fitsJob(info,job)||!info.min||info.min<2||(info.type==='dagger'&&job!=='thief')||info.place==='shield')continue;
-    if(!p.gear[id]) p.gear[id]=newGear(id,1);
-    const equipped=gearInfo(p,p.loadouts[job][info.place]);
-    if(equipped && equipped.min>=info.min)continue;
+  // Mantener el estilo de la referencia 26 aunque se amplíe el catálogo.
+  // La Daga del asesino requiere el ascenso desde 27. Thief parte con Damascus.
+  const sampleWeapons={novice:'training',sword:'claymore',thief:'damascus',archer:'gakkung',
+    mage:'skullstaff',acolyte:'morningstar',merchant:'battleaxe'};
+  if(gear)for(const id of [sampleWeapons[job],job==='novice'?'angelguard':'formal','tidal','muffler','execution','majestic']){
+    const info=equipment[id];
+    if(!p.gear[id])p.gear[id]=newGear(id,1);
     p.gear[id].plus=4;
-    equipGear(p,job,1,id,info.place,true);
+    if(!equipGear(p,job,1,id,info.place,true))throw Error(job+' sin '+id);
   }
   if(gear&&job==='thief')equipGear(p,'assassin',1,storeEquipment(p,'katar'),'weapon',true);
   start('field');

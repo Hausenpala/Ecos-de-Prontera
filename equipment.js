@@ -24,18 +24,31 @@ function gearSources(kind) {
 }
 function fitsJob(info,job) {
   if(!info||!jobs[job])return false;
-  const req=info.requires||{},legacy=req.lineage||info.job;
-  // Una opción para Two-Handed Sword Mastery sin abrir el catálogo completo.
-  if((legacy==='mage'&&info.type==='rod'||info.id==='katana')&&lineage(job).includes('super'))return true;
-  if(legacy&&!lineage(job).includes(legacy)&&!families[jobs[job].family]?.share?.includes(info.id))return false;
+  const req=info.requires||{},root=req.lineage||info.job;
+  if(req.lineages){
+    if(!lineage(job).some(id=>req.lineages.includes(id)))return false;
+  }else if(root&&!lineage(job).includes(root))return false;
   if(!req.anyTags&&!req.allTags)return true;
   const tags=capabilities(job);
   return (!req.anyTags||req.anyTags.some(k=>tags.has(k)))&&(!req.allTags||req.allTags.every(k=>tags.has(k)));
 }
 function gearJobs(id) {
-  const info = equipment[id];
-  if (!info.job&&!info.requires?.anyTags&&!info.requires?.allTags) return 'Todos los oficios';
-  return Object.keys(jobs).filter(job=>fitsJob(info,job)).map(job=>jobs[job].name).join(' · ');
+  const info=equipment[id],req=info.requires||{};
+  if(req.lineages){
+    if(id==='applearcher')return 'Todos salvo Novice';
+    return req.lineages.map(k=>jobs[k].name).join(' · ');
+  }
+  if(!req.anyTags&&!req.allTags)return jobs[req.lineage||info.job]?.name||'Todos los oficios';
+  return Object.keys(jobs).filter(k=>fitsJob(info,k)&&!fitsJob(info,jobs[k].from)).map(k=>jobs[k].name).join(' · ');
+}
+function gearTier(info,job){
+  return lineage(job).find(id=>fitsJob(info,id));
+}
+function reserveFits(uid,family){
+  return !Object.hasOwn(reserveOwners,uid)||reserveOwners[uid]===family;
+}
+function protectedWeapon(uid){
+  return Object.hasOwn(reserveOwners,uid)||Object.values(starterWeapons).includes(uid);
 }
 function twoHanded(info) {
   return info?.occupies?info.place==='weapon'&&info.occupies.includes('shield'):weaponProfiles[info?.type]===2;
@@ -58,7 +71,7 @@ function starterWeapon(job) {
   const family=jobs[job].family||job;
   return families[family]?.starter||jobs[family].starter||starterWeapons[family];
 }
-// Hay un solo arco de reserva para Archer si Novice lleva el arco inicial.
+// Una única reserva personal por familia si se presta su arma inicial.
 function spareWeapon(p,family,exclude){
   const uid=starterWeapon(family);
   if(uid!==exclude&&(!p.gear[uid]?.owner||p.gear[uid].owner===family))return uid;
@@ -77,8 +90,9 @@ function prepareWeapon(p,family){
 }
 function shareWeapon(p,uid,to,from){
   const item=p.gear[uid],source=p.loadouts[from];
-  if(!item||uid==='archerSpare'||!['stiletto','bow'].includes(item.id)||item.owner!==from||
-    from===to||!source||source.weapon!==uid||!p.unlocked.includes(to)||!baseJobs.includes(to)||
+  if(!item||Object.hasOwn(reserveOwners,uid)||equipment[item.id]?.place!=='weapon'||item.owner!==from||
+    from===to||!source||source.weapon!==uid||!p.unlocked.includes(to)||!baseJobs.includes(to)||!p.loadouts[to]||
+    Object.entries(p.loadouts).some(([id,set])=>id!==from&&set.weapon===uid)||
     !fitsJob(equipment[item.id],to)||item.stored)return false;
   source.weapon=spareWeapon(p,from,uid);
   if(twoHanded(gearInfo(p,source.weapon)))delete source.shield;
@@ -133,6 +147,12 @@ function ensureEquipment(p) {
   p.starters ||= {};
   p.transfers ||= [];
   const families=[p.selected,...baseJobs.filter(id=>id!==p.selected && p.unlocked.includes(id))];
+  // El arma de Thief anterior a 27 pasa a Assassin solo si hay hueco.
+  const previous=p.loadouts.thief?.weapon;
+  if(p.gear[previous]?.id==='assassindagger'&&families.includes('thief')){
+    if(p.unlocked.includes('assassin'))(p.loadouts.assassin??={}).weapon??=previous;
+    p.loadouts.thief.weapon=spareWeapon(p,'thief');
+  }
   // En v1 dos familias podían referenciar el mismo UID. Gana la seleccionada.
   const used=new Map();
   for(const family of families){
@@ -168,7 +188,7 @@ function ensureEquipment(p) {
       for(const [place,uid] of Object.entries(set).sort((a,b)=>Number(b[0]==='weapon')-Number(a[0]==='weapon'))){
         const info=gearInfo(p,uid);
         if(!info||!fitsJob(info,job)||!matchesPlace(info,place)||unique.has(uid)||occupies(info,place).some(k=>busy.has(k))||
-           (!base&&info.job!==job)){
+           !reserveFits(uid,family)||(!base&&place!=='shield'&&info.job!==job&&gearTier(info,job)!==job)){
           delete set[place];continue;
         }
         if(used.has(uid)&&used.get(uid)!==family){
@@ -254,7 +274,7 @@ function activeGear(p,job){
 function equipGear(p,job,level,uid,place,plan=false){
   const info=gearInfo(p,uid),set=p.loadouts[job],family=jobs[job].family;
   if(!info||!set||!fitsJob(info,job)||!matchesPlace(info,place)||(!plan&&gearLevel(p,job)<info.min))return false;
-  if(uid==='archerSpare'&&family!=='archer')return false;
+  if(!reserveFits(uid,family))return false;
   if(p.gear[uid].owner&&p.gear[uid].owner!==family)return false;
   if(place==='shield'&&twoHanded(gearInfo(p,outfit(p,job).weapon)))return false;
   removeConflicts(p,set,info,place);
@@ -278,8 +298,15 @@ function changeFieldGear(p,job,uid,place,remove=false){
     if(!tier)return false;
     delete p.loadouts[tier][slot];
   }else{
-    const tier=chain.includes(info.job)?info.job:family;
-    if(place==='shield'&&twoHanded(gearInfo(p,active.weapon)))return false;
+    let tier=gearTier(info,job);
+    if(!tier)return false;
+    if(place==='shield'){
+      if(twoHanded(gearInfo(p,active.weapon)))return false;
+      // Un arco inicial no bloquea el escudo de una rama que ya lleva una mano.
+      if(twoHanded(gearInfo(p,outfit(p,tier).weapon))){
+        tier=chain.find(j=>p.loadouts[j]?.weapon===active.weapon&&fitsJob(info,j))||tier;
+      }
+    }
     if(!equipGear(p,tier,gearLevel(p,job),uid,place))return false;
     for(const j of chain.slice(chain.indexOf(tier)+1)){
       const set=p.loadouts[j];
@@ -338,7 +365,7 @@ function gearModifiers(p,job,level) {
 }
 function gearPrice(p,uid) {
   const item = p.gear[uid], info = gearInfo(p,uid);
-  if (!info || uid==='archerSpare' || Object.values(starterWeapons).includes(uid)) return 0;
+  if (!info || protectedWeapon(uid)) return 0;
   if (Object.values(p.loadouts).some(set=>Object.values(set).includes(uid))) return 0;
   if(Object.values(p.starters).includes(uid)&&Object.keys(p.starters).some(f=>p.starters[f]===uid&&activeGear(p,f).body===uid))return 0;
   return Math.round((100+info.min*40+(item.quality-1)*50+item.plus*20)*(info.rare?1.3:1))+(item.slot?100:0);
@@ -394,7 +421,7 @@ const weaponBreakRate=.20;
 function breakWeapon(p,uid){
   const item=p.gear[uid];
   // Reponer el arma básica sin mejoras. Las demás copias se pierden.
-  if(uid==='archerSpare'||Object.values(starterWeapons).includes(uid))p.gear[uid]=newGear(item.id);
+  if(protectedWeapon(uid))p.gear[uid]=newGear(item.id);
   else {
     for(const set of Object.values(p.loadouts)){
       if(set.weapon===uid)delete set.weapon;

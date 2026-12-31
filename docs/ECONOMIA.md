@@ -24,7 +24,7 @@ Ejecutar `node economia.cjs --regiones` desde la raíz. Son 500 muestras de bot�
 | Morroc | 5,72 | 8,7 % | 13,8 % | 373 | 88,6 % | 509 |
 | Geffen | 6,03 | 9,4 % | 0 % | — | 97,2 % | 256 |
 
-El coste de entrar temprano se ve sobre todo en Geffen. Para Warrior, el CL cambia más el acceso al equipo que la cantidad de piezas. La proporción de modelos repetidos queda por debajo del 10 % en las cuatro rutas. Por ahora se mantienen los 81 modelos. Antes de ampliar el catálogo o añadir afijos, registrar cuántas piezas mejoran el conjunto real y qué posiciones quedan vacías. El refinado de accesorios afectaría a dos posiciones por personaje además de sus cartas. Queda pendiente comparar el aporte conjunto de ambos accesorios con una pieza de armadura refinada.
+El coste de entrar temprano se ve sobre todo en Geffen. Para Warrior, el CL cambia más el acceso al equipo que la cantidad de piezas. La proporción de modelos repetidos queda por debajo del 10 % en las cuatro rutas. La medición corresponde a 81 modelos. Con los [140 del sprint 27](SPRINT_27.md), registrar cuántas piezas mejoran el conjunto real y qué posiciones quedan vacías. El refinado de accesorios afectaría a dos posiciones por personaje además de sus cartas. Queda pendiente comparar el aporte conjunto de ambos accesorios con una pieza de armadura refinada.
 
 ### Presión y recompensas por tramo
 

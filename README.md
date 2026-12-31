@@ -1,5 +1,9 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## 27 · Armas compartidas y Sombrerería
+
+Las fichas muestran las familias compatibles. Compara el alcance y el ritmo del arma, mueve una pieza desde Otros conjuntos y reservas o elige una rama para después del ascenso. Boya entrega materiales de taller. [Reglas, fuentes y pruebas](docs/SPRINT_27.md) · [Catálogo](docs/REFERENCIA.md#equipo).
+
 ## 26 · Oficios y elementos
 
 Novice aprende Basic Skill automáticamente y cambia en Job 10 si tiene un sello. Super Novice reúne las seis primeras clases y puede pasar a Expanded en Job 40. Los ascensos ordinarios se ofrecen en Job 15, 20 y 25. [Cambios, pruebas y decisiones](docs/SPRINT_26.md).

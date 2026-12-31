@@ -574,7 +574,7 @@ function createDisciplines(api){
     b.hp+=.04*l('cr_faith');b.crit+=.04*v('ch_fury');
     b.speed*=1+.05*(v('ws_boost')+v('st_chase'))-.20*v('gs_madness')+(perform?.03*l('gy_step'):0)+(v('tf_hiding')?.05*l('rg_tunnel'):0);
     b.interval/=1+.035*l('gs_action')+.25*v('gs_madness')+.04*v('bs_adrenaline')+(gun==='gatling'?.055*l('gs_fever'):0);
-    b.range+=12*l('gs_eyes');
+    if(gunTypes.includes(gun))b.range+=12*l('gs_eyes');
     b.auraGuard*=1-.04*(u.auras?.pa_gospel||0);
     const amp=.04*(u.auras?.pa_gospel||0)+(perform?.04*l('cg_focus'):0);
     b.power+=amp;b.magic+=amp;
