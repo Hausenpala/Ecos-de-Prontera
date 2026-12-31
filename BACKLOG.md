@@ -4,6 +4,17 @@
 
 [Abrir juego](index.html) · [Guía de diseño](DISENO.md) · [Mantenimiento](docs/MANTENIMIENTO.md#trabajo-pendiente)
 
+## Sprint 26 · [Profundidad de combate](docs/SPRINT_26.md)
+
+Plan en diseño. La versión jugable sigue en 25. Las reglas de este plan sustituyen las propuestas anteriores de avisos de nivel y ascenso libre cuando se implemente.
+
+- [ ] **26.0** · Registrar la referencia de las siete familias. Separar daño, control, SP y tiempo efectivo contra jefes.
+- [ ] **26.1** · Botones de atributos y habilidades en las esquinas, sorteo aplazable y cambio de oficio solo en ventanas con todos los puntos de habilidad gastados.
+- [ ] **26.2** · Afinidades I–IV para 76 especies, daño residual y selección de objetivos que conserve el lanzamiento si solo hay resistentes.
+- [ ] **26.3** · Revisar efectos y sonido. Primera muestra de 15 técnicas, con representación de las siete familias.
+- [ ] **26.4** · Revisar ataques y oportunidades de respuesta de guardianes y MVP, con foco en Morroc y Geffen.
+- [ ] **26.5** · Contrastar con 25, repetir pruebas de interfaz, rendimiento y partidas. Validar sensaciones antes de publicar.
+
 ## Sprints 23 y 24 · [Equipo, balance e identidad visual](docs/SPRINT_24.md)
 
 - [x] Conservar Media, integrar Fácil y Difícil en el director y separar los récords.
@@ -59,10 +70,9 @@ Sprints 14 a 22 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 - [ ] **Jugador** · Probar Prontera con equipo inicial sin refinar, sin bono y sin Lord Knight. Anotar bajas, estrellas, Base y Job por tramo y minuto de Knight 20. Comparar Clásico y Rush, cambio en 15 frente a 20 y una partida con bono. Verificar las compras anteriores al cambiar de dispositivo. La simulación presupone las victorias.
 - [ ] **Al retomar** · Contrastar con `node experiencia.cjs`, revisar Novice y renacidos en partidas y ajustar solo si hace falta.
 
-### Futuro · Avisos de nivel y puntos pendientes
+### Avisos de nivel y puntos pendientes
 
-- [ ] Añadir una animación breve de subida de nivel y un sonido tenue. Revisar el efecto y audio existentes y agrupar subidas consecutivas para evitar repeticiones.
-- [ ] Mostrar dos cuadros al estilo de RO cuando haya puntos disponibles. Atributos a la izquierda y habilidades a la derecha, con contador y acceso directo. Permitir aplazar la elección de habilidades, conservar los puntos pendientes durante la aventura y comprobar ascensos, Warp y móvil.
+Trasladados al [plan de combate del sprint 26](docs/SPRINT_26.md).
 
 ### Sprint 17 · Descubrimiento y misiones
 
