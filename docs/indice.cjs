@@ -35,13 +35,13 @@ write('# Índice técnico de Ecos de Prontera','',
   '', '[Profesiones](#profesiones) · [Habilidades](#habilidades) · [Regiones](#regiones) · [Enemigos](#enemigos) · [RO](#fichas-de-referencia-de-ro) · [Hechizos enemigos](#hechizos-enemigos) · [Equipo](#equipo) · [Suministros](#suministros) · [Animaciones](#animaciones) · [DOM](#dom) · [Funciones](#funciones)');
 title('Profesiones');
 write('Valores antes de equipo y atributos. El orden de las habilidades sigue paths. Knight con lanza recibe kn_pierce en lugar de la firma predeterminada.','');
-table(['ID','Nombre','Anterior','Ascenso desde Job','Tope Job','HP / SP','Rango / intervalo','Firma','Arma inicial de familia'],entries(jobs).map(([id,j])=>{
+table(['ID','Nombre','Anterior','Cambio en Job','Tope Job','HP / SP','Rango / intervalo','Firma','Arma inicial de familia'],entries(jobs).map(([id,j])=>{
   assert(paths[id]?.includes(signatures[id])&&book[signatures[id]],id);
   const familySkills=get('lineage('+JSON.stringify(id)+')').flatMap(job=>paths[job]);
   for(const skill of paths[id])for(const [need,n] of entries(book[skill].need))
     assert(familySkills.includes(need)&&n<=book[need].max,id+' '+skill+' requiere '+need);
   if(j.aura)assert(paths[id].includes(j.aura)&&book[j.aura].aura);
-  return [id,j.name,j.from,gates[id]?.job,jobLimit(id),j.hp+' / '+j.sp,j.range+' / '+j.delay,[signatures[id],j.aura].filter(Boolean).join(' + '),starterWeapons[j.family]];
+  return [id,j.name,j.from,j.from?jobs[j.from].windows.join(' / '):null,jobLimit(id),j.hp+' / '+j.sp,j.range+' / '+j.delay,[signatures[id],j.aura].filter(Boolean).join(' + '),starterWeapons[j.family]];
 }));
 title('Habilidades');
 write('El ID enlaza al registro. Costes y tiempos base del rango 1 al máximo, antes de modificadores. Arma, alcance y objetivos se resuelven aparte. Ver [Combate](COMBATE.md).','');
@@ -75,8 +75,8 @@ for(const s of Object.values(book)){
 const shared=[...iconsByImage.values()].filter(g=>g.length>1);
 write(keys(book).length+' técnicas comprobadas, '+iconsByImage.size+' iconos distintos por contenido del PNG. '+shared.length+' imágenes compartidas. Una coincidencia puede ser intencional.','');
 if(shared.length)table(['Imagen','Técnicas con el mismo PNG'],shared.map(g=>[icon(g[0].icon),g.map(s=>s.id).join(', ')]));
-const dedicated=new Set(['cr_charge','cr_holycross','cr_grandcross','cr_boomerang','mg_earth','wz_drive','pa_chain','mo_asura','gs_track','gs_buster','gs_suppress','gs_pierce','gs_volley','gs_dust','gs_spread','gs_desperado','gs_rapid','gs_magic']);
-write('Pendientes de contraste visual. Agrupación por patrón de combate, sin afirmar que falte arte cuando hay efectos indirectos. Las técnicas con tratamiento específico de los sprints 22 y 24 se excluyen de la cola.','');
+const dedicated=new Set(['nv_firstaid','sm_bash','sm_magnum','tf_invenom','as_sonicblow','ac_double','ac_shower','mg_firebolt','mg_coldbolt','mg_lightningbolt','wz_stormgust','mc_mammonite','mc_revolution','al_holylight','al_angelus','cr_charge','cr_holycross','cr_grandcross','cr_boomerang','mg_earth','wz_drive','pa_chain','mo_asura','gs_track','gs_buster','gs_suppress','gs_pierce','gs_volley','gs_dust','gs_spread','gs_desperado','gs_rapid','gs_magic']);
+write('Pendientes de contraste visual. Agrupación por patrón de combate, sin afirmar que falte arte cuando hay efectos indirectos. Las técnicas con tratamiento específico de los sprints 22, 24 y 26 se excluyen de la cola.','');
 const pending=Object.groupBy(active.filter(s=>!dedicated.has(s.id)),s=>s.pattern||(s.damage?'Daño con función propia':'Otros usos'));
 table(['Patrón','Cantidad','Técnicas por contrastar'],entries(pending).map(([name,g])=>[name,g.length,g.map(s=>s.id).join(', ')]));
 title('Regiones');

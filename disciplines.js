@@ -253,7 +253,8 @@ function createDisciplines(api){
       const at=s.pattern==='radial'?hero:m;
       if(id==='gs_desperado'){
         for(let i=0;i<8;i++)launchProjectile({x:hero.x+s.radius*Math.cos(i*TAU/8),y:hero.y+s.radius*Math.sin(i*TAU/8)},'tracer',990);
-      }else if(element==='holy')flash('holyStar',at.x,at.y-20,s.radius,.37);
+      }else if(id==='mc_revolution')flash('cartSweep',at.x,at.y,s.radius,.35);
+      else if(element==='holy')flash('holyStar',at.x,at.y-20,s.radius,.37);
       else ring(at.x,at.y,s.radius,color,.28);
     }else if(s.pattern==='projectile'){
       for(let i=0;i<s.hits;i++)later(i*.12,()=>{
@@ -271,6 +272,8 @@ function createDisciplines(api){
     }else if(s.pattern==='cone'&&id.startsWith('gs_')){
       const a=Math.atan2(m.y-hero.y,m.x-hero.x);
       for(let i=-2;i<=2;i++)launchProjectile({x:hero.x+s.range*Math.cos(a+i*.27),y:hero.y+s.range*Math.sin(a+i*.27)},'tracer',1130);
+    }else if(id==='mc_mammonite'){
+      flash('coinHit',m.x,m.y-24,52,.47);
     }else if(s.pattern==='execution'||s.pattern==='strike'){
       flash(id.startsWith('st_')||id.startsWith('nj_')?'shadowCut':'cut',m.x,m.y-24,66,.28);
     }else if(s.pattern==='chain')flash('impact',m.x,m.y-25,35,.22);
@@ -312,7 +315,10 @@ function createDisciplines(api){
     },
     aura(id,name,text){aura(id,name,3,()=>text,3);add(id)}
   });
-  const openings={novice:['nv_firstaid','nv_magic','nv_strike'],thief:['tf_throwstone','tf_invenom'],mage:['mg_napalmbeat','mg_firebolt'],
+  // Usar los mismos objetos de técnica, con sus requisitos y ajustes de balance.
+  paths.super=[...new Set([...paths.super,...baseJobs.filter(id=>id!=='novice').flatMap(id=>paths[id])])];
+  paths.hyper=paths.hyper.filter(id=>!paths.super.includes(id));
+  const openings={novice:['nv_firstaid'],thief:['tf_throwstone','tf_invenom'],mage:['mg_napalmbeat','mg_firebolt'],
     sword:['sm_magnum','sm_bash'],archer:['ac_double','ac_chargearrow'],merchant:['mc_mammonite','mc_revolution'],acolyte:['al_heal','al_holylight']};
   for(const [id,j] of Object.entries(jobs)){
     j.skillPools=lineage(id);
@@ -378,7 +384,7 @@ function createDisciplines(api){
     return true;
   }
   function range(s){return s.range||(s.damageType==='magic'?222:hero.stats.range)}
-  function target(s){
+  function target(s,element){
     if(s.target==='self')return hero;
     if(s.target==='allyLowestHP')return patient();
     if(s.id==='mg_stone'){
@@ -394,11 +400,21 @@ function createDisciplines(api){
     const gate=branchTarget(range(s));
     const near=around(hero,range(s)).filter(eligible);
     if(gate&&!near.includes(gate))near.unshift(gate);
-    let best,score=-Infinity;
+    let best,compatible,score=-Infinity;
     const crowd=['densest','lineMax','coneMax'].includes(s.target);
     // Acotar el coste de las decisiones de grupo incluso con la pantalla llena.
-    const sample=crowd?near.slice(0,28):near;
+    let sample=near;
+    if(element&&s.target!=='predictedPath'&&!gate){
+      // Evitar que una multitud resistente esconda el primer blanco viable.
+      for(const m of near)if(mobAffinity(m.kind,element)>.25&&
+        !(s.finish&&!m.king&&!m.elite&&!m.huntLeader&&m.hp<hero.stats.power*5)){compatible=m;break}
+    }
+    if(crowd&&near.length>28){
+      sample=near.slice(0,28);
+      if(compatible&&!sample.includes(compatible))sample[27]=compatible;
+    }
     for(const m of sample){
+      if(compatible&&mobAffinity(m.kind,element)<=.25)continue;
       if(s.finish&&!m.king&&!m.elite&&!m.huntLeader&&m.hp<hero.stats.power*5)continue;
       let n=-dist(hero,m)/1000;
       if(s.target==='recovering'&&recovering(m))n+=10;

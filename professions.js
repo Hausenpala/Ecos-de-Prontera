@@ -183,7 +183,7 @@ function professionCatalog({job,attack:A,passive:P,boost:B,support:S,aura,share}
   B('ch_fury','Fury','Crítico temporal');
   S('ch_recovery','Spirit Recovery','Recupera SP al agotarse',0,10);
   A('ch_rising','Rising Spirit','line',4.5);
-  job('novice');share('nv_trickdead');
+  job('super');share('nv_trickdead');
   A('nv_strike','Beginner Strike','strike',2.2);
   A('nv_magic','Beginner Magic','projectile',2.3,{magic:true});
   P('nv_adapt','Adaptability',3,'Recuperación de SP');

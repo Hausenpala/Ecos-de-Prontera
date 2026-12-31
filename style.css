@@ -383,7 +383,21 @@ kbd { font:600 12px/1.25 "Segoe UI",sans-serif; padding:2px 5px; border:1px soli
 }
 
 #statsButton { position:relative }
-#statPoints { position:absolute; top:-8px; right:-5px; min-width:19px; padding:2px 4px; font-size:11px; background:#ffd968; color:#623e13; border:1px solid #a56d1e; border-radius:10px }
+#game #statCorner {
+  position:absolute;left:max(var(--inset),env(safe-area-inset-left));bottom:calc(var(--inset) + 40px);
+  width:40px;height:40px;padding:0;border:1px solid #4269a2;border-radius:4px;z-index:2;
+  background:linear-gradient(#fff,#e2eefd);box-shadow:inset 0 0 0 2px #fff,0 1px 3px #15294b77;
+}
+#statCorner img {width:23px;height:23px;position:absolute;top:2px;left:2px}
+#statCorner::after {content:"+";position:absolute;right:3px;top:0;font:900 18px Tahoma;color:#24649f}
+#statPoints {position:absolute;bottom:1px;left:1px;right:1px;font:700 11px Tahoma;color:#193f73}
+@media(max-width:850px){
+  #game #statCorner {bottom:max(4px,env(safe-area-inset-bottom))}
+  #game.field #statCorner:not([hidden]) + #loot {left:calc(var(--inset) + 48px)}
+}
+#recoverHint {display:none;order:10;flex-basis:100%;font-size:13px;color:#315581}
+[data-draft="skip"]:is(:focus-visible,:hover) + #recoverHint {display:block}
+@media (hover:none){#recoverHint{display:block}}
 .summonLine, .summonLine div { display:flex; align-items:center; justify-content:center; gap:12px }
 .summonLine { padding:10px; border-radius:9px; background:#e2edf9 }
 .summonLine img { width:28px; image-rendering:pixelated }

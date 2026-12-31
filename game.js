@@ -193,16 +193,22 @@ function earnExperience(mob) {
   run.lastActive=Math.floor(run.time);
   gainCharacterXP(seconds+(run.kills%2===0?1:0)+(mob.king?150:0)+(mob.stage===4?250:0));
 }
+function promotionDue(){
+  return hero.delayPromotion!==hero.jobLevel&&jobs[hero.job].windows.includes(hero.jobLevel)&&
+    profile.unlocked.some(id=>jobs[id]?.from===hero.job);
+}
 function progress() {
   const baseBefore = hero.level, jobBefore = hero.jobLevel;
   while (hero.xp >= baseCost(hero.level)) {
     hero.xp -= baseCost(hero.level);
     hero.level++;
   }
-  while (hero.jobXp >= jobCost(hero.job,hero.jobLevel)) {
+  // Resolver primero las elecciones y el ascenso del umbral recién alcanzado.
+  while (hero.jobXp >= jobCost(hero.job,hero.jobLevel)&&!promotionDue()) {
     hero.jobXp -= jobCost(hero.job,hero.jobLevel);
     hero.jobLevel++;
-    hero.offers++;
+    if(hero.job==='novice')hero.skills.nv_basic=hero.jobLevel-1;
+    else hero.offers++;
   }
   if(hero.level===limits.base)hero.xp=0;
   if(hero.jobLevel===jobLimit(hero.job))hero.jobXp=0;
@@ -212,21 +218,17 @@ function progress() {
     hero.points+=gain;
     recalculate();
     updateCharacter();
-    for(const check of promotionOptions(hero.job)) {
-      if(jobBefore<check.job && hero.jobLevel>=check.job && check.owned && !check.ready)
-        notify('Para '+jobs[check.to].name+' · '+check.text+' (C)',5);
-    }
     if(gain){
-      // Los puntos se entregan al subir. Curación y sonido conservan su frecuencia.
+      // La curación conserva su frecuencia aunque se agrupen varios niveles.
       if(Math.floor(hero.level/5)>Math.floor(baseBefore/5)||hero.level===limits.base){
         if(!berserk())hero.hp=Math.min(hero.maxHp,hero.hp+Math.ceil(hero.maxHp*.05));
-        play('levelup',.09);
       }
-      floatText('Base '+hero.level+' · +'+gain+' pts (C)',hero.x,hero.y-85,'#ffe880',17);
+      effects.push({type:'level',x:hero.x,y:hero.y,life:.46,max:.46});
+      play('levelup',.055);
     }
   }
   if(hero.offers && chooseSkill())return;
-  if(!hero.delayPromotion && heirs(hero.job).some(id=>hero.jobLevel>=gates[id].job) && promotionOptions(hero.job).some(s=>s.ready)) return showPromotion();
+  if(!hero.offers&&promotionDue())showPromotion();
 }
 
 const sounds = new Map();
@@ -280,7 +282,7 @@ function showDialog(mode, content, wide = false) {
   dialog = mode;
   for (const el of document.querySelectorAll('#game > :not(#overlay)')) el.inert = true;
   $('dialog').classList.toggle('wide', wide);
-  const close=accounts.entering||['level','end','prize'].includes(mode)?'':'<button class="skinClose" data-action="close" aria-label="Cerrar" title="Cerrar (Esc)"></button>';
+  const close=accounts.entering||(mode==='promotion'&&hero.job==='novice')||['level','end','prize'].includes(mode)?'':'<button class="skinClose" data-action="close" aria-label="Cerrar" title="Cerrar (Esc)"></button>';
   const panel=$('dialog');
   const person=zone==='town' && townServices.find(n=>n.id===mode);
   if(person)content='<div class="greeting"><b>'+person.name+'</b> · '+person.greeting+'</div>'+content;
@@ -309,7 +311,7 @@ $('bestiaryButton').onclick = ()=>album();
 $('sound').onclick = toggleSound;
 $('pause').onclick = pause;
 $('expandMap').onclick = showFieldMap;
-$('statsButton').onclick = () => showStats();
+$('statCorner').onclick=$('statsButton').onclick = () => showStats();
 $('skillsButton').onclick = () => showSkills();
 $('bagButton').onclick = () => openBag();
 $('dialog').addEventListener('click', onMenuClick);
@@ -536,8 +538,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
     floatText('MISS',mob.x,mob.y-56,'#e6e5d8',15);
     return;
   }
-  const affinity=mobAffinity(mob.kind,element);
-  if(!affinity){floatText('Inmune',mob.x,mob.y-56,'#b2bcd1',15);return}
+  const affinity=mobAffinity(mob.kind,element,!skill&&!source?.periodic);
   const mixed=typeof base==='object';
   const high=mixed?base.high:base;
   const low=mixed?base.low:high*(magic?s.magicLow/s.magic:s.powerLow/s.power);
@@ -911,7 +912,7 @@ function updateCharacter() {
   const zoom=1.65;
   sprite(face,hero.job,'idle7',0,35-ax*zoom,35-(ay-11)*zoom,zoom);
   $('skills').innerHTML = skillHUD();
-  $('statPoints').hidden = hero.points<2;
+  $('statCorner').hidden=zone!=='field'||!Object.values(hero.powers).some(n=>n<99&&statCost(n)<=hero.points);
   setText('statPoints',hero.points);
   if(zone==='town')guildReady=archiveReady(profile.passport.archive)||missionIds.some(id=>questState(profile,id).ready)||activeOrders(profile).some(o=>o.ready);
 }
@@ -963,7 +964,7 @@ function updateHUD() {
   setText('kills',run.kills);
   const next = sectorLength();
   const upcoming = run.bosses[run.stage];
-  const title = complete?'Ruta completada · Recoge el botín':run.portal ? 'Viaje automático en '+Math.ceil(Math.max(0,run.portal.deadline-run.time))+' s' : run.boss ? monsters[run.boss.kind].name+' · '+elements[mobElements[run.boss.kind]] :
+  const title = complete?'Ruta completada · Recoge el botín':run.portal ? 'Viaje automático en '+Math.ceil(Math.max(0,run.portal.deadline-run.time))+' s' : run.boss ? monsters[run.boss.kind].name+' · '+propertyName(run.boss.kind) :
     monsters[upcoming]?.name+' en '+formatTime(Math.max(0,Math.ceil(next-sectorTime())));
   setText('goal',run.branch?.awake?branchTitle(run.branch):title+(run.boss?.style?.phases?' · '+run.boss.style.phases[run.boss.phase-1]:run.boss?.phase===1?' · I / II':run.boss?.phase===2?' · II / II':''));
   showAilments();

@@ -27,14 +27,16 @@ const accounts=(()=>{
     panel(note);
   }
   function notes(created=false){
-    showDialog('patchNotes',heading('Midgard · 25','Novedades')+`
+    showDialog('patchNotes',heading('Midgard · 26','Novedades')+`
       <section class="patchNotes">
         <p id="patchStatus" data-created="${created?1:0}" role="status"></p>
-        <h2>Botín más fluido</h2>
-        <p>Menos tirones al juntar objetos y ordenar la mochila. Cae la misma cantidad de botín.</p>
-        <h2>Elige tu dificultad</h2>
-        <p><b>Media</b> conserva el balance y tus récords. Prueba <b>Fácil</b> para aprender o <b>Difícil</b> para ganar más botín.</p>
-        <details><summary>Balance · Fácil y Difícil</summary><ul>
+        <h2>Novice y cambios de oficio</h2>
+        <p>Novice recibe First Aid gratis y Basic Skill sube automáticamente. En Job 10 elige una rama desbloqueada. Super Novice reúne las seis primeras clases y puede ascender en Job 40.</p>
+        <p>Los demás ascensos se ofrecen en Job 15, 20 y 25. <b>Recuperar</b> cambia un punto de habilidad por HP y SP completos.</p>
+        <details><summary>Combate · Elementos y dificultad</summary><ul>
+          <li>El Bestiario muestra grados I–IV. Las técnicas prefieren blancos menos resistentes. Los básicos siempre pueden dañar a un enemigo resistente si aciertan.</li>
+          <li>Nuevos efectos y sonidos. Más tiempo para responder a Phreeoni y Orc Lord.</li>
+          <li>Media conserva el balance anterior. Versión 25 · Menos tirones al juntar objetos y ordenar la mochila.</li>
           <li><b>Fácil</b> · Velocidad −10 %, daño −16 %, HP de jefes −20 % y pociones +55 %.</li>
           <li><b>Difícil</b> · Más veloces, HP de jefes +38 %, pociones −28 %, Zeny y probabilidad de equipo +25 %.</li>
           <li>Bonos de botín por bajas. Cada dificultad tiene sus propios récords.</li>

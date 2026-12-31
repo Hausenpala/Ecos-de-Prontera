@@ -338,7 +338,8 @@ function releaseSpell(mark) {
   }
   if(mob.style){
     const more=mob.chain.length>0;
-    mob.restUntil=run.time+(mob.kind==='king'?(more?.22:.52):more?.4:mob.kind==='eddga'&&mob.phase===3?2.4:mob.stage===4?2:1.7)*(more?1:challenge().rest);
+    const endPause=mob.kind==='king'?.52:mob.kind==='eddga'&&mob.phase===3?2.4:mob.stage===4?2:1.7;
+    mob.restUntil=run.time+(more?comboPause(mob,key):endPause*challenge().rest);
     mob.nextSkill=mob.restUntil+(more||mob.kind==='king'?0:1.3*challenge().rest);
     if(!more)mob.exposedUntil=mob.restUntil;
     if(more)mob.attack.duration=.38;
@@ -1022,7 +1023,7 @@ function drawEnemy(mob) {
   if(mob.sleepUntil>run.time)label('Zz',x,y-70,14,'#cfdeff');
   if(mob.frozenUntil>run.time)drawIce(mob,freezeFrames.block,.72);
   const top = y-(mob.kind==='king' ? 151 : king ? 130 : mob.huntLeader ? 142 : elite ? 96 : 73);
-  if(mob.huntLeader)label('★ '+monsters[mob.kind].name+' · '+elements[mobElements[mob.kind]],x,top-36,16,'#e9bcff');
+  if(mob.huntLeader)label('★ '+monsters[mob.kind].name+' · '+propertyName(mob.kind),x,top-36,16,'#e9bcff');
   if(feastTarget(mob))label('◆',x,top,19,'#ffd96a');
   else if(mob.healer)label('+',x,top,16,'#9cfdbf');
   if (elite) spark(x,top,10,'#ffdb48');

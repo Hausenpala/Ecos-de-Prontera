@@ -6,21 +6,22 @@
 
 ## Sprint 26 · [Profundidad de combate](docs/SPRINT_26.md)
 
-Plan en diseño. La versión jugable sigue en 25. Las reglas de este plan sustituyen las propuestas anteriores de avisos de nivel y ascenso libre cuando se implemente.
+Implementado en `arenas`. Referencia de producción 25.
 
-- [ ] **26.0** · Registrar la referencia de las siete familias. Separar daño, control, SP y tiempo efectivo contra jefes.
-- [ ] **26.1** · Botones de atributos y habilidades en las esquinas, sorteo aplazable y cambio de oficio solo en ventanas con todos los puntos de habilidad gastados.
-- [ ] **26.2** · Afinidades I–IV para 76 especies, daño residual y selección de objetivos que conserve el lanzamiento si solo hay resistentes.
-- [ ] **26.3** · Revisar efectos y sonido. Primera muestra de 15 técnicas, con representación de las siete familias.
-- [ ] **26.4** · Revisar ataques y oportunidades de respuesta de guardianes y MVP, con foco en Morroc y Geffen.
-- [ ] **26.5** · Contrastar con 25, repetir pruebas de interfaz, rendimiento y partidas. Validar sensaciones antes de publicar.
+- [x] **26.0** · Contrastar las siete familias en la ruta automática de Prontera.
+- [x] **26.1** · Atributos en la esquina izquierda. Habilidades inmediatas con Recuperar. Ascensos por nivel y nuevos árboles de Novice y Super Novice.
+- [x] **26.2** · Afinidades I–IV, daño residual y selección de objetivos para 76 especies.
+- [x] **26.3** · Primera revisión de 15 técnicas, efectos y sonido. Quedan 165 en la [cola visual](docs/REFERENCIA.md#revisión-visual-de-habilidades).
+- [x] **26.4** · Ajustar pausas de Phreeoni y Orc Lord. Conservar los valores de vida y daño base.
+- [x] **26.5** · Verificar cálculos, selección de habilidades, menú en cinco tamaños y rendimiento local.
+- [ ] **Jugador** · Probar el ascenso de Super Novice en Job 40 con equipo normal, enfrentar a Angeling y Nightmare y comparar las pausas de los dos MVP en Clásico y Rush. Comparar con los duelos aislados de tres semillas antes de tocar más números.
 
 ## Sprints 23 y 24 · [Equipo, balance e identidad visual](docs/SPRINT_24.md)
 
 - [x] Conservar Media, integrar Fácil y Difícil en el director y separar los récords.
 - [x] Simplificar equipo, recetas y cartas. Vender camisas iniciales. Seis accesorios de cabeza nuevos.
 - [x] Diferenciar los 321 iconos, revisar impactos y ejecuciones y permitir música por ambiente o por zona.
-- [ ] Contrastar en partidas reales el tiempo de los jefes, las pociones por minuto y la diferencia de botín entre dificultades. Propiedades elementales por nivel pendientes.
+- [ ] Contrastar en partidas reales el tiempo de los jefes, las pociones por minuto y la diferencia de botín entre dificultades. Grados elementales incorporados en 26.
 - [ ] Continuar la [revisión de efectos por técnica](docs/REFERENCIA.md#revisión-visual-de-habilidades). Un icono distinto no equivale a una animación exclusiva.
 
 ## Sprint 25 · [Rendimiento y memoria](docs/RENDIMIENTO.md#sprint-25)
@@ -72,7 +73,7 @@ Sprints 14 a 22 disponibles en arenas. El piloto de tamaño y retorno de enemigo
 
 ### Avisos de nivel y puntos pendientes
 
-Trasladados al [plan de combate del sprint 26](docs/SPRINT_26.md).
+Resueltos en el [sprint 26](docs/SPRINT_26.md) con botón de atributos y elección de habilidad inmediata.
 
 ### Sprint 17 · Descubrimiento y misiones
 

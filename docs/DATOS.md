@@ -179,7 +179,7 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | characters | Familia base → {xp, look, talents}. look contiene sex y hair. El nivel se deriva mediante characterLevel. |
 | unlocked, selected | Lista de IDs habilitados con ancestros y familia base elegida. Desbloquear una evolución permite ascender durante la aventura. |
 | initialStats | Familia → {str,agi,vit,int,dex,luck}. Al faltar, startingStats decide los valores. |
-| characters[family].talents | Renovar, Excluir y Saltar de 0 a 3. Nueve atributos de soulStats de 0 a 8. [Migración desde la cuenta](#desbloqueos-permanentes). |
+| characters[family].talents | Renovar, Excluir y Recuperar de 0 a 3. Nueve atributos de soulStats de 0 a 8. [Migración desde la cuenta](#desbloqueos-permanentes). |
 | jobPeak | Mejor Job observado por ID de profesión desde el sprint 6. Se inicializa vacío en perfiles anteriores. Se conservan marcas históricas de Novice hasta 20 aunque el tope de la aventura sea 10. La etapa renacida permite guardar hasta 30. |
 | questVersion | Revisión 2 de objetivos de clase. Es independiente de version del inventario. |
 | baseProgress | ID de clase base con misión → contador entero entre 0 y baseQuests[id].goal. La propiedad unlocked determina si ya se reclamó. |
@@ -318,7 +318,7 @@ Las misiones de [catalog.js](../catalog.js) se registran automáticamente. Para 
 
 Job Changer de Boya usa questState para mostrar el avance y completeQuest para reclamar. Una misión base lista no cobra nada. El desbloqueo añade el ID a unlocked, prepara el equipo inicial y permite elegir la clase en Personajes (P).
 
-[town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState sin exigir acceso a una región y entrega el sello una sola vez en completeQuest. El sello de Super Novice y el ascenso con él requieren Job 10. Los demás encargos exigen Job 17 para la segunda profesión y 20 para la última. En esos casos, con el sello se asciende en partida desde Job 15. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
+[town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState sin exigir acceso a una región y entrega el sello una sola vez en completeQuest. El sello de Super Novice y el ascenso con él requieren Job 10. Los demás encargos usan el récord exigido por guildQuests. Con el sello se asciende en partida en 15, 20 o 25 para oficios ordinarios y en 40 para pasar de Super Novice a Expanded. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
 
 [progression.js](../progression.js) limita possibleJobs a Archer, Thief y Mage sin desbloquear ni misión lista, con cualquier pasaporte. Novice se reserva a su misión. El premio de carta entrega un OCA sin abrir. Las compras se hacen con Misty en Kafra. awardDraw cobra 65 fichas de Kafra en ciudad y da un premio por caja. draws.weights y draws.field contienen las probabilidades de [ambas tablas](REFERENCIA.md#misiones-y-comercio). Se usan 10.000 intervalos equiprobables. Si se agotan las clases disponibles, drawTable suma su peso al equipo raro. Las profesiones avanzadas quedan fuera del sorteo.
 
@@ -337,4 +337,4 @@ Los modelos de drawGear.normal y drawGear.rare son independientes de los materia
 | Botín | +1,3 % relativo | +26 % |
 | Recogida | +2,6 % | +52 % |
 
-El rango n cuesta 10 + 4 × (n−1) fichas, hasta 20. Puntería cuesta 18 + 14 × (n−1), hasta 10. Renovar, Excluir y Saltar empiezan con 2, 1 y 1 usos por aventura respectivamente. Cada herramienta admite tres compras de un uso adicional por 50, 100 y 150 fichas. [Coste acumulado y muestra regional](ECONOMIA.md).
+El rango n cuesta 10 + 4 × (n−1) fichas, hasta 20. Puntería cuesta 18 + 14 × (n−1), hasta 10. Renovar, Excluir y Recuperar empiezan con 2, 1 y 1 usos por aventura respectivamente. Cada herramienta admite tres compras de un uso adicional por 50, 100 y 150 fichas. [Coste acumulado y muestra regional](ECONOMIA.md).

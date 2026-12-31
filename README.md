@@ -1,5 +1,9 @@
 # Ecos de Prontera · Manual de ingeniería
 
+## 26 · Oficios y elementos
+
+Novice aprende Basic Skill automáticamente y cambia en Job 10 si tiene un sello. Super Novice reúne las seis primeras clases y puede pasar a Expanded en Job 40. Los ascensos ordinarios se ofrecen en Job 15, 20 y 25. [Cambios, pruebas y decisiones](docs/SPRINT_26.md).
+
 ## 25 · Rendimiento
 
 Se reutilizan iconos, sombras y superficies del escenario. Las etiquetas del suelo buscan un espacio libre por filas. La cantidad de objetos y las reglas de extracción se mantienen. [Mediciones y pruebas](docs/RENDIMIENTO.md#sprint-25).
@@ -98,7 +102,7 @@ Prontera prueba campos un 35 % más grandes por eje. Los básicos siguen el ritm
 
 ## Sprint 8 · Profesiones y combate en `arenas`
 
-Novice puede ascender desde Job 10 o seguir hasta 15. Las otras etapas con ascenso cambian desde 15 y llegan a 25. Las profesiones terminales llegan a 35. Cada nivel ganado da un punto. **C** muestra el intervalo del ataque básico y **K** el de cada técnica, el coste de las auras y las reglas del hielo.
+Novice llega a Job 10, Super Novice a 40, las etapas ordinarias a 25 y las terminales a 35. Cada nivel ganado aporta un punto. Novice lo invierte automáticamente en Basic Skill. **C** muestra el intervalo del ataque básico y **K** el de cada técnica, el coste de las auras y las reglas del hielo.
 
 [Pruebas del jugador](BACKLOG.md#sprint-8--profesiones-y-ramas-de-evolución) · [Cálculos de combate](docs/COMBATE.md) · [Hielo del cliente](ASSETS.md#congelación)
 

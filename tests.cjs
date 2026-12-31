@@ -148,7 +148,7 @@ function checks() {
   assert.equal(p.feather,0);
   for(const [id,info] of Object.entries(equipment)) assert(exists(info.icon||id),id);
   for(const id of [...Object.keys(supplies),...Object.keys(pickups)]) assert(exists(id),id);
-  assert.deepEqual(['novice','super','hyper'].map(jobLimit),[15,25,35]);
+  assert.deepEqual(['novice','super','hyper'].map(jobLimit),[10,40,35]);
   assert.deepEqual([.001,.002,.042].map(rollSkillRanks),[3,2,1]);
   assert.equal([1,4,5,10,94].map(levelPoints).join(','),'3,3,4,5,21');
   assert.equal(Array.from({length:98},(_,i)=>statCost(i+1)).reduce((a,b)=>a+b),628);
@@ -179,6 +179,24 @@ function checks() {
     }
     const agile=statsFor({...hero,powers:{...hero.powers,agi:30}},p);
     assert(agile.interval<hero.stats.interval && agile.speed===hero.stats.speed);
+    if(base==='novice'){
+      hero.jobXp=jobXP(10,0);
+      progress();
+      assert.equal(hero.skills.nv_basic,9);
+      assert.equal(hero.skills.nv_firstaid,1);
+      assert.equal(dialog,'promotion');
+      back();assert.equal(dialog,'promotion');
+      promote('super');
+      assert.equal(hero.job,'super');
+      hero.jobXp=jobXP(40,1);progress();
+      for(let i=39;i>0;i--){
+        assert.equal(hero.offers,i);
+        handleSkillMenu({learn:hero.draftOptions[0]});
+      }
+      assert.equal(dialog,'promotion');promote('hyper');
+      assert.equal(hero.job,'hyper');assert.equal(hero.skills.nv_limit,1);
+      continue;
+    }
     hero.jobXp=jobXP(2,0);
     hero.xp=baseXP(6);
     progress();
@@ -254,7 +272,8 @@ function checks() {
     assert.equal(hero.offers,jobLimit(hero.job)-1);
     handleSkillMenu({draft:'skip'});
     assert.equal(hero.charges.skip,0);
-    assert(hero.hp>1);
+    assert.equal(hero.hp,hero.maxHp);
+    assert.equal(hero.sp,hero.maxSp);
     handleSkillMenu({draft:'skip'});
     assert.equal(hero.offers,jobLimit(hero.job)-2);
     let safety=35;
@@ -671,31 +690,24 @@ function checks() {
   hero.jobXp=jobXP(20,0);
   progress();
   assert.equal(hero.level,99);
-  assert.equal(hero.jobLevel,15);
+  assert.equal(hero.jobLevel,10);
   assert.equal(hero.points,1225);
   assert.equal(remainingPoints(hero.powers,99),hero.points);
-  assert.equal(hero.offers,14);
-  for(let i=0;i<14;i++){
-    assert.equal(dialog,'level');
-    const id=hero.draftOptions[0];
-    assert.equal(hero.draftRanks[id],1);
-    handleSkillMenu({learn:id});
-  }
-  assert.equal(Object.values(hero.skills).reduce((s,r)=>s+r,0),15);
-  assert(hero.skills.nv_basic<=5&&hero.stats.stats.vit>=hero.powers.vit+hero.skills.nv_basic);
+  assert.equal(hero.offers,0);
+  assert.equal(hero.skills.nv_basic,9);
+  assert.equal(hero.skills.nv_firstaid,1);
+  assert(hero.stats.stats.vit>=hero.powers.vit+9);
   assert.equal(dialog,'promotion');
   back();
-  if(dialog==='level')back();
-  showSkills();
-  showPromotion();
+  assert.equal(dialog,'promotion');
   promote('super');
   assert.equal(hero.jobLevel,1);
   assert.equal(hero.offers,0);
   assert.equal(hero.level,99);
   assert(hero.skills.nv_plus>=1);
   assert(hero.skills.nv_basic>=1);
-  assert.equal(profile.jobPeak.novice,15);
-  assert.equal(initRoster(loadProfile(JSON.parse(JSON.stringify(profile)))).jobPeak.novice,15);
+  assert.equal(profile.jobPeak.novice,10);
+  assert.equal(initRoster(loadProfile(JSON.parse(JSON.stringify(profile)))).jobPeak.novice,10);
   gainCharacterXP(characterXP(100));
   assert.equal(characterLevel(profile,'novice'),100);
   assert.equal(characterLevel(profile,'super'),100);
@@ -939,7 +951,7 @@ function professionChecks(){
   assert.equal(guildQuests.super.job,10);
   for(const [id,job] of Object.entries(jobs)){
     const limit=jobLimit(id),stage=limit===35?2:lineage(id).length-1;
-    assert.equal(limit,id==='novice'?15:stage===2||['gunslinger','ninja'].includes(id)?35:25);
+    assert.equal(limit,id==='novice'?10:id==='super'?40:stage===2||['gunslinger','ninja'].includes(id)?35:25);
     if(job.from)assert(gates[id].job<=jobLimit(job.from));
     let total=0;
     for(let i=1;i<limit;i++)total+=jobCost(id,i);
@@ -964,8 +976,11 @@ function professionChecks(){
   assert(hero.delayPromotion);
   hero.jobXp=jobXP(25,0)-jobXP(15,0)+1;
   progress();
-  assert.equal(hero.offers,10);
-  spend(10);
+  for(const threshold of [20,25]){
+    assert.equal(hero.offers,5);spend(5);
+    assert.equal(hero.jobLevel,threshold);
+    assert.equal(dialog,'promotion');back();
+  }
   assert.equal(hero.jobXp,0);
   assert(!dialog);
   showPromotion();promote('assassin');
@@ -1265,7 +1280,7 @@ function threatChecks(){
     for(const elem of Object.keys(elements))assert(mobAffinity(id,elem)>=0);
     assert(monsterDetails(id).includes('#'+r.id));
   }
-  assert.equal(mobAffinity('orc_lord','fire'),1.75);
+  assert.equal(mobAffinity('orc_lord','fire'),2);
   assert.equal(mobAffinity('king','wind'),1.75);
   for(const route of Object.keys(regions))for(const mode of Object.values(modes)){
     start('town');mapId=route;start('field');

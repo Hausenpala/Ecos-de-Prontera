@@ -63,16 +63,28 @@ function pieceElement(item,card){
   if(model.place==='body' && armorCards.has(card))return mobElements[card];
   return model.element||'neutral';
 }
-// Mitad de la diferencia con el grado original. Evita bloquear armas contra, por ejemplo, Angeling.
-function mobAffinity(kind,attack='neutral'){
-  const adapted=elementRate(attack,mobElements[kind]),ro=roMonsters[kind];
-  if(ro.element!==mobElements[kind]||ro.grade===1)return adapted;
-  return (adapted+Math.max(0,ro.affinity[elementIndex[attack]])/100)/2;
+// Perfil defensivo de la especie. King conserva Agua I en lugar del Neutral II de su ficha.
+function mobGrade(kind){
+  const ro=roMonsters[kind];
+  return ro&&ro.element===mobElements[kind]?ro.grade:1;
+}
+function propertyName(kind){
+  return elements[mobElements[kind]]+' '+['','I','II','III','IV'][mobGrade(kind)];
+}
+const mobRates=Object.fromEntries(Object.entries(mobElements).map(([kind,type])=>{
+  const ro=roMonsters[kind];
+  return [kind,Object.fromEntries(Object.keys(elements).map(attack=>[attack,
+    ro.element===type?ro.affinity[elementIndex[attack]]/100:elementRate(attack,type)]))];
+}));
+function mobAffinity(kind,attack='neutral',basic=false){
+  const raw=mobRates[kind]?.[attack]??1;
+  return raw>0?raw:basic?.2:.1;
 }
 function elementSummary(defense,kind){
   const pairs=Object.keys(elements).map(id=>[id,kind?mobAffinity(kind,id):elementRate(id,defense)]);
   const list=items=>items.map(([id,rate])=>elements[id]+' '+Math.round(rate*100)+' %').join(', ');
   const weak=list(pairs.filter(([,rate])=>rate>1));
   const resist=list(pairs.filter(([,rate])=>rate<1));
-  return [elements[defense],weak&&'Débil a '+weak,resist&&'Resiste '+resist].filter(Boolean).join(' · ');
+  return [kind?propertyName(kind):elements[defense],weak&&'Débil a '+weak,resist&&'Resiste '+resist,
+    kind&&pairs.some(([,rate])=>rate===.1)&&'10 % en técnicas · 20 % en básicos'].filter(Boolean).join(' · ');
 }

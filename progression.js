@@ -3,7 +3,7 @@
 const talents={
   reroll:{name:'Renovar',initial:2},
   banish:{name:'Excluir',initial:1},
-  skip:{name:'Saltar',initial:1}
+  skip:{name:'Recuperar',initial:1}
 };
 const soulStats={
   hit:['Puntería',1,'HIT'],force:['Daño',.7],ward:['Resistencia elemental',.7],stride:['Movimiento',.5],
@@ -63,7 +63,7 @@ function upgradesMenu(focusId){
     ${heading('Kafra · '+profile.soul+' fichas','Mejoras de '+jobs[profile.selected].name)}
     <p class="record">Cada compra mejora solo a este personaje y sus evoluciones. Las fichas son compartidas.</p>
     <div class="talents"><div class="actions">${talentMenu()}</div></div>
-    <p class="record">HIT aumenta la precisión física. Botín mejora la caída de objetos y cartas. Las cargas de Renovar, Excluir y Saltar se recuperan en cada aventura.</p>
+    <p class="record">HIT aumenta la precisión física. Botín mejora la caída de objetos y cartas. Las cargas de Renovar, Excluir y Recuperar se recuperan en cada aventura.</p>
     <div class="actions">${action('close','Volver a Kafra')}</div>`,true);
   if(focusId){
     $('dialog').scrollTop=scroll;
@@ -224,19 +224,29 @@ function revealDraw() {
 function promotionOptions(job,unit=hero) {
   return heirs(job).map(to=>{
     const step=gates[to],owned=profile.unlocked.includes(to);
-    const ready=owned && unit.jobLevel>=step.job;
+    const windows=jobs[job].windows;
+    const atCap=unit.jobLevel===jobLimit(job);
+    const available=windows.includes(unit.jobLevel)&&(unit.delayPromotion!==unit.jobLevel||atCap);
+    const ready=owned&&available;
+    const next=windows.find(n=>n>unit.jobLevel);
     const weapon=gearInfo(profile,activeGear(profile,to).weapon);
     const required=guildQuests[to]?.weapon||guildQuests[jobs[to].from]?.weapon;
     const hint=required&&['instrument','whip'].includes(equipment[required].type)&&weapon?.type!==equipment[required].type
       ?' · Falta '+(equipment[required].type==='whip'?'látigo':'instrumento')+' para la técnica de firma':'';
-    const text='Job '+unit.jobLevel+'/'+step.job+(owned&&weapon?' · '+weapon.name:'')+(owned?hint:'');
+    const text='Job '+unit.jobLevel+'/'+(available?unit.jobLevel:next??step.job)+(owned&&weapon?' · '+weapon.name:'')+(owned?hint:'');
     return {...step,to,owned,ready,text};
   });
+}
+function deferPromotion(){
+  if(dialog!=='promotion'||hero.job==='novice')return;
+  hero.delayPromotion=hero.jobLevel;
+  closeDialog();
+  progress();
 }
 function showPromotion() {
   const choices=promotionOptions(hero.job).filter(step=>step.ready);
   if (zone!=='field' || hero.offers || !choices.length) return;
-  const max=jobLimit(hero.job),remaining=max-hero.jobLevel;
+  const next=jobs[hero.job].windows.find(n=>n>hero.jobLevel),required=hero.job==='novice';
   showDialog('promotion',`
     ${heading(jobs[hero.job].name+' · Job '+hero.jobLevel,'Cambio de oficio')}
     ${choices.length>1?'<p>Elige una rama para esta aventura. En la próxima podrás probar otra.</p>':''}
@@ -245,8 +255,8 @@ function showPromotion() {
       <div class="actions"><button class="primary" data-action="promote" data-to="${step.to}">Ser ${jobs[step.to].name}</button></div></section>`).join('')}</div>
     <p>Conservas Base, atributos y habilidades. Job vuelve a 1. Aprendes la técnica de firma sin gastar puntos.</p>
     ${choices.some(step=>jobs[step.to].aura)?'<p>♫ Las ramas musicales también reciben un aura. Te sigue y consume SP cada 3 s. Puedes apagarla en K o en la barra.</p>':''}
-    <div class="promotionHint">${remaining?'Si sigues hasta Job '+max+', puedes ganar '+remaining+(remaining===1?' punto más':' puntos más')+' en este oficio.':'Job '+max+' · Has alcanzado el máximo de este oficio.'} Puedes retomar el ascenso desde K.</div>
-    <div class="actions">${action('later','Más adelante')}</div>`,choices.length>1);
+    ${required?'':`<div class="promotionHint">${next?'Si continúas, podrás cambiar en Job '+next+'.':'Job máximo · Puedes cambiar luego desde K.'}</div>
+      <div class="actions">${action('later',next?'Seguir hasta Job '+next:'Más adelante')}</div>`}`,choices.length>1);
   $('dialog').querySelectorAll('canvas').forEach(el=>sprite(el.getContext('2d'),el.dataset.model,'idle7',0,53,108,1.09));
 }
 function promote(destination) {
@@ -293,7 +303,7 @@ function roster() {
     ${heading(townMap.name+' · '+profile.unlocked.length+' / '+Object.keys(jobs).length,'Personajes')}
     <p class="record">${careerText(profile,profile.selected)} · Elige tu clase inicial. El nivel de personaje (CL) se conserva entre aventuras.</p>
     <div class="careers">${list}</div>
-    <p class="record">Cambia tu aspecto con ${resident('stylist').name}. Consulta tus misiones con ${resident('guild').name} en Job Changer. Con el sello, Novice asciende en Job 10. Los demás pueden ascender desde Job 15.</p>
+    <p class="record">Cambia tu aspecto con ${resident('stylist').name}. Consulta tus misiones con ${resident('guild').name} en Job Changer. Con el sello, Novice asciende en Job 10. Super Novice asciende en Job 40. Los demás en 15, 20 o 25.</p>
     <div class="actions">${action('close','Volver a Prontera',true)}</div>`,true);
   for(const el of $('dialog').querySelectorAll('[data-model]')) {
     sprite(el.getContext('2d'),el.dataset.model,'idle7',0,el.width/2,el.height-8,el.height/105);

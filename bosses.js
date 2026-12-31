@@ -55,6 +55,14 @@ const bossStyles={
     third:[['bearLeap','claw','fireBanks'],['fireBanks','hunt'],'magnumWave']}
 };
 
+// Solo para golpes intermedios. La pausa final conserva la exposición de fase.
+function comboPause(mob,key){
+  if(mob.kind==='king')return .22;
+  if(mob.kind==='phreeoni'&&key==='burrow')return .85*challenge().rest;
+  if(mob.kind==='orc_lord'&&key==='shieldBreak')return .8*challenge().rest;
+  return .4;
+}
+
 // Distancias en unidades del mundo. El grosor de los pasillos es el ancho completo.
 const bossArts={
   ranks:      {name:'Adrenaline Rush',shape:'ranks',cast:1.12},

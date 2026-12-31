@@ -15,7 +15,9 @@ El catálogo incluye 321 técnicas para 37 etapas. Este sprint reúne los antigu
 ## Para jugar
 
 - Merchant se abre con 150 bajas de Lunatic o Poring y Acolyte con 125 de Poring o Fabre. El contador empieza con la misión disponible. El carro se carga con golpes y bajas. Las monedas de Gunslinger, las esferas de Monk y la concentración de Ninja viven en la aventura. Las técnicas dejan intacto el Zeny de la cuenta.
-- Novice cambia en Job 10 o continúa hasta 15. Las demás etapas con ascenso cambian desde 15 y llegan a 25. Cada ascenso comienza en Job 1 con una firma gratuita. Las etapas terminales llegan a 35. Expanded, Ninja y Gunslinger reciben el 75 % de EXP de Job como ajuste inicial.
+- Novice recibe First Aid al salir. Basic Skill progresa de 0 a 9 automáticamente. En Job 10 se elige obligatoriamente entre las ramas desbloqueadas. Sin sellos continúa como Novice.
+- Super Novice tiene 39 elecciones y cambia a Expanded en Job 40 si está desbloqueado. En K se agrupan las técnicas de las seis primeras clases. Los oficios ordinarios cambian en 15, 20 y 25. Cerrar una oferta anticipada obliga a esperar la siguiente. En el último nivel se puede retomar desde K.
+- Las etapas terminales llegan a 35. Expanded, Ninja y Gunslinger reciben el 75 % de EXP de Job. Recuperar consume una carga y el punto en curso para restablecer HP y SP al máximo.
 - En **K** puedes reservar SP para una automática y elegir hasta dos auras. Se pagan cada tres segundos. Algunas técnicas piden un arma o escudo. Si cambias de pieza, conservas el rango. La técnica vuelve a funcionar cuando cumples el requisito.
 - Con **Plagiarism**, elige una técnica de las tres propuestas en **K** para esa aventura. Empieza en rango 1, llega como máximo a 3 y aplica un 80 % de potencia base. Con **Call Homunculus**, cambia entre Amistr, Filir, Vanilmirth y Lif. Con **Divine Overflow**, elige barrera o pulso.
 - Para probar, compara un ascenso temprano y otro tardío, cambia el arma de Gunslinger y cruza un portal con un homúnculo o campos activos. Revisa si se entiende cuándo un ataque espera SP, una carga o el arma adecuada.

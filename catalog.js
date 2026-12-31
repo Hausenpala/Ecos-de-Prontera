@@ -173,18 +173,19 @@ const attributes = {
 
 const baseJobs = Object.keys(jobs).filter(k=>!jobs[k].from);
 // Una entrada por destino. El origen se declara una sola vez, en jobs[id].from.
-const limits = {base:99,novice:15,job:25,reborn:35,character:100};
+const limits = {base:99,novice:10,super:40,job:25,reborn:35,character:100};
 for(const [id,j] of Object.entries(jobs)){
   const special=['hyper','gunslinger','ninja'].includes(id);
-  j.jobMax=id==='novice'?15:special||jobs[j.from]?.from?35:25;
-  j.changeAt=j.jobMax===35?null:id==='novice'?10:15;
+  j.jobMax=id==='novice'?limits.novice:id==='super'?limits.super:special||jobs[j.from]?.from?limits.reborn:limits.job;
+  j.windows=j.jobMax===limits.reborn?[]:id==='novice'||id==='super'?[j.jobMax]:[15,20,25];
+  j.changeAt=j.windows[0]??null;
   j.expFactor=special?.75:1;
 }
 function jobLimit(id){return jobs[id].jobMax}
 const gates = Object.fromEntries(Object.entries(jobs).filter(([,j])=>j.from)
   .map(([id,j])=>[id,{job:jobs[j.from].changeAt}]));
 const signatures = {
-  novice:'nv_basic', super:'nv_plus', hyper:'nv_limit', sword:'sm_bash', knight:'kn_bowlingbash',
+  novice:'nv_firstaid', super:'nv_plus', hyper:'nv_limit', sword:'sm_bash', knight:'kn_bowlingbash',
   archer:'ac_double',hunter:'ht_falcon',mage:'mg_napalmbeat',wizard:'wz_jupitel',
   bard:'ba_musicalstrike',dancer:'dc_throwarrow',clown:'cg_arrowvulcan',gypsy:'cg_arrowvulcan',
   thief:'tf_double',assassin:'as_sonicblow',cross:'asc_breaker',

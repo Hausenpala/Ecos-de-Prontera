@@ -452,7 +452,7 @@ function back() {
   if (dialog==='skills' && hero.offers) return chooseSkill();
   if (dialog==='draw'&&zone==='town') return gachaMenu();
   if (['guide','gacha','upgrades'].includes(dialog)) return kafraMenu();
-  if (dialog==='promotion') { hero.delayPromotion=true; closeDialog(); return progress(); }
+  if (dialog==='promotion')return deferPromotion();
   if(dialog==='bag'&&withKafra)return kafraMenu();
   if(dialog==='catalog')return openBag(bagTab,selectedSlot);
   if(dialog==='album'){
@@ -521,7 +521,7 @@ function onMenuClick(event) {
     case 'summon': revealDraw(); break;
     case 'promote': promote(data.to); break;
     case 'skills': showSkills();break;
-    case 'later': hero.delayPromotion=true;closeDialog();progress();break;
+    case 'later': deferPromotion();break;
     case 'promotion': showPromotion(); break;
     case 'equipment': openBag('gear'); break;
     case 'defaultStats': editingStats=startingStats(hero.job); showStats(true); break;

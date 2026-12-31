@@ -4,7 +4,10 @@ const fs=require('node:fs'),path=require('node:path'),png=require('./png.cjs'),o
 const root=path.join(__dirname,'../..'),out=path.join(__dirname,'../assets');
 const layers=['myul_a','myul_b','snow_a','snow_b','shockwave_d','puyan','twirl_soft','magician_strorn_a','stone','stone-1','stone_part','stone64','explosive_1_128','flame','icearrow.tga','fireorb','fire_fall_b','ice_fall_bb','bubble_a','fire_a',
   'asura1.tga','asura2.tga','asura3.tga','asura4.tga','asura5.tga','asura6.tga','extremityfist.tga','explosive.tga','spark01','blast',
-  'magical_bullet.tga','slash01.tga','purpleslash.tga','e9_counter_slash.tga','spark'];
+  'magical_bullet.tga','slash01.tga','purpleslash.tga','e9_counter_slash.tga','spark',
+  'invenom_ring','poison_smoke','cross_old','lens_b','ring',
+  'coin_a','coin_b','coin_c','coin_d','coin_e',
+  'jong0001','jong0003','jong0005','jong0011','jong0014'];
 const size=128,width=5*size,height=Math.ceil(layers.length/5)*size,atlas=Buffer.alloc(width*height*4);
 for(const [i,name] of layers.entries()){
   const tga=name==='flame'||name.endsWith('.tga');
@@ -50,7 +53,7 @@ const monk=fs.readdirSync(effects).find(f=>new TextDecoder('euc-kr').decode(Buff
 output(out,'mon_asura.wav',fs.readFileSync(path.join(effects,monk)));
 output(out,'gunfire.wav',fs.readFileSync(path.join(root,'wav','gunfire.wav')));
 const sounds=fs.readdirSync(path.join(root,'wav'),{recursive:true});
-for(const id of 'ef_firearrow ef_icearrow ef_lightbolt ef_fireball ef_napalmbeat wizard_earthspike wizard_stormgust assasin_sonicblow _stonecurse'.split(' ')){
+for(const id of 'ef_firearrow ef_icearrow ef_lightbolt ef_fireball ef_napalmbeat wizard_earthspike wizard_stormgust assasin_sonicblow _stonecurse ef_angelus ef_magnumbreak thief_invenom ef_coin merch_maemor ab_duplelight'.split(' ')){
   const file=sounds.find(f=>path.basename(f)===id+'.wav');
   output(out,id+'.wav',fs.readFileSync(path.join(root,'wav',file)));
 }

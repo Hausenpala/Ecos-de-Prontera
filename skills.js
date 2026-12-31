@@ -155,8 +155,10 @@ const {
   }
   function pulse(center,r,damage,magic,color,force=120,slow=0,control=false) {
     if(!center.gearArea)r=gearRadius(r,magic,control||slow);
-    if (color==='fire') fire(center,r);
-    else ring(center.x,center.y,r,color);
+    if(hero.damageCast?.id==='sm_magnum')flash('flameWave',center.x,center.y,r,.35);
+    else if(hero.damageCast?.id==='tf_invenom')flash('venomPulse',center.x,center.y,r,.32);
+    else if(color==='fire')fire(center,r);
+    else if(color)ring(center.x,center.y,r,color);
     for(const mob of around(center,r)) {
       const before=mob.hp;
       if(damage)hit(mob,damage,force,magic);
@@ -201,8 +203,8 @@ const {
     });
   }
 
-  passive('nv_basic','Basic Skill',5,r=>'VIT +'+r+' · ATQ y MATK +'+2*r+' %.');
-  active('nv_firstaid','First Aid',5,r=>'Con menos de 75 % de HP recuperas '+(4+3*r)+' HP.',3,8,0,
+  passive('nv_basic','Basic Skill',9,r=>'VIT +'+r+' · ATQ y MATK +'+2*r+' %.');
+  active('nv_firstaid','First Aid',1,r=>'Con menos de 75 % de HP recuperas '+(4+3*r)+' HP.',3,8,0,
     (_,r)=>heal(4+3*r),{ready:()=>hero.hp<hero.maxHp*.75,sound:'_heal_effect'});
   active('nv_trickdead','Play Dead',3,r=>'Pulsa Q o toca el icono para evitar el daño por '+(1+.5*r)+' s.',5,25,0,
     (_,r)=>{hero.deadUntil=run.time+1+.5*r;
@@ -265,7 +267,7 @@ const {
   passive('tf_pickstone','Recolector',5,r=>'Radio de recogida +'+(24*r)+'. Curación de pociones de suelo +'+(5*r)+' %.');
   offensive('al_holylight','Holy Light',5,r=>'Destello en área por '+(70+15*r)+' % de ATQ y '+(80+20*r)+' % de MATK.',10,4.7,.44,
     r=>bounds(.7+.15*r,.8+.2*r),
-    (m,r,damage)=>pulse(m,89,damage,true,'#fff6a8'),{range:202});
+    (m,r,damage)=>{flash('holyRay',m.x,m.y,gearRadius(89,true),.47);pulse(m,89,damage,true,null)},{range:202});
   active('al_heal','Heal',5,r=>'Recupera '+(8+5*r)+' HP más ½ MATK si falta un tercio de HP.',r=>7+r,7,.4,
     (_,r)=>heal(8+5*r+matk()*.5),{ready:()=>hero.hp<hero.maxHp*.66,sound:'_heal_effect'});
   active('al_blessing','Blessing',5,r=>'ATQ y MATK +'+(8+4*r)+' % por 16 s.',10,19,.25,
@@ -688,6 +690,13 @@ const {
   for(const id of ['ricochet','doubleBash','buster'])book[id].icon=professionIcons[id];
   book.cr_charge.sound=book.cr_boomerang.sound=book.pa_chain.sound='cru_shield_boomerang';
   book.mo_asura.sound='mon_asura';
+  book.sm_magnum.sound='ef_magnumbreak';
+  book.tf_invenom.sound='thief_invenom';
+  book.al_holylight.sound='ab_duplelight';
+  book.al_angelus.sound='ef_angelus';
+  book.mc_mammonite.sound='merch_maemor';
+  book.mc_revolution.sound='ef_coin';
+  book.ac_shower.sound='attack_bow';
   for(const id of ['gs_track','gs_pierce','gs_buster','gs_dust','gs_spread','gs_desperado','gs_rapid','gs_volley','gs_suppress'])book[id].sound='gunfire';
   book.cr_holycross.sound='cru_holy_cross';
   book.cr_grandcross.sound='cru_grand_cross';
@@ -732,6 +741,7 @@ const {
     const id=hero.job==='knight' && gearInfo(profile,activeGear(profile,hero.job).weapon)?.type==='spear'
       ? 'kn_pierce' : signatures[hero.job];
     hero.newTier=true;
+    if(hero.job==='novice')hero.skills.nv_basic=hero.jobLevel-1;
     hero.lastSignature=id;
     if(hero.job==='alchemist')school.d().pet='Amistr';
     for(const skill of [id,jobs[hero.job].aura].filter(Boolean)){
@@ -742,7 +752,7 @@ const {
   const hasLearned=()=>Object.keys(hero.skills).some(id=>!hero.signatures.has(id));
   function jobSummary() {
     const max=jobLimit(hero.job),next=hero.jobLevel+1;
-    const title=hero.offers?'Punto '+(hero.jobLevel-hero.offers)+' de '+(max-1):
+    const title=hero.job==='novice'?'Basic Skill '+(hero.jobLevel-1)+'/9':hero.offers?'Punto '+(hero.jobLevel-hero.offers)+' de '+(max-1):
       next<=max?'Próximo punto en Job '+next:'Elecciones completadas';
     return `<div class="jobSummary">
       <div><b>${title}</b><span>${hero.offers>1?(hero.offers-1)+' en espera · ':''}Job ${hero.jobLevel}/${max}</span></div>
@@ -902,7 +912,9 @@ const {
     return '';
   }
   function targetFor(skill) {
-    const chosen=school.target(skill);
+    const element=skill.damage&&skill.target!=='self'&&skill.target!=='predictedPath'?
+      (skill.element==='weapon'?hero.stats.weaponElement:skill.element):null;
+    const chosen=school.target(skill,element);
     if(chosen!==undefined)return chosen;
     if (['sanctuary','detox','tf_hiding','nv_firstaid','nv_trickdead','al_heal','hw_ganbantein'].includes(skill.id)) return hero;
     if(['lk_spiralpierce','sn_falconassault','cg_arrowvulcan'].includes(skill.id)){
@@ -915,12 +927,16 @@ const {
     if(gate)return gate;
     const spell=skill.id.startsWith('mg_')||skill.id.startsWith('wz_');
     let nearest=skill.range||(spell?204:hero.stats.range), target=null;
+    let fallback=null,limit=nearest;
     for(const mob of enemies) {
-      if(mob.hp<=0) continue;
+      if(mob.hp<=0)continue;
       const d=dist(hero,mob)-mob.radius;
-      if(d<nearest) {target=mob;nearest=d;}
+      if(d>=nearest)continue;
+      if(element&&mobAffinity(mob.kind,element)<=.25){
+        if(d<limit){fallback=mob;limit=d}
+      }else{target=mob;nearest=d}
     }
-    return target;
+    return target||fallback;
   }
   function release(skill,target,paid=null) {
     const r=rank(skill.id);
@@ -953,7 +969,7 @@ const {
     gearCast(target);
     if(!skill.perHitSound)skillVisual(skill.id,target);
     floatText(skill.name,hero.x,hero.y-91,'#cff7ff',15);
-    if(!skill.perHitSound) play(skill.sound||jobs[hero.job].sound,.15);
+    if(!skill.perHitSound)play(skill.sound||jobs[hero.job].sound,skill.id==='al_angelus'?.065:.15);
   }
   // El mantenimiento corre con el reloj de combate, incluso al caminar o atacar.
   // El periodo ya pagado sigue siendo válido si se apaga y reactiva una canción.
@@ -1116,6 +1132,11 @@ const {
     }
     for(const f of hero.fields) {
       if(f.blizzard){drawBlizzard(f);continue}
+      if(f.cast?.id==='tf_invenom'){
+        ctx.save();ctx.globalAlpha=.38;
+        spellTile(36,f.x,f.y-5,f.r*2,f.r*1.8);
+        ctx.restore();continue;
+      }
       ctx.lineWidth=2;
       ctx.strokeStyle=f.color;
       ctx.globalAlpha=.23;
@@ -1216,10 +1237,10 @@ const {
       ${heading(jobs[hero.job].name+' · Job '+hero.jobLevel,'Elige una habilidad')}
       ${jobSummary()}
       <div class="choices skillDraft" style="--options:${hero.draftOptions.length}">${cards}</div>
-      <p class="record">${hero.job==='novice'?'Un rango por punto.':'Marco gris +1 · azul +2 · dorado +3.'} Excluir retira una opción de esta aventura. Saltar recupera ${berserk()?'25 % de SP. Berserk bloquea la curación.':'25 % de HP y SP.'}</p>
+      <p class="record">Rangos · Gris +1 · Azul +2 · Dorado +3</p>
       <div class="actions">
         <button class="secondary" data-draft="reroll" ${canReplace&&reroll?'':'disabled'}>Renovar · ${reroll}</button>
-        <button class="secondary" data-draft="skip" ${skip?'':'disabled'}>Saltar · ${skip}</button>
+        <button class="secondary" data-draft="skip" title="Consume este punto de habilidad y una carga para recuperar todo el HP y SP." aria-describedby="recoverHint" ${skip?'':'disabled'}>Recuperar · ${skip}</button><span id="recoverHint" role="tooltip">Gasta el punto de habilidad y una carga para recuperar todo el HP y SP.</span>
         ${action('skills','Ver árbol (K)')}</div>`,true);
     return true;
   }
@@ -1243,6 +1264,17 @@ const {
       </article>`;
     };
     const extra=[...hero.cardSkills].filter(id=>!trees[hero.job].includes(id));
+    function superTree(){
+      const open=new Set(Array.from($('dialog').querySelectorAll('[data-family-tree][open]'),el=>el.dataset.familyTree));
+      const groups=baseJobs.filter(id=>id!=='novice');
+      const shared=new Set(groups.flatMap(id=>paths[id]));
+      const own=paths.super.filter(id=>!shared.has(id));
+      return section('Super Novice',own)+groups.map(job=>{
+        const ids=paths[job],learned=ids.filter(id=>rank(id)>0).length;
+        return `<details class="skillHelp" data-family-tree="${job}" ${open.has(job)?'open':''}>
+          <summary>${jobs[job].name} · ${learned}/${ids.length}</summary><div class="treeGrid">${ids.map(row).join('')}</div></details>`;
+      }).join('');
+    }
     const section=(title,ids)=>ids.length?`<h2>${title}</h2><div class="treeGrid">${ids.map(row).join('')}</div>`:'';
     const ice=trees[hero.job].some(id=>['ht_freezingtrap','ba_frostjoke','nova','wz_stormgust'].includes(id));
     const options=promotionOptions(hero.job);
@@ -1262,14 +1294,14 @@ const {
         ${hero.auraSkills.length?`<p class="pointLine">♫ Auras activas ${hero.auraSkills.filter(id=>hero.auras[id]).length}/2 · Coste de las seleccionadas ${hero.auraSkills.reduce((sum,id)=>sum+(hero.disabledSkills[id]?0:book[id].cost),0)} SP cada ${auraPeriod} s · Regeneración de ${(hero.stats.regen*auraPeriod).toFixed(1)} SP en ese tiempo. Si te falta SP, el aura se reanuda al recuperarlo.</p>`:''}
         <details class="skillHelp">
           <summary>Cómo funcionan las habilidades</summary>
-          <p>Cada nivel ganado de Job da un punto. ${hero.job==='novice'?'Novice aprende un rango por punto.':'Cada elección suma de 1 a 3 rangos sin superar el máximo de la técnica.'} Puedes desactivar las automáticas para ahorrar SP.</p>
+          <p>Cada nivel ganado de Job da un punto. ${hero.job==='novice'?'Basic Skill sube automáticamente hasta 9.':'Cada elección suma de 1 a 3 rangos sin superar el máximo de la técnica.'} Puedes desactivar las automáticas para ahorrar SP.</p>
           <p>Arrastra los iconos o usa ↑ y ↓ para ordenar el autocast. Mín. indica los enemigos vivos en alcance. Los impactos retrasan la carga y pueden interrumpirla con devolución de la mitad del SP.</p>
           <p>El daño indica el total o cada impacto antes de aplicar defensa, elemento y críticos. Puedes mantener dos auras y reservar SP para una técnica. Para las filas 2 y 3 usa Alt o Mayús con 1–9.</p>
           ${ice?'<p>Congelación se rompe al recibir daño. Dura menos en élites y minijefes. Los MVP, muertos vivientes y enemigos con Endure son inmunes.</p>':''}
           ${options.length>1?'<p>Elige una rama por aventura. '+options.map(({to})=>[to,...descendants(to)].map(id=>jobs[id].name).join(' → ')).join(' · ')+'</p>':''}
         </details>
         ${section('Concedidas por cartas',extra)}
-        ${sections[hero.job].map(job=>section((job===family?'Básicas · ':'Avanzadas · ')+jobs[job].name,paths[job])).join('')}
+        ${sections[hero.job].map(job=>job==='super'?superTree():section((job===family?'Básicas · ':'Avanzadas · ')+jobs[job].name,paths[job])).join('')}
       </div>`,true);
   }
   function resolveChoice(id) {
@@ -1281,8 +1313,9 @@ const {
     }else{
       if(!hero.charges.skip)return;
       hero.charges.skip--;
-      if(!berserk())hero.hp=Math.min(hero.maxHp,hero.hp+Math.ceil(hero.maxHp*.25));
-      hero.sp=Math.min(hero.maxSp,hero.sp+Math.ceil(hero.maxSp*.25));
+      hero.hp=hero.maxHp;
+      hero.sp=hero.maxSp;
+      play('_heal_effect',.13);
     }
     hero.newTier=false;
     hero.offers--;
@@ -1292,7 +1325,7 @@ const {
     updateCharacter();
     updateHUD();
     closeDialog();
-    if(!hero.offers && hero.jobLevel===jobLimit(hero.job))notify('Job '+hero.jobLevel+' · Elecciones completadas'+(heirs(hero.job).length?' · Revisa tu ascenso en K':''),4);
+
     progress();
   }
   function replaceDraft(ban) {

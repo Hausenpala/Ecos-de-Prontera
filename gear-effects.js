@@ -99,7 +99,7 @@ function queueGearHit(m,n,element,magic){
   (hero.gearQueue??=[]).push({m,n,element,magic});
 }
 function gearPoison(m,amount,source='gear'){
-  if(m.hp<=0||m.endureUntil>run.time||!mobAffinity(m.kind,'poison'))return;
+  if(m.hp<=0||m.endureUntil>run.time||mobRates[m.kind]?.poison<=0)return;
   const cfg=poisonRules;
   const dot=m.gearVenom??={id:'poison',next:run.time+cfg.period,stacks:[],period:cfg.period};
   if(dot.stacks.length>=cfg.cap)dot.stacks.shift();

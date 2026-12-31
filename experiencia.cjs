@@ -44,7 +44,7 @@ function study(){
   }
   const median=xs=>xs.sort((a,b)=>a-b)[Math.floor(xs.length/2)];
   assert.equal(jobs.novice.changeAt,10);
-  assert.equal(jobCost('novice',15),Infinity);
+  assert.equal(jobCost('novice',10),Infinity);
   assert.equal(jobCost('knight',25),Infinity);
   assert.equal(jobCost('lord',35),Infinity);
   console.log('modo rango ritmo cambio cacerías ascenso_s knight20_s restante_s completan Base/Job por tramo Job generado (común/élite/★/jefe)');

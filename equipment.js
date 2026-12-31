@@ -25,7 +25,8 @@ function gearSources(kind) {
 function fitsJob(info,job) {
   if(!info||!jobs[job])return false;
   const req=info.requires||{},legacy=req.lineage||info.job;
-  if(legacy==='mage'&&info.type==='rod'&&lineage(job).includes('super'))return true;
+  // Una opción para Two-Handed Sword Mastery sin abrir el catálogo completo.
+  if((legacy==='mage'&&info.type==='rod'||info.id==='katana')&&lineage(job).includes('super'))return true;
   if(legacy&&!lineage(job).includes(legacy)&&!families[jobs[job].family]?.share?.includes(info.id))return false;
   if(!req.anyTags&&!req.allTags)return true;
   const tags=capabilities(job);

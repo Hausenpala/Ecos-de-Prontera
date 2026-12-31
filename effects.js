@@ -52,7 +52,11 @@ function flash(type,x,y,radius=55,life=.42) {
 }
 function skillVisual(id,target) {
   const {x,y}=target;
-  if(/lightning|thunderstorm|jupitel|vermilion/.test(id)) {
+  if(id==='nv_firstaid')flash('aid',hero.x,hero.y,33,.55);
+  else if(id==='al_angelus')flash('angelus',hero.x,hero.y,58,.72);
+  else if(id==='sm_bash')flash('bashHit',x,y-16,66,.23);
+  else if(id==='sm_magnum')return;
+  else if(/lightning|thunderstorm|jupitel|vermilion/.test(id)) {
     flash('lightning',x,y,id==='wz_vermilion'?145:id==='mg_thunderstorm'?95:38,.61);
   } else if(/freezing|nova/.test(id)) {
     flash('frost',x,y,119,.75);
@@ -82,6 +86,53 @@ function drawIce(unit,pose,alpha){
   ctx.restore();
 }
 function drawSpell(e,t) {
+  const r=e.radius;
+  if(e.type==='angelus'){
+    const frame=Math.min(8,Math.floor(t*9));
+    spellTile(45+(frame<5?frame:8-frame),e.x,e.y-68-14*t,r);
+    ctx.globalAlpha*=.46;
+    spellTile(39,e.x,e.y-4,r*(1+1.6*t),r*(.5+.75*t));
+    return true;
+  }
+  if(e.type==='coinHit'){
+    if(t<.46)spellTile(34,e.x,e.y,r*1.5);
+    for(let i=-1;i<=1;i++){
+      const f=Math.floor(t*12)+i+1,k=f%8;
+      spellTile(40+(k<5?k:8-k),e.x+i*r*t,e.y-r*(Math.sin(t*Math.PI)+(.36-.3*Math.abs(i))*t),30);
+    }
+    return true;
+  }
+  if(e.type==='cartSweep'||e.type==='venomPulse'||e.type==='flameWave'){
+    const size=2*r*(.5+.5*Math.sin(t*Math.PI/2));
+    ctx.translate(e.x,e.y);
+    ctx.globalAlpha*=e.type==='venomPulse'?.29:.62;
+    if(e.type==='flameWave'){
+      spellTile(19,0,0,size);
+      for(let i=0;i<6;i++){
+        ctx.rotate(TAU/6);
+        spellTile(16,0,-size*.37,r*.5,r*.65);
+      }
+    }else{
+      if(e.type==='cartSweep'){
+        ctx.rotate(t*Math.PI);
+        spellTile(38,0,0,size,size*.46);
+      }
+      spellTile(35,0,0,size);
+    }
+    return true;
+  }
+  if(e.type==='bashHit'){
+    spellTile(34,e.x,e.y,r*(1+.45*t));return true;
+  }
+  if(e.type==='aid'||e.type==='holyRay'){
+    const aid=e.type==='aid';
+    if(!aid){
+      ctx.globalAlpha*=.7;spellTile(39,e.x,e.y,r*2,r*1.6);
+      ctx.drawImage(images.glow01,e.x-23,e.y-140,46,150);
+    }
+    spellTile(37,e.x,e.y-(aid?36+38*t:48),r*(aid?1:.9));
+    return true;
+  }
   if(e.type==='asura'){
     const r=42+Math.min(1,t*3)*68;
     if(t<.55)spellTile(27,e.x,e.y,r);
@@ -167,7 +218,7 @@ function drawSpell(e,t) {
     drawIce(e,frames[Math.min(frames.length-1,Math.floor(t*frames.length))],.9);
     return true;
   }
-  const {x,y,radius:r}=e;
+  const {x,y}=e;
   if(e.type==='lightning'||e.type==='frost') {
     const bolt=e.type==='lightning';
     ctx.globalCompositeOperation='lighter';

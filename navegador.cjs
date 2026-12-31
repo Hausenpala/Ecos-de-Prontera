@@ -88,6 +88,11 @@ async function check(){
     assert(await js("dialog==='patchNotes'&&!accounts.entering&&!!$('patchStatus')"));
     await js("back()");
     assert(await js("!dialog"));
+    if(process.argv.includes('--oficios26')){
+      await require('./sprint26-ui.cjs')({js,call,assert});
+      if(errors.length)throw Error(errors.join('\n'));
+      return;
+    }
     if(process.argv.includes('--encuentros')){
       await require('./sprint22-ui.cjs')({js,call,assert});
       if(errors.length)throw Error(errors.join('\n'));

@@ -1,5 +1,9 @@
 # Archivo local de Ecos de Prontera
 
+## Sprint 26 · Oficios
+
+`node recursos/conjuros.cjs --verificar` contrasta la hoja de 640 × 1280 y el audio con las fuentes locales. Las celdas 35–39 contienen anillo de Envenom, humo, cruz, destello y anillo de luz. Las 40–44 animan monedas y las 45–49 la campana de Angelus. Se reutilizan las posiciones 0–34. La nueva selección en `wav/effect` incluye `ef_angelus`, `ef_magnumbreak`, `thief_invenom`, `ef_coin`, `merch_maemor` y `ab_duplelight`. Estos tres últimos se adaptan a Cart Revolution, Mammonite y Holy Light. No se cargan hojas por personaje.
+
 [Manual de ingeniería](README.md) · [Índice de código y contenido](docs/REFERENCIA.md)
 
 [Abrir catálogo visual](recursos/index.html) · [Candidatos de la propuesta por habilidad](recursos/habilidades.json) · [Plan de integración](PLAN.md)

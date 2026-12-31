@@ -15,7 +15,7 @@ La Liebre y el Vigía recalculan las estadísticas al entrar y salir del efecto.
 | Nivel | EXP acumulada para nivel n, redondeada | Tope | Reinicio |
 | --- | --- | --- | --- |
 | Base, BL | 10 × (n−1)^2,2 | 99 | Nueva aventura |
-| Oficio, JL | 40 × factor de etapa × (n−1)^1,6 | 10 / 20 / 30 | Nueva aventura y cada ascenso |
+| Oficio, JL | 40 × factor de etapa × (n−1)^1,6 | 10 / 25 / 35 · Super Novice 40 | Nueva aventura y cada ascenso |
 | Personaje, CL | 100 × (n−1)^1,8 | 100 | Persiste en characters por familia |
 
 El factor de etapa es 1, 1,25 o 1,5 según la longitud de lineage. Novice alcanza JL10 con 1345 EXP. En la primera etapa normal, JL15 requiere 2728 EXP y JL20 requiere 4447. En la segunda son 3410 y 5559. La tercera alcanza JL30 con 13122. BL99 requiere 240269 y CL100 requiere 390970. Una cuarta etapa exige ampliar la tabla de factores tanto en producción como en el simulador.
@@ -86,7 +86,7 @@ La duración se multiplica por 0,67 en élites y por 0,18 en minijefes. El MVP d
 
 ### Propiedades elementales
 
-[elements.js](../elements.js) usa los diez tipos de la [tabla clásica de RateMyServer](https://ratemyserver.net/index.php?page=misc_table_attr) con defensa de nivel 1 como base y ajuste por grado en mobAffinity. La fila es el ataque y la columna es el objetivo. Los porcentajes negativos se convierten en inmunidad. La afinidad multiplica el daño saliente antes de redondear y el entrante tras DEF/MDEF y defensa blanda. Un cero impide el daño. Los números verdes indican ventaja y los grises resistencia.
+[elements.js](../elements.js) usa los diez porcentajes del grado defensivo de cada especie en [mob-data.js](../mob-data.js). King Poring conserva Agua I. Si el valor es cero o negativo, se aplica 20 % a básicos y 10 % a técnicas. No se convierten estados ni se atraviesa una transición invulnerable. Contra el jugador se conserva la [tabla clásica](https://ratemyserver.net/index.php?page=misc_table_attr) de armadura I con sus inmunidades. El color verde señala ventaja y el gris resistencia.
 
 - mobElements indexa todas las especies. enemyElements cubre acciones activas y golpes especiales. Los contactos comunes son neutrales.
 - weaponCards y armorCards controlan qué cartas cambian la propiedad de una pieza. Una carta activa en una pieza con ranura sustituye la propiedad del modelo. Enchant Poison sustituye temporalmente la del arma. Los críticos conservan las afinidades.
@@ -103,25 +103,25 @@ skillBonuses consume los rangos recibidos. Bragi multiplica el tiempo restante d
 
 ## Árbol, ofertas y promoción
 
-Novice recibe nv_basic a rango 1, con tope 9, +2 VIT y +4 % de ATQ y MATK por rango. nv_firstaid tiene cinco rangos. Cada elección de Novice suma exactamente uno. Puede maximizar Basic Skill y asignar el punto restante a First Aid. Las cartas siguen prestando técnicas. Super Novice abre Play Dead y Recovery y conserva los rangos anteriores.
+Novice tiene First Aid gratuito de rango 1. Basic Skill suma un rango por nivel ganado hasta 9, con +1 VIT y +2 % de ATQ y MATK por rango. El resto de técnicas de principiante se aprende en Super Novice, que incorpora también las 57 técnicas de los seis oficios iniciales. Ver [sprint 26](SPRINT_26.md).
 
 Thief inicia con Double Attack y daga. El sello de Assassin equipa un katar en su conjunto avanzado. Es de dos manos y duplica la probabilidad de crítico antes del tope del 75 %. Las dos maestrías requieren katar. Sonic Blow admite daga o katar y separa ocho impactos. Assassin Cross aporta Soul Breaker, Enchant Deadly Poison, Meteor Assault y Advanced Katar Mastery. Ver [árbol y requisitos generados](REFERENCIA.md#habilidades).
 
 En [skills.js](../skills.js), book registra active, offensive, aura y passive. paths contiene IDs propios por profesión. sections combina ancestros y descendientes y trees aplana sus listas. Algunas condiciones need se sustituyen **después** de definir las habilidades. Consultar [la tabla efectiva](REFERENCIA.md#habilidades). tier busca la primera sección que contiene el ID. currentTier restringe el aprendizaje a la línea ya alcanzada.
 
-jobLimit fija el tope en 10 para Novice, 20 para el resto de la primera etapa y la segunda, y 30 para la tercera. Se empieza en 1. Son 9, 19 y 29 puntos respectivamente. Pasar de 15 a 20 concede cinco. No hay límite de técnicas distintas. Se ofrecen hasta cuatro alternativas y puede salir una quinta si quedan candidatas. Las firmas son gratuitas.
+Los topes de Job son 10 en Novice, 40 en Super Novice, 25 en las etapas ordinarias y 35 en las terminales. Cada etapa comienza en 1. Los puntos disponibles son respectivamente 9 automáticos, 39, 24 y 34. Las firmas son gratuitas.
 
 Cada oferta sortea una sola vez el número de opciones. Para LUK efectiva, incluidos bonos por encima de 99, se usa `x = max(0, LUK − 1)²` y `f = x / (x + 6400)`. La probabilidad de quinta opción es `0,75 × f` (2,23 % con 15 y 45,01 % con 99). Consultar K, renovar o excluir conserva el cupo. El menú agrupa las reglas en una ayuda desplegable.
 
 Las tiradas de poción curativa y miel por baja se multiplican por `1 + 0,5 × f`. El efecto es relativo y conserva la roja de la tercera baja, la exclusión de pociones en jefes y la distribución de grados. Las cajas y la probabilidad de +2 o +3 rangos conservan sus tablas.
 
-1. progress incrementa hero.offers una vez por cada nivel ganado y descarta la EXP sobrante al tope. chooseSkill conserva draftOptions al consultar K. Si ya no existen opciones legales, pone offers en cero.
-2. canLearn exige estar en campo, pertenecer al árbol, rango disponible, arma compatible, ausencia de exclusión y desbloqueo. unlocked acepta un rango efectivo existente o todos los requisitos need cumplidos en una etapa alcanzada. rank suma el aprendido y un rango si cardSkills contiene el ID, hasta max.
+1. Salvo en Novice, progress incrementa hero.offers una vez por cada nivel ganado y descarta la EXP sobrante al tope. chooseSkill conserva draftOptions al consultar K. Si ya no existen opciones legales, pone offers en cero.
+2. canLearn exige estar en campo, pertenecer al árbol, rango disponible, ausencia de exclusión y desbloqueo. unlocked acepta un rango efectivo existente o todos los requisitos need cumplidos en una etapa alcanzada. rank suma el aprendido y un rango si cardSkills contiene el ID, hasta max.
 3. drawOptions intenta asegurar acceso ofensivo inicial, especialización del oficio recién alcanzado, mejora y técnica nueva en ese orden mientras queden plazas. Completa con candidatos al azar sin repetir. El texto «Abre paso a» indica que se cruza un requisito individual. Otros requisitos pueden seguir pendientes.
 4. resolveChoice valida la tarjeta y vuelve a comprobar canLearn. Fuera de Novice, rollSkillRanks sortea por opción +1 (95,8 %), +2 (4 %) o +3 (0,2 %). draftRanks conserva el resultado al consultar K. El marco indica la ganancia efectiva hasta el máximo. Renovar repite la tirada y Excluir solo reemplaza la opción descartada. Se descuenta una oferta, se borra el borrador y se llama de nuevo a progress.
-5. Renovar parte con dos cargas, Excluir y Saltar con una cada uno, más [talentos](DATOS.md#desbloqueos-permanentes). replaceDraft evita las tarjetas anteriores si puede, gasta solo si consigue novedad y excluye únicamente técnicas sin rango. Saltar consume una elección y recupera 25 % de HP y SP con bloqueo de curación durante Berserk.
+5. Renovar parte con dos cargas, Excluir y Recuperar con una cada uno, más [talentos](DATOS.md#desbloqueos-permanentes). replaceDraft evita las tarjetas anteriores si puede, gasta solo si consigue novedad y excluye únicamente técnicas sin rango. Recuperar consume una elección y una carga para restaurar todo el HP y SP, incluso durante Berserk.
 
-[promotionOptions](../progression.js) comprueba los sucesores directos de jobs.from, desbloqueo del perfil y JL mínimo de gates, 10 para el paso a Super Novice y 15 para los demás. Se puede aplazar en delayPromotion y retomar desde K. promote valida el destino y el diálogo, conserva Base, atributos y habilidades, cancela ataque y cast, reinicia JL a 1 y Job XP a cero, registra stepAt, concede firma, aplica 0,85 s de invencibilidad, recalcula y repone SP. Al ascender se reinicia Job sin puntos adicionales. El historial jobPeak por oficio habilita misiones en Prontera.
+[promotionOptions](../progression.js) comprueba sello y ventana de Job. Las ofertas se resuelven antes del ascenso. Novice debe cambiar en 10 si puede. Super Novice solo puede pasar a Expanded en 40. En los demás oficios con sucesores solo se ofrece en 15, 20 o 25. delayPromotion guarda el nivel rechazado. K permite volver al cambio en el tope. Si una recompensa cruza varias ventanas, la EXP excedente se aplica al seguir o se reinicia al ascender. Se conservan Base, atributos y habilidades, se reinicia Job a 1 y se repone SP. Los requisitos de misión de Job Changer son independientes del ascenso en aventura.
 
 ### Bifurcación de Mage
 

@@ -2,11 +2,11 @@
 
 [Backlog](../BACKLOG.md) · [Reglas vigentes](COMBATE.md) · [Mediciones de referencia](RENDIMIENTO.md#sprint-25)
 
-**Plan de diseño sobre `arenas` · base 99ad4bc.** La versión jugable sigue en 25. Los valores de prueba se pueden ajustar con partidas. Las cifras de la versión 25 sirven de referencia.
+**Implementación local en `arenas`.** Producción sigue en 25. La última decisión de diseño mantiene el sorteo inmediato. Esta revisión sustituye la propuesta de guardar elecciones.
 
 ## Qué debe cambiar para quien juega
 
-- Poder seguir esquivando al subir de Job y abrir las opciones de habilidad cuando haya espacio para decidir.
+- Asignar atributos desde la esquina inferior izquierda. Al subir de Job, elegir una técnica o recuperar HP y SP.
 - Reconocer por qué una técnica rinde distinto contra dos monstruos. Poder acabar una ruta incluso con un arma de mal elemento.
 - Distinguir un cambio de fase, una oportunidad para acercarse y los golpes de cada personaje sin tapar las señales de peligro.
 
@@ -19,34 +19,26 @@
 
 **Salida** · Una tabla reproducible de referencia y una lista corta de casos problemáticos. Mantener separados los cambios de reglas, presentación y números para poder revertir uno sin perder los otros.
 
-## 26.1 · Subir sin interrumpir
+## 26.1 · Puntos y ascensos
 
-**Acordado** · Dos botones compactos en las esquinas durante la aventura. El izquierdo abre los atributos y el derecho abre directamente el sorteo de habilidades. Se puede posponer indefinidamente dentro de la aventura. Para evolucionar habrá que gastar los puntos.
+- La esquina inferior izquierda muestra el icono de atributos y el saldo solo si alcanza para alguna mejora. También funciona con el menú plegado. C y K conservan sus funciones. No se añade otro botón de habilidades.
+- Las ofertas pausan como antes. **Recuperar** consume el punto y una carga para llenar HP y SP, incluso durante Berserk. La ayuda aparece al pasar el cursor, con foco de teclado y en pantalla táctil. Se conserva la clave `skip` del guardado y las mejoras compradas.
+- La subida de Base agrupa sonido y destello por lote. La curación periódica de nivel no cambia.
 
-- Al subir, acumular los puntos sin abrir ventanas. Mostrar el saldo de puntos de atributo a la izquierda y las elecciones a la derecha, incluso con Menús plegado. Ocultar cada botón al quedar sin gastos posibles. Anclar al área segura, fuera del radar, joystick, barra y botón de Warp. Nada parpadea de forma continua.
-- C sigue abriendo Atributos. K sigue abriendo el árbol, con acceso a “Elegir · N” y al ascenso. Desde el botón de la esquina entrar directamente a las opciones. Los números eligen solo con el sorteo abierto. En juego siguen activando la barra.
-- Abrir la elección pausa la simulación. “Después” o Esc vuelve al combate sin coste. “Saltar” sigue gastando una carga y el punto a cambio de recuperación. Al aprender, presentar la siguiente elección si queda otra, con salida disponible en cualquier momento. Al volver de K respetar la pantalla de origen.
-- Guardar por elección el oficio de origen, el valor de LUK al ganar el punto y la tirada de opción adicional. Generar candidatos al llegar al frente de la cola, con requisitos actualizados por los puntos ya gastados. Mantener opciones y rangos al cerrar. Renovar y Excluir son las únicas acciones voluntarias que los cambian. No volver a tirar al abrir el menú, equipar una carta o viajar.
-- Si una exclusión o cambio de carta invalida una opción, sustituir solo la inválida, conservando el resto. Como protección propuesta, si no hay ningún candidato legal tras comprobar el árbol completo, ofrecer “Descartar punto” sin curación ni gasto de cargas, con confirmación. Nunca vaciar toda la cola ni impedir el ascenso por falta de candidatos.
-- Un solo destello y sonido tenue si hay varias subidas juntas. Mantener la curación y los límites actuales. Prioridad al efecto de ascenso si coincide. Respetar volumen y silencio.
+| Oficio | Tope | Ascenso en la aventura |
+| --- | ---: | --- |
+| Novice | 10 | First Aid gratuito, rango 1, cuesta 3 SP al usarse. Basic Skill pasa de 0 a 9 automáticamente. Si hay sellos, elegir entre Super Novice, Ninja y Gunslinger es obligatorio al llegar a 10. Sin sello, seguir jugando. |
+| Super Novice | 40 | Solo en 40 a Expanded, con sello. Se puede volver desde K. |
+| Etapas ordinarias con evolución | 25 | En 15, 20 o 25. Cerrar una oferta antes del tope la da por rechazada. En el tope se puede volver desde K. |
+| Etapas terminales | 35 | Sin ascenso. Incluye Expanded, Ninja y Gunslinger. |
 
-### Ascenso por ventanas
+Cada ascenso exige resolver las ofertas de habilidad, conserva los puntos de atributo y reinicia Job en 1 con la firma gratuita. Si una baja cruza varios niveles, el avance se detiene en la primera ventana con un sello disponible. Al seguir se aplica la EXP pendiente sin duplicarla. Al ascender se reinicia. El nivel requerido para obtener un sello es independiente de la ventana de uso.
 
-**Acordado** · En cada oficio con tope 25 y evolución desbloqueada, elegir solo en Job 15, 20 o 25. Para evolucionar se deben gastar todos los puntos de habilidad. Los puntos de atributo se pueden conservar. Posponer la elección de habilidad no autoriza a pasar puntos al oficio siguiente.
+### Super Novice
 
-| Situación | Decisión y efecto |
-| --- | --- |
-| Job 14 → 15 con tres elecciones pendientes, incluida la nueva | Permitir gastarlas y volver a la selección de rama. El cambio se confirma solo con saldo cero. También se puede seguir con los tres puntos pendientes. |
-| Elige continuar en 15 | Job 15 queda cerrado incluso antes de subir a 16. De 16 a 19, K indica “Próximo cambio · Job 20”. Gastar puntos no reabre la ventana. |
-| Job 20 | Segunda oportunidad. Se puede cambiar tras resolver los puntos o seguir hasta 25. |
-| Job 25 | Última oportunidad. Si cierra el aviso, K permite volver sin subir otro nivel ni repetir el aviso. Puede seguir en el oficio tanto como quiera. |
-| Sin rama desbloqueada u oficio terminal | Seguir ganando puntos hasta el tope, sin pedir cambios imposibles. Mantener los requisitos del Job Changer independientes de estas ventanas. |
+39 elecciones, 65 técnicas en su sección y las dos heredadas. Incorpora las 57 técnicas únicas de Swordsman, Thief, Archer, Mage, Merchant y Acolyte, las de principiante que antes se sorteaban, la firma propia y las excepciones de su árbol anterior. Se comparten los requisitos, costes y límites. No se conceden todas al ascender. K agrupa las seis familias por separado. Katana queda habilitada para Super Novice y Expanded para aprovechar la maestría a dos manos.
 
-- Usar la misma condición en C, K, el aviso, los botones y la acción final. Sustituir el aplazamiento único por un registro de la ventana resuelta por oficio. Consultar el árbol o cerrar el sorteo no equivale a renunciar al ascenso. Si el aviso detiene el reloj, solo una decisión explícita consume una ventana.
-- Mantener Base, atributos, habilidades y firma gratuita. Reiniciar el Job a 1 y limpiar solo las marcas del oficio previo al confirmar. No dar puntos extra por llegar al tope. Respetar el tope de 35 de las ramas finales y especiales.
-- Probar cambios en el mismo cuadro que una muerte, el portal o la victoria. No reabrir menús tras terminar ni hacer avanzar el reloj mientras hay una decisión modal. Las elecciones sobreviven al Warp y se descartan al terminar la aventura, sin añadir reanudación de partidas.
-
-**Propuesta pendiente de confirmación** · Para Novice, ventanas en Job 10 y 15. Si una sola baja cruza varios niveles, procesar hasta la primera ventana disponible y detener el avance de Job durante la decisión. Mantener la EXP excedente en espera. Al continuar, aplicarla una sola vez y comprobar el siguiente umbral. Al ascender, conservar el reinicio actual del Job sin duplicar niveles ni elecciones. El gasto de atributos nunca condiciona el ascenso.
+Referencia de diseño en [Novice](https://irowiki.org/classic/Novice) y [Super Novice](https://irowiki.org/classic/Super_Novice). La asignación automática, el regalo de First Aid y el tope 40 son reglas de esta adaptación.
 
 ## 26.2 · Afinidades y elección de objetivo
 
@@ -54,9 +46,9 @@
 
 [Las fichas](../mob-data.js) ya contienen tipo, grado y diez porcentajes de ataque por especie. Son 47 de grado I, 16 de II, 9 de III y 4 de IV. Hoy [el motor](../elements.js) promedia el grado de referencia con I cuando coincide el tipo. Al usar los valores completos aparecerían resistencias absolutas nuevas en 19 especies. **Acordado** · Evitar inmunidades elementales completas en monstruos. Una técnica contra una resistencia que antes anularía su daño conserva el 10 %, también contra guardianes y MVP.
 
-**Propuesta pendiente de confirmación** · Cuando la tabla indica 0 o menos, sustituir ese valor por 20 % para el básico y 10 % para las técnicas contra monstruos. Mantener las protecciones defensivas actuales del personaje.
+**Ajuste piloto** · Cuando la tabla indica 0 o menos, sustituir ese valor por 20 % para el básico y 10 % para las técnicas contra monstruos. Mantener las protecciones defensivas actuales del personaje.
 
-1. Usar la fila de afinidad de cada especie sin promediar. El grado pertenece al defensor. No sube con el tramo, el nivel del atacante ni la dificultad. King Poring es la única discrepancia de tipo. Propuesta conservadora para el piloto, mantener Agua I como hoy y documentar la excepción a Neutral II de su ficha. No mezclar tablas de tipos distintos.
+1. Usar la fila de afinidad de cada especie sin promediar. El grado pertenece al defensor. No sube con el tramo, el nivel del atacante ni la dificultad. King Poring es la única discrepancia de tipo. Mantener Agua I como excepción a Neutral II de su ficha. No mezclar tablas de tipos distintos.
 2. Aplicar una sola vez el multiplicador efectivo al daño. La referencia negativa nunca cura. Conservar las ventajas y resistencias positivas de la ficha. Identificar el básico por su origen real, incluidos arco, libro, instrumento, pistola y barrido. Una técnica activada por el básico sigue siendo técnica.
 3. Un fallo de HIT sigue siendo fallo. No atravesar guardias, fases, límites de HP, inmunidades de estado ni condiciones de objetivo. Distinguir daño de veneno y aplicación del estado. Una técnica puramente de control, como Stone Curse, no gana daño por el mínimo.
 4. Mantener como hasta ahora la propiedad de carta, arma, infusión y técnica fija. Verificar que los impactos retardados, proyectiles y campos usan la propiedad capturada al emitirlos y que un cambio de arma no convierte un hechizo en vuelo.
@@ -72,7 +64,7 @@ Para repetirla, recorrer cada especie de `roMonsters` y las diez claves de `elem
 
 **Acordado** · Desviar una técnica de daño hacia otro blanco válido si el primero la resiste mucho. Si todos los blancos válidos la resisten, lanzarla igual. El jugador sigue pudiendo apagarla.
 
-- Propuesta de umbral de prueba de resistencia alta cuando el daño efectivo sea del 25 % o menos. Conservar las prioridades actuales si el primer objetivo supera el umbral. Si no lo supera, buscar en el mismo alcance un blanco legal por encima del umbral, respetando las prioridades y el desempate por distancia. Si ninguno mejora de categoría, conservar el original. No buscar siempre la debilidad máxima.
+- Se considera resistencia alta un multiplicador de 25 % o menos. Conservar las prioridades actuales si el primer objetivo supera el umbral. Si no lo supera, buscar en el mismo alcance un blanco legal por encima del umbral, respetando las prioridades y el desempate por distancia. Si ninguno mejora de categoría, conservar el original. No buscar siempre la debilidad máxima.
 - Reutilizar la misma consulta para reserva de SP y lanzamiento. Elegir antes de pagar o fijar la posición del hechizo. No cobrar dos veces, cambiar de blanco a mitad de vuelo ni alterar el orden de una ráfaga. Un impacto de área evalúa cada receptor individualmente.
 - Preservar las excepciones de soporte, autocasteo sobre el héroe, interrupción, control, trampas, portales y objetivos obligatorios de eventos. Los básicos conservan su selección normal. Consultar las afinidades en memoria, sin ordenar todas las criaturas por cuadro.
 
@@ -87,7 +79,7 @@ Para repetirla, recorrer cada especie de `roMonsters` y las diez claves de `elem
 
 ## 26.3 · Identidad de habilidades y sonido
 
-[El catálogo](REFERENCIA.md#revisión-visual-de-habilidades) ya distingue los 321 iconos. La cola visual contiene 180 técnicas por contrastar. Revisar no implica redibujar. Para cada entrada registrar si ya se distingue, si le falta una fase visual o sonora, si necesita un recurso y cuál es el coste de repetirla.
+[El catálogo](REFERENCIA.md#revisión-visual-de-habilidades) ya distingue los 321 iconos. De las 180 técnicas de la cola de 25, se revisaron las 15 de la tabla y quedan 165. Revisar no implica redibujar. Para cada entrada registrar si ya se distingue, si le falta una fase visual o sonora, si necesita un recurso y cuál es el coste de repetirla.
 
 | Primera muestra, 7 familias | Qué debe poder reconocer el jugador |
 | --- | --- |
@@ -103,7 +95,11 @@ Para repetirla, recorrer cada especie de `roMonsters` y las diez claves de `elem
 - Agrupar el audio de impactos muy juntos por lanzamiento. Conservar los controles de audio y la prioridad de los avisos enemigos. No volver a dibujar trayectorias completas ni círculos para ataques básicos.
 - Revisar el resto del catálogo por patrón y documentar los casos que requieran una segunda pasada. Solo modificar costes, recargas o daño tras medir una desventaja comparable. Registrar antes y después por técnica.
 
+Se renovaron First Aid, Bash, Magnum Break, Envenom, Mammonite, Cart Revolution, Holy Light y Angelus mediante fotogramas y sonido. Los dos disparos, la lluvia, los tres bolts, Sonic Blow y Storm Gust conservan sus secuencias existentes. [Recursos y reconstrucción](../ASSETS.md).
+
 ## 26.4 · Guardianes, MVP y balance regional
+
+En Media, la pausa intermedia tras Emerger de Phreeoni pasa de 0,4 a 0,85 s y la que separa Break Shield de la descarga de Orc Lord pasa de 0,4 a 0,8 s. Se aplica el factor de descanso de cada dificultad. El último golpe conserva su descanso normal. No se suben HP ni daño base de los jefes.
 
 Primero aplicar afinidades y decisiones de objetivo. Después medir y decidir si hace falta modificar un patrón. Evitar subir vida, defensa y frecuencia a la vez. El equipo mejorado debe acortar combates y la vida del enemigo nunca depende del daño del jugador.
 
@@ -122,14 +118,32 @@ Usar las [referencias previas](PLAN_COMBATE.md#185--criterios-de-balance) para M
 
 | Prueba | Resultado exigido |
 | --- | --- |
-| Subir varios niveles a la vez, abrir y cerrar, cambiar de Job, pasar por Warp y volver a abrir | Cada nivel de Job ganado genera un punto. Gastados más pendientes cuadran con el total. No hay reelecciones gratis ni pérdida de puntos. Probar Novice, renacido, rama especial, cartas y copia de habilidades. |
+| Subir varios niveles a la vez, resolver los puntos, rechazar el ascenso y viajar | Sin ascenso intermedio desde K. No se pierden ventanas en una baja múltiple. Comprobar el ascenso obligatorio de Novice y el caso sin sello. |
 | Elementos | Para las 76 especies y los 10 ataques, contrastar los 760 cruces con los datos locales y las excepciones declaradas. Probar críticos, fallos, inmunidad de fase, cartas, infusiones, suelo, disparos y golpes sucesivos. |
-| Ascenso y controles | Verificar sugerencia de cambio, aplazar, evolucionar desde K y usar la barra 1–9 y Alt. En PC y móvil comprobar que las dos esquinas siguen accesibles con menús ocultos en 320 × 568, 390 × 844, 844 × 390, 1024 × 600 y 1366 × 768. |
+| Ascenso y controles | Verificar sugerencia de cambio, aplazar, evolucionar desde K y usar la barra 1–9 y Alt. En PC y móvil comprobar que el botón izquierdo sigue accesible con menús ocultos en 320 × 568, 390 × 844, 844 × 390, 1024 × 600 y 1366 × 768. |
 | Rutas y eventos | Cubrir las 96 combinaciones de región, tramo, modo y dificultad. Forzar guardianes alternativos, jefe de torre, rama y portal. Un premio por muerte y extracción intacta. |
 | Rendimiento | Repetir 400 objetos juntos, 320 enemigos con efectos, Payon I con Envenom y III con Bigfoot, en 1080p y 4K. Comparar mediana, p95, cuadros largos y memoria con 25 en el mismo equipo. Investigar retrocesos repetidos superiores a 10 % y separar la primera carga. |
 
 **Orden técnico** · Ampliar las pruebas locales antes de cambiar reglas. Adaptar el simulador para que abra y gaste elecciones de forma explícita. Ejecutar regresiones de combate, progresión, economía, encuentros y rendimiento. Revisar en navegador con partida aislada. Actualizar COMBATE, PROFESIONES, REFERENCIA, BACKLOG y novedades al implementar.
 
-**Prueba del jugador** · Ignorar el primer sorteo mientras esquivas, guardar puntos hasta un ascenso, probar una mala combinación elemental y comparar la misma pelea después de cambiar de estrategia. Anotar si se entiende el motivo del daño y si existe una oportunidad real de responder.
+### Comparación de daño aislado
 
-Quedan fuera las recetas y los afijos nuevos, las regiones posteriores a Geffen, las dungeons, la ladder y cualquier cambio en cuentas. Implementación futura en `arenas`. La publicación se decide por separado.
+`node duelos26.cjs` en cada copia compara las siete familias con nueve blancos individuales inmóviles durante doce segundos. Se usan las semillas 2177, 14 y 651, el arma inicial a +0 y +4 y las mismas habilidades en ambas versiones. Son 378 muestras por versión. Los blancos tienen DEF y MDEF 12 y FLEE 1. Se iguala Basic Skill a 5 para aislar el efecto de las resistencias. Esto mide daño contra propiedades, no el tiempo real para matar un jefe.
+
+| Jugador y objetivo | Daño medio 25 | Daño medio 26 |
+| --- | ---: | ---: |
+| Novice contra Nightmare | 62 | 98 |
+| Mage con fuego y agua contra Angeling | 706 | 468 |
+| Mage con fuego y agua contra Maya | 1598 | 1716 |
+| Acolyte contra Deviling | 1002 | 1125 |
+| Archer contra Phreeoni | 962 | 962 |
+
+El mayor riesgo del piloto es el enfrentamiento de Mage con Angeling. Revisar si los básicos y la nueva selección de objetivos permiten resolverlo en una partida normal. El aumento contra Maya es intencional.
+
+### Resultados locales
+
+- `node sprint26.cjs` verifica la unión de las seis familias, ventanas de los 30 ascensos, 760 combinaciones, selección de blanco, efectos y recuperación de los MVP. `node navegador.cjs --oficios26` prueba cinco tamaños, evolución obligatoria y Recuperar. Cuentas aisladas con transporte simulado.
+- `node evaluar.cjs --inicio --partidas` simuló las siete familias. En la ruta automática de Prontera con equipo y semilla 2177, Novice llegó a Super al minuto 4,74 y a Expanded al 19,71. Tres jefes superados frente a dos en 25. Archer venció a cuatro y Swordsman a cero en ambas versiones. No extrapolar a todos los jugadores. Quedan las partidas comparables con las otras semillas de 26.0.
+- En la comparación consecutiva con 25 y 320 enemigos, 1080p dio 7,9 ms de trabajo mediano en ambas versiones. En 4K, 8,1 ms en ambas y p95 de 11,1 frente a 11,7 ms. Los intervalos sobre 25 ms pasaron de 44 a 42 de 180. Persisten picos. La muestra con 400 objetos apilados dio 1,2 ms de mediana. En Payon I hubo un intervalo de 49,9 ms en una caída con Envenom. Las cuatro variantes resolvieron las nueve bajas.
+
+**Para el jugador** · Probar Super Novice sin equipo avanzado, comparar Mage contra Angeling y Deviling y comprobar si las pausas de Phreeoni y Orc Lord permiten un contraataque. Faltan valoración del sonido, móvil físico y balance de partidas completas en Morroc y Geffen. La publicación se decide por separado.
