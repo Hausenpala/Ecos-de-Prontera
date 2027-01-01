@@ -166,6 +166,13 @@ function modelText(item){
   const m=equipment[item.id];
   return m.roles.join(' / ')+' · '+describeEffects(intrinsicValues(item));
 }
+// Equipo en perfiles v2 compartidos con arenas. No cambia el botín de esta versión.
+equipment.crossshield={name:'Cross Shield',place:'shield',min:6,job:'crusader',def:4,rare:true,icon:'crossshield'};
+for(const [id,name,min] of [
+  ['pupcap','Gorro de cachorro',1],['leafhelm','Casco de hojas',3],
+  ['plumecap','Sombrero de plumas',4],['wizardhat','Sombrero de mago',5],
+  ['snakehat','Turbante de serpiente',7],['royalcap','Gorra de la guardia',9]
+])equipment[id]={name,min,place:'head',icon:id};
 for(const [id,m] of Object.entries(equipment)){
   m.id=id;
   m.occupies??=m.place==='weapon'&&weaponProfiles[m.type]===2?['weapon','shield']:[m.place];
