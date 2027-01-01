@@ -224,7 +224,11 @@ const accounts=(()=>{
           s.error='Perfil demasiado grande. Descarga una copia.';
           return;
         }
-        const rev=await rpc(s,'write',{expected:s.rev,snapshot:JSON.parse(body)});
+        const snapshot=JSON.parse(body);
+        if(Object.values(snapshot.characters||{}).some(c=>!Number.isSafeInteger(c?.xp)||c.xp<0)){
+          s.error='EXP de personaje inválida. Se conserva la versión de la nube.';return;
+        }
+        const rev=await rpc(s,'write',{expected:s.rev,snapshot});
         if(s!==current)return;
         if(rev===0){
           s.conflict=await read(s);
@@ -487,8 +491,12 @@ const accounts=(()=>{
     try{
       await fn();
       if($('accountMessage')?.textContent==='Un momento…')message('');
-    }catch{
-      message('No se pudo completar. Revisa la conexión, el espacio disponible y la versión del perfil.');
+    }catch(error){
+      const problem=error?.message;
+      message(problem==='Perfil inválido o de otra versión.'?'No se pudo abrir el perfil. Comprueba la versión del juego. Tu guardado se conserva.':
+        error?.name==='QuotaExceededError'?'Falta espacio de almacenamiento en este navegador.':
+        problem==='SDK'?'No se pudo cargar el módulo de cuentas. Recarga la página.':
+        'No se pudo completar la sincronización. Comprueba la conexión y vuelve a intentarlo.');
     }finally{
       body.inert=false;
       busy=false;

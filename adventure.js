@@ -137,7 +137,9 @@ function careerText(p,job){
 function gainCharacterXP(amount){
   const c=career(profile,hero.job);
   const before=c.xp;
-  c.xp=Math.min(characterXP(limits.character),before+Math.round(amount*run.catchUp));
+  const gain=Math.round(amount*(run.catchUp??1));
+  if(!Number.isSafeInteger(before)||!Number.isSafeInteger(gain)||gain<0||before>=characterXP(limits.character))return;
+  c.xp=Math.min(characterXP(limits.character),before+gain);
   run.clEarned+=c.xp-before;
   unsavedLoot=true;
   const level=characterLevel(profile,hero.job);

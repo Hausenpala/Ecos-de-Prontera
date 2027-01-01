@@ -39,6 +39,18 @@ function restoreProfile(data){
   }
   for(const [family,stats] of Object.entries(data.initialStats))
     check(baseJobs.includes(family)&&object(stats)&&remainingPoints(stats,1)>=0);
+  // Un premio de expedición sin valor se serializaba como xp:null en perfiles v2.
+  // Recuperar el mínimo que respaldan los puntos de CL, sin tocar el original.
+  const missing=baseJobs.filter(k=>data.characters[k]?.xp===null);
+  if(missing.length){
+    data=structuredClone(data);
+    for(const k of missing){
+      const ranks=normalizeTalents(data.clRanks?.[k]);
+      const floor=Math.max(1,Object.values(ranks).reduce((n,v)=>n+v,0));
+      check(floor<=limits.character);
+      data.characters[k].xp=characterXP(floor);
+    }
+  }
   for(const family of baseJobs){
     if(['merchant','acolyte'].includes(family)&&!data.unlocked.includes(family)&&!(family in data.characters))continue;
     check(object(data.characters[family])&&count(data.characters[family].xp));
