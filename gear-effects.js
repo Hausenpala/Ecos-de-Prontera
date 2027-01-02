@@ -79,6 +79,8 @@ function gearDamage(m,magic,skill,element){
     if(gap>=hero.stats.range*.75&&gap<=hero.stats.range)n+=t.edgeHit||0;
   }
   for(const k of ['normal','elite','windup','recovery','heavy','controlled','poisoned'])if(tags[k])n+=t[k]||0;
+  if(t.aquatic&&roMonsters[m.kind]?.race==='Fish')n+=t.aquatic;
+  if(t.exorcist&&roMonsters[m.kind]?.race==='Undead')n+=t.exorcist;
   if(element!=='neutral')n+=t.elemental||0;
   if(m.hp<m.maxHp*.25)n+=t.execute||0;
   if(magic&&t.steady&&gearState('steady').until>run.time)n+=t.steady;
@@ -92,7 +94,7 @@ function gearDamage(m,magic,skill,element){
 }
 const secondaryHit={procDepth:1,canTriggerProc:false};
 function gearStrike(m,value,element='neutral',magic=false){
-  if(!m||m.hp<=0||run.completedAt!=null)return;
+  if(!m||m.hp<=0||resolved())return;
   const damage=(magic?hero.stats.magic:hero.stats.power)*value/100;
   damageMob(m,damage,0,magic,true,false,element,secondaryHit);
 }

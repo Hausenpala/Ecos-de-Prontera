@@ -36,7 +36,10 @@ function drawCharge(c){
   ctx.save();ctx.translate(hero.x,hero.y-18);
   ctx.rotate(Math.atan2(c.target.y-hero.y,c.target.x-hero.x));
   ctx.globalAlpha=.72;ctx.translate(25,0);
-  ctx.scale(p,1);drawArrow(0,0,0);ctx.restore();
+  ctx.scale(p,1);
+  if(c.skill.id==='mo_finger')spellTile(54,0,0,24);
+  else drawArrow(0,0,0);
+  ctx.restore();
 }
 function minimumMet(s){
   const n=hero.skillMinimum?.[s.id]||0;
@@ -95,6 +98,17 @@ function drawOrbit(){
 }
 
 
+function specializeElite(m){
+  if(m.specialty||m.king||m.summoned||m.hunt||m.event||!m.speed)return;
+  const shot=m.combat?.special?.shape;
+  if(['shot','projectile','fan','line'].includes(shot)){
+    m.specialty='Tirador';m.volley=true;
+  }else if(m.def>=15||m.combat?.movement==='compact'){
+    m.specialty='Bastión';m.def=Math.min(75,m.def+8);m.speed*=.91;
+  }else{
+    m.specialty='Acechador';m.flankSign=m.side||1;m.intercept=true;
+  }
+}
 function promoteElite(m){
   if(m.elite)return;
   m.elite=true;m.variant='';m.hp=m.maxHp=Math.round(m.maxHp*1.65);
@@ -143,6 +157,17 @@ const courtRules={
   maya:{radius:270,color:'#efdf86',guard:.82,count:4,period:14},
   orc_lord:{radius:265,color:'#ff967d',power:1.12,pace:1.1,count:3,period:12}
 };
+// Empuje común a ambos dominios de gravedad. La navegación conserva paredes y agua.
+function gravityPull(unit,center,step){
+  if(unit.king||unit.huntLeader||unit.endureUntil>run.time||unit!==hero&&unit.speed===0)return;
+  const d=dist(unit,center);
+  if(d<=1||d>center.r)return;
+  const scale=Math.min(step,d)/d;
+  const dx=(center.x-unit.x)*scale,dy=(center.y-unit.y)*scale;
+  if(unit!==hero)return shiftEnemy(unit,dx,dy);
+  if(run.navigation)run.navigation.move(hero,dx,dy);
+  else {hero.x=fieldX(hero.x+dx);hero.y=fieldY(hero.y+dy)}
+}
 function court(m){
   const b=m?.owner,rule=b&&courtRules[b.kind];
   return rule&&b.hp>0&&run.boss===b&&dist(m,b)<=rule.radius?rule:null;
@@ -251,4 +276,15 @@ function guardPoint(m){
   const d=dist(hero,ally);if(d<53||d>410)return;
   const p={x:ally.x+(hero.x-ally.x)*51/d,y:ally.y+(hero.y-ally.y)*51/d};
   if(!run.navigation||run.navigation.straight(m,p))return p;
+}
+
+// Las especies de expedición tienen identidad propia. La hoja compacta incluye la muerte.
+function expeditionForm(m){
+  if(monsters[m.kind].native)m.model=m.kind;
+}
+function fieldCaptain(m,model,name,role){
+  m.model=model;m.captain=name;promoteElite(m);
+  setupRole(m,run.time,Math.random,role);
+  m.hp=m.maxHp=Math.round(2.4*m.maxHp);
+  m.initialHp=m.maxHp;m.scale*=1.14;
 }

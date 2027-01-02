@@ -3,8 +3,8 @@
 // RO skills compressed for a single expedition. Prerequisites are ranks in this run.
 // References: https://ratemyserver.net/index.php?page=skill_db&jid=11 (also 0,1,2,3,7,9,23,4307)
 const berserk=()=>hero?.buffs?.lk_berserk>run?.time;
-function rollSkillRanks(roll=Math.random()){
-  return roll<.002?3:roll<.042?2:1;
+function rollSkillRanks(roll=Math.random(),luck=0){
+  const extra=.006*luckCurve(luck);return roll<.004+extra*.2?3:roll<.054+extra?2:1;
 }
 function draftSize(luck,random=Math.random){
   const chance=.75*luckCurve(luck);
@@ -83,7 +83,7 @@ const {
   };
   const heal = n => {
     if(berserk())return;
-    const total=Math.ceil(n*(1+(hero.stats.traits?.healing||0)/100+.04*rank('hp_meditation')+.05*rank('am_learning')));
+    const total=Math.ceil(n*school.clergyScale("heal")*(1+(hero.stats.traits?.healing||0)/100+.04*rank('hp_meditation')+.05*rank('am_learning'))-1e-9);
     const amount=Math.min(total,hero.maxHp-hero.hp);
     school.overflow(total-amount);
     hero.hp += amount;
@@ -195,11 +195,11 @@ const {
   function tickFields() {
     hero.fields = hero.fields.filter(f=>{
       if(run.time>=f.expiry) return false;
-      if(f.count<=0)return f.blizzard&&run.time<f.expiry;
+      if(f.count<=0)return f.blizzard||f.technique==='sanctuary';
       if(run.time<f.next || (f.trap && !enemies.some(m=>inside(m,f,f.r)))) return true;
       withElement(f.element,()=>f.trigger(f),f.cast);
       f.next += f.interval;
-      return --f.count>0||f.blizzard;
+      return --f.count>0||f.blizzard||f.technique==='sanctuary';
     });
   }
 
@@ -245,7 +245,7 @@ const {
     {range:164,need:{tf_invenom:2}});
   offensive('as_venomknife','Venom Knife',5,r=>'Daga con veneno acumulable por '+(80+23*r)+' % de ATQ.',4,2.2,0,
     r=>bounds(.8+.23*r),
-    (m,r,damage)=>{later(launchProjectile(m,'missile',650,0,14),()=>{if(m.hp>0){hit(m,damage,120);ring(m.x,m.y,32,'#a6ea60')}});},{range:224});
+    (m,r,damage)=>{later(launchProjectile(m,'missile',650,0,70),()=>{if(m.hp>0){hit(m,damage,120);ring(m.x,m.y,32,'#a6ea60')}});},{range:224});
   active('as_cloaking','Cloaking',4,r=>'Durante 6 s pierden tu rastro los comunes lejanos. Movimiento +15 % y FLEE +'+(8+5*r)+'.',8,15,0,
     ()=>buff('as_cloaking',6),{need:{tf_hiding:1}});
   offensive('asc_breaker','Soul Breaker',5,r=>'Un golpe de '+(180+40*r)+' % de ATQ seguido de otro de '+(180+40*r)+' % de MATK neutral.',r=>10+r,4.3,.32,
@@ -268,17 +268,17 @@ const {
   offensive('al_holylight','Holy Light',5,r=>'Destello en área por '+(70+15*r)+' % de ATQ y '+(80+20*r)+' % de MATK.',10,4.7,.44,
     r=>bounds(.7+.15*r,.8+.2*r),
     (m,r,damage)=>{flash('holyRay',m.x,m.y,gearRadius(89,true),.47);pulse(m,89,damage,true,null)},{range:202});
-  active('al_heal','Heal',5,r=>'Recupera '+(8+5*r)+' HP más ½ MATK si falta un tercio de HP.',r=>7+r,7,.4,
-    (_,r)=>heal(8+5*r+matk()*.5),{ready:()=>hero.hp<hero.maxHp*.66,sound:'_heal_effect'});
+  active('al_heal','Heal',5,r=>'Recupera '+(8+5*r)+' HP + ½ MATK. Prioridad bajo 10 % de HP o 15 % con veneno.',r=>7+r,7,.4,
+    (u,r)=>school.restore(u,8+5*r+matk()*.5),{target:'allyLowestHP',ready:u=>u.hp<u.maxHp*.70||rank('hp_overflow')&&u.hp>=u.maxHp,sound:'_heal_effect'});
   active('al_blessing','Blessing',5,r=>'ATQ y MATK +'+(8+4*r)+' % por 16 s.',10,19,.25,
     ()=>buff('al_blessing',16));
   active('al_incagi','Increase AGI',4,r=>'Movimiento y frecuencia de ataque +'+(6+3*r)+' % por 12 s.',8,16,.2,
     ()=>buff('al_incagi',12));
-  active('sanctuary','Sanctuary',5,r=>'Santuario a tus pies durante 3 s. Cura '+(3+r)+' % de HP por pulso.',16,18,.35,
-    (_,r)=>field(hero,96,'#aaffcc',3,1,f=>{
-      ring(f.x,f.y,f.r,f.color);
-      if(dist(hero,f)<=f.r)heal(Math.ceil(hero.maxHp*(.03+.01*r)));
-    }),{icon:'pr_sanctuary',ready:()=>hero.hp<hero.maxHp*.7,sound:'_heal_effect'});
+  active('sanctuary','Sanctuary',5,r=>'6 pulsos en 3 s. Cura '+Number(((3+r)*1.1/4).toFixed(3))+' % de HP a aliados y algo a rivales vivos. Daña a no muertos.',16,18,.35,
+    (_,r)=>school.sanctuary(r),{
+      icon:'pr_sanctuary',target:'self',sound:'priest_sanctuary',
+      ready:()=>school.sanctuaryReady()
+    });
   offensive('doubleBash','Double Bowling Bash',5,r=>'De 2 a 5 impactos de '+(80+15*r)+' % de ATQ según el grupo.',18,6,.45,
     r=>bounds(.8+.15*r),
     (m,r,damage)=>{
@@ -492,7 +492,7 @@ const {
     r=>spear(1.85+.5*r),
     (m,r,damage)=>{
       const a=Math.atan2(m.y-hero.y,m.x-hero.x),x=Math.cos(a),y=Math.sin(a);
-      const flight=launchProjectile({x:hero.x+310*x,y:hero.y+310*y},'missile',820,0,14);
+      const flight=launchProjectile({x:hero.x+310*x,y:hero.y+310*y},'missile',820,0,69);
       for(const t of around(hero,310)) if((t.x-hero.x)*x+(t.y-hero.y)*y>0 &&
         Math.abs((t.x-hero.x)*y-(t.y-hero.y)*x)<t.radius+24) later(flight*dist(hero,t)/310,()=>hit(t,damage,250));
     },{range:290,need:{kn_pierce:1}});
@@ -546,9 +546,9 @@ const {
   offensive('hw_napalmvulcan','Napalm Vulcan',5,r=>'Tres ondas espectrales en un área pequeña. Cada una inflige '+(90+10*r)+' % de MATK.',13,5,.44,
     r=>bounds(0,.9+.1*r),
     (m,r,damage)=>barrage(around(m,82),3,damage,'spirit'),{need:{mg_napalmbeat:2},range:228,perHitSound:true});
-  offensive('hw_gravitation','Gravitation Field',5,r=>'Campo de gravedad con cinco pulsos de '+(64+6*r)+' % de MATK. Ralentiza a quienes lo cruzan.',20,10,1,
+  offensive('hw_gravitation','Gravitation Field',5,r=>'Atrae y ralentiza. Cinco pulsos de '+(64+6*r)+' % de MATK.',20,10,1,
     r=>bounds(0,.64+.06*r),
-    (m,r,damage)=>field(m,122,'#dba4ff',5,.55,f=>pulse(f,f.r,damage,true,f.color,0,.82)),{need:{wz_quagmire:1},range:225});
+    (m,r,damage)=>field(m,122,'#dba4ff',5,.55,f=>gravityPulse(f,damage)),{need:{wz_quagmire:1},range:225});
   const dispellable=()=>run.marks.find(mark=>mark.released&&['oil','mist','venom'].includes(mark.key)
     &&mark.zones.some(z=>dist(hero,z)<(z.r||0)+85));
   active('hw_ganbantein','Ganbantein',1,()=> 'Disipa una zona cercana de veneno, niebla o aceite. Los ataques principales de los jefes se mantienen.',12,15,0,
@@ -640,8 +640,18 @@ const {
     if(zone!=='field'||dialog||!id||!book[id]?.manual||!rank(id)||berserk()||afflicted('silence')||afflicted('stagger'))return;
     if(hero.skillReady[id]>run.time)return notify('Disponible en '+Math.ceil(hero.skillReady[id]-run.time)+' s');
     if(hero.sp<costFor(book[id],rank(id)))return notify('Te faltan SP para usar '+book[id].name);
+    const skill=book[id];
+    if(id==='rg_intimidate'){
+      if(run.finished||resolved()||hero.hp<=0||hero.deadUntil>run.time||hero.rootUntil>run.time)return;
+      const target=targetFor(skill);
+      if(!target)return notify('Acércate a un enemigo');
+      const point=intimidateLanding(target);
+      if(point===null)return notify('Sin destino seguro · Conservas el SP');
+      cancelCharge('change');
+      return release(skill,target,null,point);
+    }
     cancelCharge('change');
-    release(book[id],hero);
+    release(skill,hero);
   }
   // Cada oficio aporta solo sus técnicas propias. K muestra las ramas alcanzables.
   const paths = {
@@ -683,6 +693,12 @@ const {
   };
   for(const [id,seconds] of Object.entries(preparation))book[id].cast=seconds;
   // Los ataques de control dejan una ventana entre aplicaciones.
+  book.rg_intimidate.describe=()=>settings.label('KeyQ')+' · Golpe en área. Viajas con el blanco si sobrevive. Sin traslado en duelos, carreras ni contra jefes u objetivos especiales.';
+  for(const id of ['rg_weapon','rg_armor','st_strip']){
+    const stat={rg_weapon:'ATQ físico',rg_armor:'DEF',st_strip:'ATQ físico, DEF y MDEF'}[id];
+    book[id].describe=r=>Math.round(stripChance(r)*100)+' % de reducir '+stat+' durante 4 s.';
+  }
+  book.st_shadow.describe=()=>'+30 % contra debilitados. Los prioriza.';
   const recovery={rg_weapon:4.6,rg_armor:4.6,st_strip:5.2,ws_melt:4.8,gs_disarm:4.6,
     pr_lex:5,gs_fling:4.8,as_venomknife:2.6,kn_spearboomerang:3.8,mg_thunderstorm:6,nj_wind:5.2};
   for(const [id,seconds] of Object.entries(recovery))book[id].delay=seconds;
@@ -690,6 +706,13 @@ const {
   for(const id of ['ricochet','doubleBash','buster'])book[id].icon=professionIcons[id];
   book.cr_charge.sound=book.cr_boomerang.sound=book.pa_chain.sound='cru_shield_boomerang';
   book.mo_asura.sound='mon_asura';
+  book.mo_chain.sound='mon_chain';
+  book.mo_finish.sound='mon_finish';
+  book.mo_finger.sound='mon_finger';
+  book.al_ruwach.sound='ef_ruwach';
+  book.pr_magnus.sound='priest_magnus';
+  book.pr_lex.sound='priest_lexaeterna';
+  book.pr_turn.sound='ab_duplelight';
   book.sm_magnum.sound='ef_magnumbreak';
   book.tf_invenom.sound='thief_invenom';
   book.al_holylight.sound='ab_duplelight';
@@ -744,7 +767,7 @@ const {
     if(hero.job==='novice')hero.skills.nv_basic=hero.jobLevel-1;
     hero.lastSignature=id;
     if(hero.job==='alchemist')school.d().pet='Amistr';
-    for(const skill of [id,jobs[hero.job].aura].filter(Boolean)){
+    for(const skill of [id,jobs[hero.job].aura,hero.job==='monk'&&'mo_spheres'].filter(Boolean)){
       hero.signatures.add(skill);
       hero.skills[skill]=Math.max(hero.skills[skill]||0,1);
     }
@@ -768,6 +791,7 @@ const {
     hero.cardSkills=new Set( /* Bonos de carta */ [...hero.stats.cards].map(id=>cardTable[id].skill).filter(Boolean));
     const known=new Set([...Object.keys(hero.skills),...hero.cardSkills]);
     hero.autoSkills=[...known].filter(id=>book[id].use||book[id].aura);
+    hero.spReservations=(hero.spReservations||[]).filter(id=>hero.autoSkills.includes(id));
     const order=priorityList();
     const weight=id=>order.includes(id)?order.indexOf(id):order.length;
     hero.autoSkills.sort((a,b)=>weight(a)-weight(b));
@@ -778,6 +802,12 @@ const {
   }
   function initSkills() {
     bindPriorities($('skills'));
+    $('skills').oncontextmenu=event=>{
+      const button=event.target.closest('[data-auto]');
+      if(!button||zone!=='field'||dialog)return;
+      event.preventDefault();
+      toggleReservation(button.dataset.auto);
+    };
     hero.skillMinimum=(profile.skillMinimum??={})[jobs[hero.job].family]??={};
     hero.boosts??={};hero.traits??={};
     $('skills').onclick=event=>{
@@ -789,7 +819,7 @@ const {
     Object.assign(hero,{
       cardSkills:new Set(),signatures:new Set(),offers:0,draftOptions:[],draftRanks:{},banned:new Set(),basicCount:0,
       charges:Object.fromEntries(Object.entries(talents).map(([id,t])=>[id,t.initial+soulRank(profile,id,hero.job)])), skills:{}, disabledSkills:{}, autoSkills:[],
-      skillReady:{}, skillCooldown:{}, buffs:{}, fields:[], strikes:[], falcon:null,
+      skillReady:{}, skillCooldown:{}, spReservations:[], buffs:{}, fields:[], strikes:[], falcon:null,
       wall:null, hpTick:5, cast:null, auraSkills:[], performing:{}, auras:{}
     });
   }
@@ -940,7 +970,8 @@ const {
     }
     return target||fallback;
   }
-  function release(skill,target,paid=null) {
+  function release(skill,target,paid=null,landing) {
+    if(skill.id==='al_heal'&&school.emergency())target=hero;
     const r=rank(skill.id);
     const cost=costFor(skill,r);
     if(!target || !school.affordable(skill) || weaponNeeded(skill) || (paid==null&&hero.sp<cost) || hero.disabledSkills[skill.id] || !minimumMet(skill)){
@@ -960,7 +991,7 @@ const {
     if(amplified)hero.amplify=0;
     const cast=school.before(skill);
     withElement(cast.element,()=>{
-      skill.use(target,r);
+      skill.use(target,r,landing);
       const echo=rank('pf_doublecasting');
       if(echo&&bolts[skill.id]&&school.ready('double',2))later(.175*(r+1),()=>{
         const next=target.hp>0?target:targetFor(skill);
@@ -993,7 +1024,7 @@ const {
         continue;
       }
       const cost=book[id].cost;
-      if(hero.sp>=cost){
+      if(hero.sp>=cost&&canSpendSP(id,cost)){
         hero.sp-=cost;
         hero.performing[id]=run.time+auraPeriod;
         school.beat();
@@ -1005,6 +1036,50 @@ const {
     }
     if(changed||run.party?.length)refreshAuras();
   }
+  const reserveLimit=3;
+  function reservable(id){
+    const s=book[id];
+    return !hero.disabledSkills[id]&&!!s?.use&&!s.manual&&!s.aura&&costFor(s,rank(id))>0;
+  }
+  function toggleReservation(id){
+    if(!hero.autoSkills.includes(id))return;
+    const order=hero.spReservations,i=order.indexOf(id);
+    if(i>=0)order.splice(i,1);
+    else{
+      if(!reservable(id))return notify('Reserva disponible para automáticas que consumen SP.');
+      if(order.length>=reserveLimit)return notify('Ya tienes 3 reservas. Libera una para cambiarla.');
+      order.push(id);
+    }
+    const bar=$('skills'),scroll=bar.scrollLeft,top=bar.scrollTop;
+    bar.innerHTML=skillHUD();
+    bar.scrollLeft=scroll;bar.scrollTop=top;
+    updateSkillHUD();
+  }
+  // Una reserva protege el siguiente coste, incluso durante la recarga.
+  // Solo una prioridad anterior puede gastar el SP de una posterior.
+  function canSpendSP(id,cost){
+    if(!cost||!hero.spReservations?.length)return true;
+    const order=hero.spReservations;
+    let n=order.indexOf(id);
+    if(n<0)n=order.length;
+    // Con SP de sobra no volver a buscar grupos de enemigos para cada reserva.
+    let total=0;
+    for(let i=0;i<n;i++)total+=costFor(book[order[i]],rank(order[i]));
+    if(hero.sp-cost>=total)return true;
+    let held=0;
+    for(let i=0;i<n;i++){
+      const key=order[i];
+      const s=book[key];
+      if(hero.disabledSkills[key]||!rank(key)||weaponNeeded(s)||!school.affordable(s)||!minimumMet(s))continue;
+      const price=costFor(s,rank(key));
+      if(price>hero.maxSp)continue;
+      const focus=targetFor(s);
+      if(!focus||s.ready&&!s.ready(focus))continue;
+      held+=price;
+      if(hero.sp-cost<held)return false;
+    }
+    return true;
+  }
   function updateSkills(dt) {
     if(hero.orbit)tickOrbit((m,o)=>withElement('holy',()=>hit(m,o.damage,8,true),o.cast));
     if(hero.skillPose){
@@ -1012,7 +1087,7 @@ const {
       if(hero.skillPose.age>=Math.min(.284,hero.stats.interval))hero.skillPose=null;
     }
     if(hero.auraSkills.length||run.party?.length)tickAuras();
-    school.tick();
+    school.tick(dt);
     if(hero.strikes.length) tickStrikes();
     if(hero.fields.length) tickFields();
     if(hero.wall && (!hero.wall.left || hero.wall.until<=run.time)) hero.wall=null;
@@ -1038,7 +1113,7 @@ const {
     if(afflicted('silence')||afflicted('stagger'))return false;
     if(hero.cast) {
       const cast=hero.cast;
-      cast.p=(cast.p??1-cast.left/cast.max)+dt*(afflicted('confuse')?.75:1)/cast.max;
+      cast.p=(cast.p??1-cast.left/cast.max)+dt*(afflicted('confuse')?.75:1)*(hero.moving&&jobs[hero.job].family==='mage'?.84+.03*(hero.skills.sa_freecast||0):1)/cast.max;
       cast.left=(1-cast.p)*cast.max;
       if(cast.p>=1-1e-9) {
         hero.cast=null;
@@ -1052,21 +1127,19 @@ const {
     }
     if(hero.skillPose||hero.rootUntil>run.time)return false;
     const queue=hero.autoSkills;
-    for(let i=0;i<queue.length;i++) {
-      const id=queue[i], skill=book[id], r=rank(id);
+    // Dos oportunidades urgentes sin reordenar la barra ni saltar sus restricciones.
+    const emergency=school.emergency()&&rank('al_heal');
+    const combo=school.comboSkill();
+    for(let i=emergency?-2:combo?-1:0;i<queue.length;i++) {
+      const id=i===-2?'al_heal':i===-1?combo:queue[i];
+      if(!id||i>=0&&(id===combo||emergency&&id==='al_heal'))continue;
+      const skill=book[id], r=rank(id);
       if(skill.aura || skill.manual || hero.disabledSkills[id] || weaponNeeded(skill) || hero.skillReady[id]>run.time) continue;
       const cost=costFor(skill,r);
       if(cost>hero.sp||!school.affordable(skill)||!minimumMet(skill))continue;
-      const reserve=book[hero.reserveSkill];
-      if(reserve&&reserve!==skill&&rank(reserve.id)&&!hero.disabledSkills[reserve.id]&&!weaponNeeded(reserve)&&school.affordable(reserve)&&minimumMet(reserve)){
-        const needed=costFor(reserve,rank(reserve.id));
-        if(needed<=hero.maxSp&&hero.sp-cost<needed){
-          const focus=targetFor(reserve);
-          if(focus&&(!reserve.ready||reserve.ready(focus)))continue;
-        }
-      }
       const target=targetFor(skill);
       if(!target || (skill.ready && !skill.ready(target))) continue;
+      if(!canSpendSP(id,cost))continue;
       const time=castTime(skill,r);
       if(time) chargeSkill(skill,target,time,cost);
       else release(skill,target);
@@ -1075,6 +1148,12 @@ const {
     return false;
   }
 
+  function gravityPulse(f,damage){
+    for(const m of enemies)if(inside(m,f,f.r)){
+      gravityPull(m,f,23);
+      hit(m,damage,0,true);cc(m,.82);
+    }
+  }
   function drawSkillEffects() {
     drawCharge(hero.cast);drawOrbit();
     ctx.save();
@@ -1133,6 +1212,8 @@ const {
       sprite(ctx,'falcon',(dive>.52?'dive':'fly')+d,run.time*12,x+tx*dive,y+ty*dive,.75,d>4);
     }
     for(const f of hero.fields) {
+      if(f.cast?.id==='hw_gravitation'){drawGravity(f,run.time-f.cast.started,false);continue}
+      if(f.technique==='pr_magnus'||f.technique==='sanctuary'){drawSacredField(f);continue}
       if(f.blizzard){drawBlizzard(f);continue}
       if(f.cast?.id==='tf_invenom'){
         ctx.save();ctx.globalAlpha=.38;
@@ -1201,7 +1282,7 @@ const {
   function damageHint(skill,r) {
     if(!skill.damage)return '';
     const hits=skill.damage(r);
-    const format=({low,high})=>damageRange(low,high,hero.stats.strikeBonus);
+    const format=({low,high})=>damageRange(low,high,hero.stats.strikeBonus*school.clergyScale('damage',skill.id));
     if(skill.pattern)return 'Total '+format(hits)+(skill.id==='mg_earth'?' · '+r+' impactos':skill.hits>1?' · '+skill.hits+' impactos':'')+' · '+school.aims[skill.target]+
       (['radial','zone','circle','trap','plant'].includes(skill.pattern)?' · radio '+skill.radius:' · alcance '+skill.range)+' · ';
     return (Array.isArray(hits)?'Golpes '+hits.map(format).join(' y '):'Por impacto '+format(hits))+' · ';
@@ -1219,8 +1300,14 @@ const {
     if(!hero.draftOptions.length){hero.offers=0;return false}
     const {reroll,banish,skip}=hero.charges;
     const canReplace=candidates().some(id=>canLearn(id)&&!hero.draftOptions.includes(id));
-    const cards=hero.draftOptions.map((id,i)=>{
-      hero.draftRanks[id]??=hero.job==='novice'?1:rollSkillRanks();
+    const options=hero.draftOptions;
+    for(const id of options)hero.draftRanks[id]??=hero.job==='novice'?1:rollSkillRanks(Math.random(),hero.stats.stats.luck);
+    // Contar elecciones completas, nunca reaperturas ni cambios de carta.
+    const eligible=options.filter(id=>cap(id)-rank(id)>=2);
+    if(hero.job!=='novice'&&hero.dryDrafts>=6&&eligible.length&&!eligible.some(id=>hero.draftRanks[id]>1)){
+      hero.draftRanks[eligible[Math.floor(Math.random()*eligible.length)]]=2;
+    }
+    const cards=options.map((id,i)=>{
       const skill=book[id],now=rank(id),next=nextRank(id);
       const gain=next-now;
       const status=(hero.skills[id]?'Mejora':now?'Carta + rango':'Nueva')+' · '+(now?now+' → ':'Nv. ')+next;
@@ -1250,6 +1337,9 @@ const {
     const family=jobs[hero.job].family;
     const row=id=>{
       const skill=book[id],r=rank(id),enabled=!hero.disabledSkills[id],banned=hero.banned.has(id);
+      const priority=hero.spReservations?.indexOf(id)+1||0;
+      const full=!priority&&hero.spReservations?.length>=reserveLimit;
+      const reserve=r&&reservable(id)?`<button data-reserve="${id}" aria-pressed="${!!priority}" ${full?'disabled':''}>${priority?'Liberar SP · '+priority:full?'Reservas 3/3':'Reservar SP'}</button>`:'';
       const needs=Object.entries(skill.need).map(([key,min])=>book[key].name+' '+rank(key)+'/'+min+(hero.banned.has(key)?' (excluida)':rank(key)>=min?' ✓':''));
       const opens=trees[hero.job].filter(k=>book[k].need[id]).map(k=>book[k].name+' (rango '+book[k].need[id]+')');
       if(!currentTier(id)) needs.unshift(sections[hero.job].filter(job=>paths[job].includes(id)).map(job=>jobs[job].name).join(' o '));
@@ -1262,7 +1352,7 @@ const {
           <small>${details(skill,r||1)}${hero.cardSkills.has(id)?' · Aprendido '+(hero.skills[id]||0)+' · carta +1 (hasta el máximo)':''}</small>
           ${needs.length&&!r?'<small class="learnNext">Requiere '+needs.join(' + ')+'</small>':''}
           ${opens.length?'<small class="learnNext">Da acceso a '+opens.join(' · ')+'</small>':''}
-        </div><div class="skillActions">${toggle}${r&&hero.autoSkills.includes(id)?`<button data-up="${id}" title="Subir prioridad">↑</button><button data-down="${id}" title="Bajar prioridad">↓</button>${skill.use&&!skill.manual&&(skill.requiresTarget||id==='al_ruwach')?`<button data-minimum="${id}" title="Enemigos vivos en alcance">Mín. ${hero.skillMinimum[id]||0}</button>`:''}`:''}${r&&skill.use&&!skill.manual?`<button data-reserve="${id}" aria-pressed="${hero.reserveSkill===id}">${hero.reserveSkill===id?'Liberar SP':'Reservar SP'}</button>`:''}</div>
+        </div><div class="skillActions">${toggle}${r&&hero.autoSkills.includes(id)?`<button data-up="${id}" title="Subir prioridad">↑</button><button data-down="${id}" title="Bajar prioridad">↓</button>${skill.use&&!skill.manual&&(skill.requiresTarget||id==='al_ruwach')?`<button data-minimum="${id}" title="Enemigos vivos en alcance">Mín. ${hero.skillMinimum[id]||0}</button>`:''}`:''}${reserve}</div>
       </article>`;
     };
     const extra=[...hero.cardSkills].filter(id=>!trees[hero.job].includes(id));
@@ -1298,7 +1388,7 @@ const {
           <summary>Cómo funcionan las habilidades</summary>
           <p>Cada nivel ganado de Job da un punto. ${hero.job==='novice'?'Basic Skill sube automáticamente hasta 9.':'Cada elección suma de 1 a 3 rangos sin superar el máximo de la técnica.'} Puedes desactivar las automáticas para ahorrar SP.</p>
           <p>Arrastra los iconos o usa ↑ y ↓ para ordenar el autocast. Mín. indica los enemigos vivos en alcance. Los impactos retrasan la carga y pueden interrumpirla con devolución de la mitad del SP.</p>
-          <p>El daño indica el total o cada impacto antes de aplicar defensa, elemento y críticos. Puedes mantener dos auras y reservar SP para una técnica. Para las filas 2 y 3 usa Alt o Mayús con 1–9.</p>
+          <p>Clic derecho para reservar o liberar SP. Se aparta el coste en orden 1 → 2 → 3. El resto usa el excedente. Puedes mantener dos auras. Para las filas 2 y 3 usa Alt o Mayús con 1–9.</p>
           ${ice?'<p>Congelación se rompe al recibir daño. Dura menos en élites y minijefes. Los MVP, muertos vivientes y enemigos con Endure son inmunes.</p>':''}
           ${options.length>1?'<p>Elige una rama por aventura. '+options.map(({to})=>[to,...descendants(to)].map(id=>jobs[id].name).join(' → ')).join(' · ')+'</p>':''}
         </details>
@@ -1308,6 +1398,8 @@ const {
   }
   function resolveChoice(id) {
     if(dialog!=='level'||!hero.offers)return;
+    const bonus=hero.draftOptions.some(key=>nextRank(key)-rank(key)>1);
+    const eligible=hero.draftOptions.some(key=>cap(key)-rank(key)>=2);
     if(id){
       if(!hero.draftOptions.includes(id)||!canLearn(id))return;
       hero.skills[id]=(hero.skills[id]||0)+nextRank(id)-rank(id);
@@ -1319,6 +1411,7 @@ const {
       hero.sp=hero.maxSp;
       play('_heal_effect',.13);
     }
+    if(eligible)hero.dryDrafts=bonus?0:(hero.dryDrafts||0)+1;
     hero.newTier=false;
     hero.offers--;
 
@@ -1351,6 +1444,7 @@ const {
     if(!hero.autoSkills.includes(id)||book[id].manual)return;
     if(book[id].aura&&hero.disabledSkills[id]&&hero.auraSkills.filter(k=>!hero.disabledSkills[k]).length>=2)return notify('Desactiva un aura primero · máximo dos');
     hero.disabledSkills[id]=!hero.disabledSkills[id];
+    if(hero.disabledSkills[id])hero.spReservations=hero.spReservations.filter(k=>k!==id);
     if(book[id].aura)refreshAuras();
     if(hero.disabledSkills[id] && hero.cast ?.skill.id===id) cancelCharge('change');
     $('skills').innerHTML=skillHUD();
@@ -1367,9 +1461,10 @@ const {
       showSkills();$('dialog').scrollTop=y;return true;
     }
     if(dialog==='skills'&&zone==='field'&&(data.special||data.reserve)){
-      if(data.special)school.select(data.special);
-      if(data.reserve&&hero.autoSkills.includes(data.reserve))hero.reserveSkill=hero.reserveSkill===data.reserve?'':data.reserve;
-      recalculate();updateCharacter();showSkills();
+      const y=$('dialog').scrollTop;
+      if(data.reserve)toggleReservation(data.reserve);
+      else{school.select(data.special);recalculate();updateCharacter()}
+      showSkills();$('dialog').scrollTop=y;
     }else if(data.learn)resolveChoice(data.learn);
     else if(data.banish)replaceDraft(data.banish);
     else if(data.draft==='reroll')replaceDraft();
@@ -1390,9 +1485,12 @@ const {
       hero.autoSkills.map((id,i)=>{
         const skill=book[id], enabled=!hero.disabledSkills[id];
         const key=hudBars.label(i);
-        const title=(key?key+' · ':'')+(skill.manual?'Usar ('+settings.label('KeyQ')+') ':enabled?'Desactivar ':'Activar ')+skill.name+' · '+details(skill,rank(id));
+        const priority=hero.spReservations?.indexOf(id)+1||0;
+        const hint=priority?' · Reserva SP '+priority+(!enabled?' pausada':'')+' · Clic derecho para liberar':reservable(id)?' · Clic derecho para reservar SP':'';
+        const title=(key?key+' · ':'')+(skill.manual?'Usar ('+settings.label('KeyQ')+') ':enabled?'Desactivar ':'Activar ')+skill.name+' · '+details(skill,rank(id))+hint;
+        const badge=priority?`<svg class="spEdge" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="4"/><rect x="1" y="1" width="38" height="38" rx="4" pathLength="120"/></svg><span class="spOrder" aria-hidden="true">${priority}</span>`:'';
         return `<button class="skill${skill.aura?' aura':''}" draggable="true" data-auto="${id}" aria-pressed="${enabled}" title="${title}" aria-label="${title}">
-          ${icon(skill.icon)}<i class="recharge"></i>${key?'<kbd>'+key+'</kbd>':''}<b>${skill.manual?settings.label('KeyQ'):rank(id)}</b>
+          ${icon(skill.icon)}<i class="recharge"></i>${badge}${key?'<kbd>'+key+'</kbd>':''}<b>${skill.manual?settings.label('KeyQ'):rank(id)}</b>
         </button>`;
       }).join('');
   }

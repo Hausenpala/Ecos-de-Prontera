@@ -1,10 +1,35 @@
 # Combate, decisiones y mundo
 
+Consultar [Aventuras](AVENTURAS.md) para los nuevos formatos, asedios, ventanas sin ofertas y límites de progresión.
+
 [Manual](../README.md) · [Tablas de contenido](REFERENCIA.md) · [Perfil y recompensas](DATOS.md) · [Orden de simulación](MOTOR.md#un-cuadro)
 
-## Destreza y afijos
+## Reservas de SP y encuentros
 
-[relics.js](../relics.js) sigue el cruce a pie del interior al exterior de un aviso visible. Al resolverse se comprueban todas sus zonas una vez. Un fallo por FLEE, un ataque cancelado, Play Dead, el ala o un salto de tramo quedan fuera. Dos esquivas o un minijefe sin golpes recibidos en el encuentro dan una marca por tramo I–III. Solo puede quedar una pendiente. Los excedentes se pagan a 40 Zeny en victoria o derrota.
+- `hero.spReservations` conserva hasta tres ID de automáticas durante la aventura. Clic derecho y K comparten la misma lista. Eliminar un ID compacta los puestos. Perder una habilidad prestada quita su reserva.
+- Cada habilidad respeta solo los puestos anteriores al suyo. Las otras automáticas y el mantenimiento de auras respetan todos. Con 12 SP en el puesto 1 y 8 en el 2, una tercera técnica de 5 necesita al menos 25 disponibles. El SP se descuenta al iniciar el lanzamiento. Se reserva también en recarga si se cumplen objetivo, recurso, equipo y mínimo de enemigos. Una desactivada no retiene SP. Los controles manuales siguen siendo del jugador.
+- La barra marca el orden en la esquina izquierda. El borde recorre el icono mientras la reserva está activada. Con movimiento reducido queda fijo. El arrastre modifica la cola de autocast. Solo una técnica comienza por turno de la cola.
+- El reloj realiza una tirada por segundo hasta el 90 % del tramo. Los fallos acumulados se reinician con cada éxito. Una curva cuadrática de hasta +20 % se combina con el ajuste a la ventana más corta. Las ofertas se filtran según los segundos restantes. El Acolyte conserva su propio reloj. Los avisos se desplazan hacia el objetivo o su flecha evitando los paneles medidos por bars.js.
+- Warp Portal admite 65 s. Diez y veinte guardias incluyen uno y dos élites. Maldición admite 35 s. Siete y diez enemigos incluyen un portador por tanda. Mientras vive, reduce la velocidad un 20 % antes de resistencias. Se aplica el mayor freno presente. Solo se cuentan los rivales del encuentro.
+- Ambos usan dos especies por región. Al aceptar, el presupuesto de amenazas limita la tanda y los rivales simultáneos. Las bajas naturales de los últimos 20 s, el nivel, el tramo y la amenaza ajustan la cadencia entre ×0,85 y ×1,15. El ajuste permanece fijo durante el encuentro.
+- Los refuerzos ordinarios de guardianes reponen de dos en dos hasta un objetivo de 5, 7 u 8 según dificultad, con una pausa base de 4 s. Las formaciones conservan sus reglas. Las invocaciones no dan EXP ni botín ordinario.
+- El pozo de Phreeoni en fase 3 da 2,05 s de aviso. El radio es 185. Atrae a 58 unidades/s y lanza cuatro pulsos separados 0,6 s. El primer contacto con el centro añade un 8 % de HP máximo, sujeto a protección. Gravitation Field atrae en sus cinco pulsos sin desplazar jefes ni líderes.
+
+Comprobar con `node acolyte.cjs`, `node sprint21.cjs`, `node sprint22.cjs`, `node piloto.cjs` y `node docs/verificar-catalogo.cjs`. Quedan para evaluación de juego el contraste de los efectos, los avisos en pantallas pequeñas y el balance entre oficios.
+
+## Director compartido y calibración
+
+La configuración de [catalog.js](../catalog.js) agrupa en `pressure` las bandas, límites, ritmos y modificadores de los MVP. `attackDirector` conserva el presupuesto de ataques simultáneos. Una vez por segundo, `sampleDirector` compara las bajas remuneradas de 20 s con la frecuencia base, sin volver a contar el ajuste anterior. Añade el nivel relativo a la amenaza y limita la corrección a ±15 %. Se reinicia al cambiar de tramo. Los encuentros en recinto separado vacían la muestra.
+
+El mismo factor regula refuerzos, probabilidad de evento y pausas de las tandas. Una presión baja reduce también el límite de enemigos. La presión alta respeta el tope de rendimiento. El temporizador de Acolyte sigue independiente.
+
+En [disciplines.js](../disciplines.js), `clergyScale` aplica ×0,85 a daño de técnicas y ×0,90 a curas de Priest y High Priest. Sanctuary usa ×1,10 en ambos casos, también en pulsos diferidos. Las pociones, la regeneración natural y los básicos quedan fuera.
+
+El [banco de DPS](DPS.md) conserva el equipo, la prioridad, las semillas y las limitaciones de la prueba. King Poring gana 12 % de vida y 4 % de velocidad. Eddga gana 2 % de velocidad y descansa 5 % menos. Phreeoni gana 5 % de vida y descansa 4 % menos. Orc Lord pierde 6 % de vida y descansa 3 % más. Solo se ajusta la pausa entre secuencias completas.
+
+## Esquiva y afijos
+
+[relics.js](../relics.js) sigue el cruce a pie del interior al exterior de un aviso visible. Al resolverse se comprueban todas sus zonas una vez. Un fallo por FLEE, un ataque cancelado, Play Dead, el ala o un salto de tramo quedan fuera. Dos esquivas o un minijefe sin golpes recibidos en el encuentro dan una oportunidad por tramo I–II de subir un grado de calidad con probabilidad del 15 % en la próxima pieza de un enemigo distinto al MVP. El bono queda oculto. Los excedentes se pagan a 10 Zeny en victoria o derrota.
 
 La Liebre y el Vigía recalculan las estadísticas al entrar y salir del efecto. Movimiento adicional hasta 25 % e intervalo hasta −15 % con mínimo 0,20 s, incluidos los potenciadores de campo. Se limita el daño adicional conjunto a 12 % en habilidades y 25 % en básicos. Para el Escorpión, un impacto de veneno marca al objetivo durante 2 s. El Duelista sigue el blanco de tres básicos y el lanzamiento que consume el bono, incluidos sus impactos diferidos contra ese blanco.
 
@@ -15,22 +40,22 @@ La Liebre y el Vigía recalculan las estadísticas al entrar y salir del efecto.
 | Nivel | EXP acumulada para nivel n, redondeada | Tope | Reinicio |
 | --- | --- | --- | --- |
 | Base, BL | 10 × (n−1)^2,2 | 99 | Nueva aventura |
-| Oficio, JL | 40 × factor de etapa × (n−1)^1,6 | 10 / 25 / 35 · Super Novice 40 | Nueva aventura y cada ascenso |
-| Personaje, CL | 100 × (n−1)^1,8 | 100 | Persiste en characters por familia |
+| Oficio, JL | 40 × factor de etapa × (n−1)^1,6 | 10 / 20 / 20 / 30 · Super Novice 40 | Nueva aventura y cada ascenso |
+| Personaje, CL | 100 × (n−1)^1,8 hasta 18, luego 45 % del incremento | 50 | Persiste en characters por familia |
 
 El factor de etapa es 1, 1,25 o 1,5 según la longitud de lineage. Novice alcanza JL10 con 1345 EXP. En la primera etapa normal, JL15 requiere 2728 EXP y JL20 requiere 4447. En la segunda son 3410 y 5559. La tercera alcanza JL30 con 13122. BL99 requiere 240269 y CL100 requiere 390970. Una cuarta etapa exige ampliar la tabla de factores tanto en producción como en el simulador.
 
 ### De una baja a la siguiente decisión
 
-`damageMob` solo procesa una muerte si el objetivo seguía vivo. Suma una baja, invoca earnExperience y después collectLoot. La EXP se paga directamente. El progreso p es routeTime() / run.duration. La tasa es 1 en Clásico o 2 en Rush, multiplicada por 3 para élite y por la mejora permanente de EXP de Kafra.
+`damageMob` solo procesa una muerte si el objetivo seguía vivo. Suma una baja, invoca earnExperience y después collectLoot. La EXP se paga directamente. El progreso p es routeTime() / run.duration. La tasa es 1,35 en Clásico o 2,25 en Rush, multiplicada por 3 para élite y por la mejora permanente de EXP de Kafra.
 
-Las oleadas, incluidas élites, aplican una sola corrección a Base y Job. Se descuenta 10 % y en Prontera se multiplica por 1,05 / 1,12 / 1,10 / 1,03 según tramo. En Prontera se ajusta además Job por 2,03 para alcanzar [la referencia de Knight](ECONOMIA.md#sprint-16). Se excluyen jefes, ★, escoltas y Mimic. Las fracciones se acumulan por aventura, reiniciando la de Job al ascender.
+Las oleadas, incluidas élites, aplican una sola corrección a Base y Job. Se descuenta 10 % y en Prontera se multiplica por 1,05 / 1,11 / 1,03 según tramo. En Prontera se ajusta además Job por 2,03 para alcanzar [la referencia de Knight](ECONOMIA.md#sprint-16). Se excluyen jefes, ★, escoltas y Mimic. Las fracciones se acumulan por aventura, reiniciando la de Job al ascender.
 
-- **Base.** Aplicar la corrección a rewards[kind].base × tasa × tramo × baseWaveFactor(mob). El tramo vale 3 antes del 10 %, 8 hasta el 25 %, 13 hasta el 50 %, 9 hasta el 75 % y 6 después. Desde el segundo piso la referencia de Base avanza linealmente según el reloj del piso entre los hitos 28, 52, 72 y 85. Con cero adelanto se recibe el 100 %. Con 7 niveles de adelanto se recibe el 67,5 % y con 14 o más el 35 %. Jefes de piso y líderes de cacería conservan la recompensa completa.
-- **Job.** Aplicar la corrección a rewards[kind].job × tasa × ayuda × etapa. Sumar 300 por el jefe de etapa 1. Ayuda vale 1,25 si JL va por debajo de min(10, 1 + piso(40 × segundos desde ascenso / duración)), o 1 en el resto. La primera profesión usa 2,5 antes del 6 %, luego 1,4 hasta el 25 % y después 1. Las posteriores usan 0,86.
-- **CL.** Por baja se pagan los segundos enteros desde la baja anterior, máximo 12, más 1 en bajas pares, 150 por jefe y 250 extra por el cuarto. Al salir se fija catchUp = 1 + min(0,5, (CL mayor − CL de salida) / 100). gainCharacterXP redondea el producto, limita la XP acumulada y actualiza run.clEarned. Estar quieto sin derrotar enemigos no produce pagos periódicos.
+- **Base.** Aplicar la corrección a rewards[kind].base × tasa × tramo × baseWaveFactor(mob). El tramo vale 3 antes del 10 %, 8 hasta el 25 %, 13 hasta el 50 %, 9 hasta el 75 % y 6 después. Desde el segundo piso la referencia de Base avanza linealmente según el reloj del piso entre los hitos 28, 58 y 85. Con cero adelanto se recibe el 100 %. Con 7 niveles de adelanto se recibe el 67,5 % y con 14 o más el 35 %. Jefes de piso y líderes de cacería conservan la recompensa completa.
+- **Job.** Aplicar la corrección a rewards[kind].job × tasa × ayuda × etapa. Sumar 300 por el jefe de etapa 1. Ayuda vale 1,25 si JL va por debajo de min(10, 1 + piso(40 × segundos desde ascenso / duración)), o 1 en el resto. La primera profesión usa 2,5 antes del 6 %, luego 1,4 hasta el 25 % y después 1. Las posteriores usan 0,86. Aplicar luego los coeficientes regionales de primera y segunda profesión de [director.js](../director.js). Los pisos por objetivo tienen una política propia y no reciben ayuda por reloj.
+- **CL.** Por baja se pagan los segundos enteros desde la baja anterior, máximo 12, más 1 en bajas pares, 150 por jefe y 250 extra por el MVP. Al salir se fija catchUp = 1 + min(0,5, (CL mayor − CL de salida) / 100). gainCharacterXP redondea el producto, limita la XP acumulada y actualiza run.clEarned. Estar quieto sin derrotar enemigos no produce pagos periódicos.
 
-progress usa bucles mientras alcance la EXP, por lo que una sola baja puede cruzar varios hitos. Recalcula estadísticas y notifica puntos una vez por lote. Procesa las ofertas de habilidades antes del ascenso. El final por cuatro jefes se comprueba antes de progress en el mismo paso.
+progress usa bucles mientras alcance la EXP, por lo que una sola baja puede cruzar varios hitos. Recalcula estadísticas y notifica puntos una vez por lote. Procesa las ofertas de habilidades antes del ascenso. El final por tres jefes se comprueba antes de progress en el mismo paso.
 
 ### Atributos y equipo
 
@@ -82,7 +107,7 @@ autoAttack avanza el reloj del básico independientemente de updateSkills. El la
 
 `freezeMob` interrumpe ataques y casteos, anula el impulso y bloquea el movimiento. Frost Joke puede congelar sin dañar. Jack Frost Nova, Freezing Trap y Storm Gust necesitan causar daño. Cada impacto válido rompe el hielo anterior antes de aplicar su propio estado. Fallos e inmunidad elemental conservan el bloque. El vencimiento y Endure también inician la [ruptura](../ASSETS.md#congelación).
 
-La duración se multiplica por 0,67 en élites y por 0,18 en minijefes. El MVP del cuarto tramo, los muertos vivientes y quienes tienen Endure activo resisten el estado. El hielo conserva el elemento del enemigo. Cold Bolt mantiene la ralentización y Scream el aturdimiento.
+La duración se multiplica por 0,67 en élites y por 0,18 en minijefes. El MVP del tercer tramo, los muertos vivientes y quienes tienen Endure activo resisten el estado. El hielo conserva el elemento del enemigo. Cold Bolt mantiene la ralentización y Scream el aturdimiento.
 
 ### Propiedades elementales
 
@@ -121,7 +146,7 @@ Las tiradas de poción curativa y miel por baja se multiplican por `1 + 0,5 × f
 4. resolveChoice valida la tarjeta y vuelve a comprobar canLearn. Fuera de Novice, rollSkillRanks sortea por opción +1 (95,8 %), +2 (4 %) o +3 (0,2 %). draftRanks conserva el resultado al consultar K. El marco indica la ganancia efectiva hasta el máximo. Renovar repite la tirada y Excluir solo reemplaza la opción descartada. Se descuenta una oferta, se borra el borrador y se llama de nuevo a progress.
 5. Renovar parte con dos cargas, Excluir y Recuperar con una cada uno, más [talentos](DATOS.md#desbloqueos-permanentes). replaceDraft evita las tarjetas anteriores si puede, gasta solo si consigue novedad y excluye únicamente técnicas sin rango. Recuperar consume una elección y una carga para restaurar todo el HP y SP, incluso durante Berserk.
 
-[promotionOptions](../progression.js) comprueba sello y ventana de Job. Las ofertas se resuelven antes del ascenso. Novice debe cambiar en 10 si puede. Super Novice solo puede pasar a Expanded en 40. En los demás oficios con sucesores solo se ofrece en 15, 20 o 25. delayPromotion guarda el nivel rechazado. K permite volver al cambio en el tope. Si una recompensa cruza varias ventanas, la EXP excedente se aplica al seguir o se reinicia al ascender. Se conservan Base, atributos y habilidades, se reinicia Job a 1 y se repone SP. Los requisitos de misión de Job Changer son independientes del ascenso en aventura.
+[promotionOptions](../progression.js) comprueba sello y ventana de Job. Las ofertas se resuelven antes del ascenso. Novice debe cambiar en 10 si puede. Super Novice solo puede pasar a Expanded en 40. En los demás oficios con sucesores solo se ofrece en 15 o 20. delayPromotion guarda el nivel rechazado. K permite volver al cambio en el tope. Si una recompensa cruza varias ventanas, la EXP excedente se aplica al seguir o se reinicia al ascender. Se conservan Base, atributos y habilidades, se reinicia Job a 1 y se repone SP. Los requisitos de misión de Job Changer son independientes del ascenso en aventura.
 
 ### Bifurcación de Mage
 
@@ -163,18 +188,17 @@ La tabla base de **Media** está en [enemyDifficulty](../catalog.js). [Fácil y 
 | --- | --- | --- | --- | --- |
 | 1 | ×1,10 | ×1,20 | ×1,03 | Sin cambio |
 | 2 | ×1,15 | ×1,25 | ×1,04 | Sin cambio |
-| 3 | ×1,22 | ×1,30 | ×1,06 | +3 puntos |
-| 4 | ×1,28 | ×1,35 | ×1,08 | +5 puntos |
+| 3 | ×1,28 | ×1,35 | ×1,08 | +5 puntos |
 
-Sea t = max(0, 2p−1). HP ordinario antes de factores = HP de especie + 46 × p^1,34 + 35 × t². Un jefe usa 410, 805, 1630 o 4140 según etapa. Multiplicar por el factor territorial y por variante, luego redondear. Esta base se fija al nacer. El MVP tiene 12 % más de velocidad base y suma 16 unidades al alcance de contacto. Se amplía el inicio de sus técnicas a distancia sin extender los arcos fuera del aviso.
+Sea t = max(0, 2p−1). HP ordinario antes de factores = HP de especie + 46 × p^1,34 + 35 × t². Un jefe usa 410, 1220 o 4140 según etapa. Multiplicar por el factor territorial y por variante, luego redondear. Esta base se fija al nacer. El MVP tiene 12 % más de velocidad base y suma 16 unidades al alcance de contacto. Se amplía el inicio de sus técnicas a distancia sin extender los arcos fuera del aviso.
 
-Prontera usa 1 + 0,045 × run.sector. Payon usa 1,34, Morroc 1,51 y Geffen 1,68. Ver [multiplicadores regionales](REFERENCIA.md#regiones). La amenaza ☠ avanza al 0, 10, 25, 40, 60 y 80 % de routeTime/duration, con independencia de la presión continua. [oleadas.js](../oleadas.js) define la mezcla por tramo. Cada 30 s rota el énfasis local. Desde el segundo tramo se reserva un 20 % de refuerzos de los anteriores de esa región. Las formaciones usan el mismo sorteo. Los primeros tres exploradores muestran especies locales.
+Prontera usa 1 + 0,045 × combatBand(). Payon usa 1,34, Morroc 1,51 y Geffen 1,68. Ver [multiplicadores regionales](REFERENCIA.md#regiones). La amenaza ☠ avanza al 0, 10, 25, 40, 60 y 80 % de routeTime/duration, con independencia de la presión continua. [oleadas.js](../oleadas.js) define la mezcla por tramo. Cada 30 s rota el énfasis local. Desde el segundo tramo se reserva un 20 % de refuerzos de los anteriores de esa región. Las formaciones usan el mismo sorteo. Los primeros tres exploradores muestran especies locales.
 
 Cada nivel de amenaza posterior al desbloqueo suma 3 % de la vida inicial y 1 a HIT y FLEE de la especie. refreshThreat ajusta también los enemigos vivos manteniendo su proporción de vida. Jefes, Mimic y líderes de ★ quedan fuera. El primer tramo de cada especie determina el nivel de referencia (1, 3, 4 o 5). El HUD anuncia el nivel activo con ☠.
 
 Cada orden de aparición múltiplo de 19 después de 12 puede ser élite si la aparición es normal y sin especie forzada. HP élite × (2,4 + 0,6t). Para ordinarios tras los primeros ocho, una tirada bajo 0,08 + 0,08p produce sturdy, con HP × (1,55 + 0,45t). Si no, bajo 0,15 + 0,12p produce swift. La velocidad de base de los comunes se multiplica por 0,92 × (0,92 + 0,27p) y luego por 1,09 para élite o 1,24 para swift. Los jefes reciben persecución adicional de hasta 100 unidades/s al rezagarse.
 
-[seedField y fieldWaves](../world.js) interpolan la tabla pressure de catalog.js con el reloj local. Los tramos recorren 1→3, 2→4, 4→5 y 5→6 en ambos modos. El multiplicador density de la región se aplica a la tasa. La vida y el daño conservan el progreso global de la ruta.
+[seedField y fieldWaves](../world.js) interpolan la tabla pressure de catalog.js con el reloj local. Los tramos recorren 1→3, 3→5 y 5→6 en ambos modos. El multiplicador density de la región se aplica a la tasa. La vida y el daño conservan el progreso global de la ruta.
 
 | Nivel | Refuerzos/s antes del multiplicador | Tope ordinario | Detección |
 |---|---|---|---|
@@ -185,7 +209,7 @@ Cada orden de aparición múltiplo de 19 después de 12 puede ser élite si la a
 | 5 | 3,6 | 270 | 810 |
 | 6 | 5 | 400 | 870 |
 
-scatterPatrols separa las patrullas al menos 145, 135, 125 o 115 unidades según el tramo. Evita cofres y árboles. Tres exploradores se acercan al entrar. Las patrullas arrancan 60 unidades más allá de la distancia de detección y marchan al 13 % hasta acercarse, sufrir daño o alcanzar wake. Hay reposición lejana desde el segundo 36, cada 18 − 9p s. Las oleadas ordinarias prueban doce ángulos fuera de cámara. Si ninguno sirve, reinforcementPoint busca en el perímetro exterior con la misma distancia mínima y separación de obstáculos y enemigos. [Dead Branch](../ramas.js) reserva un sitio por tramo. El tiempo de sector controla aparición y cierre. El reloj de aventura controla las oleadas y la persecución. `endBranch` retira las unidades y sus marcas, acredita una única victoria con líder si corresponde y deja un premio físico. Ver [reglas](PLAN_COMBATE.md#183--dead-branch-y-objetivos).
+scatterPatrols separa las patrullas al menos 145, 135 o 125 unidades según el tramo. Evita cofres y árboles. Tres exploradores se acercan al entrar. Las patrullas arrancan 60 unidades más allá de la distancia de detección y marchan al 13 % hasta acercarse, sufrir daño o alcanzar wake. Hay reposición lejana desde el segundo 36, cada 18 − 9p s. Las oleadas ordinarias prueban doce ángulos fuera de cámara. Si ninguno sirve, reinforcementPoint busca en el perímetro exterior con la misma distancia mínima y separación de obstáculos y enemigos. [Dead Branch](../ramas.js) reserva un sitio por tramo. El tiempo de sector controla aparición y cierre. El reloj de aventura controla las oleadas y la persecución. `endBranch` retira las unidades y sus marcas, acredita una única victoria con líder si corresponde y deja un premio físico. Ver [reglas](PLAN_COMBATE.md#183--dead-branch-y-objetivos).
 
 enemyFormation intenta anillo abierto, cuña y flancos alternos desde el segundo 55 del primer tramo o 26 del resto, cada 34 − 16p s. Omite el intento si hay jefe o poco espacio. Toma índices 0, 2 y 3 módulo la longitud de la lista activa. Un líder puede tener apertura especial.
 
@@ -207,11 +231,11 @@ pickEnemySkill usa fieldSpells, distancia, probabilidad y recarga para comunes. 
 
 ### Piloto de Prontera y Payon
 
-[El itinerario](../world.js) usa una secuencia independiente derivada de la semilla de la aventura. Prontera elige entre boss y alternate por tramo (8 itinerarios). Payon tiene tres guardianes fijos. El cuarto tramo conserva su MVP. El HUD, las apariciones y el registro de la aventura deben consultar la selección de esa partida. Ver [perfiles y técnicas](REFERENCIA.md#jefes-del-piloto).
+[El itinerario](../world.js) usa una secuencia independiente derivada de la semilla de la aventura. Prontera elige entre boss y alternate por tramo (8 itinerarios). Payon tiene dos guardianes por aventura. El tramo central alterna el terreno y su guardián. El tercer tramo conserva su MVP. El HUD, las apariciones y el registro de la aventura deben consultar la selección de esa partida. Ver [perfiles y técnicas](REFERENCIA.md#jefes-del-piloto).
 
 [prepareBoss](../bosses.js) separa el radio de contacto de la escala del sprite. Salvo King Poring, Eddga, Phreeoni y Orc Lord, la primera barra recibe el 55 % redondeado de la vida del encuentro y la segunda recibe el resto. El golpe que rompe la primera se limita a la vida restante. secondBar cancela el ataque y sus marcas, limpia el control, cambia el patrón y protege al jefe durante 0,85 s. Solo al agotar la segunda barra se resuelven la baja, el botín y el avance.
 
-[guardianes.js](../guardianes.js) gestiona los encuentros de Prontera. Las escoltas empiezan con cuatro unidades si hay espacio, se refuerzan hasta tres a la vez y no superan ocho. Los absorbidos y retirados desaparecen sin crédito. La prioridad del autoataque durante la absorción usa la distancia al borde del objetivo. Los ataques encadenados tienen pausas de 0,4 s y dejan 1,7 s de recuperación (2 s para King Poring). King Poring conserva una barra. `royalThreshold` limita el daño en las transiciones al 65 % y 30 %. `royalTransition` cancela el combo y protege durante 0,5 s sin pasar por la baja. Ver [fases y patrones](PLAN_COMBATE.md#182--prontera-completa).
+[guardianes.js](../guardianes.js) gestiona los encuentros de Prontera. Las escoltas iniciales dependen de cada jefe. Los refuerzos periódicos se describen en [encuentros](#reservas-de-sp-y-encuentros). Los absorbidos y retirados desaparecen sin crédito. La prioridad del autoataque durante la absorción usa la distancia al borde del objetivo. Los ataques encadenados tienen pausas de 0,4 s y dejan 1,7 s de recuperación (2 s para King Poring). King Poring conserva una barra. `royalThreshold` limita el daño en las transiciones al 65 % y 30 %. `royalTransition` cancela el combo y protege durante 0,5 s sin pasar por la baja. Ver [fases y patrones](PLAN_COMBATE.md#182--prontera-completa).
 
 Orc Hero lucha sin escoltas. Break Armor y Break Shield aumentan un 8 % el daño recibido durante 3 s sin acumularse. Orc Lord cambia de fase al 65 % y al 30 %. En la segunda forma dos filas de hasta cuatro unidades en total. Cada arquero vivo al iniciar Cold Bolt añade un círculo lateral. Una vez anunciada, la descarga se mantiene. Al entrar en la última fase se retiran las escoltas.
 
@@ -234,9 +258,9 @@ Cada punto del atributo indicado acorta el estado en 0,6 % hasta un 55 %. Reapli
 
 En las cuatro regiones, la aparición de enemigos, los cofres, la cacería y el Warp buscan tierra firme. Patrullas, escoltas, Mimics y jefes comparten la [navegación](MOTOR.md#movimiento-y-dibujo). El alcance y la detección se siguen midiendo en línea recta. La colisión con orillas y desniveles se aplica a desplazamientos, empujes y cargas. Los proyectiles y efectos de área conservan sus reglas. Prontera prioriza patrullas cercanas en cuatro de cada cinco intentos. A más de 1150 unidades y fuera de cámara, los comunes sin combate acumulan pasos de 100–142 ms. Pasadas 1550 unidades a espaldas de un personaje en marcha, hasta cuatro por segundo pueden regresar por el lado contrario, fuera de la vista y el radar, en suelo accesible. Se conserva la unidad con su HP, sin generar bajas ni premios. Se excluyen élites, invocaciones, Mimics, cacerías, jefes, objetivos y unidades en combate.
 
-Cada jefe aparece tras 5 min de tramo en Clásico o 2 min 30 s en Rush. run.stage cuenta apariciones. run.cleared cuenta muertes. run.boss apunta al jefe destacado. La siguiente aparición espera a que concluya la transición del anterior. Al vencer uno se repone SP y, salvo Berserk, se cura el 38 % del HP máximo y se concede protección. La victoria exige cuatro muertes. El reloj puede superar la duración indicada.
+Cada jefe aparece tras 5 min de tramo en Clásico o 3 min en Rush. run.stage cuenta apariciones. run.cleared cuenta muertes. run.boss apunta al jefe destacado. La siguiente aparición espera a que concluya la transición del anterior. Al vencer uno se repone SP y, salvo Berserk, se cura el 38 % del HP máximo y se concede protección. La victoria exige tres encuentros resueltos y el MVP regional. El rango de combate mob.stage del MVP sigue siendo 4 para conservar fases, botín e inmunidad al hielo. El reloj puede superar la duración indicada.
 
-Ver [tramos, poblaciones y jefes](REFERENCIA.md#regiones). itinerary lee regions[id].sectors. run.sector inicia en cero. update permite la aparición si run.stage coincide con run.sector y se alcanzó el tiempo. El golpe letal abre openPortal para los tres primeros jefes. El portal se acepta con R o el botón Warp listo. Si pasan 30 s de simulación, update llama a useWarp automáticamente. sectorTime resta sectorStart a run.time y se limita a sectorLength. routeTime suma los tramos terminados y rige dificultad y progresión. run.time sigue avanzando para estados y tiempo total. Las oleadas se detienen al aparecer el jefe. Sus invocaciones no dan EXP ni botín. Mientras el portal está listo no se generan enemigos y los cofres de Mimic dan suministros.
+Ver [tramos, poblaciones y jefes](REFERENCIA.md#regiones). itinerary lee regions[id].sectors. run.sector inicia en cero. update permite la aparición si run.stage coincide con run.sector y se alcanzó el tiempo. El golpe letal abre openPortal para los dos guardianes. El portal se acepta con R o el botón Warp listo. Si pasan 30 s de simulación, update llama a useWarp automáticamente. sectorTime resta sectorStart a run.time y se limita a sectorLength. routeTime suma los tramos terminados y rige dificultad y progresión. run.time sigue avanzando para estados y tiempo total. Las oleadas se detienen al aparecer el jefe. Sus invocaciones no dan EXP ni botín. Mientras el portal está listo no se generan enemigos y los cofres de Mimic dan suministros.
 
 crossMap consume el portal una sola vez, recupera el botín especial, conserva Mimics vivos, limpia ataques, casteos, campos, impactos pendientes y amenazas. Centra al héroe con dos segundos de protección, actualiza el lienzo con paintSector y genera patrullas, una ★ y sitios de tesoro. Se conservan habilidades y estadísticas.
 

@@ -7,8 +7,9 @@ function drawArrow(x,y,angle){
   ctx.drawImage(images.flecha,-4,-55,8,55);
   ctx.restore();
 }
-function spellTile(id,x,y,w,h=w){
-  ctx.drawImage(images.conjuros,id%5*128,Math.floor(id/5)*128,128,128,x-w/2,y-h/2,w,h);
+function spellTile(id,x,y,w,h=w,inset=0){
+  const side=128-inset*2;
+  ctx.drawImage(images.conjuros,id%5*128+inset,Math.floor(id/5)*128+inset,side,side,x-w/2,y-h/2,w,h);
 }
 // 32 fases compartidas por todos los lanzadores, 2 MiB, sin filtros por cuadro.
 let castFrames;
@@ -61,6 +62,7 @@ function skillVisual(id,target) {
   } else if(/freezing|nova/.test(id)) {
     flash('frost',x,y,119,.75);
   } else if(/meteorstorm|^buster$/.test(id)) flash('meteor',x,y,126,1.12);
+  else if(id==='al_heal')flash('leaves',x,y,42,.86);
   else if(/heal|firstaid|blessing|incagi|detox/.test(id)) flash('leaves',hero.x,hero.y,42,.86);
   else if(/bash|pierce|magnum|kn_brandish/.test(id)) flash('impact',x,y-18,65,.25);
 }
@@ -85,8 +87,148 @@ function drawIce(unit,pose,alpha){
   }
   ctx.restore();
 }
+// holyhit.str del cliente. La cruz y las dos coronas crecen desde el mismo impacto.
+function drawHolyLight(e,t){
+  const frame=t*25,r=e.radius;
+  ctx.translate(e.x,e.y);
+  ctx.globalCompositeOperation='lighter';
+  ctx.imageSmoothingEnabled=true;
+  // Con interpolación, dejar un píxel de margen para no arrastrar la celda vecina.
+  function layer(id,alpha,w,h=w,y=0){
+    ctx.globalAlpha=alpha;
+    spellTile(id,0,y,w,h,1);
+  }
+  // Tres ráfagas desfasadas dos cuadros y un destello inicial en ambos ejes.
+  for(let i=0;i<=4;i+=2){
+    const age=frame-i;
+    if(age<0||age>=15)continue;
+    layer(52,.39*Math.min(1,(15-age)/5),r*(1.12+.069*age));
+  }
+  if(frame<20){
+    const beam=r*(.20+.17*frame),alpha=.58*(1-frame/20);
+    layer(53,alpha,r*.18,beam,-r*.17);
+    layer(53,alpha,beam,r*.18,-r*.17);
+  }
+  if(frame<5)return;
+  const growth=Math.min(1,(frame-5)/15),fade=Math.min(1,(frame-5)/2,(25-frame)/5);
+  const size=r*(.57+1.08*growth),diameter=r*(1.34+.88*growth);
+  layer(50,.65*fade,diameter*1.17,diameter*1.12);
+  layer(39,.44*fade,diameter,diameter*.96);
+  // Conservar el relieve de la cruz también sobre arena clara.
+  ctx.globalCompositeOperation='source-over';
+  layer(37,.76*fade,size);
+  ctx.globalCompositeOperation='lighter';
+  layer(37,.27*fade,size);
+  layer(51,(1-.36*growth)*fade,r*(.40+1.52*growth));
+}
+// Usar la misma posición y la misma textura al soltar la última esfera.
+function spherePosition(i){
+  const a=run.time*2.1+i*TAU/5,z=Math.sin(a);
+  return {x:hero.x+Math.cos(a)*34,y:hero.y-28+z*13,front:z>=0};
+}
+function drawMonkOrbs(front){
+  const count=hero.discipline?.spheres||0;
+  for(let i=0;i<count;i++){
+    const p=spherePosition(i);
+    if(p.front===front)spellTile(54,p.x,p.y,front?28:24);
+  }
+}
+function drawPneuma(){
+  ctx.save();
+  ctx.globalAlpha=.56;
+  spellTile(58,hero.x,hero.y-8,108,50);
+  ctx.globalAlpha=.32+.13*Math.sin(run.time*5);
+  spellTile(61,hero.x,hero.y-29,88,77);
+  ctx.restore();
+}
+const sacredFloors=new Map();
+function drawSacredField(f){
+  const green=f.technique==='sanctuary',side=green?5:7;
+  let floor=sacredFloors.get(side);
+  if(!floor){
+    floor=document.createElement('canvas');
+    floor.width=floor.height=side*48;
+    const g=floor.getContext('2d'),id=green?60:59;
+    for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+      if(!sacredCell(x-(side>>1),y-(side>>1),green))continue;
+      g.drawImage(images.conjuros,id%5*128,Math.floor(id/5)*128,128,128,x*48,y*48,48,48);
+    }
+    sacredFloors.set(side,floor);
+  }
+  const age=run.time-f.start,fade=Math.min(1,(f.expiry-run.time)*5);
+  ctx.save();
+  ctx.globalAlpha=fade*(.68+.14*Math.cos(age*TAU/(green?.5:.75)));
+  ctx.drawImage(floor,f.x-f.r,f.y-f.r,2*f.r,2*f.r);
+  ctx.globalCompositeOperation='lighter';
+  if(green){
+    for(let j=0;j<3;j++){
+      const phase=(age*.8+j/3)%1;
+      ctx.globalAlpha=.32*fade*Math.sin(phase*Math.PI);
+      spellTile(58,f.x+(j-1)*f.r*.46,f.y+f.r*(.45-phase),f.r*1.25,f.r*.7);
+    }
+  }else{
+    ctx.globalAlpha=.38*fade;
+    spellTile(53,f.x,f.y,f.r*.48,f.r*2);
+    spellTile(53,f.x,f.y,f.r*2,f.r*.48);
+  }
+  ctx.restore();
+}
+function drawGravity(z,age,hostile){
+  ctx.save();
+  ctx.translate(z.x,z.y);
+  ctx.rotate(-age*1.8);
+  ctx.globalAlpha=hostile?.44:.33;
+  spellTile(6,0,0,z.r*2);
+  for(let i=0;i<6;i++){
+    const r=z.r*(1-(age*1.3+i*.39)%1);
+    ctx.rotate(TAU/6);
+    spellTile(hostile?52:55,r,0,hostile?31:35);
+  }
+  ctx.globalAlpha=.82;
+  spellTile(hostile?19:63,0,0,hostile?66:43);
+  ctx.strokeStyle=hostile?'#ff9756':'#d4abff';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(0,0,z.r,0,TAU);ctx.stroke();
+  ctx.restore();
+}
+function drawMagnusHit(m,t){
+  ctx.save();
+  ctx.globalAlpha=Math.min(.84,t*2);
+  const w=46+22*(1-t);
+  spellTile(37,m.x,m.y-19,w);
+  ctx.globalCompositeOperation='lighter';
+  spellTile(55,m.x,m.y-22,w*1.65);
+  ctx.restore();
+}
 function drawSpell(e,t) {
   const r=e.radius;
+  if(e.type==='magnusHit'){
+    drawMagnusHit(e,1-t);
+    return true;
+  }
+  if(e.type==='spiritSphere'){
+    ctx.globalAlpha=1;
+    spellTile(54,e.x,e.y,28);
+    return true;
+  }
+  if(e.type==='fist'){
+    ctx.translate(e.x,e.y);ctx.rotate(t*.35);
+    ctx.globalCompositeOperation='lighter';
+    spellTile(64,0,0,r*(1.45-.55*t));
+    spellTile(55,0,0,r*.85);
+    return true;
+  }
+  if(e.type==='palm'){
+    ctx.translate(e.x,e.y);ctx.rotate(e.angle+Math.PI/2);
+    const reach=r*(.15+.85*t);
+    ctx.globalCompositeOperation='lighter';
+    spellTile(62,0,-reach*.68,reach*1.56+28,reach*.76);
+    return true;
+  }
+  if(e.type==='judgment'){
+    spellTile(56,e.x,e.y-70+44*Math.min(1,t*2),54);
+    if(t>.25)spellTile(55,e.x,e.y-22,76);
+    return true;
+  }
   if(e.type==='angelus'){
     const frame=Math.min(8,Math.floor(t*9));
     spellTile(45+(frame<5?frame:8-frame),e.x,e.y-68-14*t,r);
@@ -124,21 +266,50 @@ function drawSpell(e,t) {
   if(e.type==='bashHit'){
     spellTile(34,e.x,e.y,r*(1+.45*t));return true;
   }
-  if(e.type==='aid'||e.type==='holyRay'){
-    const aid=e.type==='aid';
-    if(!aid){
-      ctx.globalAlpha*=.7;spellTile(39,e.x,e.y,r*2,r*1.6);
-      ctx.drawImage(images.glow01,e.x-23,e.y-140,46,150);
-    }
-    spellTile(37,e.x,e.y-(aid?36+38*t:48),r*(aid?1:.9));
+  if(e.type==='aid'){
+    spellTile(37,e.x,e.y-36-38*t,r);
+    return true;
+  }
+  if(e.type==='holyRay'){
+    drawHolyLight(e,t);
     return true;
   }
   if(e.type==='asura'){
-    const r=42+Math.min(1,t*3)*68;
-    if(t<.55)spellTile(27,e.x,e.y,r);
+    const age=e.max-e.life,scale=Math.min(1,view.w/390);
+    const half=174*scale;
+    const cx=clamp(e.x,view.x+half,view.x+view.w-half),cy=Math.max(view.y+44*scale,e.y-49*scale);
+    if(age<.4){
+      const blast=63+Math.min(1,age*5)*82;
+      spellTile(27,e.x,e.y,blast);
+    }
+    ctx.imageSmoothingEnabled=true;
+    ctx.globalAlpha=Math.min(1,e.life/.21);
     for(let i=0;i<6;i++){
-      const f=clamp((t-i*.047)*6,0,1);
-      if(f)spellTile(20+i,e.x+(i-2.5)*23,e.y-36-f*12,24*f);
+      const since=age-i*.085;
+      if(since<0)break;
+      const size=scale*(82+10*Math.max(0,1-since/.075));
+      spellTile(20+i,cx+(i-2.5)*52*scale,cy,size,size,1);
+    }
+    return true;
+  }
+  if(e.type==='stripWeapon'||e.type==='stripArmor'||e.type==='fullStrip'){
+    const full=e.type==='fullStrip',n=full?4:1;
+    const lift=30*t,extent=full?18+22*t:0;
+    for(let i=0;i<n;i++){
+      const a=i*Math.PI/2;
+      spellTile(full?65+i:e.type==='stripWeapon'?65:66,e.x+extent*Math.cos(a),e.y-lift+extent*Math.sin(a),full?31:44);
+    }
+    return true;
+  }
+  if(e.type==='raidCut'||e.type==='ambush'){
+    ctx.translate(e.x,e.y);
+    if(e.type==='raidCut'){
+      ctx.rotate(t*TAU*.58);
+      const d=e.radius*(.6+1.4*t);
+      spellTile(31,0,0,d);ctx.rotate(Math.PI);spellTile(32,0,0,d);
+    }else{
+      spellTile(74,18-32*t,22-35*t,47);
+      spellTile(31,0,0,64*t);
     }
     return true;
   }
@@ -181,9 +352,20 @@ function drawSpell(e,t) {
     spellTile(e.type==='iceBolt'?14:13,0,0,83,44);
     return true;
   }
+  if(e.type==='huuma'){
+    const u=e.returns?1-Math.abs(2*t-1):t;
+    ctx.translate(e.x+(e.tx-e.x)*u,e.y+(e.ty-e.y)*u);
+    ctx.rotate(t*TAU*(e.returns?4:2));spellTile(73,0,0,48);
+    return true;
+  }
   if(e.type==='missile'){
     const dx=(e.target?.x??e.tx)-e.x,dy=(e.target?e.target.y-25:e.ty)-e.y;
     ctx.translate(e.x+dx*t,e.y+dy*t);ctx.rotate(Math.atan2(dy,dx));
+    if(e.tile===40){spellTile(40+Math.min(4,Math.floor(t*5)),0,0,24);return true}
+    if(e.tile>=69){
+      ctx.rotate(e.tile===71?t*TAU*1.5:Math.PI/4);
+      spellTile(e.tile,0,0,e.tile===69?69:26);return true;
+    }
     spellTile(e.tile,0,0,e.tile===9?15:34,e.tile===9?16:19);
     return true;
   }

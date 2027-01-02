@@ -8,8 +8,11 @@ function checkGeography(){
   images.campo=images.payon=images.terrain={};
   const rivers=[],entry={};
   let paths=0,cliffs=0,cells=0,impacts=0;
-  for(const [route,region] of Object.entries(regions))for(const [sector,source] of region.sectors.entries()){
-    run={route,sector,landSeed:2177};
+  for(const [route,region] of Object.entries(regions))for(const [index,source] of region.sectors.entries()){
+    const sector=routeFloors.findIndex(set=>set.includes(index));
+    let landSeed=2177;
+    while(terrainIndex(sector,landSeed)!==index)landSeed++;
+    run={route,sector,landSeed};
     loadSector();
     [entry.x,entry.y]=arrival;
     assert.equal(arena.width,route==='campo'?4990:3696);
@@ -41,7 +44,7 @@ function checkGeography(){
       assert.equal(run.drops.length,5);
       for(const d of run.drops)assert(nav.walkable(d.x,d.y)&&nav.reachable(d.x,d.y),area.code+' botín inaccesible');
     }
-    if(sector<3)assert(clearSite(...arrival,109),area.code+' portal de reserva');
+    if(sector<2)assert(clearSite(...arrival,109),area.code+' portal de reserva');
     if(reliefSpans(area).length)cliffs++;
     for(const [row,a,b] of reliefSpans(area))for(const dir of [-1,1]){
       const edge=(dir===1?a:b)*reliefWidth*arenaScale;
@@ -61,7 +64,7 @@ function checkGeography(){
     }
     if(source.river){
       rivers.push(source.code);
-      checkRiver(route,sector,source,area,nav);
+      checkRiver(route,sector,source,area,nav,landSeed);
     }else{
       assert.equal(run.landscape,null);
       for(const [x,y] of places){
@@ -73,19 +76,20 @@ function checkGeography(){
   assert.deepEqual(rivers,['prt_fild08','pay_fild02','gef_fild12']);
   assert.equal(cliffs,12);
   assert(impacts>300);
-  console.log('OK · 16 tramos, 3 ríos con 64 semillas cada uno, '+cells+' celdas de relieve, '+impacts+' impactos, '+paths+' rutas');
-  function checkRiver(route,sector,source,area,nav){
+  console.log('OK · 16 terrenos, 3 ríos con 64 semillas cada uno, '+cells+' celdas de relieve, '+impacts+' impactos, '+paths+' rutas');
+  function checkRiver(route,sector,source,area,nav,landSeed){
     const terrain=run.landscape;
     loadSector();
     assert.equal(run.landscape,terrain);
     assert.deepEqual(currentSector(),area);
-    assert.deepEqual(buildLandscape(source,2177),terrain);
-    assert.equal(area.boss,itinerary(route,2177)[sector]);
-    run={route,sector};loadSector();
+    assert.deepEqual(buildLandscape(source,landSeed),terrain);
+    assert.equal(area.boss,itinerary(route,landSeed)[sector]);
     const first=currentSector();
-    run={route,sector};loadSector();
+    let nextSeed=landSeed+1;
+    while(terrainIndex(sector,nextSeed)!==terrainIndex(sector,landSeed))nextSeed++;
+    run={route,sector,landSeed:nextSeed};loadSector();
     assert.notDeepEqual(currentSector().rivers,first.rivers);
-    run={route,sector,landSeed:2177};loadSector();
+    run={route,sector,landSeed};loadSector();
     const layouts=new Set(),models=new Set();
     for(let seed=0;seed<64;seed++){
       const variant=buildLandscape(source,seed);

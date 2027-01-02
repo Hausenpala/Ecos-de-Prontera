@@ -2,7 +2,7 @@
 
 // Medidas de campo. La velocidad de una build no cambia la geometría del rival.
 const fieldPace=123,footRadius=12;
-const threatBudget={campo:3,payon:4,morroc:5,geffen:6};
+const threatBudget=pressure.threat;
 const contactPattern=(shape,windup,recovery,cooldown,damageFactor,half=0)=>({
   shape,windup,active:0,recovery,cooldown,damageFactor,half,range:36,
   maxHits:1,element:'neutral',threatCost:0
@@ -16,6 +16,27 @@ const profileRole=(role,movement,speed,basic,special=null,extra={})=>({
   role,movement,speed,basic,special,escortProfile:null,...extra
 });
 const fieldRoles={
+  vadon:profileRole('blocker','compact',.56,front(.39,1.24),null,{brace:true}),
+  hydra:profileRole('artillery','stationary',0,bite(),specialAttack('shot',285,.68,1,.6,3.2,.95,{width:9,color:'#87ceff',element:'water'})),
+  kukre:profileRole('swarm','flank',.88,bite(.21,.83)),
+  marina:profileRole('control','ranged',.51,bite(),specialAttack('web',174,.95,0,.78,6,.82,{radius:42,slow:1.5,element:'water'})),
+  plankton:profileRole('swarm','pursuit',.61,bite(.3,.88)),
+  cornutus:profileRole('blocker','compact',.44,front(.48,1.38,2,.8),specialAttack('quake',108,.94,0,.8,7,1.18,{radius:54,element:'water'}),{brace:true}),
+  obeaune:profileRole('artillery','ranged',.70,bite(),specialAttack('shot',275,.71,.92,.58,4.7,1.12,{width:12,color:'#acf',element:'water'})),
+  marse:profileRole('control','flank',.74,bite(),specialAttack('cone',126,.92,0,.75,5.8,1.14,{radius:121,half:.8,element:'water',slow:1})),
+  merman:profileRole('charger','lead',.91,front(.33),specialAttack('dash',227,.74,.4,.8,5,1.33,{width:18,pass:48,element:'water'})),
+  farmiliar:profileRole('harrier','sidestep',.95,bite(.22,.9)),
+  skeleton:profileRole('swarm','pursuit',.67,front(.32,1.05)),
+  skel_archer:profileRole('artillery','ranged',.64,bite(),specialAttack('shot',302,.73,.74,.74,5,1.11,{width:8,color:'#ffda86'})),
+  skel_soldier:profileRole('blocker','compact',.62,front(.36,1.27),null,{brace:true}),
+  drainliar:profileRole('harrier','flank',.97,bite(.23),specialAttack('dash',194,.74,.34,.65,5.5,1.12,{width:13,pass:48,threatCost:2})),
+  eggyra:profileRole('ambush','flank',.71,bite(),specialAttack('ambush',166,1,0,.84,6,1.23,{radius:44,teleport:true,element:'ghost'})),
+  munak:profileRole('control','pursuit',.68,front(.34),specialAttack('cone',112,1,0,.78,6,1.15,{radius:108,half:.75,slow:1.1})),
+  bon_gun:profileRole('charger','lead',.76,front(),specialAttack('dash',190,.78,.43,.86,6.4,1.32,{threatCost:2,width:16,pass:37})),
+  nine_tail:profileRole('harrier','sidestep',1.02,bite(.22),specialAttack('ambush',196,.96,0,.8,6,1.22,{radius:43,teleport:true,element:'fire'})),
+  skeleton_general:profileRole('vanguard','compact',.68,front(.48,1.3),specialAttack('cone',141,1.15,0,.9,6.3,1.33,{radius:134,half:.84})),
+  am_mut:profileRole('harrier','flank',.89,bite(.24,.91),specialAttack('dash',185,.75,.36,.8,5.9,1.16,{width:13,pass:38,threatCost:2})),
+  gajomart:profileRole('artillery','ranged',.76,bite(),specialAttack('shot',245,.83,.96,.7,5.3,1.04,{width:11,color:'#ff864a',element:'fire'})),
   poring:profileRole('swarm','pursuit',.75,bite()),
   fabre:profileRole('blocker','flank',.65,front(.28,1.2,1.8,.55)),
   lunatic:profileRole('interceptor','intercept',.88,bite(.30,1,1.8,.60),
@@ -129,9 +150,6 @@ function hopSpeed(mob,dt){
 
 // El permiso vive en el aviso. Liberarlo no depende de que sobreviva el lanzador
 // ni de contabilizar por separado cada ruta de interrupción.
-function attackDirector(route){
-  return {budget:Math.max(2,threatBudget[route]+challenge().budget),retryAt:0};
-}
 function roleLive(mark){
   if(mark.detached)return mark.age<mark.pattern.active;
   return mark.mob.hp>0&&mark.mob.intent===mark&&(!mark.pattern.threatCost||mark.mob.cast===mark);
@@ -154,7 +172,7 @@ function threatLoad(marks){
 }
 function classicPermit(key){
   if(!run.director)return true;
-  if(run.boss||run.portal||sectorLength()-sectorTime()<4)return false;
+  if(run.boss||run.portal||!hasTimeFor(4))return false;
   return threatLoad(run.marks)+classicCost(key)<=run.director.budget;
 }
 function jumpWindow(director,now,marks,pattern){
@@ -202,7 +220,7 @@ function blocksExit(z,unit,x,y){
 }
 function planLeap(mob,pattern){
   const nav=run.navigation,director=run.director;
-  if(!nav||!director||run.boss||run.portal||sectorLength()-sectorTime()<1.2)return;
+  if(!nav||!director||run.boss||run.portal||!hasTimeFor(1.2))return;
   if(run.time<director.retryAt)return;
   if(!jumpWindow(director,run.time,run.marks,pattern)){
     director.retryAt=run.time+.08;
@@ -234,7 +252,7 @@ function beginRoleAttack(mob,pattern,zone){
   mob.attack={age:0,windup,duration:max};
   if(special){
     mob.cast=mark;
-    mob.nextSkill=run.time+pattern.cooldown*challenge().rest;
+    mob.nextSkill=run.time+pattern.cooldown*challenge().rest*(mob.volley?.85:1);
     if(mob.combat.alternate)mob.alternate=!mob.alternate;
     if(zone.from&&!pattern.teleport)mob.face=direction(zone.to.x-zone.from.x,zone.to.y-zone.from.y);
   }else mob.nextHit=run.time+pattern.cooldown*(inAura(mob)||mob.rushUntil>run.time?.8:1);
@@ -312,7 +330,7 @@ function stepRole(mob,distance,reach,dt){
   mob.phaseAI='position';
   const basic=mob.followUntil>run.time?mob.combat.basic.follow:mob.combat.basic;
   mob.face=direction(hero.x-mob.x,hero.y-mob.y);
-  if(mob.combat.movement==='stationary'){
+  if(mob.combat.movement==='stationary'&&mob.combat.special.shape==='hatch'){
     const p=mob.combat.special;
     if(distance<=p.range&&run.time>=mob.nextSkill&&canReserve(p))
       beginRoleAttack(mob,p,{x:mob.x,y:mob.y,r:p.radius,inner:0});

@@ -85,7 +85,7 @@ function professionCatalog({job,attack:A,passive:P,boost:B,support:S,aura,share}
   job('rogue');
   A('rg_backstab','Back Stab','execution',4.2,{target:'recovering'});
   A('rg_raid','Raid','radial',3.4);
-  A('rg_intimidate','Intimidate','strike',1.85,{max:3,stun:1.25});
+  A('rg_intimidate','Intimidate','circle',1.85,{max:3,manual:true,range:135,radius:108,target:'nearest',delay:12,cost:7});
   A('rg_weapon','Strip Weapon','strike',1.9,{max:3,debuff:'attack'});
   A('rg_armor','Strip Armor','strike',1.9,{max:3,debuff:'armor'});
   P('rg_snatch','Snatcher',3,'Más botín por baja');
@@ -154,7 +154,7 @@ function professionCatalog({job,attack:A,passive:P,boost:B,support:S,aura,share}
   S('pr_kyrie','Kyrie Eleison','Barrera por cargas',12,14);
   B('pr_magnificat','Magnificat','Recupera SP más rápido');
   B('pr_gloria','Gloria','LUK temporal');
-  A('pr_lex','Lex Aeterna','projectile',1.6,{magic:true,element:'holy',max:3,debuff:'lex'});
+  A('pr_lex','Lex Aeterna','mark',1.6,{magic:true,element:'holy',max:3});
   B('pr_manus','Impositio Manus','Potencia física y mágica');
   B('pr_aspersio','Aspersio','Arma sagrada temporal');
   job('highpriest');
@@ -166,9 +166,9 @@ function professionCatalog({job,attack:A,passive:P,boost:B,support:S,aura,share}
   P('hp_exorcist','Exorcist Mastery',3,'Refuerza ataques sagrados');
   P('hp_renew','Holy Renewal',3,'Recuperación periódica de vida');
   job('monk');
-  P('mo_spheres','Summon Spirit Sphere',3,'Cada 3 básicos genera una esfera · máximo 5');
+  P('mo_spheres','Summon Spirit Sphere',1,'Una esfera cada 3 básicos acertados y cada 10 s de combate · máximo 5');
   P('mo_iron','Iron Hand',5,'Potencia puños y nudilleras');
-  P('mo_triple','Triple Attack',5,'Probabilidad de dos impactos adicionales');
+  P('mo_triple','Triple Attack',5,'6 % por rango de golpear dos veces más y abrir Chain Combo');
   A('mo_chain','Chain Combo','strike',2.3,{max:3,combo:1,delay:1.5});
   A('mo_finish','Combo Finish','execution',4.1,{combo:2,need:{mo_chain:1}});
   A('mo_finger','Finger Offensive','projectile',3.4,{resource:1});
@@ -176,9 +176,9 @@ function professionCatalog({job,attack:A,passive:P,boost:B,support:S,aura,share}
   B('mo_mental','Mental Strength','Protección temporal');
   A('mo_asura','Asura Strike','execution',9,{resource:5,max:1,delay:25,range:180,finish:true});
   job('champion');P('ch_momentum','Spiritual Momentum',1,'Un finalizador recupera una esfera · 5 s');
-  A('ch_palm','Palm Push Strike','cone',3.6,{force:330});
-  A('ch_tiger','Tiger Knuckle Fist','strike',2.8,{combo:2,need:{mo_chain:1}});
-  A('ch_crush','Chain Crush Combo','execution',5.4,{combo:3,need:{ch_tiger:1}});
+  A('ch_palm','Palm Push Strike','cone',3.2,{force:330});
+  A('ch_tiger','Tiger Knuckle Fist','strike',2.8,{combo:3,need:{mo_chain:1}});
+  A('ch_crush','Chain Crush Combo','execution',5.4,{combo:4,need:{ch_tiger:1}});
   S('ch_zen','Zen','Recarga esferas',10,10);
   B('ch_fury','Fury','Crítico temporal');
   S('ch_recovery','Spirit Recovery','Recupera SP al agotarse',0,10);

@@ -18,7 +18,7 @@ function loadRouteSheet(sheet){
     img.src='assets/'+sheet+'.png';
     sheetLoads.set(sheet,img.decode().then(()=>{images[sheet]=img}).catch(error=>{
       sheetLoads.delete(sheet);
-      notify('No se pudieron cargar las criaturas. Vuelve a intentarlo.',3);
+      notify('No se pudo cargar el destino. Vuelve a intentarlo.',3);
       throw error;
     }));
   }
@@ -85,6 +85,7 @@ function recalculate() {
     resetChangedTraits(previous,stats.affixes);
     if(previous.hare!==stats.affixes.hare||previous.watch!==stats.affixes.watch)stats=statsFor(hero,profile);
   }
+  if(run?.sacrifice)stats.sp+=Math.ceil(stats.sp*run.sacrifice/100);
   hero.hp = clamp(Math.floor(hero.hp*stats.hp/hero.maxHp),hero.hp>0 ? 1 : 0,stats.hp);
   hero.sp = clamp(hero.sp+stats.sp-hero.maxSp,0,stats.sp);
   hero.maxHp = stats.hp;
@@ -96,17 +97,22 @@ function recalculate() {
 function start(zoneName) {
   if (!ready) return;
   if(zoneName==='field'&&(!routeOpen(profile,mapId)||profile.passport.choice.length))return;
-  if(zoneName==='field'&&routeSheets[mapId]&&!images[routeSheets[mapId]]&&typeof Image!=='undefined'){
-    const from=dialog,origin=zone,route=mapId;
-    loadRouteSheet(routeSheets[route]).then(()=>{
-      if(dialog===from&&origin===zone&&mapId===route&&['expedition','end'].includes(dialog))start(zoneName);
+  if(zoneName==='field'&&!adventureOpen(adventureId))return;
+  const fee=zoneName==='field'?journeys[adventureId]?.fee||0:0;
+  if(fee>profile.zeny)return expedition('Zeny insuficiente. La entrada cuesta '+guildPrice()+'.');
+  const sheets=zoneName==='field'?travelSheets():[];
+  if(sheets.length&&typeof Image!=='undefined'){
+    const from=dialog,origin=zone,route=mapId,choice=adventureId;
+    Promise.all(sheets.map(loadRouteSheet)).then(()=>{
+      if(dialog===from&&choice===adventureId&&origin===zone&&mapId===route&&['expedition','end'].includes(dialog))start(zoneName);
     }).catch(()=>{});
     return;
   }
-  if(zone==='field'&&run.receipts&&!run.finished){settleRun(run.completedAt!=null);run.finished=true;saveInventory()}
+  if(zone==='field'&&run.receipts&&!run.finished){settleRun(resolved());run.finished=true;saveInventory()}
   const returning=zone==='field'&&zoneName==='town';
   const square=zone==='town'&&hero ? [hero.x,hero.y] : townMap.spawn;
   if(zone==='field') mapId=run.route;
+  if(zoneName==='town')adventureId='field';
   if(!routeOpen(profile,mapId))mapId='campo';
   closeDialog();
   zone = zoneName;
@@ -117,7 +123,7 @@ function start(zoneName) {
   scene.setAttribute('aria-label', town ? townMap.name : regions[mapId].name);
   soundscape.reset();
   townFocus=null;
-  if(town)setText('cityName',townMap.name);
+  if(town){releaseFloors();setText('cityName',townMap.name)}
   const job = profile.selected;
   if(!town)prepareWeapon(profile,job);
   const powers = {...(profile.initialStats[job] || startingStats(job))};
@@ -130,8 +136,8 @@ function start(zoneName) {
   effects = [];
   numbers = [];
   run = {
-    route:mapId,challenge:town?'medium':challengeId,sector:0,sectorStart:0,tally:{},portal:null,background:null,opened:0,bosses:itinerary(mapId),time:0,kills:0,paidKills:0,spawn:.8,boss:null,regen:5,toast:0,shake:0,order:0,
-    drops:[],stage:0,cleared:0,marks:[],loot:{zeny:0,materials:{},soul:0,stored:0,items:0,gear:[],cards:[],books:[]},duration:modes[modeId].seconds
+    originalGate:!town&&gateSelected(),format:town?'field':adventureId,cycle:1,floor:1,cyclesWon:0,route:mapId,challenge:town?'medium':challengeId,sector:0,sectorStart:0,tally:{},portal:null,background:null,opened:0,bosses:itinerary(mapId),time:0,kills:0,paidKills:0,spawn:.8,boss:null,regen:5,toast:0,shake:0,order:0,
+    drops:[],stage:0,cleared:0,marks:[],loot:{zeny:0,materials:{},soul:0,stored:0,items:0,gear:[],cards:[],books:[]},duration:journeySeconds(adventureId,modeId)
   };
   run.startCL=run.clLevel=characterLevel(profile,job);
   run.clEarned=0;
@@ -142,6 +148,7 @@ function start(zoneName) {
   if(!town){grantSignature();prepareFieldAvatar(hero.job)}
   initEnemies();
   if(!town){
+    if(fee){profile.zeny-=fee;saveInventory()}
     beginExpedition();run.wings=0;
     run.journalStart=journalSnapshot(profile);
     loadSector();[hero.x,hero.y]=arrival;seedField();
@@ -153,7 +160,7 @@ function start(zoneName) {
   updateCharacter();
   updateHUD();
   if (!town) {
-    notify(regions[mapId].name+' · '+modes[modeId].name+' · '+challenge().name+' · '+formatTime(run.duration),3);
+    notify('¡Los monstruos han enloquecido! · '+activeName()+' · '+challenge().name+(objectiveMode()?'':' · '+formatTime(run.duration)),3);
     progress();
   }
   if(town)updateSquare(0);
@@ -161,37 +168,14 @@ function start(zoneName) {
   if(!town||returning)playTeleport();
 }
 
-function baseWaveFactor(mob) {
-  const floor=run.sector;
-  if(!floor||mob.king||mob.huntLeader)return 1;
-  const from=baseMilestones[floor-1];
-  const target=from+(baseMilestones[floor]-from)*sectorTime()/sectorLength();
-  // Solo se modera el adelanto. Una baja siempre sigue aportando EXP.
-  return 1-.65*clamp((hero.level-target)/14,0,1);
-}
-// Corrección de densidad por tramo de Prontera, antes del descuento común de oleadas.
-const waveDensity=[1.05,1.12,1.10,1.03];
 function earnExperience(mob) {
-  const reward=mob.king&&mob.kind==='desert_wolf'?{base:260,job:185}:rewards[mob.kind],p=mapProgress();
-  const rate=modes[modeId].xp*(mob.elite ? 3 : 1)*(1+soulBonus(profile,'wisdom'));
-  const tranche=p<.1?3:p<.25?8:p<.5?13:p<.75?9:6;
-  const wave=!mob.king&&!mob.hunt&&!mob.huntLeader&&mob.kind!=='mimic';
-  const pilot=run.route==='campo'&&wave;
-  const scale=wave ? .90*(pilot?waveDensity[run.sector]:1):1;
-  // Acumular fracciones para que incluso el primer 1 % beneficie a las bajas pequeñas.
-  const base=reward.base*rate*tranche*baseWaveFactor(mob)*scale+(run.baseFraction||0);
-  hero.xp+=Math.floor(base);
-  run.baseFraction=base%1;
-  const earlyTarget=Math.min(10,1+Math.floor((routeTime()-(run.stepAt||0))*40/run.duration));
-  const help=hero.jobLevel<earlyTarget ? 1.25 : 1;
-  const pace=lineage(hero.job).length===1 ? (p<.06 ? 2.5 : p<.25 ? 1.4 : 1) : .86;
-  const job=reward.job*jobs[hero.job].expFactor*rate*help*pace*scale*(pilot?2.03:1)+(run.jobFraction||0);
-  hero.jobXp+=Math.floor(job)+(mob.stage===1?300:0);
-  run.jobFraction=job%1;
+  const {base,job}=directedExperience(mob);
+  hero.xp+=Math.floor(base);hero.jobXp+=Math.floor(job);
+  run.baseFraction=base%1;run.jobFraction=job%1;
   // Se paga una sola vez por baja. Los periodos sin actividad no dan EXP de personaje.
   const seconds=Math.min(12,Math.floor(run.time)-run.lastActive);
   run.lastActive=Math.floor(run.time);
-  gainCharacterXP(seconds+(run.kills%2===0?1:0)+(mob.king?150:0)+(mob.stage===4?250:0));
+  gainCharacterXP(careerAward(mob,seconds));
 }
 function promotionDue(){
   return hero.delayPromotion!==hero.jobLevel&&jobs[hero.job].windows.includes(hero.jobLevel)&&
@@ -305,6 +289,10 @@ function closeDialog() {
 $('accountButton').onclick=accounts.open;
 $('talk').onclick=()=>speak(closestService());
 $('warp').onclick = useWarp;
+$('nextCycle').onclick=()=>{
+  if(run.cycleReady!=null&&!dialog)showDialog('continueField',heading(activeName(),'Ciclo '+(run.cycle+1))+
+    '<p>Conservas la build y el botín del ciclo anterior. Vuelves al primer tramo con enemigos más resistentes. Solo arriesgas el nuevo botín.</p><div class="actions">'+action('close','Volver')+action('continueField','Continuar',true)+'</div>');
+};
 $('rosterButton').onclick = () => roster();
 
 $('bestiaryButton').onclick = ()=>album();
@@ -431,10 +419,11 @@ function moveHero(dt) {
     townFocus=null;
   }
   const length = Math.hypot(dx,dy);
-  const castingSpeed=hero.cast ? .78+.22*(hero.skills.sa_freecast||0)/3 : 1;
+  const castingSpeed=hero.cast ? (jobs[hero.job].family==='mage'?.65+.25*(hero.skills.sa_freecast||0)/3:.78+.22*(hero.skills.sa_freecast||0)/3) : 1;
   const t=hero.stats.traits,boost=t?.hasteHit&&gearState('hasteHit').until>run.time?Math.min(20-(t.speed||0),t.hasteHit):0;
   const resist=1-(t?.slowRes||0)/100;
-  const speed = zone === 'town' ? 155 : hero.stats.speed * (run.agiUntil>run.time?1.15:1) * (hero.stumbleUntil>run.time?impactRules.slow:1) * (hero.crowding||1) * castingSpeed * (1+boost/(100+(t?.speed||0))) * (1-(hero.slow>0?.28:hero.mildSlow>0?.15:0)*resist);
+  const slow=Math.max(hero.slow>0?.28:hero.mildSlow>0?.15:0,run.activeEvent?.carrier?.hp>0?.20:0);
+  const speed = zone === 'town' ? 155 : hero.stats.speed * (run.agiUntil>run.time?1.15:1) * (hero.stumbleUntil>run.time?impactRules.slow:1) * (hero.crowding||1) * castingSpeed * (1+boost/(100+(t?.speed||0))) * (1-slow*resist);
   const weight = 1 - Math.exp(-dt * (length ? 21 : 29));
   if (length) hero.face = direction(dx,dy);
   hero.vx += (speed * dx / (length || 1) - hero.vx) * weight;
@@ -484,10 +473,11 @@ function rollAttack(low,high,crit=false){
   return crit?high:low+Math.random()*(high-low);
 }
 function defenseFactor(target,magic){
-  return 1-(magic?target.mdef:target.def)/100;
+  const stripped=magic?target.magicOff>run.time:target.armorOff>run.time;
+  return 1-(magic?target.mdef:target.def)*(stripped?1-target.armorLoss:1)/100;
 }
-function hurt(damage,mob,magic=false,guaranteed=false,element='neutral',shape='') {
-  if (run.completedAt!=null || hero.invincible>0 || hero.hp<=0) return;
+function hurt(damage,mob,magic=false,guaranteed=false,element='neutral',shape='',hpFraction=0) {
+  if (resolved() || hero.invincible>0 || hero.hp<=0) return;
   const s = hero.stats;
   if (!magic && !guaranteed && (Math.random()<s.dodge || Math.random()*100>=enemyHitChance(mob,effectiveFlee(s)))) {
     school.evade(mob);
@@ -496,7 +486,6 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral',shape=''
   }
   const affinity=elementRate(element,s.armorElement);
   if(!affinity){floatText('Inmune',hero.x,hero.y-76,'#adcfff',15);return}
-  if(run.activeEvent?.type==='curse')damage*=1.30;
   if(run.blessUntil>run.time)damage*=.84;
   const heavy=damage>=hero.maxHp*.15;
   if(magic && s.magicGuard)damage*=1-s.magicGuard/100;
@@ -507,8 +496,10 @@ function hurt(damage,mob,magic=false,guaranteed=false,element='neutral',shape=''
   damage = skillGuard(Math.max(1,damage*defenseFactor(s,magic)*affinity),mob,magic,element,shape);
   if (!damage) return;
   damage=Math.max(1,Math.round(damage*gearDefense(mob,magic,heavy,shape)));
+  if(hpFraction)damage+=Math.round(hero.maxHp*hpFraction);
   hero.traits.lastHit=run.time;
   if(run.boss)run.boss.hitPlayer=true;
+  if(run.observe)run.damageTaken=(run.damageTaken||0)+Math.min(hero.hp,damage);
   hero.hp = Math.max(0,hero.hp-damage);
   hero.hurtUntil=run.time+.105;
   gearHurt(mob,heavy);
@@ -528,7 +519,8 @@ function damageRange(low,high,bonus){
 }
 // El coeficiente de la habilidad se mantiene al tirar entre ATQ mínimo y máximo.
 function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,element=magic?'neutral':hero.stats.weaponElement,source=null) {
-  if (run.completedAt!=null||mob.hp<=0||mob.guardUntil>run.time) return;
+  if (resolved()||mob.hp<=0||mob.guardUntil>run.time) return;
+  if(mob.kind==='choco'&&mob.evadeUntil>run.time&&Math.random()<.6){floatText('Miss',mob.x,mob.y-36,'#ddd',13);return}
   const s = hero.stats;
   const perfect=!skill&&!magic&&Math.random()<s.perfectCrit;
   const streak=!skill&&s.traits?.streak?gearState('streak').count:0;
@@ -550,7 +542,10 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   const amount = Math.max(1,Math.round(rolled*factor*(run.powerUntil>run.time?1.12:1)*(primary?traitDamage(mob,skill):1)*(skill?1:basicFactor())*s.strikeBonus*(afflicted('curse')?.8:1)*affinity*(crit?1:defense+(magic?0:(1-defense)*(s.traits?.pierce||0)/100))*(perfect?s.criticalFactor+.35:crit?s.criticalFactor:1)*(mob.king&&s.bossDamage?1+s.bossDamage/100:1)));
   if(mob.frozenUntil>run.time)breakIce(mob);
   const royal=!!mob.style?.phases;
-  const dealt=royal?Math.min(amount,mob.hp-royalThreshold(mob)):mob.phase===1?Math.min(mob.hp,amount):amount;
+  const marked=primary&&!source?.periodic&&mob.lexHits>0&&mob.lexUntil>run.time&&hero.damageCast?.id!=='pr_lex';
+  const damage=marked?amount*2:amount;
+  const dealt=royal?Math.min(damage,mob.hp-royalThreshold(mob)):mob.phase===1?Math.min(mob.hp,damage):damage;
+  if(marked&&dealt>0)mob.lexHits--;
   if(element==='poison'&&!source?.periodic)mob.poisonedUntil=Math.max(mob.poisonedUntil||0,run.time+2);
   if(dealt>0&&mob.sleepUntil)mob.sleepUntil=0;
   mob.hp -= dealt;
@@ -575,7 +570,7 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
     }
   }
   mob.hit = .14;
-  const impulse = mob.king || mob.kind==='ant_egg' || mob.combat?.brace&&mob.intent || mob.endureUntil>run.time ? 0 : force/(dist(hero,mob)||1);
+  const impulse = mob.king || mob.combat?.movement==='stationary' || mob.combat?.brace&&mob.intent || mob.endureUntil>run.time ? 0 : force/(dist(hero,mob)||1);
   mob.kx = (mob.x-hero.x)*impulse;
   mob.ky = (mob.y-hero.y)*impulse;
   // Columnas alternadas para mantener legibles los impactos consecutivos.
@@ -602,26 +597,25 @@ function damageMob(mob,base,force=0,magic=false,skill=true,allowCrit=false,eleme
   profile.bestiary[mob.kind]=true;
   if(primary){gearKill(mob);school.kill(mob)}
   run.kills++;
+  sacrificeKill(mob);
   run.tally[mob.kind]=(run.tally[mob.kind]||0)+1;
+  objectiveKill(mob);
   if(!mob.summoned){
-    creditBaseQuests(profile,{route:run.route,mob});
+    if(!mob.king||mainRoute()&&run.cycle===1)creditBaseQuests(profile,{route:run.route,mob});
     if(mob.king&&mob.stage<4&&!mob.hitPlayer)earnMark();
     if(++run.paidKills%15===0)recoverTrait('learn',5);
     earnExperience(mob);
-    collectLoot(mob);
+    if(!mob.noLoot)collectLoot(mob);
   }
   if (mob.king) {
-    if(mob.style?.escort)clearEscorts(mob);
-    run.cleared++;
-    gearReward('clearHeal');
-    if(run.cleared===run.bosses.length)secureVictory();
-    else openPortal(mob.stage);
-    const heal=berserk()?0:Math.ceil(hero.maxHp*.38);
+    if(mob.style)clearEscorts(mob);
+    resolveBoss(mob);
+    const heal=berserk()?0:Math.ceil(hero.maxHp*(objectiveMode()?.20:.38));
     hero.hp=Math.min(hero.maxHp,hero.hp+heal);
-    hero.sp=hero.maxSp;
+    hero.sp=objectiveMode()?Math.min(hero.maxSp,hero.sp+.25*hero.maxSp):hero.maxSp;
     if(!berserk())hero.invincible=Math.max(hero.invincible,.85);
     play('king_poring_die',.23);
-    notify(monsters[mob.kind].name+' derrotado'+(run.completedAt!=null?' · Recoge el botín o pulsa '+settings.label('KeyR')+' para ver el resumen':run.portal?' · Warp listo ('+settings.label('KeyR')+')':'')+(heal?' · +'+heal+' HP':''),4);
+    notify(monsters[mob.kind].name+' derrotado'+(resolved()?' · Recoge el botín o pulsa '+settings.label('KeyR')+' para ver el resumen':run.portal?' · Warp listo ('+settings.label('KeyR')+')':'')+(heal?' · +'+heal+' HP':''),4);
     run.boss = enemies.find(enemy=>enemy.king && enemy.hp>0) || null;
   } else if (mob.kind === 'poring' || mob.kind === 'poporing') play('poring_die',.1);
   const poses=mob.model?visitorFrames.clips[mob.model]['death'+mob.face]:falls.deaths[mob.kind]?.[mob.face]||falls.deaths[mob.kind]?.[0];
@@ -765,7 +759,7 @@ function tickVisuals(list,dt,rise){
 }
 function update(dt) {
   elapsed += dt;
-  if(run.completedAt!=null&&!run.fieldCleared)clearFinalBattle();
+  if(resolved()&&!run.fieldCleared)clearFinalBattle();
   moveHero(dt);
   follow(dt);
   soundscape.update();
@@ -780,7 +774,7 @@ function update(dt) {
   run.time += dt;
   if(hero.traits.refreshAt<=run.time)refreshMovementTraits();
   updateDrops();
-  if(run.portal&&run.time>=run.portal.deadline&&hero.hp>0){useWarp();return}
+  if(run.portal?.deadline!=null&&run.time>=run.portal.deadline&&hero.hp>0){useWarp();return}
   run.shake = Math.max(0,run.shake-dt);
   hero.invincible = Math.max(0,hero.invincible-dt);
   updateAilments();
@@ -794,29 +788,22 @@ function update(dt) {
   }
   tickVisuals(effects,dt,false);
   tickVisuals(numbers,dt,true);
-  if(run.completedAt!=null){
+  if(resolved()){
     checkTreasure();
     return;
   }
-  if (run.stage===run.sector && !run.boss && sectorTime()+1e-7 >= sectorLength()) {
-    closeEncounters();
-    run.stage++;
-    spawn(run.stage,Math.random()*TAU,421,run.bosses[run.stage-1]);
-  }
+  tickAdventure(dt);
   checkTreasure();
   if(dialog) return;
-  expeditionTick(dt);
-  branchTick(dt);
-  fieldWaves(dt);
   moveEnemies(dt);
   updateMarks(dt);
   if (hero.hp <= 0) return finish(false);
   autoAttack(dt);
-  if(run.completedAt==null)tickGear(dt);
+  if(!resolved())tickGear(dt);
   let alive=0;
   for(const mob of enemies)if(mob.hp>0)enemies[alive++]=mob;
   enemies.length=alive;
-  if(run.completedAt!=null)return clearFinalBattle();
+  if(resolved())return clearFinalBattle();
   soundscape.score(dt);
   progress();
 }
@@ -828,6 +815,7 @@ function spriteAtlas(name,look){
   if(name==='eclipse'&&eclipseAtlas)return eclipseAtlas;
   if(jobs[name])return avatarAtlases[(look||appearanceOf(name)).sex];
   if(name==='stylist')return avatarAtlases.m;
+  if(monsters[name]?.native)return visitorFrames;
   if(geffenFrames.clips[name])return geffenFrames;
   if(desertFrames.clips[name])return desertFrames;
   return regionalFrames.clips[name]?regionalFrames:advancedFrames.clips[name]?advancedFrames:atlasFrames;
@@ -951,10 +939,12 @@ function updateHUD() {
   setText('soulCount',money.soul);
   setText('zenyCount',money.zeny);
   if(town)return setText('district',districtAt(townMap,hero.x,hero.y));
-  setText('time',formatTime(Math.floor(sectorTime()+1e-7)));
+  setText('time',formatTime(Math.floor((objectiveMode()?run.time:sectorTime())+1e-7)));
   travelHUD();
-  const complete=run.completedAt!=null,ready=complete||!!run.portal;
+  const complete=resolved(),ready=complete||!!run.portal;
   setHidden('warp',!ready);
+  setHidden('nextCycle',run.cycleReady==null);
+  if(run.cycleReady!=null)setText('nextCycle','Continuar · Ciclo '+(run.cycle+1));
   if(ready){
     const hint=(complete?'Ver resumen':'Viajar')+' ('+settings.label('KeyR')+')';
     setText('warp',complete?hint:'Warp listo · '+hint);
@@ -963,14 +953,14 @@ function updateHUD() {
   $('goal').classList.toggle('warpReady',ready);
   setText('kills',run.kills);
   const next = sectorLength();
-  const upcoming = run.bosses[run.stage];
-  const title = complete?'Ruta completada · Recoge el botín':run.portal ? 'Viaje automático en '+Math.ceil(Math.max(0,run.portal.deadline-run.time))+' s' : run.boss ? monsters[run.boss.kind].name+' · '+propertyName(run.boss.kind) :
-    monsters[upcoming]?.name+' en '+formatTime(Math.max(0,Math.ceil(next-sectorTime())));
+  const upcoming = run.sector===run.bosses.length-1?'MVP':'Guardián';
+  const title = complete?'Ruta completada · Recoge el botín':objectiveMode()&&!run.boss?objectiveText():run.portal ? 'Viaje automático en '+Math.ceil(Math.max(0,run.portal.deadline-run.time))+' s' : run.boss ? monsters[run.boss.kind].name+' · '+propertyName(run.boss.kind) :
+    upcoming+' en '+formatTime(Math.max(0,Math.ceil(next-sectorTime())));
   setText('goal',run.branch?.awake?branchTitle(run.branch):title+(run.boss?.style?.phases?' · '+run.boss.style.phases[run.boss.phase-1]:run.boss?.phase===1?' · I / II':run.boss?.phase===2?' · II / II':''));
   showAilments();
-  setText('regionName',regions[run.route].origin);
+  setText('regionName',(journeys[run.format]?.short||journeys[run.format]?.title||regions[run.route].origin)+(run.cycle>1?' · C'+run.cycle:''));
   setText('sectorName',run.activeEvent?.outside?'Refugio oculto':currentSector().name);
-  setText('sectorStep',(run.sector+1)+'/'+run.bosses.length);
+  setText('sectorStep',run.format==='tower'?'P'+run.floor:run.courts?'MVP '+(run.guildKills||0):(run.sector+1)+'/'+run.bosses.length);
   setText('chestCount','☠ '+(run.threat?.tier??threatLevel())+' · ◆ '+run.chests.length);
   setHidden('bossBar',!run.boss);
   if (run.boss) {
@@ -1103,6 +1093,10 @@ function drawHero() {
     ctx.stroke();
   }
   shadow(x,y,zone==='town' ? 20 : 21);
+  if(zone==='field'){
+    if(hero.buffs?.al_pneuma>run.time)drawPneuma();
+    drawMonkOrbs(false);
+  }
   const clips=spriteAtlas(hero.job).clips[hero.job];
   let clip = hero.moving ? 'walk' : 'idle';
   let tick = hero.moving ? hero.step : 0;
@@ -1125,6 +1119,7 @@ function drawHero() {
   if(!hurt&&hero.poison>0)isolatedSprite(192,192,g=>sprite(g,hero.job,clip+face,tick,96,142),x-96,y-142,192,192);
   else sprite(ctx,hero.job,clip + face,tick,x,y,zone==='town' ? 1.21*townMap.scale : 1);
   ctx.restore();
+  if(zone==='field')drawMonkOrbs(true);
   if (zone === 'town') {
     const top=y-(profile.loadouts[hero.job].head?131:111)+Math.cos(elapsed*3)*3;
     ctx.drawImage(images.ico_location,x-9,top,18,18);
@@ -1214,6 +1209,7 @@ function drawEffect(e) {
   ctx.restore();
 }
 function drawField() {
+  drawDuel();
   if(run.boss)auraRing(run.boss);
   drawChests();
   drawBranch();
@@ -1221,7 +1217,7 @@ function drawField() {
   drawThreats();
   drawSkillEffects();
   drawWindup();
-  for(const e of effects)if(e.type==='defeat')drawEffect(e);
+  for(const e of effects)if(e.type==='defeat'||e.type==='holyRay')drawEffect(e);
   // Mantener los márgenes anteriores y el desempate estable por orden de aparición.
   const order=run.drawOrder??=[],right=view.x+view.w,bottom=view.y+view.h;
   order.length=0;
@@ -1236,7 +1232,13 @@ function drawField() {
   run.tintBuilt=false;
   for (const actor of order) {
     if (actor === hero) drawHero();
-    else if(actor.sheet){
+    else if(actor.cut){
+      const {left,top,width,height}=actor;
+      const covers=p=>p.y<=actor.y&&p.y>=top-4&&p.y<=top+height+86&&p.x>left-14&&p.x<left+width+14;
+      ctx.globalAlpha=covers(hero)?.34:enemies.some(covers)?.58:1;
+      paintObject(ctx,actor,left,top,width,height);
+      ctx.globalAlpha=1;
+    }else if(actor.sheet){
       const {left,top,sheet,x,y}=actor;
       const cover=hero.y<=y && y-hero.y<283*arena.zoom && Math.abs(x-hero.x)<140*arena.zoom;
       const target=!cover && enemies.some(m=>m.y<=y && y-m.y<240*arena.zoom && Math.abs(m.x-x)<105*arena.zoom);
@@ -1246,7 +1248,7 @@ function drawField() {
     }else drawEnemy(actor);
   }
   if(run.landscape)drawCrossing(ctx,images.riberas,run.landscape.bridge,true,arenaScale);
-  for(const e of effects)if(e.type!=='defeat')drawEffect(e);
+  for(const e of effects)if(e.type!=='defeat'&&e.type!=='holyRay')drawEffect(e);
   drawDrops();
   if(run.director)drawRoleOutlines();
   drawEvents();
@@ -1286,6 +1288,7 @@ function draw() {
   ctx.setTransform(scale,0,0,scale,Math.round(-view.x*scale+shake*Math.sin(elapsed*134)),Math.round(-view.y*scale+shake*Math.cos(elapsed*112)));
   ctx.imageSmoothingEnabled = true;
   if(zone==='town')ctx.drawImage(images[townMap.image],0,0);
+  else if(run.tiles)drawFloor();
   else ctx.drawImage(fieldImage(),0,0,arena.width,arena.height);
   ctx.imageSmoothingEnabled = false;
   if (zone === 'town') {

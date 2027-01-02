@@ -148,8 +148,8 @@ function checks() {
   assert.equal(p.feather,0);
   for(const [id,info] of Object.entries(equipment)) assert(exists(info.icon||id),id);
   for(const id of [...Object.keys(supplies),...Object.keys(pickups)]) assert(exists(id),id);
-  assert.deepEqual(['novice','super','hyper'].map(jobLimit),[10,40,35]);
-  assert.deepEqual([.001,.002,.042].map(rollSkillRanks),[3,2,1]);
+  assert.deepEqual(['novice','super','hyper'].map(jobLimit),[10,20,20]);
+  assert.deepEqual([.003,.01,.09].map(n=>rollSkillRanks(n)),[3,2,1]);
   assert.equal([1,4,5,10,94].map(levelPoints).join(','),'3,3,4,5,21');
   assert.equal(Array.from({length:98},(_,i)=>statCost(i+1)).reduce((a,b)=>a+b),628);
   assert.deepEqual([1,4,5,6,9,10,95,98,99].map(earnedPoints),[0,9,12,16,28,32,1137,1203,1225]);
@@ -188,8 +188,8 @@ function checks() {
       back();assert.equal(dialog,'promotion');
       promote('super');
       assert.equal(hero.job,'super');
-      hero.jobXp=jobXP(40,1);progress();
-      for(let i=39;i>0;i--){
+      hero.jobXp=jobXP(20,1);progress();
+      for(let i=19;i>0;i--){
         assert.equal(hero.offers,i);
         handleSkillMenu({learn:hero.draftOptions[0]});
       }
@@ -344,7 +344,7 @@ function checks() {
       const regular=regions[id].mobs[0];
       const first=spawn(0,0,320,regular);
       const initial=first.hp;
-      for(let stage=1;stage<=4;stage++) {
+      for(let stage=1;stage<=run.bosses.length;stage++) {
         run.time=run.sectorStart+sectorLength()-.01;
         hero.invincible=10;
         update(.02);
@@ -365,6 +365,11 @@ function checks() {
           assert.equal(surface.width,3168);
         }
         const boss=run.boss;
+        if(stage===run.bosses.length){
+          assert(run.duel&&boss.guardUntil>run.time);
+          damageMob(boss,1e6,0,true);assert.equal(boss.hp,boss.maxHp);
+          run.time+=1;
+        }else assert(!run.duel);
         for(const skill of enemyCycles[boss.kind]){
           markGround(boss,skill);
           updateMarks(.02);
@@ -395,7 +400,7 @@ function checks() {
         }
         assert.equal(run.kills,kills+1);
         assert.equal(run.cleared,stage);
-        if(stage<4){
+        if(stage<run.bosses.length){
           assert(run.portal);
           drawPortal();
           assert(dist(hero,run.portal)>54);
@@ -429,14 +434,14 @@ function checks() {
         }else{
           assert.equal(run.portal,null);
           assert(spawn(0,0,320,regular).hp>initial);
-          const wonAt=run.completedAt,stamps=profile.passport.wins;
+          const wonAt=run.cycleReady,stamps=profile.passport.wins;
           assert.equal(wonAt,run.time);
           update(.02);
           run.time+=35;
           update(.02);
           updateHUD();
           assert(!dialog&&!run.finished&&!enemies.length&&!run.marks.length);
-          assert.equal(run.completedAt,wonAt);
+          assert.equal(run.cycleReady,wonAt);assert.equal(run.completedAt,undefined);
           useWarp();
           assert.equal(profile.passport.wins,stamps);
           assert.equal(dialog,'tally');
@@ -452,7 +457,7 @@ function checks() {
   }
   start('field');
   hero.invincible=10;
-  run.time=run.duration*.25;
+  run.time=sectorLength();
   update(.02);
   const waiting=run.boss;
   run.time=run.duration*.50;
@@ -708,9 +713,9 @@ function checks() {
   assert(hero.skills.nv_basic>=1);
   assert.equal(profile.jobPeak.novice,10);
   assert.equal(initRoster(loadProfile(JSON.parse(JSON.stringify(profile)))).jobPeak.novice,10);
-  gainCharacterXP(characterXP(100));
-  assert.equal(characterLevel(profile,'novice'),100);
-  assert.equal(characterLevel(profile,'super'),100);
+  gainCharacterXP(characterXP(50));
+  assert.equal(characterLevel(profile,'novice'),50);
+  assert.equal(characterLevel(profile,'super'),50);
   assert.equal(characterLevel(profile,'sword'),2);
   assert.equal(hero.offers,0);
   start('town');
@@ -725,6 +730,7 @@ function checks() {
   handleSkillMenu({draft:'reroll'});
   assert.equal(new Set(hero.draftOptions).size,5);
   start('town');
+  profile.characters.thief.xp=characterXP(3);
   profile.soul=200;
   roster();
   buyTalent('reroll');
@@ -732,15 +738,15 @@ function checks() {
   visitNpc('kafra');
   upgradesMenu();
   buyTalent('reroll');buyTalent('reroll');buyTalent('reroll');buyTalent('banish');
-  assert.equal(profile.soul,0);
+  assert.equal(profile.soul,200);assert.equal(freeCL(profile),2);
   profile=initRoster(loadProfile(JSON.parse(JSON.stringify(profile))));
   start('field');
-  assert.deepEqual(hero.charges,{reroll:4,banish:2,skip:1});
+  assert.deepEqual(hero.charges,{reroll:5,banish:2,skip:1});
   const enemy={kind:'poring',x:hero.x+360,y:hero.y,route:'payon'};
   const loot={card:'poring',gear:'bow',items:['potion'],zeny:30,soul:1,iron:1,ore:1};
   collectLoot(enemy,loot);
   assert.equal(profile.zeny,30);
-  assert.equal(profile.soul,1);
+  assert.equal(profile.soul,201);
   assert.equal(run.drops.length,5);
   assert.equal(profile.potion,undefined);
   assert.equal(profile.cards.poring,undefined);
@@ -767,7 +773,7 @@ function checks() {
   assert.equal(run.loot.gear.length,2);
   assert.equal(profile.potion,undefined);
   collectLoot({...enemy,king:true},loot);
-  run.sector=3;run.cleared=4;
+  run.sector=2;run.cleared=3;
   finish(true);
   assert.equal(profile.potion,undefined);
   assert.equal(profile.cards.poring,3);
@@ -825,7 +831,7 @@ function checks() {
     start('town');profile.selected='thief';mapId=route;
     start('field');
     assert(regions[route].mobs.length>=7);
-    for(let sector=0;sector<4;sector++){
+    for(let sector=0;sector<routeFloors.length;sector++){
       const branch=run.branch;
       const startX=hero.x,startY=hero.y;
       const patrols=enemies.filter(e=>e.patrol);
@@ -875,7 +881,7 @@ function checks() {
       assert(qualityOdds[route][2][profile.gear[uid].quality-1]>0);
       assert(itemLabel(uid).includes(qualities[profile.gear[uid].quality]));
       assert(piece.piece.quality>=2);
-      if(sector<3){openPortal(sector+1);crossMap()}
+      if(sector<2){openPortal(sector+1);crossMap()}
     }
     const speed=hero.stats.speed,delay=hero.stats.interval;
     enemies=[];
@@ -937,7 +943,7 @@ function checks() {
   console.log('OK · atributos de RO clásico, elecciones y exclusiones, mejoras, botín en suelo, pociones y recuperación');
   assert.equal(playlist.length,new Set(playlist.map(t=>t.file)).size);
   assert(playlist.some(t=>t.file==='08.mp3'&&t.title==='Theme of Prontera'));
-  console.log('OK · v2, misiones de clase, CL 100, Base 99, Job 10/20/30 y lista musical');
+  console.log('OK · v2, misiones de clase, CL 50, Base 99, Job 10/20 y lista musical');
   console.log('OK · impactos por rango, intervalos, baja única, cambio de mapa y linajes');
   console.log('OK · progreso, mochila, herrero, 5 líneas, '+Object.keys(monsters).length+' monstruos, '+Object.keys(regions).length+' mapas y 2 modos');
 }
@@ -950,8 +956,8 @@ function professionChecks(){
   assert.equal(gates.super.job,10);
   assert.equal(guildQuests.super.job,10);
   for(const [id,job] of Object.entries(jobs)){
-    const limit=jobLimit(id),stage=limit===35?2:lineage(id).length-1;
-    assert.equal(limit,id==='novice'?10:id==='super'?40:stage===2||['gunslinger','ninja'].includes(id)?35:25);
+    const limit=jobLimit(id),stage=job.stage;
+    assert.equal(limit,id==='novice'?10:20);
     if(job.from)assert(gates[id].job<=jobLimit(job.from));
     let total=0;
     for(let i=1;i<limit;i++)total+=jobCost(id,i);
@@ -974,9 +980,9 @@ function professionChecks(){
   assert.equal(dialog,'promotion');
   back();
   assert(hero.delayPromotion);
-  hero.jobXp=jobXP(25,0)-jobXP(15,0)+1;
+  hero.jobXp=jobXP(20,0)-jobXP(15,0)+1;
   progress();
-  for(const threshold of [20,25]){
+  for(const threshold of [20]){
     assert.equal(hero.offers,5);spend(5);
     assert.equal(hero.jobLevel,threshold);
     assert.equal(dialog,'promotion');back();
@@ -984,7 +990,7 @@ function professionChecks(){
   assert.equal(hero.jobXp,0);
   assert(!dialog);
   showPromotion();promote('assassin');
-  assert.equal(hero.pastJob,24);
+  assert.equal(hero.pastJob,19);
   assert.equal(hero.jobLevel,1);
   assert.equal(hero.offers,0);
   const stats=(job,powers={},jobLevel=1)=>statsFor({job,level:1,jobLevel,powers:{...startingStats(job),...powers}},profile);
@@ -1149,14 +1155,14 @@ function easyChecks(){
   const random=Math.random;
   try{
     Math.random=()=>.5;
-    for(let i=0;i<4;i++){
-      run.sector=i;
+    for(const [floor,i] of [0,1,3].entries()){
+      run.sector=floor;
       const mob=spawn(0,0,100,'poring');
-      const boss=spawn(i+1,0,120,regions.campo.sectors[i].boss);
+      const boss=spawn(floor+1,0,120,regions.campo.sectors[i].boss);
       const p=mapProgress(),t=Math.max(0,2*p-1);
       const hp=monsters.poring.hp+46*p**1.34+35*t*t;
       assert.equal(mob.hp,Math.round(hp*(1+i*.045)*[1.10,1.15,1.22,1.28][i]));
-      assert.equal(boss.totalHp,Math.round([410,805,1630,4140][i]*(1+i*.045)*[1.20,1.25,1.30,1.35][i])*(i===3?1:boss.kind==='vagabond_wolf'?4.5:3));
+      assert.equal(boss.totalHp,Math.round([410,1220,1630,4140*1.12][i]*(1+i*.045)*[1.20,1.25,1.30,1.35][i])*(i===3?1:boss.kind==='vagabond_wolf'?4.5:3));
       assert.equal(enemyHitChance(mob,300),[15,15,18,20][i]);
       assert.equal(enemyHitChance(boss,0),Math.min(98,80+boss.hitRate+[0,0,3,5][i]));
       assert.equal(enemyDamage(boss,10),Math.round((13+3*i)*10*[1+.1*Math.log2(21/50),.87,1+.1*Math.log2(157.5/160),.87][i]*(i===3?1.1:1)*[1.03,1.04,1.06,1.08][i]));
@@ -1237,7 +1243,7 @@ function arenaChecks14(){
   assert.deepEqual([arena.width,arena.height],[4990,3912]);
   assert.deepEqual([run.background.width,run.background.height],[3696,2898]);
   assert.deepEqual([hero.x,hero.y],arrival);
-  run.sector=3;loadSector();
+  run.sector=2;loadSector();
   [hero.x,hero.y]=arrival;follow(1);
   run.lastFieldX=hero.x-5;run.lastFieldY=hero.y;
   run.time=10;run.relayAt=0;
@@ -1270,7 +1276,7 @@ function arenaChecks14(){
 }
 function threatChecks(){
   assert.deepEqual(Object.keys(roMonsters).sort(),Object.keys(enemyBook).sort());
-  assert.equal(new Set(Object.values(roMonsters).map(r=>r.id)).size,75);
+  assert.equal(new Set(Object.values(roMonsters).map(r=>r.id)).size,96);
   for(const [id,r] of Object.entries(roMonsters)){
     const b=enemyBook[id];
     assert.equal(b.hitRate,b.level+b.dex);
@@ -1291,11 +1297,11 @@ function threatChecks(){
     assert(Math.abs(m.speed-speed*(m.variant==='swift'?1.12:1))<1e-8);
     for(const [i,minute] of [0,2,5,8,12,16].entries()){
       run.time=minute*run.duration/20;
-      run.sector=Math.floor(minute/5);
+      run.sector=Math.floor(minute*3/20);
       run.sectorStart=run.sector*sectorLength();
       refreshThreat();
       assert.equal(run.threat.tier,i+1);
-      const expected=fieldComposition(route,run.sector,Math.floor(sectorTime()/30));
+      const expected=fieldComposition(route,[0,0,0,1,2,3][i],Math.floor(sectorTime()/30));
       assert.deepEqual(run.threat.pool,expected.pool);
       assert(expected.pool.includes(spawn().kind));
       assert.equal(m.hitRate,hit+i);
@@ -1357,19 +1363,21 @@ function pilotChecks(){
     for(let seed=0;seed<4096;seed++){
       const picks=itinerary(route,seed);
       assert.deepEqual(picks,itinerary(route,seed));
-      assert.equal(new Set(picks).size,4);
-      assert.equal(picks[3],r.sectors[3].boss);
+      assert.equal(new Set(picks).size,3);
+      assert.equal(picks[2],r.sectors.at(-1).boss);assert(bossStyles[picks[2]]?.phases);assert(picks.slice(0,2).every(id=>miniPool(r).includes(id)));
       routes.add(picks.join());
     }
-    assert.equal(routes.size,route==='campo'?8:route==='morroc'?2:1);
+    assert.equal(routes.size,miniPool(r).length*(miniPool(r).length-1));
     start('town');mapId=route;start('field');
     for(const [i,sector] of r.sectors.entries()){
-      run.sector=i;run.stage=i+1;loadSector();
+      run.sector=routeFloors.findIndex(set=>set.includes(i));run.stage=run.sector+1;
+      while(terrainIndex(run.sector,run.landSeed)!==i)run.landSeed++;
+      loadSector();
       for(const kind of sector.alternate?(route==='campo'?[sector.boss,sector.alternate]:miniPool(r)):[sector.boss]){
         for(const card of weaponCards)assert(mobAffinity(kind,pieceElement({id:'knife'},card))>0);
         assert(cardPosition(kind)&&cardTable[kind]&&rewards[kind]);
         enemies=[];run.marks=[];hero.invincible=300;
-        const boss=spawn(i+1,0,120,kind);
+        const boss=spawn(run.stage,0,120,kind);
         assert.equal(boss.phase,1);
         assert(boss.radius<=64);
         for(const key of enemyCycles[kind]){

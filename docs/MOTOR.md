@@ -59,7 +59,7 @@ Orden de `update(dt)` en [game.js](../game.js), relevante para depurar eventos s
 2. Incrementar run.time, recoger botín, reducir sacudida e invencibilidad, regenerar SP. El veneno resta 2 HP por pulso con suelo de 1. Cada 5 s se aplica recuperación de HP salvo Berserk.
 3. Envejecer y filtrar efectos y números. Comprobar si corresponde generar al siguiente jefe. El jugador activa useWarp con R o el botón. update lo activa al vencer run.portal.deadline tras 30 s de simulación. El reloj de tramo se reinicia al viajar. El siguiente jefe requiere estar ya en su tramo.
 4. Procesar cofres. Si se abrió un diálogo, devolver control. Actualizar oleadas, enemigos y marcas. Si HP se agotó, terminar en derrota antes del turno ofensivo.
-5. Ejecutar autoAttack, retirar enemigos muertos, comprobar cuatro jefes vencidos y terminar en victoria si corresponde. Actualizar ambiente musical y progress. Una elección puede detener los subpasos restantes.
+5. Ejecutar autoAttack, retirar enemigos muertos, comprobar los dos guardianes y el MVP vencidos y terminar en victoria si corresponde. Actualizar ambiente musical y progress. Una elección puede detener los subpasos restantes.
 6. Una vez por cuadro, draw y, en campo, updateHUD. Solicitar el siguiente cuadro.
 
 `finish` en [menus.js](../menus.js) guarda una vez el récord por ruta y modo y abre tally. Al continuar, showSummary abre end sin repetir premios. La retirada confirmada toma la acción town, guarda y reconstruye la ciudad. El botón de reintento usa start. Ver [transición y botín](COMBATE.md#rutas-y-jefes).

@@ -19,7 +19,7 @@ module.exports=async({js,call,capture})=>{
       await wait();
       verify(accounts.active&&dialog==='patchNotes','No se abrió el boletín al entrar');
       const notes=document.querySelector('.patchNotes');
-      verify(notes.querySelectorAll(':scope > details').length===4&&['Difícil','Fabricables','Asura Strike','Acolyte','Merchant','Geffen IV','30 %'].every(t=>notes.textContent.includes(t)),'Boletín por categoría');
+      verify(notes.querySelectorAll(':scope > details').length===4&&['Difícil','Fabricables','Asura Strike','Acolyte','Merchant','Geffen III','30 %'].every(t=>notes.textContent.includes(t)),'Boletín por categoría');
       if(register)verify($('patchStatus').textContent.includes('Cuenta creada'),'Anuncio de alta');
       back();accounts.open();
     };

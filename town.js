@@ -1,7 +1,7 @@
 'use strict';
 
 // Los nombres y las posiciones pertenecen a la ciudad. Las acciones se comparten.
-const serviceDialogs={kafra:kafraMenu,smith:smithMenu,hats:hatMenu,stylist:stylistMenu,guild:guildMenu,expedition};
+const serviceDialogs={kafra:kafraMenu,smith:smithMenu,hats:hatMenu,stylist:stylistMenu,guild:guildMenu,tower:towerMenu,fair:gachaMenu,expedition:()=>{originalGate=true;expedition()}};
 const townServices=townMap.services.map(([id,name,role,sprite,x,y,icon,greeting])=>
   ({id,name,role,sprite,x,y,icon,greeting,open:serviceDialogs[id]}));
 const resident=id=>townServices.find(n=>n.id===id);

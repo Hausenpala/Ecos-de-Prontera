@@ -94,3 +94,24 @@
   .fieldChart section{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
   .fieldChart section div{margin:0}
 }
+
+#dialog .routeGallery .destinations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.routeGallery h3{font-size:13px;margin:5px 0;text-align:left;color:#325986}
+.routeGallery .destination{position:relative;display:block;width:100%;height:87px;padding:0;overflow:hidden;background:#183353}
+.routeGallery .destination img{width:100%;height:100%;object-fit:cover;transform:scale(1.45)}
+.routeGallery .destination canvas{position:absolute;right:5%;top:2%;height:72%;width:auto;filter:drop-shadow(0 2px 2px #102238aa)}
+#dialog .routeGallery .destination b{position:absolute;inset:auto 0 0;margin:0;padding:5px 2px;font-size:12px;line-height:1.1;background:#092140de;color:white}
+.routeGallery .destination[aria-pressed=true]{outline:2px solid #e5a322}
+.sideTrips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:700px){#dialog .routeGallery .destinations{grid-template-columns:repeat(3,minmax(0,1fr))}.routeGallery .destination{height:75px}}
+
+#foundCard{position:fixed;right:3%;top:22%;pointer-events:none;z-index:7}
+.cardFlip{margin:0 auto 6px;width:max-content;text-align:center}
+.cardFlip figcaption{background:#16345a;color:white;padding:4px 9px;border-radius:4px;font-weight:bold}
+.cardFlip span{display:block;position:relative;transform-style:preserve-3d;animation:turnCard .8s ease-out backwards}
+.cardFlip span:after{content:"";position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;background:#143050 url(assets/card.png) center/50% auto no-repeat;border:3px double #f6d185}
+#dialog .bookReveal .cardFlip img,#foundCard img{display:block;margin:auto;width:auto;height:min(30vh,200px);backface-visibility:hidden}
+#foundCard img{height:min(20vh,132px)}
+.instant .cardFlip span{animation:none}
+@keyframes turnCard{from{transform:perspective(500px) rotateY(180deg)}to{transform:perspective(500px) rotateY(0)}}
+@media(prefers-reduced-motion:reduce){.cardFlip span{animation:none}}

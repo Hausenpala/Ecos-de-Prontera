@@ -27,14 +27,21 @@ const accounts=(()=>{
     panel(note);
   }
   function notes(created=false){
-    showDialog('patchNotes',heading('Midgard · 27','Novedades')+`
+    showDialog('patchNotes',heading('Midgard · Aventuras','Novedades')+`
       <section class="patchNotes">
         <p id="patchStatus" data-created="${created?1:0}" role="status"></p>
+        <h2>Fauna de las mazmorras</h2>
+        <p>21 especies, 7 piezas de equipo y nuevos guardianes. Busca pasadizos en Byalan. En la cueva y el gremio, las bajas repetidas dan cada vez menos EXP. Los jefes mantienen su recompensa.</p>
+        ${profile.seasonReset===1?'<p><b>Reinicio de temporada</b> · CL 1 y mapas desde Prontera. Tu cuenta recibió 2.000 fichas Kafra, 30 Oridecon y 30 Elunium. Conservas clases, equipo y cartas.</p>':''}
+        <h2>Más allá del MVP</h2>
+        <p>Vuelve con tu botín o arriesga un nuevo ciclo. Cada victoria de campo asegura lo que llevas.</p>
+        <p>Ur ofrece Campos, Izlude, la cueva de Payon y la sala de gremio. El Capitán Janssen lleva a la torre. Usa Tab para encontrar los objetivos.</p>
+        <p><b>Job 20</b> · Novice llega a 10. Kafra ofrece 2 puntos por CL, hasta 100 por familia.</p>
         <h2>Armas para más oficios</h2>
         <p>La clase indicada incluye sus evoluciones. Prueba una daga rápida, una espada con más alcance o un espadón más lento. En la mochila puedes mover armas desde <b>Otros conjuntos y reservas</b>.</p>
         <p><b>Versión 26</b> · Novice y cambios de oficio</p>
-        <p>Novice recibe First Aid gratis y Basic Skill sube automáticamente. En Job 10 elige una rama desbloqueada. Super Novice reúne las seis primeras clases y puede ascender en Job 40.</p>
-        <p>Los demás ascensos se ofrecen en Job 15, 20 y 25. <b>Recuperar</b> cambia un punto de habilidad por HP y SP completos.</p>
+        <p>Novice recibe First Aid gratis y Basic Skill sube automáticamente. En Job 10 elige una rama desbloqueada. Super Novice reúne las seis primeras clases y puede ascender en Job 20.</p>
+        <p><b>Recuperar</b> cambia un punto de habilidad por HP y SP completos.</p>
         <details><summary>Combate · Elementos y dificultad</summary><ul>
           <li>El Bestiario muestra grados I–IV. Las técnicas prefieren blancos menos resistentes. Los básicos siempre pueden dañar a un enemigo resistente si aciertan.</li>
           <li>Nuevos efectos y sonidos. Más tiempo para responder a Phreeoni y Orc Lord.</li>
@@ -68,7 +75,7 @@ const accounts=(()=>{
         </ul></details>
         <details><summary>Encuentros · Infestación y Endless Tower</summary><ul>
           <li><b>Tab</b> o el radar abre el mapa. Pulsa <b>T</b> para comparar eventos. Aparecen unos 3 o 4 por tramo y caducan al llegar el jefe.</li>
-          <li>Infestación pasa de 6 / 12 / 24 enemigos en Prontera I a 25 / 50 / 100 en Geffen IV. Los refuerzos aparecen a 380 unidades o más de tu personaje. El límite simultáneo sube de 9 a 24 según el tramo.</li>
+          <li>Infestación pasa de 6 / 12 / 24 enemigos en Prontera I a 25 / 50 / 100 en Geffen III. Los refuerzos aparecen a 380 unidades o más de tu personaje. El límite simultáneo sube de 9 a 24 según el tramo.</li>
           <li>Endless Tower tiene cinco oleadas de 4, 7, 10, 13 y 16 enemigos. La última incluye un minijefe. En Migración debes interceptar a 3 de 6 viajeros.</li>
           <li>El Acolyte concede de una a tres bendiciones durante 25 s. La probabilidad de poción roja al derrotar monstruos comunes sube un 10 % relativo.</li>
         </ul></details>
@@ -230,7 +237,12 @@ const accounts=(()=>{
           s.error='Perfil demasiado grande. Descarga una copia.';
           return;
         }
-        const rev=await rpc(s,'write',{expected:s.rev,snapshot:JSON.parse(body)});
+        const snapshot=JSON.parse(body);
+        if(Object.values(snapshot.characters||{}).some(c=>!Number.isSafeInteger(c?.xp)||c.xp<0)){
+          s.error='EXP de personaje inválida. Se conserva la versión de la nube.';return;
+        }
+        snapshot.syncRelease=1;
+        const rev=await rpc(s,'write',{expected:s.rev,snapshot});
         if(s!==current)return;
         if(rev===0){
           s.conflict=await read(s);
@@ -301,7 +313,7 @@ const accounts=(()=>{
     const s=current;
     joined=false;
     if(s)s.closing=true;
-    if(zone==='field'&&!run.finished)finish(run.completedAt!=null,true);
+    if(zone==='field'&&!run.finished)finish(resolved(),true);
     if(unsavedLoot)saveInventory();
     if(s){
       if(s.sending)await s.sending;
@@ -318,7 +330,7 @@ const accounts=(()=>{
     const inField=zone==='field';
     const notice=!persistent?'No hay guardado local disponible. Si sales, puedes perder los cambios.':current?'Se guardará el progreso y se cerrará la sesión.':'Se guardará el progreso en este navegador.';
     showDialog('exitGame',heading('Ecos de Prontera','¿Volver al título?')+
-      (inField&&run.completedAt==null?'<p>Abandonarás esta aventura. Para conservar todo lo recogido, vuelve al juego y extrae primero.</p>'+riskReport():'')+
+      (inField&&!resolved()?'<p>Abandonarás esta aventura. Para conservar todo lo recogido, vuelve al juego y extrae primero.</p>'+riskReport():'')+
       '<p>'+notice+'</p>'+
       '<div class="actions">'+action('close','Cancelar')+action('returnTitle','Volver al título',true)+'</div>');
   }
@@ -373,7 +385,11 @@ const accounts=(()=>{
       const remote=await read(s);
       const cacheData=JSON.parse(localStorage.getItem(s.key)||'null');
       let selected;
-      if(cacheData){
+      if(remote?.profile.seasonReset===1&&cacheData&&cacheData.profile?.seasonReset!==1){
+        localStorage.setItem(s.key+'-preseason',JSON.stringify(cacheData));
+        localStorage.removeItem(s.key);
+        selected=remote.profile;s.rev=remote.rev;
+      }else if(cacheData){
         selected=restoreProfile(cacheData.profile);
         s.pending=JSON.stringify(selected);
         s.rev=cacheData.rev;
@@ -444,6 +460,10 @@ const accounts=(()=>{
   async function resolve(s,useRemote){
     const remote=s.conflict;
     if(!remote)return;
+    if(remote.profile.seasonReset===1&&profile.seasonReset!==1){
+      localStorage.setItem(s.key+'-preseason',JSON.stringify({profile,rev:s.rev}));
+      useRemote=true;
+    }
     if(useRemote){
       localStorage.removeItem(s.key);
       s.pending=null;
@@ -493,8 +513,12 @@ const accounts=(()=>{
     try{
       await fn();
       if($('accountMessage')?.textContent==='Un momento…')message('');
-    }catch{
-      message('No se pudo completar. Revisa la conexión, el espacio disponible y la versión del perfil.');
+    }catch(error){
+      const problem=error?.message;
+      message(problem==='Perfil inválido o de otra versión.'?'No se pudo abrir el perfil. Comprueba la versión del juego. Tu guardado se conserva.':
+        error?.name==='QuotaExceededError'?'Falta espacio de almacenamiento en este navegador.':
+        problem==='SDK'?'No se pudo cargar el módulo de cuentas. Recarga la página.':
+        'No se pudo completar la sincronización. Comprueba la conexión y vuelve a intentarlo.');
     }finally{
       body.inert=false;
       busy=false;

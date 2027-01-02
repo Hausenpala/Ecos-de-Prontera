@@ -166,7 +166,7 @@ function timerChecks(){
         ally.hp=5;ally.maxHp=10;
         enemies=[mob,ally];
         mob.alternate=p===role.alternate;
-        stepRole(mob,120,52,0);
+        stepRole(mob,Math.min(120,p.range),52,0);
         const m=mob.intent;
         assert(m,kind+' '+p.shape);
         if(isArcher(mob)&&p.shape==='shot')assert.equal(m.pattern.active,m.zones[0].w/330);
@@ -229,10 +229,10 @@ function guardianChecks(){
   for(let i=0;i<4096;i++){
     const path=itinerary('campo',i);
     paths.add(path.join());
-    for(const [j,s] of regions.campo.sectors.entries())assert(path[j]===s.boss||path[j]===s.alternate);
-    assert.equal(path[3],'king');
+    assert(path.slice(0,2).every(k=>miniPool(regions.campo).includes(k)));
+    assert.equal(path[2],'king');
   }
-  assert.equal(paths.size,8);
+  assert.equal(paths.size,30);
   const nav={walkable:()=>true,straight:()=>true,safePoint:(x,y)=>({x,y})};
   run={route:'campo',sector:3,marks:[],time:1,order:0,kills:0,cleared:3,duration:1200,
     bosses:itinerary('campo'),sectorStart:0,navigation:nav,director:attackDirector('campo')};
@@ -311,7 +311,7 @@ function branchChecks(){
       assert(b.units.every(m=>Number.isFinite(m.hp+m.radius+m.speed)&&m.summoned&&!m.king));
       if(type==='bloody'){
         const guest=b.targets[0];
-        assert(guest.huntLeader&&!guest.king&&guest.kind!==run.bosses[3]);
+        assert(guest.huntLeader&&!guest.king&&guest.kind!==run.bosses.at(-1));
         assert(branchVisitors[guest.kind].every(key=>enemySpells[key]));
         assert(falls.deaths[guest.kind].every(seq=>seq.every(([id])=>falls.boxes[id][4]!==4&&falls.boxes[id][4]!==5)));
       }
@@ -345,7 +345,7 @@ function branchChecks(){
 }
 function payonChecks(){
   const ids=['vagabond_wolf','choco','cat_o_nine_tail','eddga'];
-  for(const seed of [0,1,134,2188])assert.deepEqual(itinerary('payon',seed),ids);
+  for(const seed of [0,1,134,2188])assert(itinerary('payon',seed).slice(0,2).every(k=>ids.slice(0,3).includes(k)));
   assert.deepEqual(albumGroups.oca[1].ids,['spore','wilow','poporing','wolf','smokie','yoyo','zombie']);
   for(const id of ['elder_wilow','bigfoot','savage','poison_spore']){
     assert(miniSpecies.includes(id)&&rewards[id].job<=9&&monsters[id].hp>0);
@@ -381,10 +381,10 @@ function morrocChecks(){
   const paths=new Set();
   for(let s=0;s<512;s++){
     const ids=itinerary('morroc',s);
-    assert.deepEqual([ids[0],ids[1],ids[3]],['desert_wolf','maya','phreeoni']);
-    paths.add(ids[2]);
+    assert(miniPool(regions.morroc).includes(ids[0])&&bossStyles[ids[2]].phases);
+    paths.add(ids[1]);
   }
-  assert.deepEqual([...paths].sort(),['ancient_mummy','scorpion_king']);
+  assert.deepEqual([...paths].sort(),['ancient_mummy','desert_wolf','maya','scorpion_king']);
   const nav={walkable:()=>true,straight:()=>true,safePoint:(x,y)=>({x,y})};
   hero={x:900,y:900,vx:0,vy:0,traits:{},stats:{affixes:{},hit:100,magicLow:1,magic:1,strikeBonus:1}};
   run={time:10,route:'morroc',sector:1,sectorStart:0,bosses:itinerary('morroc'),director:attackDirector('morroc'),duration:1200,marks:[],kills:0,cleared:1,order:0,navigation:nav};
@@ -404,7 +404,7 @@ function morrocChecks(){
 }
 function geffenChecks(){
   const ids=['kobold_leader','high_orc','ork_hero','orc_lord'];
-  assert.deepEqual(itinerary('geffen',365),ids);
+  assert(itinerary('geffen',365).slice(0,2).every(k=>miniPool(regions.geffen).includes(k)));
   const nav={walkable:()=>true,straight:()=>true,safePoint:(x,y)=>({x,y})};
   hero={x:900,y:900,vx:0,vy:0,traits:{},stats:{affixes:{},hit:100,magicLow:1,magic:1,strikeBonus:1}};
   run={time:10,route:'geffen',sector:0,sectorStart:0,bosses:ids,director:attackDirector('geffen'),duration:1200,marks:[],kills:0,cleared:0,order:0,navigation:nav};

@@ -1,5 +1,5 @@
 'use strict';
-// Este proceso solo escribe REFERENCIA.md con --actualizar. No se carga en el juego.
+// Genera REFERENCIA.md y GUIA_IA.md con --actualizar. No se carga en el juego.
 const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm');
 const assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
@@ -85,14 +85,18 @@ table(['Ruta','Dificultad','HP inicial','HP extra por tramo','Daño','Densidad',
 const {miniPool,branchLeaders,roMonsters}=get('({miniPool,branchLeaders,roMonsters})');
 const obstacles=get('sectorObstacles');
 const relief=get('reliefSpans');
-table(['Ruta','Tramo','Postal de Ur','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos','Celdas de relieve','Puente'],entries(regions).flatMap(([id,r])=>r.sectors.map(s=>[
-  id,s.name,s.postcard||s.name,s.code,s.alternate?(id==='campo'?[s.boss,s.alternate]:miniPool(r)).join(' / '):s.boss,r.mobs.join(', '),s.featured.join(', '),s.river?'24 por semilla':obstacles(s).length,
+const floors=get('routeFloors');
+table(['Ruta','Tramo','Terreno','Postal de Ur','Mapa','Jefe','Población','Mayor frecuencia','Obstáculos','Celdas de relieve','Puente'],entries(regions).flatMap(([id,r])=>r.sectors.map((s,i)=>[
+  id,floors.findIndex(g=>g.includes(i))+1,s.name,s.postcard||s.name,s.code,s.alternate?(id==='campo'?[s.boss,s.alternate]:miniPool(r)).join(' / '):s.boss,r.mobs.join(', '),s.featured.join(', '),s.river?'24 por semilla':obstacles(s).length,
   relief(s).reduce((n,[,a,b])=>n+b-a,0),s.river?({wood:'Madera',stone:'Piedra'}[s.river.model]||'Variable'):'—'
 ])));
-write('Prontera sortea uno de dos por tramo. Payon tiene un guardián fijo por tramo. Dead Branch usa las tablas de ramas.js. La vida de jefes se calcula por etapa en spawn.');
+write('Cada aventura elige un solo terreno del segundo tramo. Prontera sortea un guardián por terreno y Payon lo fija según el terreno. Dead Branch usa las tablas de ramas.js. La vida de jefes se calcula por etapa en spawn.');
 const {routes,qualityOdds,newAffixes,traitLabels,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem}=
   get('({routes,qualityOdds,newAffixes,traitLabels,albumGroups,albumWeight,albumOdds,mysticalChance,chestOdds,fieldOdds,fieldItem})');
 title('Los caminos de Midgard');
+table(['Piloto','Victorias requeridas','Terrenos','Objetivo'],entries(get('journeys')).map(([id,j])=>[
+  j.title+' ('+id+')',j.need,j.maps.join(', '),j.hint]));
+write('Ver [Aventuras](AVENTURAS.md) para ciclos, objetivos y riesgos. Las cifras de álbum de la tabla siguiente se aplican a la primera vuelta de las rutas originales.','');
 table(['Destino','OCA del MVP','Místico del MVP'],routes.map(id=>[
   regions[id].origin,
   100*albumOdds[id]+' %',id==='geffen'?100*mysticalChance+' %':'—']));
@@ -136,7 +140,7 @@ table(['Sombrerería','Cacería','Materiales de mochila y Kafra'],entries(hatRec
 const {soulStats,dropRates,sectorLoot}=get('({soulStats,dropRates,sectorLoot})');
 table(['Mejora permanente','Bonificación por rango'],Object.values(soulStats).map(([name,n,unit='%'])=>[name,n+' '+unit]));
 title('Enemigos');
-write('Probabilidades base en [catalog.js](../catalog.js). Las excepciones se detallan en [Datos](DATOS.md#de-la-baja-a-la-mochila). Factores de tramo · '+sectorLoot.join(' / ')+'.','');
+write('Probabilidades base en [catalog.js](../catalog.js). Las excepciones se detallan en [Datos](DATOS.md#de-la-baja-a-la-mochila). Factores de tramo · '+get('pressure.bands').map(i=>sectorLoot[i]).join(' / ')+'.','');
 table(['Premio','Probabilidad base'],entries(dropRates).map(([id,p])=>[id,Number((p*100).toFixed(4))+' %']));
 write('Valores previos a spawn. Tiempos en segundos. Las recompensas son candidatas. La carta usa el ID del enemigo.','');
 table(['ID','Nombre','Propiedad','Nv.','HP','Vel.','HIT / FLEE','ATK','DEF / MDEF','Intervalo / preparación / recuperación','Contacto','Hechizo o ciclo'],entries(monsters).map(([id,m])=>{
@@ -221,7 +225,7 @@ table(['ID','Etiqueta','Coincidencias JS'],[...html.matchAll(/<(\w+)\b[^>]*\bid=
 }));
 title('Funciones');
 write('En orden de carga y declaración. Funciones con nombre, constantes y variables de primer nivel, incluidas las constantes de las clausuras de skills y music. Buscar los manejadores anónimos por evento o ID de DOM.','');
-for(const f of [...keys(src),'tests.cjs','geografia.cjs','balance.cjs','navegador.cjs','sprint22.cjs','sprint22-ui.cjs','sprint27.cjs','sprint27-ui.cjs','evaluar.cjs','economia.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/riberas.cjs','recursos/habilidades.cjs']){
+for(const f of [...keys(src),'dps.cjs','acolyte.cjs','experiencia.cjs','tests.cjs','geografia.cjs','balance.cjs','navegador.cjs','sprint22.cjs','sprint22-ui.cjs','sprint27.cjs','sprint27-ui.cjs','evaluar.cjs','economia.cjs','indexar-bgm.cjs','recursos/indexar.cjs','recursos/profesiones.cjs','recursos/terrenos.cjs','recursos/riberas.cjs','recursos/habilidades.cjs','recursos/pisos.cjs','recursos/escena.cjs','recursos/trazado.cjs','recursos/proyeccion.cjs','recursos/capas.cjs','recursos/comprobar-mapas.cjs']){
   write('### ['+f+'](../'+f+')','');
   const list=[];
   read(f).split('\n').forEach((s,i)=>{
@@ -235,3 +239,5 @@ const content=out.join('\n').trim()+'\n';
 if(process.argv[2]==='--actualizar') fs.writeFileSync(dest,content);
 else assert(fs.existsSync(dest)&&read('docs/REFERENCIA.md')===content,'Índice desactualizado. Ejecutar con --actualizar.');
 console.log('REFERENCIA.md OK');
+require('./guia.cjs');
+require('./verificar-flujos.cjs');

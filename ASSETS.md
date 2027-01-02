@@ -1,8 +1,26 @@
 # Archivo local de Ecos de Prontera
 
-## Sprint 26 · Oficios
+## Suelos de aventuras
 
-`node recursos/conjuros.cjs --verificar` contrasta la hoja de 640 × 1280 y el audio con las fuentes locales. Las celdas 35–39 contienen anillo de Envenom, humo, cruz, destello y anillo de luz. Las 40–44 animan monedas y las 45–49 la campana de Angelus. Se reutilizan las posiciones 0–34. La nueva selección en `wav/effect` incluye `ef_angelus`, `ef_magnumbreak`, `thief_invenom`, `ef_coin`, `merch_maemor` y `ab_duplelight`. Estos tres últimos se adaptan a Cart Revolution, Mammonite y Holy Light. No se cargan hojas por personaje.
+[Procedimiento vigente](docs/MAPAS.md) · [Catálogo de códigos](docs/MAPAS_LOCALES.md) · [Otros procedimientos](docs/FLUJOS.md)
+
+La escena se prepara fuera del juego con los recursos locales. Desde Survivors, ejecutar primero `node recursos/pisos.cjs --revisar iz_dun00`, después `node recursos/pisos.cjs --preparar iz_dun00` y cotejar con `node recursos/pisos.cjs --verificar iz_dun00`. Cada piso utiliza una panorámica PNG, una hoja de objetos de primer plano si corresponde, sectores WebP y los datos de paso de `assets/pisos.js`. Conservar los archivos del mismo lote. Validar `node recursos/comprobar-mapas.cjs` y `node navegador.cjs --aventuras`.
+
+## Acolyte, Monk y Priest
+
+Asura combina los caracteres locales `asura1–6.tga` con sus máscaras difusas `asura11–16.tga` en las celdas 20–25 de la misma hoja. El contorno negro se calcula durante la exportación. En combate aparece un carácter cada 85 ms y la animación dura 0,92 s. El tamaño se adapta al ancho visible. El impacto conserva su instante original.
+
+[conjuros.png](assets/conjuros.png) mide 640 × 1664. La misma celda 54 de round_sphere, lord_blast_b_small y pika02 representa la carga en órbita y en vuelo. Las celdas 55–58 contienen el destello, espada y balanza de Lex y niebla. Las 59–60 forman los suelos de Magnus y Sanctuary. Las 61–64 aportan Pneuma, Palm, el halo y los rayos de combo. Los dos suelos se preparan una vez a partir de la misma máscara que detecta impactos.
+
+Reconstruir con `node recursos/conjuros.cjs` y comprobar con `node recursos/conjuros.cjs --verificar`. Verifica también el borde transparente de las once celdas nuevas. El proceso exporta siete WAV locales para Ruwach, Lex, Magnus, Sanctuary, Chain, Finish y Finger.
+
+## Holy Light · Corrección en Survivors
+
+La versión de 640 × 1408 conserva las primeras 50 celdas y añade ring_b, freeze_ice_part, pokjuk_a y lens_r en 50–53. [drawHolyLight](effects.js) combina estas texturas con la cruz y el aro existentes. Se usan las fases de holyhit.str con muestreo interior y mezcla aditiva de los brillos. El efecto se dibuja antes de los actores. Ver [fuentes y criterios de contraste](docs/EFECTOS_RO.md) y [prueba en Payon](sprint26-ui.cjs).
+
+## Sprint 26 · Oficios y hoja inicial
+
+`node recursos/conjuros.cjs --verificar` contrasta la hoja vigente (640 × 1280 en el sprint 26) y el audio con las fuentes locales. Las celdas 35–39 contienen anillo de Envenom, humo, cruz, destello y anillo de luz. Las 40–44 animan monedas y las 45–49 la campana de Angelus. Se reutilizan las posiciones 0–34. La nueva selección en `wav/effect` incluye `ef_angelus`, `ef_magnumbreak`, `thief_invenom`, `ef_coin`, `merch_maemor` y `ab_duplelight`. Estos tres últimos se adaptan a Cart Revolution, Mammonite y Holy Light. No se cargan hojas por personaje.
 
 [Manual de ingeniería](README.md) · [Índice de código y contenido](docs/REFERENCIA.md)
 

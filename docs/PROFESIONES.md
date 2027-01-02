@@ -1,5 +1,7 @@
 # Sprint 19 · Profesiones y habilidades
 
+[Procedimiento para añadir una clase](CONTENIDO.md#profesiones) · [Técnicas y efectos](CONTENIDO.md#habilidades)
+
 El catálogo incluye 321 técnicas para 37 etapas. Este sprint reúne los antiguos 19, 20 y 21. Los encargos y sellos se reclaman en el Job Changer. El cambio de oficio ocurre dentro de la aventura y conserva las técnicas aprendidas.
 
 | Familia | Caminos disponibles |
@@ -16,9 +18,10 @@ El catálogo incluye 321 técnicas para 37 etapas. Este sprint reúne los antigu
 
 - Merchant se abre con 150 bajas de Lunatic o Poring y Acolyte con 125 de Poring o Fabre. El contador empieza con la misión disponible. El carro se carga con golpes y bajas. Las monedas de Gunslinger, las esferas de Monk y la concentración de Ninja viven en la aventura. Las técnicas dejan intacto el Zeny de la cuenta.
 - Novice recibe First Aid al salir. Basic Skill progresa de 0 a 9 automáticamente. En Job 10 se elige obligatoriamente entre las ramas desbloqueadas. Sin sellos continúa como Novice.
-- Super Novice tiene 39 elecciones y cambia a Expanded en Job 40 si está desbloqueado. En K se agrupan las técnicas de las seis primeras clases. Los oficios ordinarios cambian en 15, 20 y 25. Cerrar una oferta anticipada obliga a esperar la siguiente. En el último nivel se puede retomar desde K.
-- Las etapas terminales llegan a 35. Expanded, Ninja y Gunslinger reciben el 75 % de EXP de Job. Recuperar consume una carga y el punto en curso para restablecer HP y SP al máximo.
-- En **K** puedes reservar SP para una automática y elegir hasta dos auras. Se pagan cada tres segundos. Algunas técnicas piden un arma o escudo. Si cambias de pieza, conservas el rango. La técnica vuelve a funcionar cuando cumples el requisito.
+- Super Novice tiene 39 elecciones y cambia a Expanded en Job 40 si está desbloqueado. En K se agrupan las técnicas de las seis primeras clases. Los oficios ordinarios cambian en 15 y 20. Cerrar una oferta anticipada obliga a esperar la siguiente. En el último nivel se puede retomar desde K.
+- Las etapas terminales llegan a 30. Las profesiones trascendidas reciben el 92 % de EXP de Job. Expanded, Ninja y Gunslinger conservan el 75 %. Recuperar consume una carga y el punto en curso para restablecer HP y SP al máximo.
+- **Clic derecho en la barra** o **Reservar SP** en **K** para apartar el coste de hasta tres automáticas. La primera tiene prioridad. Repite para quitarla. Desactivarla pausa su reserva y conserva el número. El orden de lanzamiento se cambia arrastrando y se mantiene aparte.
+- Puedes mantener dos auras. Se pagan cada tres segundos con SP libre. Si cambias el equipo, conservas el rango de las técnicas. Vuelven a funcionar al cumplir su requisito.
 - Con **Plagiarism**, elige una técnica de las tres propuestas en **K** para esa aventura. Empieza en rango 1, llega como máximo a 3 y aplica un 80 % de potencia base. Con **Call Homunculus**, cambia entre Amistr, Filir, Vanilmirth y Lif. Con **Divine Overflow**, elige barrera o pulso.
 - Para probar, compara un ascenso temprano y otro tardío, cambia el arma de Gunslinger y cruza un portal con un homúnculo o campos activos. Revisa si se entiende cuándo un ataque espera SP, una carga o el arma adecuada.
 

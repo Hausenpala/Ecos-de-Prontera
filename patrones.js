@@ -66,7 +66,7 @@ function lineZone(mob,p,nav){
 }
 function canReserve(p){
   const d=run.director;
-  if(!d||run.portal||run.boss||sectorLength()-sectorTime()<tellTime(p)+p.active+.15||
+  if(!d||run.portal||run.boss||!hasTimeFor(tellTime(p)+p.active+.15)||
     run.time<d.retryAt||threatLoad(run.marks)+p.threatCost>d.budget)return false;
   if(p.teleport||p.support){
     let count=0;
@@ -211,7 +211,7 @@ function drawLineMark(m,z,outline){
     else{
       const x=z.from.x+(z.to.x-z.from.x)*m.progress,y=z.from.y+(z.to.y-z.from.y)*m.progress;
       if(isArcher(m.mob))drawArrow(x,y,z.a);
-      else if(m.mob.kind==='roda_frog'||m.mob.kind==='poison_toad')spellTile(18,x,y,25,25);
+      else if(m.mob.kind==='roda_frog'||m.mob.kind==='poison_toad'||p.element==='water')spellTile(18,x,y,25,25);
       else{
       ellipse(x,y,p.width,p.width,p.color);
       ellipse(x-2,y-2,p.width*.42,p.width*.42,'#fffbd9');

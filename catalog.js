@@ -25,7 +25,7 @@ function recordKey(route,mode,level){
 }
 
 // Rutas, personajes y condiciones para cambiar de oficio.
-// Cada región mantiene sus cuatro jefes en orden. featured aumenta el peso de
+// Cuatro plantillas por región para tres tramos. featured aumenta el peso de
 // ciertas especies sin excluir los materiales básicos en los tramos avanzados.
 const regions = {
   campo: {
@@ -104,16 +104,26 @@ const regions = {
 };
 // Reloj local de cada tramo. La dificultad de las criaturas sigue el reloj de la ruta.
 // Base de referencia al completar cada piso. No son límites de nivel.
-const baseMilestones=[28,52,72,85];
+// Orden jugable separado de los índices históricos de terreno y de potencia.
+const routeFloors=[[0],[1,2],[3]];
+const baseMilestones=[28,58,85];
 const pressure = {
-  stages:[[1,3],[2,4],[4,5],[5,6]],
+  stages:[[1,3],[3,5],[5,6]],
+  bands:[0,1,3], adaptation:.15, sampleSeconds:20, eventStep:.00026, eventCutoff:.9,
+  killWeight:.08, levelWeight:.07, minSample:8, threat:{campo:3,payon:4,morroc:5,geffen:6},
+  mvp:{
+    king:{hp:1.12,speed:1.04,rest:1},
+    eddga:{hp:1,speed:1.02,rest:.95},
+    phreeoni:{hp:1.05,speed:1,rest:.96},
+    orc_lord:{hp:.94,speed:1,rest:1.03}
+  },
   rate:[.6,1,1.6,2.4,3.6,5],
   limit:[55,80,120,175,270,400],
   sight:[600,640,690,750,810,870]
 };
 const modes = {
-  normal:{name:'Clásico',seconds:1200,xp:1},
-  rush:{name:'Rush',seconds:600,xp:2}
+  normal:{name:'Clásico',seconds:900,xp:1.35},
+  rush:{name:'Rush',seconds:540,xp:2.25}
 };
 
 const jobs = {
@@ -143,7 +153,7 @@ const jobs = {
 const newCareers=[
   ['crusader','Crusader','sword',85,1,103,35,'Cruz sagrada y escudo','cr_holycross'],
   ['paladin','Paladin','crusader',90,.95,118,45,'Bloqueos y represalias','pa_retribution'],
-  ['rogue','Rogue','thief',94,.78,68,36,'Debilitar y copiar técnicas','rg_backstab'],
+  ['rogue','Rogue','thief',94,.78,68,36,'Debilitar y copiar técnicas','rg_intimidate'],
   ['stalker','Stalker','rogue',98,.74,75,45,'Emboscadas y copia mejorada','st_preserve'],
   ['merchant','Merchant',null,80,1.03,78,29,'Carrito y recursos de aventura','mc_cart'],
   ['blacksmith','Blacksmith','merchant',86,.97,89,34,'Martillo y ritmo de ataque','bs_hammerfall'],
@@ -153,7 +163,7 @@ const newCareers=[
   ['acolyte','Acolyte',null,85,1.06,68,41,'Luz sagrada y apoyo','al_holylight'],
   ['priest','Priest','acolyte',114,1.02,75,51,'Exorcismo y curación','pr_magnus'],
   ['highpriest','High Priest','priest',122,.98,83,62,'Exceso de curación y barreras','hp_overflow'],
-  ['monk','Monk','acolyte',77,.82,85,42,'Impactos y esferas','mo_spheres'],
+  ['monk','Monk','acolyte',77,.82,85,42,'Impactos y esferas','mo_triple'],
   ['champion','Champion','monk',83,.77,93,48,'Combos y Asura','ch_momentum'],
   ['ninja','Ninja','novice',175,.84,76,49,'Ninpou, sombras y proyectiles','nj_mastery'],
   ['gunslinger','Gunslinger','novice',218,.78,74,43,'Armas de fuego y monedas','gs_action']
@@ -173,13 +183,14 @@ const attributes = {
 
 const baseJobs = Object.keys(jobs).filter(k=>!jobs[k].from);
 // Una entrada por destino. El origen se declara una sola vez, en jobs[id].from.
-const limits = {base:99,novice:10,super:40,job:25,reborn:35,character:100};
+const limits = {base:99,novice:10,super:20,job:20,second:20,reborn:20,character:50};
 for(const [id,j] of Object.entries(jobs)){
   const special=['hyper','gunslinger','ninja'].includes(id);
-  j.jobMax=id==='novice'?limits.novice:id==='super'?limits.super:special||jobs[j.from]?.from?limits.reborn:limits.job;
-  j.windows=j.jobMax===limits.reborn?[]:id==='novice'||id==='super'?[j.jobMax]:[15,20,25];
+  j.jobMax=id==='novice'?limits.novice:id==='super'?limits.super:special||jobs[j.from]?.from?limits.reborn:j.from?limits.second:limits.job;
+  j.stage=special||jobs[j.from]?.from?2:j.from?1:0;
+  j.windows=j.stage===2?[]:id==='novice'||id==='super'?[j.jobMax]:[15,20];
   j.changeAt=j.windows[0]??null;
-  j.expFactor=special?.75:1;
+  j.expFactor=special?.75:j.stage===2?.92:1;
 }
 function jobLimit(id){return jobs[id].jobMax}
 const gates = Object.fromEntries(Object.entries(jobs).filter(([,j])=>j.from)
@@ -264,6 +275,27 @@ const guildQuests={
 
 // Monstruos. Datos de combate en el orden de enemyStats, HP y escala en monsters.
 const monsters = {
+  vadon:{name:'Vadon',hp:27,size:1.3,radius:17,native:true},
+  hydra:{name:'Hydra',hp:16,size:1.3,radius:17,native:true},
+  kukre:{name:'Kukre',hp:14,size:1.3,radius:17,native:true},
+  marina:{name:'Marina',hp:23,size:1.3,radius:17,native:true},
+  plankton:{name:'Plankton',hp:12,size:1.3,radius:17,native:true},
+  cornutus:{name:'Cornutus',hp:36,size:1.3,radius:17,native:true},
+  obeaune:{name:'Obeaune',hp:25,size:1.1,radius:21,native:true},
+  marse:{name:'Marse',hp:32,size:1.3,radius:17,native:true},
+  merman:{name:'Merman',hp:55,size:1.1,radius:21,native:true},
+  farmiliar:{name:'Familiar',hp:12,size:1.3,radius:17,native:true},
+  skeleton:{name:'Skeleton',hp:18,size:1.1,radius:21,native:true},
+  skel_archer:{name:'Archer Skeleton',hp:23,size:1.1,radius:21,native:true},
+  skel_soldier:{name:'Soldier Skeleton',hp:34,size:1.1,radius:21,native:true},
+  drainliar:{name:'Drainliar',hp:22,size:1.3,radius:17,native:true},
+  eggyra:{name:'Eggyra',hp:26,size:1.1,radius:21,native:true},
+  munak:{name:'Munak',hp:31,size:1.1,radius:21,native:true},
+  bon_gun:{name:'Bongun',hp:37,size:1.1,radius:21,native:true},
+  nine_tail:{name:'Nine Tail',hp:47,size:1.1,radius:21,native:true},
+  skeleton_general:{name:'Skeleton General',hp:54,size:1.1,radius:21,native:true},
+  am_mut:{name:'Am Mut',hp:31,size:1.3,radius:17,native:true},
+  gajomart:{name:'Gajomart',hp:35,size:1.3,radius:17,native:true},
   drops:{name:'Drops',hp:14,size:1.22,radius:20},
   andre:{name:'Andre',hp:24,size:1.32,radius:22},
   piere:{name:'Pierre',hp:22,size:1.35,radius:22},
@@ -352,6 +384,27 @@ function enemyStats(level,agi,dex,def,mdef,delay,min,max,speed,windup,recovery) 
   return {level,agi,dex,flee:level+agi,hitRate:level+dex,def,mdef,delay,min,max,speed,windup,recovery};
 }
 const enemyBook = {
+  vadon:enemyStats(19,19,36,20,0,1.63,74,85,69,0.23,0.28),
+  hydra:enemyStats(14,14,40,0,40,0.8,22,28,0,0.23,0.28),
+  kukre:enemyStats(11,11,16,15,0,1.78,28,37,108,0.23,0.28),
+  marina:enemyStats(21,21,36,0,5,2.28,84,106,63,0.23,0.28),
+  plankton:enemyStats(10,10,15,0,5,2.21,26,31,75,0.23,0.28),
+  cornutus:enemyStats(23,23,36,30,0,1.25,109,131,54,0.23,0.28),
+  obeaune:enemyStats(31,31,74,0,40,1.87,141,165,86,0.23,0.28),
+  marse:enemyStats(31,31,52,0,5,1.96,211,252,91,0.23,0.28),
+  merman:enemyStats(53,45,60,10,35,0.92,482,964,112,0.23,0.28),
+  farmiliar:enemyStats(8,12,28,0,0,1.28,20,28,117,0.23,0.28),
+  skeleton:enemyStats(10,5,12,10,10,2.23,39,47,82,0.23,0.28),
+  skel_archer:enemyStats(31,8,90,0,0,2.86,128,153,79,0.23,0.28),
+  skel_soldier:enemyStats(29,15,40,10,15,2.28,221,245,76,0.23,0.28),
+  drainliar:enemyStats(24,36,78,0,0,1.28,74,84,119,0.23,0.28),
+  eggyra:enemyStats(24,36,32,20,25,1.82,85,107,88,0.23,0.28),
+  munak:enemyStats(30,15,46,0,0,2.47,150,230,83,0.23,0.28),
+  bon_gun:enemyStats(32,15,48,0,0,1.72,220,260,94,0.23,0.28),
+  nine_tail:enemyStats(51,80,74,10,25,0.84,610,734,126,0.23,0.28),
+  skeleton_general:enemyStats(73,25,77,25,25,2.28,910,1089,84,0.23,0.28),
+  am_mut:enemyStats(61,65,83,50,10,1.16,1040,1121,110,0.23,0.28),
+  gajomart:enemyStats(63,34,75,85,50,1.15,917,950,94,0.23,0.28),
   // Valores adaptados al nivel de amenaza del desierto.
   drops:enemyStats(12,3,12,1,2,1.53,11,15,87,.26,.35),
   andre:enemyStats(22,17,26,13,3,1.53,52,63,85,.26,.35),
@@ -434,6 +487,27 @@ const enemyBook = {
 };
 
 const rewards = {
+  vadon:{base:10,job:7,misc:'shell',gear:'guard'},
+  hydra:{base:8,job:5,misc:'mucus',gear:'whip'},
+  kukre:{base:6,job:4,misc:'antenna',gear:'sandals'},
+  marina:{base:10,job:7,misc:'jelly',gear:'robe'},
+  plankton:{base:6,job:4,misc:'spores',gear:'staff'},
+  cornutus:{base:13,job:9,misc:'shell',gear:'mail'},
+  obeaune:{base:16,job:11,misc:'mucus',gear:'rosary'},
+  marse:{base:16,job:11,misc:'mucus',gear:'muffler'},
+  merman:{base:24,job:16,misc:'fang',gear:'lance'},
+  farmiliar:{base:6,job:4,misc:'fang',gear:'stiletto'},
+  skeleton:{base:8,job:5,misc:'iron',gear:'blade'},
+  skel_archer:{base:14,job:9,misc:'feather',gear:'gakkung'},
+  skel_soldier:{base:14,job:9,misc:'iron',gear:'mail'},
+  drainliar:{base:12,job:8,misc:'fang',gear:'katar'},
+  eggyra:{base:12,job:8,misc:'jelly',gear:'boots'},
+  munak:{base:14,job:9,misc:'claw',gear:'guard'},
+  bon_gun:{base:16,job:11,misc:'iron',gear:'blade'},
+  nine_tail:{base:23,job:15,misc:'claw',gear:'muffler'},
+  skeleton_general:{base:20,job:13,misc:'iron',gear:'lance'},
+  am_mut:{base:15,job:10,misc:'claw',gear:'boots'},
+  gajomart:{base:16,job:11,misc:'antenna',gear:'staff'},
   drops:{base:6,job:4,misc:'jelly',gear:'sandals'},
   andre:{base:11,job:7,misc:'shell',gear:'guard'},
   piere:{base:11,job:7,misc:'shell',gear:'glove'},
@@ -669,12 +743,33 @@ const drawGear={
   normal:['poringpack','saber','composite','arcwand',
     'angeldagger','stiletto','leather','silkrobe','mail','buckler','hood','muffler','sandals','shoes',
     'boots','brooch','earring','glove','rosary','goldring'],
-  rare:['angelingcap','devilingcap','witchcap','urielwings','bluewings','fallenwings','fairywings',
+  rare:['scubamask','foxmask','mortsash','angelingcap','devilingcap','witchcap','urielwings','bluewings','fallenwings','fairywings',
     'claymore','elvenbow','skullstaff','assassindagger','fullplate','mirror','tidal','criticalring']
 };
 
 // Efectos clásicos a escala de expedición. Los efectos únicos no se acumulan.
 const cardTable = {
+  vadon:{stats:{vit:2},text:'VIT +2'},
+  hydra:{stats:{str:2},text:'STR +2'},
+  kukre:{stats:{agi:2},text:'AGI +2'},
+  marina:{stats:{int:2},text:'INT +2'},
+  plankton:{stats:{luck:2},text:'LUK +2'},
+  cornutus:{stats:{vit:2},text:'VIT +2'},
+  obeaune:{stats:{int:2},text:'INT +2'},
+  marse:{stats:{agi:2},text:'AGI +2'},
+  merman:{stats:{vit:2},text:'VIT +2'},
+  farmiliar:{stats:{agi:2},text:'AGI +2'},
+  skeleton:{stats:{str:2},text:'STR +2'},
+  skel_archer:{stats:{dex:2},text:'DEX +2'},
+  skel_soldier:{stats:{luck:2},text:'LUK +2'},
+  drainliar:{stats:{agi:2},text:'AGI +2'},
+  eggyra:{stats:{int:2},text:'INT +2'},
+  munak:{stats:{vit:2},text:'VIT +2'},
+  bon_gun:{stats:{str:2},text:'STR +2'},
+  nine_tail:{stats:{agi:2},text:'AGI +2'},
+  skeleton_general:{stats:{str:2},text:'STR +2'},
+  am_mut:{stats:{agi:2},text:'AGI +2'},
+  gajomart:{stats:{int:2},text:'INT +2'},
   drops:{stats:{dex:1},text:'DEX +1'},
   andre:{stats:{str:2},text:'STR +2'},
   piere:{stats:{agi:2},text:'AGI +2'},

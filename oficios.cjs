@@ -72,9 +72,13 @@ function check(){
       if(hero.buffs[id]>run.time||hero.fields.length)uptime++;
     }
     assert(enemies.every(m=>Number.isFinite(m.hp))&&Number.isFinite(hero.sp+hero.hp+damage),id);
-    // Auto Counter necesita un golpe entrante. Las demás ofensivas deben dañar al blanco de prueba.
-    if(!options.target&&!options.weapon&&s.use&&s.damage&&id!=='kn_autocounter')
+    // Turn Undead puede fallar una vez por lanzamiento. Exigir el aviso y el gasto.
+    if(id==='pr_turn'&&!hits)assert(numbers.some(n=>n.text==='MISS'&&n.color==='#d8acff')&&hero.sp<sp);
+    else if(!options.target&&!options.weapon&&s.use&&s.damage&&id!=='kn_autocounter')
       assert(hits>0&&damage>0,id+' consumió SP sin golpear');
+    // Registro opcional de los efectos emitidos durante la muestra, sin renderizar.
+    if(options.efectos==='1')console.log(JSON.stringify({job,id,r,hits,targets:targets.size,
+      fx:[...new Set(effects.map(e=>e.type+(Number.isInteger(e.tile)?'#'+e.tile:'')))]}));
     if(options.skill||options.job)console.log(JSON.stringify({job,id,r,hits,targets:targets.size,damage,summons,procs,
       dps8s:damage/8,cast:s.use?castTime(s,r):0,sp:sp-hero.sp+(hero.maxSp-maxSp),control:control/10,uptime:uptime/10}));
   }

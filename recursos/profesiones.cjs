@@ -2,6 +2,7 @@
 // Empaqueta las capas de los SPR/ACT locales, sin tocar el atlas original.
 const fs=require('node:fs'),path=require('node:path');
 const zlib=require('node:zlib');
+const output=require('./exportar.cjs');
 const root=path.join(__dirname,'..','..'),out=path.join(__dirname,'..','assets');
 const extra=process.argv.includes('--expedicion');
 const regionsOnly=extra||process.argv.includes('--regiones');
@@ -31,12 +32,12 @@ function exportBitmap(id,p){
 if(process.argv.includes('--portada')){
   for(const name of ['wz_earthspike','lk_parrying','kn_chargeatk','pr_sanctuary'])icon(name);
   for(const name of ['grand cross','holy cross','shield boomerang']){
-    fs.copyFileSync(path.join(root,'wav','effect','cru_'+name+'.wav'),path.join(out,'cru_'+name.replace(' ','_')+'.wav'));
+    output(out,'cru_'+name.replace(' ','_')+'.wav',fs.readFileSync(path.join(root,'wav','effect','cru_'+name+'.wav')));
   }
   for(const name of ['cross1','shield_boomerang','glow01','star01'])exportBitmap(name,path.join(root,'texture','effect',name+'.bmp'));
   for(const id of ['00','03','05']){
     const file='loading'+id+'.jpg';
-    fs.copyFileSync(path.join(itemsDir,'..',file),path.join(out,file));
+    output(out,file,fs.readFileSync(path.join(itemsDir,'..',file)));
   }
   process.exit(0);
 }
@@ -49,7 +50,7 @@ if(process.argv.includes('--viaje')){
 }
 if(process.argv.includes('--piel')){
   const folder=path.join(itemsDir,'..','basic_interface');
-  fs.mkdirSync(path.join(out,'basic'),{recursive:true});
+  if(!process.argv.includes('--verificar'))fs.mkdirSync(path.join(out,'basic'),{recursive:true});
   for(const name of ['titlebar_mid','sys_base_off','sys_close_off','sys_close_on','itemwin_mid',
     'gzeblue_mid','gzered_mid','gze_bg','btnbar_mid']){
     exportBitmap('basic/'+name,path.join(folder,name+'.bmp'));
@@ -125,7 +126,7 @@ if(process.argv.includes('--hielo')){
   process.exit(0);
 }
 const geffen=process.argv.includes('--geffen'),desert=geffen||process.argv.includes('--morroc');
-const width=extra?1024:desert?2048:4096,buf=Buffer.alloc(width*4096*4),clips={},boxes=[];
+const width=extra?4096:desert?2048:4096,buf=Buffer.alloc(width*4096*4),clips={},boxes=[];
 let u=1,v=1,rowHeight=0;
 function paint(layers){
   const left=Math.min(...layers.map(l=>l.x)),top=Math.min(...layers.map(l=>l.y));
@@ -167,7 +168,7 @@ if(process.argv.includes('--salon')){
     return [index];
   };
   const data=require('./salon.cjs')({read,paint:enqueue,files,root,bodies,sexes,costume,icon});
-  for(const sound of ['guitar.wav','attack_whip.wav'])fs.copyFileSync(path.join(root,'wav',sound),path.join(out,sound));
+  for(const sound of ['guitar.wav','attack_whip.wav'])output(out,sound,fs.readFileSync(path.join(root,'wav',sound)));
   const ordered=[];
   let page=0;
   const flush=()=>png(page?'salon2':'salon',width,v+rowHeight+1,buf);
@@ -178,7 +179,7 @@ if(process.argv.includes('--salon')){
     ordered[index]=[...boxes[paint(layers)[0]].slice(0,4),page];
   }
   flush();
-  fs.writeFileSync(path.join(out,'salon.js'),'const salonFrames='+JSON.stringify({boxes:ordered,...data})+';\n');
+  output(out,'salon.js','const salonFrames='+JSON.stringify({boxes:ordered,...data})+';\n');
   console.log('Salón',boxes.length,'recortes',width,v+rowHeight+1);
   process.exit(0);
 }
@@ -188,6 +189,7 @@ if(process.argv.includes('--taller')){
   Object.assign(crafts,{sunglasses:'선글래스',masquerade:'나비가면',binoculars:'망원경',flower:'꽃잎',pipe:'파이프담배',
     flumask:'마스크',gasmask:'가스마스크',opera:'오페라가면',herohelm:'오크히어로투구',majestic:'마제스틱고우트'});
   Object.assign(crafts,{flowerband:'꽃머리띠',blackears:'검은고양이귀',trailgoggles:'고글',ravenhat:'까마귀모자',cowboyhat:'검은색카우보이모자',griffinhat:'그리폰모자'});
+  Object.assign(crafts,{scubamask:'스쿠버마스크',foxmask:'여우가면',mortsash:'망자의머리띠'});
   Object.assign(crafts,{pupcap:'강아지모자',leafhelm:'나뭇잎투구',plumecap:'깃털모자',wizardhat:'마법사의모자',snakehat:'똬리튼뱀모자1',royalcap:'근위병의모자'});
   icon('crossshield','크로스쉴드');
   icon('protection','무기제련권');
@@ -252,7 +254,7 @@ if(process.argv.includes('--taller')){
     console.log(id,Object.keys(byJob).length,'profesiones');
   }
   png('workshop',width,v+rowHeight+1,buf);
-  fs.writeFileSync(path.join(out,'workshop.js'),'const workshopFrames='+JSON.stringify({boxes,hats,cloaks,poses})+';\n');
+  output(out,'workshop.js','const workshopFrames='+JSON.stringify({boxes,hats,cloaks,poses})+';\n');
   process.exit(0);
 }
 if(!regionsOnly){
@@ -300,14 +302,14 @@ function regionFrame(id,layers){
   return poses.get(key).box;
 }
 const counts=[1,8,8,3,5];
-for(const id of extra?['skel_archer','rideword','isis','pupa']:regionsOnly?regionalMobs:originalMobs){
+for(const id of extra?['skel_archer','rideword','isis','pupa','marina','marse','cornutus','crab','marc','obeaune','drainliar','skeleton','deviace','skeleton_general','vadon','hydra','kukre','plankton','merman','farmiliar','skel_soldier','eggyra','munak','bon_gun','nine_tail','am_mut','gajomart']:regionsOnly?regionalMobs:originalMobs){
   files.set(id,path.join(root,'sprite','Monstruos y Pjs',id+'.spr'));
   const act=read(id);
   clips[id]={};
   for(const [index,key] of ['idle','walk','attack','hit',...(extra?['death']:[])].entries()){
     const offset=index*8,max=counts[index];
     for(let d=0;d<8;d++){
-      const seq=extra&&index===4?act[32+d]?.length?act[32+d]:act[0]:extra&&id==='pupa'?act[0]:act[offset+d],count=Math.min(seq.length,max);
+      const seq=extra&&index===4?act[32+d]?.length?act[32+d]:act[0]:extra&&id==='pupa'?act[0]:extra&&id==='hydra'&&!act[offset+d]?.length?(act[offset]||act[0]):act[offset+d],count=Math.min(seq.length,max);
       if(!count)throw Error('Falta animación '+id+' '+key+d);
       clips[id][key+d]=Array.from({length:count},(_,i)=>{
         const part=seq[Math.floor(i*seq.length/count)];
@@ -321,18 +323,18 @@ if(regionsOnly){
   for(const {box,layers} of [...poses.values()].sort((a,b)=>b.height-a.height))box.push(...paint(layers));
   if(extra){
     png('encounters',width,v+rowHeight+1,buf);
-    fs.writeFileSync(path.join(out,'encounters.js'),'const visitorFrames='+JSON.stringify({clips,boxes})+';\n');
-    for(const [id,name] of Object.entries({butterfly:'나비의날개',branch:'고목나무가지',bloody:'피묻은나뭇가지'})){
+    output(out,'encounters.js','const visitorFrames='+JSON.stringify({clips,boxes})+';\n');
+    for(const [id,name] of Object.entries({scubamask:'스쿠버마스크',aquarobe:'아쿠아로브',aquashoes:'아쿠아슈즈',foxmask:'여우가면',mortsash:'망자의머리띠',earint:'이어링',matyrchain:'마타의목걸이',butterfly:'나비의날개',branch:'고목나무가지',bloody:'피묻은나뭇가지'})){
       if(bmp.has(name+'.bmp'))icon(id,name);
       else console.log(id,[...bmp.keys()].filter(k=>/나비|나뭇가지|고목|나무가지/.test(k)));
     }
     process.exit(0);
   }
   png('regional',width,v+rowHeight+1,buf);
-  fs.writeFileSync(path.join(out,'regional.js'),'const regionalFrames='+JSON.stringify({clips,boxes})+';\n');
+  output(out,'regional.js','const regionalFrames='+JSON.stringify({clips,boxes})+';\n');
 }else{
 png('advanced',width,v+rowHeight+1,buf);
-fs.writeFileSync(path.join(out,'advanced.js'),'const advancedFrames='+JSON.stringify({clips,boxes})+';\n');
+output(out,'advanced.js','const advancedFrames='+JSON.stringify({clips,boxes})+';\n');
 for(const id of 'lk_aurablade lk_concentration lk_spiralpierce lk_headcrush lk_jointbeat lk_berserk sn_sight sn_falconassault sn_sharpshooting sn_windwalk hw_magicpower hw_napalmvulcan hw_gravitation hw_ganbantein'.split(' '))icon(id);
 for(const id of 'tf_steal tf_hiding tf_detoxify as_katar as_sonicblow as_grimtooth as_enchantpoison as_venomdust as_venomknife as_cloaking asc_edp asc_breaker asc_meteorassault asc_katar'.split(' '))icon(id);
 for(const [id,name] of Object.entries({badge:'마패',concentration:'집중포션',stiletto:'스틸레토',katar:'카타르',firekatar:'불의카타르'}))icon(id,name);

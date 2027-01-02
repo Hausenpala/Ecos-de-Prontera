@@ -38,10 +38,10 @@ function passChecks(){
   }
   assert.equal(eventClock(150,Math.random).step,eventClock(300,Math.random).step*4);
   for(const [i,route] of routes.entries()){
-    const state={route,sector:3,cleared:4,bosses:itinerary(route)};
+    const state={route,sector:2,cleared:3,bosses:itinerary(route)};
     assert(!victoryEligible(state,false));
-    assert(!victoryEligible({...state,cleared:3},true));
-    assert(!victoryEligible({...state,bosses:[...state.bosses.slice(0,3),'mimic']},true));
+    assert(!victoryEligible({...state,cleared:2},true));
+    assert(!victoryEligible({...state,bosses:[...state.bosses.slice(0,2),'mimic']},true));
     for(const mode of Object.keys(modes))assert(victoryEligible({...state,mode},true));
     assert.equal(p.passport.wins,i);
     const result=recordVictory(p,route,fixed(.084));
@@ -78,7 +78,7 @@ function albumChecks(){
   assert.deepEqual(albumGroups.oca.map(g=>g.ids.length),[7,7,16,16]);
   assert.deepEqual(albumGroups.mystic.map(g=>g.ids.length),[21,4]);
   assert.deepEqual(albumGroups.oca.map(g=>g.ids.reduce((n,id)=>n+albumWeight(id),0)),[33,21,36,20]);
-  assert.deepEqual([...common,...special,...branchLeaders,'mimic'].sort(),Object.keys(monsters).sort());
+  assert.deepEqual([...common,...special,...branchLeaders,'mimic',...Object.keys(monsters).filter(k=>monsters[k].native)].sort(),Object.keys(monsters).sort());
   p.passport.oca=3;p.passport.mystic=2;
   const first=consumeAlbum(p,'oca',()=>.999);
   assert(regions.geffen.mobs.includes(first.id));
@@ -211,7 +211,7 @@ function componentChecks(){
   earnMark();assert(!run.spareMarks);
   run.markEarned=false;run.sector=1;earnMark();
   cashMarks();cashMarks();
-  assert.equal(profile.zeny,80);
+  assert.equal(profile.zeny,20);
   const a=hero.stats.affixes={sting:9,duel:9,caravan:20,watch:5,hare:10};
   const target={poisonedUntil:10};
   hero.traits={caravan:10,watch:10,hare:10};

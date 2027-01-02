@@ -115,7 +115,7 @@ function makePrize(id,mob,state,random=Math.random){
   const source=mob.stage===4?'mvp':mob.king||mob.huntLeader?'special':mob.elite?'elite':'normal';
   let quality=rollQuality(route,sector,source,random);
   if(state.dexMark&&source!=='mvp'){
-    quality=Math.min(4,quality+1);
+    if(random()<.15)quality=Math.min(4,quality+1);
     state.dexMark=false;
   }
   const piece=imprintLoot(id,quality,route,random);
@@ -197,14 +197,13 @@ function chooseGeffenPrize(i){
 }
 
 function earnMark(){
-  if(run.sector>=3||run.markEarned)return;
+  if(run.sector>=routeFloors.length-1||run.markEarned)return;
   run.markEarned=true;
   if(run.dexMark)run.spareMarks=(run.spareMarks||0)+1;
   run.dexMark=true;
-  notify('Destreza · Mejora la calidad del siguiente hallazgo',2);
 }
 function cashMarks(){
-  const coins=40*((run.spareMarks||0)+Number(!!run.dexMark));
+  const coins=10*((run.spareMarks||0)+Number(!!run.dexMark));
   profile.zeny+=coins;run.loot.zeny+=coins;
   run.markCoins=coins;run.dexMark=false;run.spareMarks=0;
 }

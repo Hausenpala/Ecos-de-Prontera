@@ -20,7 +20,7 @@ function check(){
   assert(fitsJob(equipment.katana,'super')&&fitsJob(equipment.katana,'hyper')&&!fitsJob(equipment.katana,'novice'));
   for(const [id,j] of Object.entries(jobs)){
     if(!heirs(id).length)continue;
-    const expected=id==='novice'?[10]:id==='super'?[40]:[15,20,25];
+    const expected=id==='novice'?[10]:id==='super'?[20]:[15,20];
     profile=initRoster(loadProfile({unlocked:Object.keys(jobs)}));
     for(let jobLevel=1;jobLevel<=jobLimit(id);jobLevel++){
       for(const o of promotionOptions(id,{jobLevel}))assert.equal(o.ready,expected.includes(jobLevel),id+' '+jobLevel);
@@ -35,14 +35,14 @@ function check(){
     promote(to);assert.equal(hero.job,to);
   }
   fresh('sword',['knight']);
-  hero.jobXp=jobXP(25,0);progress();
-  for(const level of [15,20,25]){
+  hero.jobXp=jobXP(20,0);progress();
+  for(const level of [15,20]){
     assert.equal(hero.jobLevel,level);
     while(dialog==='level')handleSkillMenu({learn:hero.draftOptions[0]});
     assert.equal(dialog,'promotion');
-    back();if(level<25)assert(!promotionOptions('sword',{jobLevel:level,delayPromotion:level}).some(o=>o.ready));
+    back();if(level<20)assert(!promotionOptions('sword',{jobLevel:level,delayPromotion:level}).some(o=>o.ready));
   }
-  showPromotion();promote('knight');assert.equal(hero.pastJob,24);
+  showPromotion();promote('knight');assert.equal(hero.pastJob,19);
   let cases=0;
   for(const [id,row] of Object.entries(roMonsters))for(const [k,i] of Object.entries(elementIndex)){
     const raw=id==='king'?elementRate(k,'water'):row.affinity[i]/100;
@@ -50,7 +50,7 @@ function check(){
     assert.equal(mobAffinity(id,k,true),raw>0?raw:.2);
     cases++;
   }
-  assert.equal(cases,760);assert.equal(propertyName('king'),'Agua I');
+  assert.equal(cases,Object.keys(monsters).length*10);assert.equal(propertyName('king'),'Agua I');
   assert.equal(propertyName('angeling'),'Sagrado IV');
   assert.equal(elementRate('holy','holy'),0);
   fresh('mage');hero.skills={mg_firebolt:1,mg_fireball:1};recalculate();
@@ -81,8 +81,8 @@ function check(){
     assert.equal(m.nextSkill,m.restUntil);
     assert.deepEqual(m.chain,[next]);
     m.chain=[];markGround(m,key);releaseSpell(m.cast);
-    assert.equal(m.restUntil,run.time+2);
+    assert.equal(m.restUntil,run.time+2*(id==='phreeoni'?.96:1.03));
   }
-  console.log('OK · 57 técnicas, ventanas de 30 ascensos, 760 cruces, objetivo resistente y efectos');
+  console.log('OK · 57 técnicas, ventanas de 30 ascensos, cruces elementales, objetivo resistente y efectos');
 }
 vm.runInContext('('+check.toString()+')()',env,{filename:'sprint26'});

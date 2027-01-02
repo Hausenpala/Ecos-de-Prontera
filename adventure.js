@@ -56,7 +56,8 @@ function statsFor(hero, profile) {
   const mastery=(hero.jobLevel||1)-1+(hero.pastJob||0);
   const ranged=dexWeapon(weaponType)&&weaponType!=='whip', rod = weaponType==='rod'||weaponType==='book';
   // Suaviza el término cuadrático al especializarse, sin reducir HIT, SP ni velocidad.
-  const offense=n=>n<=40?n:40+.68*(n-40);
+  const scale=run?.challenge==='hard'?.005:run?.challenge==='medium'?.0025:0;
+  const offense=n=>n<=40?n:40+.68*(n-40)/(1+scale*(n-40));
   const intellect=offense(int);
   const dexBased=dexWeapon(weaponType);
   const main = offense(dexBased ? dex : str);
@@ -118,10 +119,11 @@ function statsFor(hero, profile) {
 // Costes incrementales a partir de las curvas acumuladas de la propuesta.
 const baseXP=n=>Math.round(10*(n-1)**2.2);
 const jobXP=(n,stage)=>Math.round(40*[1,1.25,1.5][stage]*(n-1)**1.6);
-const characterXP=n=>Math.round(100*(n-1)**1.8);
+const legacyCharacterXP=n=>Math.round(100*(n-1)**1.8);
+const characterXP=n=>n<=18?legacyCharacterXP(n):legacyCharacterXP(18)+Math.round(.45*(legacyCharacterXP(n)-legacyCharacterXP(18)));
 function baseCost(n){return n>=limits.base?Infinity:baseXP(n+1)-baseXP(n)}
 function jobCost(job,n){
-  const stage=jobLimit(job)===35?2:lineage(job).length-1;
+  const stage=jobs[job].stage;
   return n>=jobLimit(job)?Infinity:jobXP(n+1,stage)-jobXP(n,stage);
 }
 function career(p,job){
@@ -140,7 +142,9 @@ function careerText(p,job){
 function gainCharacterXP(amount){
   const c=career(profile,hero.job);
   const before=c.xp;
-  c.xp=Math.min(characterXP(limits.character),before+Math.round(amount*run.catchUp));
+  const gain=Math.round(amount*(run.catchUp??1));
+  if(!Number.isSafeInteger(before)||!Number.isSafeInteger(gain)||gain<0||before>=characterXP(limits.character))return;
+  c.xp=Math.min(characterXP(limits.character),before+gain);
   run.clEarned+=c.xp-before;
   unsavedLoot=true;
   const level=characterLevel(profile,hero.job);
@@ -251,8 +255,8 @@ function lootFactor(mob){
   return equipmentLoot()*sectorLoot[mob.sector??0]*(1+soulBonus(profile,'fortune'));
 }
 function cardChance(mob,scale=lootFactor(mob)){
-  // Un único MVP por ruta. El factor de densidad solo afecta a las demás bajas.
-  if(mob.king&&mob.stage===4)return equipmentLoot()*dropRates.mvpCard*(1+soulBonus(profile,'fortune'));
+  // El gremio reparte la oportunidad de una carta de MVP entre sus tres duelos.
+  if(mob.king&&mob.stage===4)return equipmentLoot()*dropRates.mvpCard*(run?.format==='guild'?1/3:1)*(1+soulBonus(profile,'fortune'));
   const rare=mob.king||mob.huntLeader||mob.kind==='mimic';
   return (rare?dropRates.rareCard:dropRates.card)*scale;
 }
@@ -263,7 +267,7 @@ function rollLoot(mob,random=Math.random,third=false,luck=1) {
   const bonus=regions[mob.route||'campo'].loot*scale;
   if(random()<r.soul*sectorLoot[mob.sector??0])earned.soul++;
   if(random()<r.iron*bonus)earned.iron++;
-  if(random()<r.ore*bonus||mob.stage===4)earned.ore++;
+  if(random()<r.ore*bonus||mob.stage===4&&(run?.format!=='guild'||run.sector===2))earned.ore++;
   rollEquipment(mob,earned,random,bonus*(run?.receipts?farmBonus(mob.route,true):1));
   if(mob.king&&random()<(mob.stage===4?.18:.06))earned.items.push('protection');
   if(random()<cardChance(mob,scale))earned.card=mob.kind;
@@ -273,8 +277,8 @@ function rollLoot(mob,random=Math.random,third=false,luck=1) {
   if(mob.huntLeader||random()<r.boost*scale)earned.items.push('concentration');
   if(pool.food==='honey'&&random()<r.honey*scale*recoveryBonus)earned.items.push('honey');
   if(random()<r.greenHerb*scale)earned.items.push('greenHerb');
-  if(random()<r.flywing*scale)earned.items.push('flywing');
-  earned.zeny=mob.king?120*mob.stage:(mob.elite?10:1)+Math.ceil(pool.base/5);
+  if(random()<r.flywing*scale*(objectiveMode()?.5:1))earned.items.push('flywing');
+  earned.zeny=mob.king?(run?.format==='guild'?40:120)*mob.stage:(mob.elite?10:1)+Math.ceil(pool.base/5);
   if(run?.receipts){
     const z=earned.zeny*farmBonus(mob.route,false)*challenge().reward+(run.fractionZ||0);
     earned.zeny=Math.floor(z);run.fractionZ=z-earned.zeny;

@@ -65,7 +65,7 @@ function sortItems(slots,p,job,order,query=''){
     return bagNames.compare(a.name,b.name)||b.grade-a.grade||b.plus-a.plus||b.socket-a.socket;
   }).map(row=>row.slot);
 }
-let smithUid = '',smithOrder='smart';
+let smithUid = '',smithOrder='smart',smithUsable=false;
 const smithOrders={smart:'Inteligente',recent:'Obtenido ↓',level:'Nivel de objeto ↓',type:'Tipo',refine:'Refinado',name:'Nombre'};
 const zenyLabel = amount => amount.toLocaleString('es-CL')+' z';
 
@@ -673,20 +673,30 @@ function hatMenu(tab='head',pick=workshopPick){
 }
 function smithMenu(uid='',message='') {
   if(!atService('smith'))return;
-  smithUid = typeof uid==='string' && gearInfo(profile,uid) ? uid : '';
-  const slots=sortItems(gearSlotsInBag(false,true),profile,hero.job,smithOrder), selected=slots.findIndex(s=>s.id===smithUid);
+  const gear=gearSlotsInBag(false,true);
+  const slots=sortItems(smithUsable?gear.filter(s=>usableNow(s.id)):gear,profile,hero.job,smithOrder);
+  const selected=slots.findIndex(s=>s.id===uid);
+  smithUid=selected<0?'':uid;
   const shop = Object.entries(mineralPrices).map(([key,n])=>gearButton('buy',
     icon(key)+supplies[key].name+' · '+zenyLabel(n),'','data-ore="'+key+'"',profile.zeny<n)).join('');
   renderInventory('smith',`
     ${bagTitle('anvil','Herrero de Prontera')}
     <div class="inventoryPanes">
-      <section class="gearBag"><h2 class="smithHeader">Equipo ${gearButton('sort','Ordenar · '+smithOrders[smithOrder])}</h2>${bagGrid(slots,selected,true)}
+      <section class="gearBag"><h2 class="smithHeader">Equipo
+        <label class="usableFilter"><input type="checkbox" id="smithUsable" ${smithUsable?'checked':''}>Usable</label>
+        ${gearButton('sort','Ordenar · '+smithOrders[smithOrder])}</h2>${bagGrid(slots,selected,true)}
+      ${smithUsable&&!slots.length?'<p>Desmarca Usable para ver todo el equipo.</p>':''}
       <h2>Comprar minerales</h2><div class="itemActions">${shop}</div>
       </section>
       <section class="forgeWindow">${forgeDetails(smithUid)}</section>
     </div>
     <p class="record" role="status">${message||'La forja usa primero los materiales de tu mochila y luego los de Kafra.'}</p>
     <div class="actions">${action('inventory','Mochila')}${action('album','Bestiario')}${action('close','Volver',true)}</div>`,selected);
+  $('smithUsable').onchange=event=>{
+    smithUsable=event.target.checked;
+    smithMenu(smithUid);
+    $('smithUsable').focus({preventScroll:true});
+  };
 }
 function onGearClick(data) {
   const {gearAction:op,uid,place} = data;

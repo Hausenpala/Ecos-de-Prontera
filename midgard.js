@@ -61,7 +61,7 @@ function albumButtons(){
     `<button class="secondary ${id}" data-book="${id}">${icon(id)}${name} ×${profile.passport[id]}</button>`).join('')+'</div>';
 }
 function bookMenu(key,open=false){
-  if(!Object.hasOwn(albumNames,key)||!(dialog==='book'||dialog==='bag'&&bagTab==='cards'))return;
+  if(!Object.hasOwn(albumNames,key)||!(dialog==='book'||dialog==='gacha'&&atService('fair')||dialog==='bag'&&bagTab==='cards'))return;
   const pool=albumPool(profile,key),total=pool.reduce((n,g)=>n+g.weight,0);
   const odds=pool.map(g=>g.label+' '+Number((100*g.weight/total).toFixed(2))+' %').join(' · ');
   const hit=open&&dialog==='book'?consumeAlbum(profile,key):null;
@@ -69,21 +69,17 @@ function bookMenu(key,open=false){
   if(hit){
     saveInventory();
     if(hero.stats.cards.has(hit.id))recalculate();
-    body=`<h2>${hit.label}</h2><section class="bookReveal">${icon('card')}<h2>${monsters[hit.id].name} · ${hit.rank?'+'+hit.rank:'Nueva'}</h2>
+    body=`<h2>${hit.label}</h2><section class="bookReveal">${cardPicture(hit.id,hit.rank)}
       <p>${cardPosition(hit.id)} · ${cardEffect(hit.id)}</p></section>
       <button class="secondary" data-action="skipBook">Omitir animación</button>`;
   }else body=`<p>${key==='oca'?'Una carta común global. Las especies de menor nivel son más frecuentes.':'Una carta especial global. Cada especie del grupo tiene la misma probabilidad.'}</p>
     <p>${odds||'Todas las cartas están al máximo. Conservas el álbum.'}</p>
     ${total&&profile.passport[key]?`<button class="primary" data-open-book="${key}">Abrir uno</button>`:''}`;
-  showDialog('book',`${heading('Mochila · Cartas',albumNames[key])}<div class="bookCover ${key}">${icon(key)} ×${profile.passport[key]}</div>
+  showDialog('book',`${heading(atService('fair')?'Bazar de la Fortuna':'Mochila · Cartas',albumNames[key])}<div class="bookCover ${key}">${icon(key)} ×${profile.passport[key]}</div>
     ${body}<div class="actions">${action('close','Volver a cartas')}</div>`);
 }
 const albumOdds={campo:.02,payon:.04,morroc:.06,geffen:.08};
 const mysticalChance=.005;
-function victoryEligible(state,won){
-  const final=regions[state.route]?.sectors.at(-1);
-  return !!(won&&final&&state.cleared===4&&state.sector===3&&state.bosses[3]===final.boss);
-}
 function recordVictory(p,route,random=Math.random){
   const pass=p.passport,i=routes.indexOf(route);
   if(!routeOpen(p,route))return;

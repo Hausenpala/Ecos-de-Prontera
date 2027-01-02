@@ -1,8 +1,34 @@
 'use strict';
+// Tirada única tras confirmar daño. Los tres estados no pisan Disarm, Acid ni Provoke.
+const stripChance=r=>[0,.35,.50,.65,.72,.80][r]||0;
+const strippedTarget=m=>m.weaponOff>run.time||m.armorOff>run.time||m.magicOff>run.time||
+  m.weakened>run.time||m.stripped>run.time;
+function applyStrip(m,id,r,roll=Math.random()){
+  if(roll>=stripChance(r))return;
+  const until=run.time+4;
+  if(id!=='rg_armor'){
+    m.weaponOff=until;m.weaponLoss=Math.min(.15,.075+.025*r);
+  }
+  if(id!=='rg_weapon'){
+    m.armorOff=until;m.armorLoss=Math.min(.12,.015+.035*r);
+  }
+  if(id==='st_strip')m.magicOff=until;
+  flash(id==='rg_weapon'?'stripWeapon':id==='rg_armor'?'stripArmor':'fullStrip',m.x,m.y-30,43,.54);
+}
+// Una casilla se activa al pisarla, sin sumar el radio del sprite del monstruo.
+function sacredCell(x,y,green){
+  const a=Math.abs(x),b=Math.abs(y);
+  return Math.max(a,b)<=(green?2:3)&&Math.min(a,b)<=1;
+}
+function sacredInside(f,m,green=false){
+  const cell=f.r*2/(green?5:7);
+  return sacredCell(Math.round((m.x-f.x)/cell),Math.round((m.y-f.y)/cell),green);
+}
 function createDisciplines(api){
   const {book,paths,rank,active,passive,aura,bounds,hit,cc,heal,buff,field,later,around,inside,withElement,gearRadius}=api;
   const R=id=>book[id]?.weapon&&allowed(book[id])?0:rank(id);
   const patterns={
+    mark:['Marca','priority',5,7,240],
     strike:['Golpe','nearest',2.6,6,130],execution:['Ejecución','priority',5,14,173],
     projectile:['Proyectil','nearest',2.8,7,240],cone:['Cono','coneMax',4,11,162],
     line:['Línea','lineMax',4.5,12,253],circle:['Círculo','densest',7,18,230],
@@ -37,15 +63,37 @@ function createDisciplines(api){
   }
   const on=id=>hero.buffs?.[id]>run.time?R(id):0;
   const resource=()=>R('nj_mastery')?'focus':R('gs_action')?'coins':'spheres';
-  const earn=(id,n=1)=>d()[id]=Math.min(id==='spheres'?5:6,d()[id]+n);
+  function earn(id,n=1){
+    const a=d();
+    a[id]=Math.min(id==='spheres'?5:6,a[id]+n);
+    if(id==='spheres'&&a[id]===5)a.sphereTime=0;
+  }
+  const emergency=()=>hero.hp<hero.maxHp*(hero.poison>0?.15:.10);
+  const undead=m=>roMonsters[m.kind]?.race==='Undead'||mobElements[m.kind]==='undead';
+  const chain=['','mo_chain','mo_finish','ch_tiger','ch_crush'];
+  function comboSkill(){
+    const a=d();
+    if(!a.combo||a.comboUntil<run.time||a.comboNext>run.time)return;
+    const id=chain[a.combo];
+    if(R(id))return id;
+  }
+  function openCombo(a,stage){
+    a.combo=stage;
+    a.comboUntil=run.time+1.5;
+    a.comboNext=run.time+.35;
+  }
   const unholy=m=>['undead','shadow'].includes(mobElements[m.kind])||['nightmare','deviling','ghoul'].includes(m.kind);
   const recovering=m=>m.restUntil>run.time||m.exposedUntil>run.time;
   const eligible=m=>m.hp>0&&(!m.hunt||m.hunt===run.branch);
   const party=()=>[hero,...(run.party||[]).filter(u=>u!==hero&&u.hp>0&&dist(u,hero)<150)];
   const patient=()=>party().reduce((a,b)=>a.hp/a.maxHp<b.hp/b.maxHp?a:b);
+  function clergyScale(kind,id=hero.damageCast?.id){
+    if(id==='sanctuary')return 1.1;
+    return hero.job==='priest'||hero.job==='highpriest'?(kind==='heal'?.9:.85):1;
+  }
   function restore(u,n){
     if(u===hero)heal(n);
-    else u.hp=Math.min(u.maxHp,u.hp+Math.ceil(n));
+    else u.hp=Math.min(u.maxHp,u.hp+Math.ceil(n*clergyScale("heal")-1e-9));
   }
   function overflow(excess){
     if(!R('hp_overflow')||excess<=0||!ready('overflow',6))return;
@@ -73,7 +121,6 @@ function createDisciplines(api){
       case 'nj_mirror':case 'nj_jump':s.decoy={x:hero.x,y:hero.y,until:id==='nj_jump'?s.decoy.until:run.time+3};break;
       case 'ch_zen':earn('spheres',2+r);break;
       case 'gs_coin':if(ready('coin',1))earn('coins',r);break;
-      case 'pr_heal':restore(target,8+5*r+hero.stats.magic*.5);break;
       case 'am_potion':restore(target,target.maxHp*(.04+.015*r));break;
       case 'cr_slim':for(const u of party())restore(u,u.maxHp*(.055+.02*r));break;
       case 'sn_detonate':for(const f of hero.fields)if(f.trap&&around(f,f.r*1.5).length){f.trap=false;f.next=run.time;f.r*=1+.1*r}break;
@@ -93,7 +140,7 @@ function createDisciplines(api){
       return t>=-u.radius&&Math.abs(a*y-b*x)<(s.pattern==='cone'?Math.max(0,t)*.8+18:26)+u.radius;
     });
   }
-  function strike(s,m,r){
+  function strike(s,m,r,landing){
     const state=d(),id=s.id,magic=s.magic||false,element=s.element,amount=s.damage(r);
     if(s.radius){
       let radius=s.radius*(s.weapon==='grenadeLauncher'?1+.06*R('gs_blast'):1);
@@ -110,8 +157,10 @@ function createDisciplines(api){
       if(spent&&id==='mc_revolution')state.push=true;
     }
     if(s.combo){
-      const done=id==='mo_finish'||id==='ch_crush';
-      state.combo=done?0:s.combo+1;state.comboUntil=run.time+1.5;state.comboNext=run.time+.35;
+      let next=s.combo+1;
+      if(next===2&&(!R('mo_finish')||hero.disabledSkills.mo_finish))next=3;
+      const done=!chain[next]||!R(chain[next])||hero.disabledSkills[chain[next]];
+      openCombo(state,done?0:next);
       if(done&&R('ch_momentum')&&ready('momentum',5))earn('spheres');
     }
     if(s.weapon&&gunTypes.includes(s.weapon)){
@@ -130,20 +179,64 @@ function createDisciplines(api){
       let f=scale/count;
       if(id==='cr_acid'&&(u.king||u.elite||u.radius>=30))f*=6.5/4.5;
       if(id==='pr_magnus'&&unholy(u))f*=1.15;
-      if(id==='pr_turn'&&unholy(u))f*=1.4;
+      if(id==='pr_turn'){
+        const dead=undead(u);
+        if(Math.random()>=(dead?.75:.50)){
+          floatText('MISS',u.x,u.y-56,'#d8acff',16);
+          return;
+        }
+        if(!dead)f*=.5;
+        flash('holyRay',u.x,u.y,53,.38);
+      }
       if((id==='rg_backstab'||id==='nj_slash')&&recovering(u))f*=1.25;
-      if(id==='st_shadow'&&(u.weakened>run.time||u.stripped>run.time))f*=1.3;
-      if(id==='pr_turn'&&unholy(u)&&!u.king&&!u.elite&&!u.hunt&&u.hp<u.maxHp*.15)f=Math.max(f,10*u.hp/Math.max(1,amount.low));
+      if(id==='st_shadow'&&strippedTarget(u))f*=1.3;
       const before=u.hp;
       hit(u,{low:amount.low*f,high:amount.high*f},i===count-1?force:0,magic);
+      if(u.hp<before){
+        if(id==='pr_magnus'){
+          if(u.hp>0)u.crossUntil=run.time+.22;
+          else flash('magnusHit',u.x,u.y,46,.22);
+        }
+        if(s.combo||id==='mo_finger'||id==='mo_investigate')flash('fist',u.x,u.y-22,s.combo?124:82,.19);
+        if(id==='mo_finger'&&!u.king&&!u.huntLeader&&!(u.endureUntil>run.time))
+          u.stunUntil=Math.max(u.stunUntil||0,run.time+.08);
+      }
       if(u.hp<=0||u.hp>=before||i)return;
       if(s.stun)interrupt(u,s.stun);
       if(s.slow)cc(u,s.slow);
+      if(id==='rg_weapon'||id==='rg_armor'||id==='st_strip')return applyStrip(u,id,r);
       if(s.debuff==='attack'||s.debuff==='both'){u.weakened=run.time+4;u.stripPower=Math.min(.15,.075+.025*r)}
       if(['acid','armor','both'].includes(s.debuff)){u.stripped=run.time+4;u.stripDef=Math.min(.12,.015+.035*r)}
       if(s.debuff==='acid')u.acid=run.time+5;
-      if(s.debuff==='lex'){u.lex=run.time+6;u.lexRate=.10+.05*r;u.lexCast=null;u.lexSource=hero.damageCast}
+      if(id==='pr_lex'){u.lexHits=r;u.lexUntil=run.time+6}
+      if(id==='gs_fling'){u.lex=run.time+6;u.lexRate=.10+.05*r;u.lexCast=null;u.lexSource=hero.damageCast}
       if(id==='al_ruwach'){u.exposedUntil=run.time+3;u.hidden=false}
+    }
+    if(id==='rg_intimidate'){
+      const victims=around(m,s.radius);
+      flash('shadowCut',m.x,m.y-22,s.radius,.27);
+      for(const u of victims)apply(u,1,0);
+      if(!landing||m.hp<=0||resolved())return;
+      if(m.intent)endRoleAttack(m,true);
+      run.marks=run.marks.filter(mark=>mark.mob!==m);
+      m.cast=m.attack=null;m.kx=m.ky=0;
+      relocatePatrol(m,landing.partner);
+      m.nextHit=Math.max(m.nextHit,run.time+.55);
+      travelWing(landing);
+      return;
+    }
+    if(id==='mo_finger'){
+      fireSphere(m,state.spheres,u=>apply(u,1,0));
+      return;
+    }
+    if(id==='pr_lex'){
+      flash('judgment',m.x,m.y,50,.46);
+      apply(m,1,0);
+      return;
+    }
+    if(id==='pr_magnus'){
+      magnus(m,s,r,apply);
+      return;
     }
     if(['zone','trap','plant'].includes(s.pattern)){
       const plant=s.pattern==='plant',trap=s.pattern==='trap',count=trap?1:5;
@@ -179,6 +272,17 @@ function createDisciplines(api){
       return;
     }
     const list=patternTargets(m,s);
+    if(id==='nj_huuma'){
+      const a=Math.atan2(m.y-hero.y,m.x-hero.x),returns=!!R('nj_return');
+      const flight=s.range/780,life=flight*(returns?2:1);
+      effects.push({type:'huuma',returns,x:hero.x,y:hero.y-25,tx:hero.x+s.range*Math.cos(a),ty:hero.y-25+s.range*Math.sin(a),life,max:life});
+      for(const u of list){
+        const dt=Math.min(flight,dist(hero,u)/780);
+        later(dt,()=>apply(u,returns?2:1,0));
+        if(returns)later(life-dt,()=>apply(u,2,1));
+      }
+      return;
+    }
     if(id==='pa_chain'){
       for(let i=0;i<s.hits;i++)later(i*.12,()=>{
         if(!eligible(m))return;
@@ -192,7 +296,7 @@ function createDisciplines(api){
       return;
     }
     if(id==='mo_asura'){
-      flash('asura',m.x,m.y-24,96,.68);
+      flash('asura',m.x,m.y-24,96,.92);
       apply(m,1,0);return;
     }
     if(id==='gs_track'||id==='gs_buster'||id==='gs_pierce'||id==='gs_suppress'||id==='gs_volley'){
@@ -253,14 +357,15 @@ function createDisciplines(api){
       const at=s.pattern==='radial'?hero:m;
       if(id==='gs_desperado'){
         for(let i=0;i<8;i++)launchProjectile({x:hero.x+s.radius*Math.cos(i*TAU/8),y:hero.y+s.radius*Math.sin(i*TAU/8)},'tracer',990);
-      }else if(id==='mc_revolution')flash('cartSweep',at.x,at.y,s.radius,.35);
+       }else if(id==='rg_raid')flash('raidCut',at.x,at.y-18,s.radius,.36);
+      else if(id==='mc_revolution')flash('cartSweep',at.x,at.y,s.radius,.35);
       else if(element==='holy')flash('holyStar',at.x,at.y-20,s.radius,.37);
       else ring(at.x,at.y,s.radius,color,.28);
     }else if(s.pattern==='projectile'){
       for(let i=0;i<s.hits;i++)later(i*.12,()=>{
         if(!eligible(m))return;
         const bullet=id.startsWith('gs_');
-        const tile=id==='gs_magic'?30:element==='fire'?13:element==='water'?14:magic?4:bullet?15:9;
+        const tile=id==='nj_shuriken'?71:id==='nj_kunai'?72:id==='nj_zeny'?40:id==='gs_magic'?30:element==='fire'?13:element==='water'?14:magic?4:bullet?15:9;
         const flight=launchProjectile(m,s.weapon==='archery'?'arrow':bullet&&id!=='gs_magic'?'tracer':'missile',bullet?960:580,0,tile);
         later(flight,()=>{
           if(!eligible(m))return;
@@ -269,16 +374,82 @@ function createDisciplines(api){
         });
       });
       return;
+    }else if(id==='ch_palm'){
+      effects.push({type:'palm',x:hero.x,y:hero.y-17,angle:Math.atan2(m.y-hero.y,m.x-hero.x),radius:s.range,life:.29,max:.29});
     }else if(s.pattern==='cone'&&id.startsWith('gs_')){
       const a=Math.atan2(m.y-hero.y,m.x-hero.x);
       for(let i=-2;i<=2;i++)launchProjectile({x:hero.x+s.range*Math.cos(a+i*.27),y:hero.y+s.range*Math.sin(a+i*.27)},'tracer',1130);
     }else if(id==='mc_mammonite'){
       flash('coinHit',m.x,m.y-24,52,.47);
-    }else if(s.pattern==='execution'||s.pattern==='strike'){
-      flash(id.startsWith('st_')||id.startsWith('nj_')?'shadowCut':'cut',m.x,m.y-24,66,.28);
+    }else if(!s.combo&&id!=='pr_turn'&&id!=='mo_investigate'&&(s.pattern==='execution'||s.pattern==='strike')){
+      flash(id==='rg_backstab'?'ambush':id.startsWith('st_')||id.startsWith('nj_')?'shadowCut':'cut',m.x,m.y-24,66,.28);
     }else if(s.pattern==='chain')flash('impact',m.x,m.y-25,35,.22);
-    const count=id==='nj_huuma'&&R('nj_return')?2:s.hits;
+    const count=s.hits;
     for(let i=0;i<count;i++)later(i*.12,()=>{for(const u of list)apply(u,count,i)});
+  }
+  function magnus(center,s,r,apply){
+    const windows=new WeakMap();
+    field(center,s.radius,'#ffdfad',Infinity,.05,f=>{
+      for(const u of enemies){
+        if(!eligible(u)||!sacredInside(f,u))continue;
+        let w=windows.get(u);
+        if(!w){w={next:run.time,hits:0,bursts:0};windows.set(u,w)}
+        if(run.time+1e-7>=w.next&&w.bursts<5){
+          w.bursts++;w.hits=r;w.at=run.time;w.next=run.time+.75;
+        }
+        if(!w.hits||w.at>run.time+1e-7)continue;
+        w.hits--;w.at+=.10;
+        // Cinco ventanas. Repartir la potencia del rango sin multiplicarla por los golpes.
+        apply(u,5*r,w.bursts*r-w.hits-1);
+      }
+    });
+    Object.assign(hero.fields.at(-1),{technique:s.id,start:run.time,expiry:run.time+3.75});
+  }
+  function sanctuary(r){
+    const power=bounds(0,(.45+.11*r)/2);
+    const healing=Math.max(1,Math.round(hero.stats.magic*(.025+.005*r)*clergyScale("heal","sanctuary")));
+    field(hero,100,'#aaffcc',6,.5,f=>{
+      for(const u of party())if(sacredInside(f,u,true))restore(u,u.maxHp*(.015+.005*r)/2);
+      for(const m of enemies){
+        if(!eligible(m)||!sacredInside(f,m,true))continue;
+        if(undead(m))hit(m,power,10,true);
+        else if(m.hp<m.maxHp){
+          const gain=Math.min(healing,m.maxHp-m.hp);
+          m.hp+=gain;
+          if(f.count%2===0)floatText('+'+gain,m.x,m.y-46,'#94f6ac',13);
+        }
+      }
+    });
+    Object.assign(hero.fields.at(-1),{technique:'sanctuary',start:run.time,expiry:run.time+3});
+  }
+  function fireSphere(m,index,impact){
+    // Partir desde el orbe gastado. Fijar el rumbo una sola vez y barrer el
+    // segmento recorrido para no atravesar un blanco entre dos cuadros.
+    const {x,y}=spherePosition(index),start=run.time;
+    const dx=m.x-x,dy=m.y-24-y,len=Math.hypot(dx,dy)||1;
+    const ux=dx/len,uy=dy/len,limit=Math.max(len,book.mo_finger.range);
+    const life=limit/580+.10,orb={type:'spiritSphere',x,y,life,max:life};
+    effects.push(orb);
+    let previous=0;
+    function advance(){
+      let end=Math.min(limit,(run.time-start)*580),first;
+      for(const u of enemies){
+        if(!eligible(u))continue;
+        const a=u.x-x,b=u.y-24-y,along=a*ux+b*uy,side=a*uy-b*ux;
+        const delta=(u.radius+6)**2-side*side;
+        if(delta<0)continue;
+        const offset=Math.sqrt(delta);
+        if(along+offset<previous||along-offset>end)continue;
+        end=Math.max(previous,along-offset);
+        first=u;
+      }
+      orb.x=x+ux*end;orb.y=y+uy*end;
+      previous=end;
+      if(first){orb.life=.05;impact(first)}
+      else if(end<limit)later(.01,advance);
+      else orb.life=0;
+    }
+    later(.01,advance);
   }
   function predict(m){
     const n=Math.min(.5,60/(dist(m,hero)||1));
@@ -296,7 +467,7 @@ function createDisciplines(api){
       };
       active(id,name,max,r=>role+' · '+Math.round(100*power*curve(r,max))+' % '+(opt.hybrid?'ATQ/MATK':magic?'MATK':'ATQ')+
         (opt.resource?' · '+opt.resource+(id.startsWith('mo_')?' esferas':' cargas'):'')+(opt.hp?' · '+Math.round(opt.hp*100)+' % HP':''),
-        id==='mo_asura'?()=>Math.ceil(hero.maxSp*.3):opt.cost||cost,opt.delay||cd,magic?.32:0,(m,r)=>strike(book[id],m,r));
+        id==='mo_asura'?()=>Math.ceil(hero.maxSp*.3):opt.cost||cost,opt.delay||cd,magic?.32:0,(m,r,landing)=>strike(book[id],m,r,landing));
       const skill=add(id,{pattern,role,target,range,radius:pattern==='radial'?range:105,damage,magic,...opt,hits});
       if(skill.pattern==='radial')skill.range=skill.radius;
       if(opt.element)skillElements[id]=opt.element;
@@ -352,15 +523,21 @@ function createDisciplines(api){
       u.stunUntil=Math.max(u.stunUntil||0,u.stoneUntil);
     }});
   book.mg_stone.tags.control=true;
-  book.al_heal.target='allyLowestHP';
-  book.al_heal.use=(u,r)=>support('pr_heal',r,u);
-  book.al_heal.ready=u=>u.hp<u.maxHp*.70||R('hp_overflow')&&u.hp>=u.maxHp;
-  book.sanctuary.ready=()=>patient().hp<patient().maxHp*.75||R('pr_magnus')&&around(hero,110).length>0;
-  book.sanctuary.use=(_,r)=>field(hero,100,'#aaffcc',3,1,f=>{
-    for(const u of party())if(dist(u,f)<100)restore(u,u.maxHp*(.015+.005*r));
-    for(const m of around(f,100))hit(m,bounds(0,.45+.11*r),20,true);
-  });
-  skillElements.sanctuary='holy';
+  function sanctuaryReady(){
+    const p=patient();
+    if(p.hp<p.maxHp*.75)return true;
+    const footprint={x:hero.x,y:hero.y,r:gearRadius(100,true)};
+    return enemies.some(m=>eligible(m)&&undead(m)&&sacredInside(footprint,m,true));
+  }
+  book.sanctuary.element=skillElements.sanctuary='holy';
+  book.pr_lex.describe=r=>'Marca al jefe, élite o rival con más HP. Duplica '+r+(r===1?' golpe':' golpes')+' en 6 s.';
+  book.pr_turn.describe=()=>'75 % contra no muertos. Contra vivos, 50 % por la mitad del daño.';
+  book.pr_magnus.describe=r=>'Cruz de luz · '+r+(r===1?' impacto':' impactos')+' por ráfaga cada 0,75 s durante 3,75 s.';
+  book.mo_finger.describe=()=>'Gasta una esfera. Viaja en línea recta y frena brevemente al primer rival.';
+  for(const [id,after] of [['mo_chain','Triple Attack'],['mo_finish','Chain Combo'],['ch_tiger','Combo Finish o Chain Combo'],['ch_crush','Tiger Knuckle Fist']]){
+    const describe=book[id].describe;
+    book[id].describe=r=>describe(r)+' · Tras '+after+'.';
+  }
   function allowed(s){
     const t=hero.stats?.weaponType;
     if(s.weapon&&(s.weapon==='archery'?!dexWeapon(t):s.weapon!==t))return 'Requiere '+weaponName[s.weapon];
@@ -386,7 +563,7 @@ function createDisciplines(api){
   function range(s){return s.range||(s.damageType==='magic'?222:hero.stats.range)}
   function target(s,element){
     if(s.target==='self')return hero;
-    if(s.target==='allyLowestHP')return patient();
+    if(s.target==='allyLowestHP')return s.id==='al_heal'&&emergency()?hero:patient();
     if(s.id==='mg_stone'){
       let best,limit=s.range;
       for(const m of enemies){
@@ -400,6 +577,12 @@ function createDisciplines(api){
     const gate=branchTarget(range(s));
     const near=around(hero,range(s)).filter(eligible);
     if(gate&&!near.includes(gate))near.unshift(gate);
+    if(s.id==='pr_lex'){
+      const tier=u=>u.king||u.huntLeader?2:u.elite?1:0;
+      let chosen=null;
+      for(const u of near)if(!chosen||tier(u)>tier(chosen)||tier(u)===tier(chosen)&&u.hp>chosen.hp)chosen=u;
+      return chosen;
+    }
     let best,compatible,score=-Infinity;
     const crowd=['densest','lineMax','coneMax'].includes(s.target);
     // Acotar el coste de las decisiones de grupo incluso con la pantalla llena.
@@ -417,6 +600,7 @@ function createDisciplines(api){
       if(compatible&&mobAffinity(m.kind,element)<=.25)continue;
       if(s.finish&&!m.king&&!m.elite&&!m.huntLeader&&m.hp<hero.stats.power*5)continue;
       let n=-dist(hero,m)/1000;
+      if(s.id==='st_shadow'&&strippedTarget(m))n+=20;
       if(s.target==='recovering'&&recovering(m))n+=10;
       if(s.target==='priority'||s.target==='recovering')n+=m.huntLeader||m.king?6:m.elite?3:m.branchRole==='gate'?2:0;
       if(crowd){
@@ -448,7 +632,7 @@ function createDisciplines(api){
     if(a.beat>run.time)n+=.05*R('ba_rhythm');
     if(a.still>run.time)n+=.04*R('gs_posture');
     if(hero.stats.weaponType==='gatling')n+=Math.min(.04*R('gs_sustain'),(a.ramp||0)*.02);
-    return n;
+    return skill?n*clergyScale("damage"):n;
   }
   function before(s){
     const a=d(),physical=s.tags.physical;
@@ -515,8 +699,17 @@ function createDisciplines(api){
     if((R('mc_cart')||R('mc_revolution'))&&step('cart',5)&&ready('cart',1))earn('cart');
     if(R('mo_spheres')){
       if(step('spheres',3))earn('spheres');
-      if(!a.combo||a.comboUntil<run.time){a.combo=1;a.comboUntil=run.time+1.5}
-      if(Math.random()<.06*R('mo_triple'))for(let i=1;i<=2;i++)later(.1*i,()=>damageMob(m,hero.stats.power*.55,0,false,true,false,hero.stats.weaponElement,secondaryHit));
+      if(Math.random()<.06*R('mo_triple')){
+        if(!a.combo||a.comboUntil<run.time||!R(chain[a.combo]))openCombo(a,1);
+        flash('fist',m.x,m.y-22,94,.16);
+        play('mon_chain',.09);
+        for(let i=1;i<=2;i++)later(.1*i,()=>{
+          if(!eligible(m))return;
+          const before=m.hp;
+          damageMob(m,hero.stats.power*.55,0,false,true,false,hero.stats.weaponElement,secondaryHit);
+          if(m.hp<before)flash('fist',m.x,m.y-22,94+12*i,.16);
+        });
+      }
     }
     if(R('nj_mastery')&&step('ninja',3)&&ready('focus',1))earn('focus');
     if(R('gs_action')&&gunTypes.includes(hero.stats.weaponType)){
@@ -539,7 +732,7 @@ function createDisciplines(api){
   function guard(value,m,magic,element,shape){
     if(!m)return value;
     const a=d(),shot=['projectile','shot','arrow'].includes(shape);
-    if(m.weakened>run.time)value*=1-m.stripPower;
+    value*=1-Math.max(m.weakened>run.time?m.stripPower:0,!magic&&m.weaponOff>run.time?m.weaponLoss:0);
     if(unholy(m))value*=1-.05*R('al_protection');
     if(!magic)value*=1-.04*on('al_angelus')-.025*R('bs_temper');
     if(element==='fire')value*=1-.05*R('bs_temper');
@@ -580,7 +773,7 @@ function createDisciplines(api){
     b.power+=amp;b.magic+=amp;
     return b;
   }
-  function tick(){
+  function tick(dt=0){
     const a=d();
     if(hero.hp<hero.maxHp*.25&&R('nv_determination')&&ready('determination',30))a.barrier=Math.max(a.barrier,hero.maxHp*.1);
     if(hero.hp<hero.maxHp&&R('hp_renew')&&ready('renew',5))heal(hero.maxHp*.012*R('hp_renew'));
@@ -588,6 +781,10 @@ function createDisciplines(api){
     if(a.rampUntil<run.time)a.ramp=0;
     if(a.decoy&&a.decoy.until<=run.time){a.decoy=null;recalculate()}
     if(!enemies.length)return;
+    if(a.spheres<5&&R('mo_spheres')){
+      a.sphereTime=(a.sphereTime||0)+dt;
+      if(a.sphereTime>=10-1e-8){a.sphereTime=Math.max(0,a.sphereTime-10);earn('spheres')}
+    }
     for(const key of ['am_call','ht_falcon']){
       const level=R(key);
       if(!level)continue;
@@ -641,5 +838,5 @@ function createDisciplines(api){
       hero.copySkill=id;hero.skills[id]=1;
     }
   }
-  return {d,interrupt,ready,allowed,affordable,range,target,before,factor,onImpact,basic,kill,guard,evade,bonuses,tick,beat,info,controls,select,overflow,aims,predict,party,restore};
+  return {d,clergyScale,emergency,comboSkill,sanctuary,sanctuaryReady,interrupt,ready,allowed,affordable,range,target,before,factor,onImpact,basic,kill,guard,evade,bonuses,tick,beat,info,controls,select,overflow,aims,predict,party,restore};
 }

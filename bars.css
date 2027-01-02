@@ -98,3 +98,6 @@
   #game.field #warp {font-size:13px;padding:4px 12px}
 }
 @media(max-height:560px) and (max-width:560px) {.field aside {top:var(--inset)}}
+
+#game.field #nextCycle:not([hidden]){display:block;pointer-events:auto;position:absolute;bottom:calc(29% + 45px);left:50%;transform:translateX(-50%);width:max-content;background:#245442;border:1px solid #a8f8cb;color:white;font-size:15px;padding:7px 15px}
+#game #nextCycle[hidden]{display:none}

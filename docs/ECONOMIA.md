@@ -1,5 +1,17 @@
 # Economía de las aventuras
 
+## Referencia vigente · tres tramos
+
+Clásico ofrece 900 s de exploración y Rush 540 s. Los factores de botín por tramo son 1, 0,90 y 0,70. El Merchant puede vender una Yggdrasil Berry por 5.000 Zeny en II o III. Resta primero ganancias de aventura, luego saldo anterior. Solo quedan en riesgo las ganancias sin gastar.
+
+Con `node experiencia.cjs`, 25 semillas por escenario y 190 / 360 / 590 bajas en Prontera, Knight alcanza Job 20 sin bono a los 794 s en Clásico. En Rush, con el 60 % de esas bajas, la mediana es 472 s. Eso deja 106 y 68 s de exploración respectivamente. El cálculo excluye combates de jefe del reloj de tramo.
+
+`node economia.cjs --regiones` distribuye 1.500 bajas en tres grupos de 500 y suma dos guardianes y el MVP. Esta muestra compara botín con bajas constantes. Las tablas por sprint que siguen describen la versión de cuatro tramos y quedan como historial.
+
+## CL y Kafra · propuesta en evaluación
+
+El CL y los rangos ya pertenecen a la familia. Hoy la compra consume fichas. En la [simulación de DPS](DPS.md) se prueba un punto cada dos CL, con tope de 50 al CL 100. Son puntos para repartir, sin duplicar la vía actual. Una alternativa a evaluar es conservar las fichas para redistribuir o para servicios de Kafra. Antes de migrar, medir las elecciones de utilidad y definir cómo respetar inversiones previas y rangos que excedan el nuevo presupuesto. El simulador usa un perfil efímero.
+
 ## Sprint 18 · Valor por región
 
 Consulta las [tablas de calidad, álbumes, afijos y consumibles](REFERENCIA.md#los-caminos-de-midgard). Los porcentajes anteriores de suficiencia de materiales solo evalúan existencias. Para cobrar un sello cuentan el oficio anterior, el récord de Job y los materiales, cualquiera sea su origen. El acceso regional determina qué enemigos puedes encontrar.
@@ -9,9 +21,9 @@ Consulta las [tablas de calidad, álbumes, afijos y consumibles](REFERENCIA.md#l
 | Común, primera o segunda mitad | 0 % / 10 % |
 | Élite, primera o segunda mitad | 10 % / 20 % |
 | Líder ★ o minijefe | 30 % |
-| MVP o marca pendiente | 100 % |
+| MVP | 100 % |
 
-La probabilidad se aplica después de conseguir calzado, capa o accesorio. La marca no aumenta la frecuencia de equipo. Orc Lord ofrece dos piezas distintas a elegir, una válida para la familia o universal. El botín directo de cartas conserva su tirada. El sorteo de álbumes es independiente de Botín y del modo. En Geffen se obtiene un OCA al completar el pasaporte. En victorias posteriores, 8 % OCA y 0,5 % místico son resultados excluyentes.
+La probabilidad se aplica después de conseguir calzado, capa o accesorio. Orc Lord ofrece dos piezas distintas a elegir, una válida para la familia o universal. El botín directo de cartas conserva su tirada. El sorteo de álbumes es independiente de Botín y del modo. En Geffen se obtiene un OCA al completar el pasaporte. En victorias posteriores, 8 % OCA y 0,5 % místico son resultados excluyentes.
 
 ## Sprint 7 · Equipo y presión regional
 

@@ -4,6 +4,88 @@
 
 [Abrir juego](index.html) · [Guía de diseño](DISENO.md) · [Mantenimiento](docs/MANTENIMIENTO.md#trabajo-pendiente)
 
+## Teletransporte y ritmo · arenas
+
+- [x] Cuatro regiones completas y Cavernas de Izlude en Campos. Torre con Janssen y Bazar de la Fortuna con Lumi.
+- [x] Sacrificio con bajas del mapa, cofre con T, alivio automático al recoger Grito de guerra, Choco, Payon III y reservas de SP.
+- [x] [Curva y pruebas](docs/AVENTURAS.md#ritmo-y-control). Job 20, CL y redistribución diaria.
+- [ ] Diseñar mazmorra y sala de gremio por región, pisos inferiores de Byalan y variantes Nightmare con el generador conservado.
+- [ ] Localizar láminas de Piere, Deniro, Side Winder y King Poring. Revisar balance sin asignar atributos en partidas reales.
+
+## Escenarios originales y procedimientos · arenas
+
+- [x] Relevo fuera de cámara, campamentos y escaramuzas ambientales. Entrada gradual en Payon.
+- [x] Recinto de MVP en campos y Byalan, asistencia limitada según ritmo de fases.
+- [ ] Medir huecos al correr y dificultad del recinto por clase. Estudiar un evento de cerco móvil.
+
+- [x] Geffen hasta la villa orca, escenarios regionales, Byalan con pasadizos, gremio con reintento pagado y torre por oleadas.
+- [x] [Densidad y campamentos](docs/AVENTURAS.md#campamentos-y-densidad). Compatibilidad de equipo y EXP nula en Pages.
+- [ ] Reducir daño inicial de habilidades, premiar rango 5 y ofrecer más técnicas afines a la familia elegida.
+- [ ] Fichas y botín propios para variantes y capitanes. Más salas de torre y animación de invocación del gremio.
+- [x] [Procedimientos y pruebas por cambio](docs/FLUJOS.md), [preparación de escenarios](docs/MAPAS.md), catálogo por código y verificación de fuentes y enlaces.
+- [ ] Probar cámara, zonas estrechas, entrada, alas y sellos con jugadores. Comparar tiempos y uso de memoria en móvil y PC al alternar mapas. Repetir la receta en otro campo después de validar la escala.
+- [ ] Evaluar Byalan 4–6 y Kraken como expansión. En escenas que lo necesiten evaluar agua animada, efectos ambientales y modelos de otras versiones.
+- [ ] Antes de publicar, revisar los derechos sobre cada recurso local incluido y comprobar la carga de sectores desde la ruta publicada.
+
+## Aventuras · Piloto en arenas
+
+[Informe, decisiones y escenarios de prueba](docs/AVENTURAS.md) · [Diseño previo y pendientes por profesión](docs/PROXIMO_SPRINT.md).
+
+- [x] Separar Orquestador, Director y ejecución del mapa. Unificar la presión de oleadas y eventos, los perfiles de asedio y el descanso tras cada pico.
+- [x] Sacrificio, continuidad voluntaria de Fields, Byalan, cueva de Payon, Endless Tower y sala de gremio con tres dominios de MVP. La sala contrarreloj sigue siendo una variante futura.
+- [x] Guardianes por semilla y MVP regional en campos. Tab identifica los dominios del gremio. Optimizar la coloración del lobo envenenado.
+- [x] Job 10/20, ventanas ordinarias 15/20, CL 50 por familia y rangos activos separados de las compras históricas.
+- [ ] **Prueba humana** · Contrastar los descansos, la dureza de Geffen y el tiempo disponible en tercera profesión. Probar varios pisos con caster y melee, botín/min y continuidad tras el primer MVP.
+- [ ] **Antes de publicar** · Conciliar devoluciones de Kafra con el historial, ensayar una migración única y bloquear escrituras antiguas. No se han pagado fichas a cuentas reales. [Plan](docs/PROXIMO_SPRINT.md#migración-al-publicar-en-main).
+- [ ] Añadir el árbol de mejoras permanentes por nivel de personaje, redistribución y destino de fichas sobrantes.
+
+## Siguiente revisión · Identidad de profesiones y contenido
+
+- [ ] **Prioridad 1** · Habilidades, sprites ausentes o prestados, variedad de builds y el anexo Rogue y Stalker. Conservar el catálogo y las animaciones validadas.
+- [ ] Medir High Priest ante varios objetivos y ampliar DPS a movilidad y curación efectiva.
+- [ ] **Torre infinita · escala y encuentros.** Compactar la sala de `1@tower` sin encoger al personaje ni sus ataques. Comparar dos escalas con melee y a distancia. Dejar sitio para esquivar, ver las entradas de oleadas y alcanzar el portal sin largos trayectos vacíos. Conservar el MVP cada cinco pisos.
+- [x] **Extracción en torre** · Gratis tras el MVP de cada quinto piso o con un Ala de Mosca. Grito de guerra cae de monstruos con probabilidad según presión. Kafra da 2 puntos por CL retroactivos.
+- [ ] **Acceso a la torre.** Hoy entrar y reintentar es gratis. Aprobado para probar con el Capitán Janssen — 1 Sello de la Torre por expedición, también al reintentar desde el primer piso. Mostrar precio y saldo antes de entrar y al morir. Pedir confirmación, descontar una sola vez al iniciar y conservar el sello si se cancela o falla la carga. Sin saldo, ofrecer volver a Prontera. Subir pisos no cuesta sellos.
+- [ ] **Origen del sello.** Probar 25 % por MVP final de campo habitual, con entrega garantizada en el tercero consecutivo sin premio. Excluir ramas, torre y gremio. Medir entradas por hora y evitar duplicados al recoger o sincronizar. El precio y la probabilidad quedan sujetos a prueba.
+- [ ] **Bazar de la Fortuna · álbumes.** Corregir el giro que no se aprecia. Cargar la ilustración antes de girar del dorso a la cara y mostrar el rango arriba. «Omitir animación» solo durante el giro. Al terminar u omitir, ofrecer «Abrir otro» y el saldo del mismo álbum si quedan copias y premios válidos. Si se agotaron, volver al origen. Probar aperturas consecutivas, doble clic, movimiento reducido y carga lenta desde Lumi y Mochila.
+- [ ] **Bazar de la Fortuna · rediseño de sorteos.** Revisar premios comunes, raros y repetidos, probabilidades visibles y utilidad por etapa. Prototipar una elección entre dos recompensas para las cajas y conservar la sorpresa de los álbumes. Comparar el valor por ficha y la utilidad de duplicados antes de ajustar precios o tablas.
+- [x] [Fauna y equipo](docs/AVENTURAS.md) de Byalan, Payon y caminos de Greenwood Lake. Atajos, guardianes, retorno por rutas transitables y EXP gradual.
+- [x] Reinicio único de temporada con respaldo, compensación fija y protección de clientes antiguos.
+- [ ] Encargos por resultados de aventura e historias de Payon. Alberta y Aldebaran por diseñar.
+
+Se mantienen tienda, conjuntos, recetas y el orden del bloque online tras el sprint 28.
+
+## Rutas, director y progresión
+
+- [x] Tres tramos en las cuatro regiones. Clásico 5 min y Rush 3 min por tramo. Dos guardianes, un MVP y terreno central por semilla.
+- [x] Presión compartida para oleadas y eventos. Migración en banda. Merchant con Yggdrasil Berry en II y III. Ajustes de Priest, High Priest, Sanctuary y MVP.
+- [x] [Guía para IA](docs/GUIA_IA.md) e [informe de DPS](docs/DPS.md) regenerables.
+- [ ] **Jugador** · Probar persecución junto al río y al borde, Merchant con saldo previo, y la duración del MVP al llegar sin refinamiento.
+- [x] Comparar el modelo de un punto cada dos CL con el tope de 50. [Ensayo anterior](docs/DPS.md) y [nueva propuesta](docs/PROXIMO_SPRINT.md#4-cl-y-kafra).
+- [ ] Ampliar el banco a blancos móviles, grupos y curación efectiva. Medir cambios de velocidad en intervalos mayores antes de fijar la curva de CL.
+
+## Revisión de habilidades y encuentros · Sin número de sprint
+
+[Decisiones y orden de prueba](docs/REVISION_HABILIDADES.md) · [Inventario por profesión](docs/CATALOGO_HABILIDADES.md) · [Propuestas evaluadas](docs/PROPUESTAS_HABILIDADES.md) · [Fuentes visuales](docs/EFECTOS_RO.md)
+
+- [x] Corregir Holy Light en esta copia y probar el casteo de Acolyte contra un Spore de Payon.
+- [x] Contrastar las primeras clases y módulos externos con el catálogo v2. Separar duplicidades y validación de posibles evoluciones.
+- [x] Acolyte, Monk y Priest. Esferas, combos, campos, sonidos y reglas integrados en Survivors. [Notas y pruebas](docs/REVISION_HABILIDADES.md#piloto-local).
+- [ ] Validación de juego por el jugador. Revisar lectura de las esferas y combos, curación de enemigos, densidad visual y daño de Magnus con Lex.
+- [x] Reservas de SP por clic derecho o K, prioridades 1–3 y animación de Asura por carácter. [Reglas y comprobaciones](docs/COMBATE.md#reservas-de-sp-y-encuentros).
+- [x] Piloto de avisos, reloj, Maldición, Warp Portal, escoltas, gravedad de Phreeoni y ritmo de Job trascendido. Filtro Usable independiente en el herrero.
+- [ ] Prueba del jugador. Comparar tiempos de las dos rondas, presión con jefe, visibilidad de avisos en móvil, legibilidad de Asura y uso de reservas con Heal.
+- [ ] Revisar conjuntos por oficio, recetas y tienda de armas comunes. La venta será por carrito con arrastre y confirmación.
+- [ ] Mantener el orden del bloque online de la copia Ecos de Prontera. Conciliar las ramas locales antes de publicar cambios que dependan del sprint 28.
+
+### Rogue y Stalker · primer bloque en arenas
+
+- [x] Rogue recibe Intimidate en Q o botón táctil. Back Stab sigue disponible por elección. Stalker conserva Q y recibe Preserve. Ambos llegan a Job 20.
+- [x] Golpe en área y traslado con el blanco superviviente sin consumir alas. Sin destino seguro o blanco se conservan SP y recarga. En duelos, carreras y contra objetivos especiales solo hay daño. Ver [provisions.js](provisions.js), [skills.js](skills.js) y [disciplines.js](disciplines.js).
+- [x] Strip Weapon y Strip Armor tiran 35/50/65 % después del impacto y afectan ATQ físico y DEF durante 4 s. Full Strip incluye MDEF. Shadow Strike prioriza a los debilitados y aplica +30 % una vez. Dos configuraciones en [dps.cjs](dps.cjs).
+- [x] [Hoja de efectos](recursos/conjuros.cjs) · piezas de Strip, dagas, lanza, moneda y proyectiles ninja. Reutiliza recursos locales. Las trayectorias e impactos se adaptan en [effects.js](effects.js).
+- [ ] Prueba de juego junto a ríos, ascenso y legibilidad entre grupos. Medir la pérdida de DPS al trasladarse y continuar el [orden de profesiones](docs/PROXIMO_SPRINT.md).
+
 ## Sprint 27 · [Equipo compartido y fabricación](docs/SPRINT_27.md)
 
 En `arenas` local, pendiente de prueba personal. Producción sigue en 25.
@@ -100,7 +182,7 @@ Resueltos en el [sprint 26](docs/SPRINT_26.md) con botón de atributos y elecci�
 - [x] Pasaporte compartido entre Clásico y Rush. El MVP final abre el destino siguiente en el orden Prontera → Payon → Morroc → Geffen. Al actualizar se vuelve a Prontera una vez. Se conservan personajes, pertenencias, misiones y récords.
 - [x] Boya comprueba oficio previo, mejor Job y materiales de mochila y Kafra. El pasaporte solo limita el acceso a mapas. Los ingredientes de sellos avanzados conservan sus fuentes regionales.
 - [x] K con ayuda desplegable. La LUK efectiva aumenta gradualmente la probabilidad de una alternativa extra, pociones y miel.
-- [x] Cuatro calidades, doce afijos, marcas de destreza y elección persistente de una de dos piezas al vencer en Geffen.
+- [x] Cuatro calidades, doce afijos, bono discreto por esquiva y elección persistente de una de dos piezas al vencer en Geffen.
 - [x] Old Card Album y Mystical Card Album en Mochila → Cartas. Comisión única en Boya y exclusión de cartas a +100.
 - [x] Consumibles exclusivos del campo, cofres con botín en el suelo, alas acumulables durante la aventura, controles táctiles e informe de victoria.
 - [ ] **Jugador** · Probar ritmo y dificultad con Knight, reintentar, abrir Payon y cambiar de modo. Revisar los sellos en Boya y el valor del equipo de las últimas regiones.

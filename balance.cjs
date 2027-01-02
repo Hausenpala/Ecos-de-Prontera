@@ -28,6 +28,10 @@ function audit(){
     assert(streetLine({x,y},{x:a,y:b}),n.sprite+' '+[x,y,a,b]);
   }
   for(const id of Object.keys(monsters)){
+    if(monsters[id].native){
+      for(let i=0;i<8;i++)assert(visitorFrames.clips[id]['death'+i].length);
+      continue;
+    }
     assert.equal(falls.deaths[id].length,8);
     assert(falls.deaths[id].every(poses=>poses.length && poses.every(([i])=>falls.boxes[i])));
   }
@@ -248,7 +252,7 @@ function audit(){
   const savedRun=run;
   assert(chestInRange(900,0)&&!chestInRange(0,-1151));
   for(const mode of Object.values(modes))for(const route of Object.keys(regions)){
-    for(const [sector,[from,to]] of [[1,3],[2,4],[4,5],[5,6]].entries()){
+    for(const [sector,[from,to]] of [[1,3],[3,5],[5,6]].entries()){
       run={route,sector,sectorStart:30,time:30,duration:mode.seconds,bosses:itinerary(route)};
       assert.equal(pressureLevel(),from);
       let prevRate=0,prevSight=0,prevLimit=0;
@@ -262,14 +266,14 @@ function audit(){
       assert.equal(waveRate(),[.6,1,1.6,2.4,3.6,5][to-1]*regions[route].density);
     }
   }
-  console.log('OK · curva de densidad y alcance en 4 tramos × 4 regiones × 2 modos');
+  console.log('OK · curva de densidad y alcance en 3 tramos × 4 regiones × 2 modos');
   for(const mode of Object.values(modes)){
     run={sector:1,sectorStart:451,time:451,duration:mode.seconds,bosses:itinerary('campo')};
     assert.equal(sectorTime(),0);
-    assert.equal(routeTime(),mode.seconds/4);
+    assert.equal(routeTime(),mode.seconds/3);
     run.time+=mode.seconds;
-    assert.equal(sectorTime(),mode.seconds/4);
-    assert.equal(mapProgress(),.5);
+    assert.equal(sectorTime(),mode.seconds/3);
+    assert.equal(mapProgress(),2/3);
   }
   run={time:0};
   const unit={job:'sword',level:1,jobLevel:1,powers:startingStats('sword')};
@@ -312,17 +316,17 @@ function audit(){
   assert(earned.strikeBonus>base.strikeBonus && earned.hit>base.hit);
   const improved=structuredCopy(p);
   function structuredCopy(o){return JSON.parse(JSON.stringify(o))}
-  improved.characters.sword.talents=normalizeTalents(Object.fromEntries(Object.keys(soulStats).map(id=>[id,5])));
+  improved.clRanks.sword=normalizeTalents(Object.fromEntries(Object.keys(soulStats).map(id=>[id,5])));
   const boosted=statsFor(unit,improved);
   assert.equal(boosted.hit,base.hit+5);
   assert.equal(soulRank(improved,'hit','knight'),5);
   assert.equal(soulRank(improved,'hit','mage'),0);
   const legacyUpgrades=initRoster(loadProfile({unlocked:['mage','sword'],talents:{force:3,skip:2}}));
   assert(!Object.hasOwn(legacyUpgrades,'talents'));
-  assert.equal(soulRank(legacyUpgrades,'force','mage'),7);
+  assert.equal(legacyUpgrades.characters.mage.talents.force,7);
   legacyUpgrades.characters.sword.talents.force++;
-  assert.equal(soulRank(legacyUpgrades,'force','mage'),7);
-  assert.equal(soulRank(legacyUpgrades,'skip','knight'),2);
+  assert.equal(legacyUpgrades.characters.mage.talents.force,7);
+  assert.equal(legacyUpgrades.characters.sword.talents.skip,2);
   assert.deepEqual(initRoster(loadProfile(structuredCopy(legacyUpgrades))),legacyUpgrades);
   assert(boosted.speed>base.speed&&boosted.interval<base.interval&&boosted.pickup>base.pickup);
   assert(boosted.ward>base.ward&&boosted.criticalFactor>base.criticalFactor);
@@ -345,19 +349,19 @@ function audit(){
   for(const id of Object.keys(soulStats)){
     assert.equal(soulBonus(p,id),0);
     assert.equal(talentPrice(p,id),id==='hit'?18:10);
-    assert.equal(Array.from({length:talentLimit(id)},(_,n)=>rankPrice(id,n)).reduce((a,b)=>a+b),id==='hit'?810:960);
+    assert.equal(Array.from({length:talentLimit(id)},(_,n)=>rankPrice(id,n)).reduce((a,b)=>a+b),id==='hit'?810:280);
     const capped=initRoster(loadProfile({selected:'sword',talents:{[id]:100}}));
     assert(soulRank(capped,id)<=talentLimit(id));
     const old={hit:1,force:1.6,ward:1.6,stride:1.2,haste:1.2,critical:2.4,fortune:3.2,wisdom:2.4,reach:6.4};
     for(let n=0;n<=8;n++){
       const prior=initRoster(loadProfile({characters:{sword:{talents:{[id]:n}}}}));
-      assert(soulRank(prior,id,'sword')*soulStats[id][1]+1e-8>=n*old[id]);
+      assert(prior.characters.sword.talents[id]*soulStats[id][1]+1e-8>=n*old[id]);
       assert.deepEqual(initRoster(structuredCopy(prior)),prior);
     }
   }
   const shared=initRoster(loadProfile({talents:{wisdom:8}}));
   assert.equal(shared.soul,120);
-  assert.equal(soulBonus(shared,'wisdom','knight'),.20);
+  assert.equal(soulBonus(shared,'wisdom','knight'),0);assert.equal(shared.characters.sword.talents.wisdom,20);
   assert.equal(restoreProfile(structuredCopy(shared)).soul,120);
   // Dar a la tirada de equipo y a la de rareza sus valores límite por separado.
   const drawAt=(mob,gear,rarity)=>{
@@ -374,7 +378,7 @@ function audit(){
   for(const [id,r] of Object.entries(rewards)){
     const pool=gearSources(id);
     assert(pool.length&&new Set(pool).size===pool.length,id);
-    assert(pool.every(key=>equipment[key].place!=='head'&&!key.endsWith('wings')),id);
+    assert(pool.every(key=>(equipment[key].place!=='head'||key==='mortsash'&&monsters[id].native)&&!key.endsWith('wings')),id);
     assert.equal(pool.length,1+(extraDrops[id]?.length||0),id);
     assert(supplies[r.misc]&&(!r.food||pickups[r.food]),id);
     assert(rollLoot({kind:id,sector:3,stage:4,king:true},()=>.9999).gear,id);
@@ -429,9 +433,9 @@ function arenaChecks(){
     }
     run.sector=2;
     run.time=sectorLength()/2;
-    hero.level=62;
+    hero.level=71.5;
     assert.equal(baseWaveFactor({}),1);
-    hero.level=69;
+    hero.level=78.5;
     assert.equal(baseWaveFactor({}),.675);
   }
   Object.assign(run,{time:0,sector:0,duration:1200});
@@ -488,7 +492,7 @@ function performanceChecks(){
     run={};
     const atlas=prepareFalls(route);
     assert(atlas);
-    const ids=[...region.mobs,...itinerary(route),...region.sectors.map(s=>s.alternate).filter(Boolean),...branchLeaders,region.hunt.guard,'mimic'];
+    const ids=[...region.mobs,...region.sectors.map(s=>s.boss),...region.sectors.map(s=>s.alternate).filter(Boolean),...branchLeaders,region.hunt.guard,'mimic'];
     if(route==='campo')ids.push('poporing');
     for(const kind of ids){
       for(const seq of falls.deaths[kind])for(const [id] of seq){
@@ -537,10 +541,10 @@ function cardChecks(){
   assert.equal(cardChance({huntLeader:true}),.0008);
   assert.equal(cardChance({king:true,stage:4,sector:3}),.005);
   const selected=career(profile,profile.selected);
-  selected.talents.fortune=20;
+  profile.clRanks[profile.selected].fortune=20;
   assert(Math.abs(cardChance({king:true,stage:4,sector:3})-.0063)<1e-12);
   assert(Math.abs(cardChance({kind:'mimic',sector:3})-.0007056)<1e-12);
-  selected.talents.fortune=0;
+  profile.clRanks[profile.selected].fortune=0;
   assert.equal(rollLoot({kind:'poring',sector:0},()=>.00099).card,'poring');
   assert.equal(rollLoot({kind:'poring',sector:0},()=>.001).card,null);
   assert.equal(cardRank(p,'wolf'),0);

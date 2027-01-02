@@ -2,6 +2,14 @@
 
 [Manual](../README.md) · [Datos persistentes](DATOS.md) · [Pruebas pendientes](../BACKLOG.md#sprint-10--cuentas-y-presencia)
 
+## Temporada 1
+
+Una única migración en Supabase toma una copia privada de cada cuenta registrada, incluso si aún no hay perfil. Se reinician EXP de CL, inversiones de Kafra, marcas de mapas y pasaporte. Se conservan personajes, clases, equipo, cartas, saldos, álbumes y materiales. Se añaden 2.000 fichas, 30 Oridecon y 30 Elunium por cuenta. Se excluyen invitados y altas posteriores.
+
+Ensayar con `node supabase/temporada.cjs` y el mismo PostgreSQL local que usa pruebas.cjs. La migración se aplica una sola vez tras publicar el cliente. La existencia de la copia impide repetir el abono. La RPC exige una revisión actual y la señal del cliente nuevo para modificar perfiles reiniciados. La señal se descarta antes de guardar. El cliente archiva las colas anteriores por cuenta y carga primero la versión de la nube.
+
+Recuperación administrativa por cuenta desde ecos_private.season_one_backup. Antes de restaurar, respaldar también la revisión actual, conciliar las ganancias posteriores y exigir que su revisión no haya cambiado. Restaurar incrementando la revisión y manteniendo la marca de temporada. Nunca publicar las copias en el repositorio.
+
 ## Inicio y salida en 22.1
 
 Al entrar con cuenta o invitado aparecen las notas de versión. Para volver a leerlas en la plaza, usa **Opciones → Novedades**. **Cerrar sesión** y **Salir del juego** regresan al título. Desde el campo se pide confirmar el abandono y se muestra lo que está en riesgo. Salir de una partida en curso conserva solo la parte asegurada. Extraer primero conserva todo lo recogido. Al reabrir o recargar se vuelve al título.
@@ -58,3 +66,7 @@ Si la sala no está disponible, los usuarios con cuenta reciben el recuento ante
 | `node supabase/pruebas.cjs` | PostgreSQL en memoria. Requiere @electric-sql/pglite 0.6.4 disponible en Node o la variable ECOS_PGLITE apuntando a su carpeta. Ejecuta el SQL real con identidades y sesiones de prueba. |
 
 Las pruebas locales no envían correos ni modifican proyectos externos. En Supabase se verificaron el alta sin correo, el rechazo de duplicados y la recuperación de progreso en una segunda sesión con una cuenta desechable.
+
+## Compatibilidad entre versiones
+
+Pages reconoce Cross Shield y seis sombreros de la beta. Ante EXP nula se recupera el CL mínimo demostrado por puntos nuevos, con mínimo 1. Las compras antiguas no acreditan CL. La reparación puntual conserva respaldo privado. Se impide subir EXP inválida. Probar con `node aventuras.cjs` y `node supabase/navegador.cjs`. Actualizar los dos lectores antes de compartir nuevos objetos.

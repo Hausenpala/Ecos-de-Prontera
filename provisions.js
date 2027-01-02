@@ -35,7 +35,7 @@ function takeFieldItem(d,quiet){
   const id=d.id,item=fieldItem(id,d.grade);
   if(id==='flywing'){
     run.wings++;
-    if(!quiet)floatText('Ala de mosca ×'+run.wings+' · F',d.x,d.y-30,'#a2ebff',15);
+    if(!quiet)floatText('Ala de mosca ×'+run.wings+' · '+settings.label('KeyF')+(run.format==='tower'?' / '+settings.label('KeyX')+' extraer':''),d.x,d.y-30,'#a2ebff',15);
     return true;
   }
   if(id==='greenHerb'){
@@ -82,6 +82,7 @@ function canLand(x,y){
   return !run.marks.some(m=>(m.pattern?roleLive(m)&&!m.pattern.support:m.mob.hp>0)&&m.zones.some(z=>insideThreat(z,x,y)));
 }
 function flyWing(){
+  if(run?.duel)return notify('Sin alas dentro de la arena · Conservas el ala');
   if(hero?.rootUntil>run.time)return;
   if(run?.activeEvent&&['race','warp'].includes(run.activeEvent.type))return notify('Sin alas durante este evento');
   if(zone!=='field'||dialog||!run.wings||hero.hp<=0||hero.deadUntil>run.time||afflicted('stagger')||
@@ -89,6 +90,9 @@ function flyWing(){
   const point=wingLanding();
   if(!point)return notify('Sin destino transitable · Conservas el ala');
   run.wings--;
+  travelWing(point);
+}
+function travelWing(point){
   hero.x=run.lastFieldX=point.x;hero.y=run.lastFieldY=point.y;hero.vx=hero.vy=0;
   cancelCharge('change');hero.attack=hero.skillPose=null;
   for(const mark of run.marks)mark.walkedOut=false;
@@ -96,7 +100,13 @@ function flyWing(){
   follow(10);playTeleport();ring(point.x,point.y,52,'#a2ebff');
 }
 // Elegir entre zonas con enemigos actuales. Solo desplazar patrullas comunes si faltan rivales.
-function wingLanding(random=Math.random){
+function intimidateLanding(target){
+  if(run.duel||run.boss||run.portal||run.format==='tower'||run.activeEvent?.outside||
+     run.activeEvent?.type==='race'||target.king||target.event||target.domain||target.hunt||target.huntLeader||
+     target.branchRole||target.summoned||target.sentry||target.combat?.movement==='stationary'||!target.speed)return false;
+  return wingLanding(Math.random,target);
+}
+function wingLanding(random=Math.random,companion){
   const left=fieldX(0),top=fieldY(0),width=fieldX(arena.width)-left,height=fieldY(arena.height)-top;
   const goal=Math.min(18,Math.ceil(enemies.length*.06)+2);
   const radius=420;
@@ -106,10 +116,20 @@ function wingLanding(random=Math.random){
     if(!canLand(x,y))continue;
     let count=0;
     for(const m of enemies)if(m.hp>0&&(m.x-x)**2+(m.y-y)**2<radius**2&&run.navigation.straight({x,y},m))count++;
-    if(count>near){best={x,y};near=count}
+    if(count>near){
+      let partner;
+      if(companion){
+        for(let k=0;k<8;k++){
+          const a=k*TAU/8,r=companion.radius+52,p={x:x+r*Math.cos(a),y:y+r*Math.sin(a)};
+          if(canLand(p.x,p.y)&&run.navigation.walkable(p.x,p.y,companion.radius)&&run.navigation.straight({x,y},p,12)){partner=p;break}
+        }
+        if(!partner)continue;
+      }
+      best={x,y,partner};near=count;
+    }
     if(near>=goal)break;
   }
-  if(!best)return null;
+  if(!best||companion)return best;
   let attempts=0;
   for(const m of enemies){
     if(near>=goal||attempts>=80)break;
@@ -129,14 +149,14 @@ function wingLanding(random=Math.random){
   return best;
 }
 function travelHUD(){
-  const manual=hero.autoSkills.find(id=>id==='nv_trickdead'||id==='lk_berserk');
-  const nearby=run.nearEvent||(run.events?.some(e=>e.state!=='closed')?{id:'guide',name:'Eventos'}:null);
-  const key=[run.wings,manual,nearby?.id,run.butterflies,!!run.portal,settings.label('KeyF'),settings.label('KeyQ'),settings.label('KeyT'),settings.label('KeyX')].join('|');
+  const manual=hero.autoSkills.find(id=>id==='rg_intimidate'||id==='nv_trickdead'||id==='lk_berserk');
+  const passage=nearPassage(),nearby=passage?{id:passage.name,name:passage.name}:run.nearEvent||(run.events?.some(e=>e.state!=='closed')?{id:'guide',name:'Eventos'}:null);
+  const key=[run.wings,manual,nearby?.id,run.butterflies,canExtractFree(),resolved(),settings.label('KeyF'),settings.label('KeyQ'),settings.label('KeyT'),settings.label('KeyX')].join('|');
   const bar=$('travelKeys');
   if(bar.dataset.pack===key)return;
   bar.dataset.pack=key;
   bar.innerHTML=`${nearby?`<button data-use="event">${settings.label('KeyT')} · ${nearby.name}</button>`:''}
-    ${(run.butterflies||run.portal)&&run.completedAt==null?`<button data-use="extract">${settings.label('KeyX')} · Extraer ${run.portal?'':run.butterflies}</button>`:''}
-    ${manual?`<button data-use="skill" title="${manual==='lk_berserk'?'Berserk':'Play Dead'} (${settings.label('KeyQ')})">${icon(manual)} ${settings.label('KeyQ')}</button>`:''}
+    ${(exitWings()||canExtractFree())&&!resolved()?`<button data-use="extract">${settings.label('KeyX')} · Extraer ${canExtractFree()?'':run.format==='tower'?'· 1 Ala de Mosca':run.butterflies}</button>`:''}
+    ${manual?`<button data-use="skill" title="${manual==='rg_intimidate'?'Intimidate':manual==='lk_berserk'?'Berserk':'Play Dead'} (${settings.label('KeyQ')})">${icon(manual)} ${settings.label('KeyQ')}</button>`:''}
     <button data-use="fly" title="Ala de mosca (${settings.label('KeyF')})" ${run.wings?'':'disabled'}>${icon('flywing')} ${settings.label('KeyF')} · ${run.wings}</button>`;
 }

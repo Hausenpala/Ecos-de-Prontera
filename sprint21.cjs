@@ -135,17 +135,35 @@ function check(){
     reset();run.time=13;run.eventClock=null;hero.invincible=30;
     const e=createOffer(k,{x:hero.x,y:hero.y});
     run.events=[e];run.nearEvent=e;run.loot.zeny=100;profile.zeny+=100;
+    if(k==='shop'){
+      assert(!berryAvailable());run.sector=1;assert(berryAvailable());
+      profile.zeny=4999;eventMenu();acceptEvent();assert.equal(e.state,'open');assert.equal(profile.zeny,4999);
+      run.sector=2;profile.zeny=5050;hero.sp=0;hero.hp=1;
+    }
     const original={enemies,drops:run.drops,nav:run.navigation};
     eventMenu();assert.equal(dialog,'encounter');acceptEvent();
     if(k==='warp'){assert.notEqual(enemies,original.enemies);assert.notEqual(run.navigation,original.nav)}
+    const participants=new Set();
     for(let i=0;i<480&&e.state==='active';i++){
       run.time+=.1;expeditionTick(.1);
       if(k==='race')Object.assign(hero,e.goalPoint);
-      if(k==='curse')run.kills=7;
+      if(k==='curse'&&i===1){run.kills=999;assert.equal(e.state,'active')}
+      if(k==='warp'||k==='curse')for(const u of e.units)participants.add(u);
       for(const u of e.units)u.hp=0;
+      if(k==='sacrifice'){assert.equal(e.units.length,0);for(let n=0;n<e.quota;n++)sacrificeKill({x:e.x,y:e.y,hp:0})}
       for(let j=enemies.length-1;j>=0;j--)if(enemies[j].hp<=0)enemies.splice(j,1);
     }
     assert.equal(e.state,'won',k);
+    if(k==='shop'){
+      assert.equal(profile.zeny,50);assert.equal(run.loot.zeny,0);
+      assert.equal(hero.hp,hero.maxHp);assert.equal(hero.sp,hero.maxSp);
+    }
+    if(k==='warp'||k==='curse'){
+      assert.equal(e.wave,2);assert.equal(participants.size,k==='warp'?30:17);
+      assert.equal([...participants].filter(m=>m.elite).length,k==='warp'?3:2);
+      assert.equal(new Set([...participants].map(m=>m.kind)).size,2);
+      assert([...participants].every(m=>m.summoned&&m.hp<=0));
+    }
     if(k==='warp'){
       assert.equal(enemies,original.enemies);assert.equal(run.navigation,original.nav);assert.equal(run.drops,original.drops);
     }
@@ -168,6 +186,19 @@ function check(){
   const escort=Array.from({length:4},()=>addEscort(b,b));
   assert.equal(escort.filter(m=>m.elite).length,1);
   assert(court(escort[0]).pace>1);b.hp=0;assert(!court(escort[0]));
+  for(const [level,n] of [['easy',5],['medium',7],['hard',8]]){
+    run.challenge=level;run.boss=b;b.hp=1000;
+    b.escortPending=0;b.cast=null;
+    run.navigation=createNavigation({},[]);b.x=hero.x=arena.width/2;b.y=hero.y=arena.height/2;
+    clearEscorts(b);
+    for(let i=0;i<5;i++){
+      const before=escortGroup(b).length;
+      b.callAt=run.time;updateEscorts();
+      assert(escortGroup(b).length<=before+2);
+    }
+    assert.equal(escortGroup(b).length,n);
+    assert(escortGroup(b).every(u=>u.summoned&&dist(u,hero)>150));
+  }
   start('town');
   const priceProfile=profile,prior=profile.zeny;
   const uid=storeEquipment(profile,'blade','campo',{itemLevel:81,quality:2});

@@ -214,7 +214,7 @@ function rollEquipment(mob,earned,random=Math.random,bonus=regions[mob.route||'c
   if(random()<r.phracon*bonus)earned.items.push('phracon');
   if(random()<r.emveretarcon*bonus)earned.items.push('emveretarcon');
   if(random()<(mob.king?.32:r.elunium*bonus))earned.items.push('elunium');
-  const chance=mob.stage===4 ? 1 : mob.king ? r.bossGear : mob.huntLeader ? r.huntGear :
+  const chance=mob.stage===4 ? (run?.format==='guild'&&run.sector<2?.5:1) : mob.king ? r.bossGear : mob.huntLeader ? r.huntGear :
     (mob.elite ? r.eliteGear : r.gear)*bonus;
   if(random()>=chance*challenge().reward)return;
   const pool = gearSources(mob.kind);

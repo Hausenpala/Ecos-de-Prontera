@@ -79,40 +79,49 @@ function routePreview(id,region){
   }
   return routePreviews.get(id);
 }
-function expedition(message='') {
-  if(!atService('expedition'))return;
+function towerMenu(){
+  if(!atService('tower'))return;
+  const j=journeys.tower;
+  if(!adventureOpen('tower'))return showDialog('tower',heading('Capitán Janssen','Torre infinita')+'<p>Completa Morroc para embarcar.</p>'+action('close','Volver'));
+  adventureId='tower';mapId=j.route;modeId='normal';expedition();
+}
+function destinationCard(id,code,mob){
+  const j=journeys[id],open=j?adventureOpen(id):routeOpen(profile,id);
+  const selected=j?adventureId===id:adventureId==='field'&&mapId===id;
+  const title=j?.title||regions[id].name;
+  return `<button data-${j?'journey':'map'}="${id}" aria-pressed="${selected}" class="destination ${open?'':'locked'}">
+    <img loading="lazy" alt="" src="assets/${code}.png"><canvas width="86" height="80" data-face="${mob}"></canvas>
+    <b>${open?'':'🔒 '}${title}</b></button>`;
+}
+function expedition(message=''){
+  if(!atService('expedition')&&!atService('tower'))return;
+  if(atService('expedition')&&adventureId==='tower'){adventureId='field';mapId='campo'}
   radio.environment('menu');
   if(profile.passport.choice.length)return showGeffenChoice();
-  const maps = Object.entries(regions).map(([id,region])=>`
-    <button data-map="${id}" title="${region.description}" aria-pressed="${mapId===id}" class="destination ${routeOpen(profile,id)?'':'locked'}">
-      <canvas class="landscape" width="400" height="260" aria-hidden="true"></canvas>
-      <b>${region.name}</b>
-      <small class="difficulty">${!routeOpen(profile,id)?'Cerrada':routes.indexOf(id)<profile.passport.wins?'✓ Completada':region.difficulty}</small>
-    </button>`).join('');
+  const option=journeys[adventureId],tower=adventureId==='tower';
+  const maps=tower?destinationCard('tower','1@tower','nightmare'):
+    '<h3>Campos</h3><div class="destinations">'+routes.map((id,i)=>destinationCard(id,fieldScenes[id][0],['poring','wolf','hode','ork_warrior'][i])).join('')+destinationCard('izlude','iz_dun00','roda_frog')+
+    '</div><div class="sideTrips"><section><h3>Mazmorras</h3>'+destinationCard('cave','pay_dun00','zombie')+'</section><section><h3>Gremios</h3>'+destinationCard('guild','gld_dun01','high_orc')+'</section></div>';
   const buttons = Object.entries(modes).map(([id,mode])=>`
-    <button class="secondary" data-mode="${id}" aria-pressed="${modeId===id}">${mode.name} · ${mode.seconds/60} min</button>`).join('');
+    <button class="secondary" data-mode="${id}" aria-pressed="${modeId===id}">${mode.name} · ${journeySeconds(adventureId,id)/60} min</button>`).join('');
   const region = regions[mapId];
-  const milestones=region.sectors.map((area,i)=>`
-    <div><b>${['I','II','III','IV'][i]}</b> ${area.postcard||area.name}</div>`).join('');
-  const record = profile.records[recordKey(mapId,modeId,challengeId)];
+  const milestones=routeFloors.map((indices,i)=>`
+    <div><b>${['I','II','III'][i]}</b> ${indices.map(k=>region.sectors[k].postcard||region.sectors[k].name).join(" / ")}</div>`).join('');
+  const record = profile.records[recordKey(option?(option.record||adventureId):gateSelected()?sceneKey(mapId):mapId,modeId,challengeId)];
   showDialog('expedition',`
-    ${heading(townMap.name+' · '+jobs[hero.job].name,'Elige tu aventura')}
+    ${heading(townMap.name+' · '+jobs[hero.job].name,tower?'Torre infinita':'Teletransporte')}
     ${message?`<p class="townNotice" role="status">${message}</p>`:journeyNotice()}
     ${profile.passport.wins===4?'<b class="inkStamp">✦ Viajero de Midgard</b>':''}
-    <div class="destinations">${maps}</div>
-    <p class="mapAdvice"><b>${region.name} · ${region.sectors.length} tramos</b><br>${region.description}</p>
-    <div class="milestones">${milestones}</div>
-    <div class="actions modeChoice">${buttons}</div>
+    <div class="routeGallery">${maps}</div>
+    <p class="mapAdvice"><b>${option?option.title:region.name+' · 3 tramos'}</b><br>${option?.fee?'Entrada '+guildPrice()+' · ':''}${option?.hint||region.description}</p>
+    ${option?'':'<div class="milestones">'+milestones+'</div>'}
+    ${option?.objective?'':'<div class="actions modeChoice">'+buttons+'</div>'}
     <div class="actions challengeChoice" role="group" aria-label="Dificultad">${Object.entries(challenges).map(([id,c])=>
       `<button class="secondary" data-challenge="${id}" aria-pressed="${challengeId===id}">${c.name}</button>`).join('')}</div>
     <p class="record">${challenges[challengeId].hint}</p>
-    <p class="record">${formatTime(modes[modeId].seconds/4)} por tramo · EXP Base y Job ×${modes[modeId].xp}${record?' · Récord de '+record+' bajas':''}</p>
-    <div class="actions">${action('close','Volver')}${action('start','Comenzar aventura',true)}</div>`,true);
-  $('dialog').querySelectorAll('.destination').forEach(button=>{
-    const id=button.dataset.map;
-    const landscape=button.querySelector('.landscape');
-    landscape.getContext('2d').drawImage(routePreview(id,regions[id]),0,0,landscape.width,landscape.height);
-  });
+    <p class="record">${option?.objective?'Sin reloj · Tab para ver objetivos':formatTime(journeySeconds(adventureId,modeId)/routeFloors.length)+' por tramo · EXP Base y Job ×'+modes[modeId].xp}${record?' · Récord de '+record+' bajas':''}</p>
+    <div class="actions">${action('close','Volver')}${action('start',option?.fee?'Entrar por '+guildPrice():'Comenzar aventura',true)}</div>`,true);
+  for(const c of $('dialog').querySelectorAll('[data-face]'))drawPortrait(c.getContext('2d'),c.dataset.face,c.width,c.height);
 }
 function kafraMenu(){
   if(!atService('kafra'))return;
@@ -126,7 +135,7 @@ function kafraMenu(){
         ${action('deposit',icon('pack')+'Guardar desde la mochila')}
         ${action('storage',icon('pack')+'Almacén de Kafra')}
         ${action('guide',icon('guide')+'Introducción')}
-        ${action('gacha',icon('kafraCoin')+'Gacha')}
+
       </div>
     </div>
     <div class="actions">${action('close','Volver a Prontera')}</div>`);
@@ -136,7 +145,7 @@ function guide() {
   showDialog('guide',`
     ${heading('Prontera · Kafra','Antes de salir')}
     <div class="guideBody">${icon('kafra')}<div>
-      <p><b>Tu primera aventura.</b> Habla con ${resident('expedition').name} para elegir Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a los cuatro jefes para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Viaja con R o Warp listo, o espera 30 s. El tiempo de combate con el jefe no se descuenta del tramo siguiente.</p>
+      <p><b>Tu primera aventura.</b> Habla con ${resident('expedition').name} para elegir Campos de Prontera. Muévete con WASD, las flechas o arrastrando. Atacas automáticamente. Derrota a dos guardianes y al MVP para ganar. Cada minijefe abre un portal al siguiente tramo de la misma región. Viaja con R o Warp listo, o espera 30 s. El tiempo de combate con el jefe no se descuenta del tramo siguiente.</p>
       <p><b>Elige cómo crecer.</b> Cada nivel Base ganado da puntos para Atributos (C). Cada nivel ganado de Job da un punto. Novice asciende en 10. Los demás pueden ascender en 15 o seguir hasta 20 para ganar cinco puntos más. La última etapa llega a 30. En K puedes desactivar las automáticas para ahorrar SP. Usa Play Dead o Berserk con Q o su icono. F usa un ala de mosca recogida durante la aventura.</p>
       <p><b>Busca los rombos dorados.</b> Son cofres y algunos esconden un Mimic. Pasa sobre el botín que cae al suelo. La ★ violeta marca una cacería opcional. Las pociones de color restauran HP. La miel recupera HP y SP. La hierba verde cura el veneno. El medallón aumenta el movimiento y la poción de concentración acelera tus ataques.</p>
       <p><b>Elementos.</b> El daño verde indica ventaja y el gris, resistencia. Revisa tus elementos en Atributos (C) y las debilidades en el Bestiario (V).</p>
@@ -245,16 +254,22 @@ function habitats(id,includeSummons=true){
     const clues=[];
     if(id==='mimic')clues.push('Dentro de cofres');
     if(r.mobs.includes(id)||fieldWavesByRoute[key].some(group=>Object.hasOwn(group,id)))clues.push('Nv. base '+enemyBook[id].level);
-    if(miniPool(r).includes(id))clues.push(key==='campo'||key==='morroc'?
-      'Guardián · tramo '+(1+r.sectors.findIndex(s=>s.boss===id||s.alternate===id)):'Minijefe · tramos 1–3');
+    if(miniPool(r).includes(id))clues.push(key==='campo'?
+      'Guardián · tramo '+(1+routeFloors.findIndex(indices=>indices.some(k=>[r.sectors[k].boss,r.sectors[k].alternate].includes(id)))):'Minijefe · tramos 1–2');
     if(branchPools[key].elite.includes(id)||branchPools[key].pair.includes(id))clues.push('★ Dead Branch');
     if(id===r.hunt.guard)clues.push('★ Escolta');
     r.sectors.forEach((s,i)=>{
-      const area=(i+1)+' · '+s.name;
+      const area=(routeFloors.findIndex(g=>g.includes(i))+1)+' · '+s.name;
       if(!s.alternate&&s.boss===id)clues.push('Jefe '+area);
       if(s.featured.includes(id))clues.push('Al desbloquearse · '+area);
       if(includeSummons&&id==='poporing'&&enemyCycles[s.boss]?.includes('angels'))clues.push('Invocado por '+monsters[s.boss].name);
     });
+    for(const [format,floors] of Object.entries(habitatWaves)){
+      if(journeys[format].route!==key)continue;
+      const hits=floors.flatMap((f,i)=>id in f?[i+1]:[]);
+      if(hits.length)clues.push(format==='guild'?'Greenwood Lake':journeys[format].title+' · '+hits.join(', '));
+    }
+    if(key==='payon'&&['merman','nine_tail'].includes(id))clues.push(id==='merman'?'Cavernas de Izlude · MVP':'Cueva de Payon · MVP');
     if(clues.length)found[key]=clues;
   }
   return found;
@@ -321,26 +336,14 @@ function album(filter='all'){
 function pause() {
   if (dialog || zone!=='field') return;
   showDialog('pause',`
-    ${heading(regions[mapId].name+' · '+modes[modeId].name+' · '+challenge().name,'Pausa')}
+    ${heading(routeLabel(),'Pausa')}
     ${run.landSeed!=null?'<p>'+currentSector().name+' · Semilla '+run.landSeed+'</p>':''}
-    <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel} · ${formatTime(run.completedAt??run.time)}</p>
+    <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel} · ${formatTime((run.completedAt??run.cycleReady??run.time)-(run.waited||0))}</p>
     <p class="record">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
-    ${run.dexMark?'<p>✓ Próxima pieza compatible con afijo</p>':''}
     <p>${settings.label('KeyF')} · Ala de mosca ×${run.wings} · ${settings.label('KeyQ')} · Habilidad · ${settings.label('KeyR')} · Warp · ${settings.label('KeyX')} · Extraer</p>
     ${offerList()}
     ${riskReport()}${bag(run.loot)}
-    <div class="actions">${action('close','Continuar',true)}${action('fieldMap','Mapa · Tab')}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat',run.completedAt!=null?'Ver resumen':'Volver a Prontera')}${action('exitGame','Salir del juego')}</div>`);
-}
-// Acreditar la ruta al vencer, incluso si se cierra la pestaña antes del resumen.
-function secureVictory(){
-  if(run.completedAt!=null||!victoryEligible(run,true))return;
-  run.completedAt=run.time;
-  if(run.prizeOptions)profile.passport.choice=run.prizeOptions;
-  run.victory=recordVictory(profile,run.route);
-  if(run.victory?.book)run.loot.books.push(run.victory.book);
-  creditBaseQuests(profile,{route:run.route,won:true});
-  cashMarks();
-  saveInventory();
+    <div class="actions">${action('close','Continuar',true)}${action('fieldMap','Mapa · Tab')}${action('album','Bestiario')}${action('settings','Opciones')}${action('retreat',resolved()?'Ver resumen':'Volver a Prontera')}${action('exitGame','Salir del juego')}</div>`);
 }
 function finish(won,returnToTitle=false) {
   if(run.finished)return;
@@ -349,11 +352,12 @@ function finish(won,returnToTitle=false) {
   won=victoryEligible(run,won);
   if(won){
     secureVictory();
+    run.completedAt??=run.cycleReady;
     recoverDrops();
   }else cashMarks();
+  adventureResult(won?'complete':run.extracted?'extract':hero.hp<=0?'death':'abandon',run.route);
   settleRun(won||run.extracted);
-  const record=recordKey(run.route,modeId,run.challenge);
-  profile.records[record] = Math.max(profile.records[record] || 0,run.kills);
+  logAdventure(won);
   saveInventory();
   $('toast').hidden = true;
   if(returnToTitle)return;
@@ -366,8 +370,8 @@ function finish(won,returnToTitle=false) {
     <canvas data-species="${id}" width="80" height="70" aria-hidden="true"></canvas>
     <strong>×${n}</strong><small>${bosses.includes(id)?'★ ':''}${monsters[id].name}</small></div>`).join('');
   showDialog('tally',`
-    ${heading(regions[mapId].name+' · '+formatTime(run.completedAt??run.time),won?'¡Ruta completada!':run.extracted?'Extracción segura':'Fin de la aventura')}
-    <div class="results">${run.kills} bajas · ${rows.length} especies · ${run.cleared} / ${run.bosses.length} jefes</div>
+    ${heading(activeName()+' · '+formatTime((run.completedAt??run.cycleReady??run.time)-(run.waited||0)),won?'¡Ruta completada!':run.extracted?'Extracción segura':'Fin de la aventura')}
+    <div class="results">${run.kills} bajas · ${rows.length} especies · ${runScore()}</div>
     <div class="huntTally">${tiles||'<p>Sin bajas en esta aventura.</p>'}</div>
     <div class="actions">${action('summary','Ver resumen',true)}</div>`,true);
   for(const c of $('dialog').querySelectorAll('[data-species]'))drawPortrait(c.getContext('2d'),c.dataset.species,c.width,c.height);
@@ -401,19 +405,20 @@ function journalSummary(p,initial){
 function showSummary(){
   if(dialog!=='tally')return;
   if(profile.passport.choice.length)return showGeffenChoice();
-  const won=run.won,record=recordKey(run.route,modeId,run.challenge);
+  const won=run.won,record=recordKey(recordRoute(),modeId,run.challenge);
   showDialog('end',`
-    ${heading(regions[mapId].name+' · '+modes[modeId].name+' · '+challenge().name,won?'¡Aventura completada!':run.extracted?'Extracción segura':'Fin de la aventura')}
+    ${heading(routeLabel(),won?'¡Aventura completada!':run.extracted?'Extracción segura':'Fin de la aventura')}
     <p>${jobs[hero.job].name} · Base ${hero.level} · Job ${hero.jobLevel}</p>
     <p class="careerGain">${careerText(profile,hero.job)} · +${run.clEarned} EXP</p>
     ${travelReport()}
     ${archiveReport(profile.passport)}
-    ${run.markCoins?`<p>Destreza · +${run.markCoins} Zeny</p>`:''}
     ${journalSummary(profile,run.journalStart)}
-    <div class="results"><span>${formatTime(run.completedAt??run.time)}</span><span>${run.kills} bajas</span><span>${run.cleared} / ${run.bosses.length} jefes</span></div>
+    <div class="results"><span>${formatTime((run.completedAt??run.cycleReady??run.time)-(run.waited||0))}</span><span>${run.kills} bajas</span><span>${runScore()}</span></div>
     ${riskReport()}${bag(run.loot)}<p>Cofres abiertos · ${run.opened}</p>
-    <p class="record">Récord de este mapa y modo · ${profile.records[record]} bajas</p>
-    <div class="actions">${action('start','Reintentar',true)}${action('town','Volver a Prontera')}</div>`);
+    <p class="record">${recordText(record)}</p>
+    ${run.courts?`<p class="record">El gremio cobra ${guildPrice()} por cada entrada. Tienes ${profile.zeny.toLocaleString('es-CL')} Z.</p>
+      <p id="retryPrice" role="alert" hidden>Se descontarán otros ${guildPrice()} al entrar. ¿Continuar?</p>`:''}
+    <div class="actions">${run.courts?(profile.zeny>=journeys.guild.fee?action('retryGuild','Reintentar · '+guildPrice(),true):'<span>Zeny insuficiente</span>'):action('start','Reintentar',true)}${action('town','Volver a Prontera')}</div>`);
   if(run.victory)$('wonRoute').getContext('2d').drawImage(routePreview(run.route,regions[run.route]),0,0,200,130);
   const next=run.victory?.next;
   if(next)$('newRoute').getContext('2d').drawImage(routePreview(next,regions[next]),0,0,200,130);
@@ -434,7 +439,7 @@ function back() {
     closeDialog();
     return zone==='field'?pause():radio.open();
   }
-  if(dialog==='book')return cardDesk(cardPlace);
+  if(dialog==='book')return atService('fair')?gachaMenu():cardDesk(cardPlace);
   if(dialog==='prize')return;
   if(dialog==='account'){
     if(!accounts.busy&&!accounts.entering)closeDialog();
@@ -451,7 +456,7 @@ function back() {
   if (dialog==='level') return;
   if (dialog==='skills' && hero.offers) return chooseSkill();
   if (dialog==='draw'&&zone==='town') return gachaMenu();
-  if (['guide','gacha','upgrades'].includes(dialog)) return kafraMenu();
+  if (['guide','upgrades'].includes(dialog)) return kafraMenu();
   if (dialog==='promotion')return deferPromotion();
   if(dialog==='bag'&&withKafra)return kafraMenu();
   if(dialog==='catalog')return openBag(bagTab,selectedSlot);
@@ -498,7 +503,14 @@ function onMenuClick(event) {
   if(dialog==='album'&&data.region)return album(data.region);
   if(data.map&&Object.hasOwn(regions,data.map)){
     if(!routeOpen(profile,data.map))return expedition(regions[data.map].name+' · '+regions[data.map].description+'<br>Completa '+regions[routes[routes.indexOf(data.map)-1]].name+' para abrir esta ruta.');
-    mapId=data.map;return expedition();
+    adventureId='field';mapId=data.map;originalGate=true;return expedition();
+  }
+  if(dialog==='expedition'&&atService('expedition')&&data.journey!=='tower'&&Object.hasOwn(journeys,data.journey)){
+    const j=journeys[data.journey];
+    if(!adventureOpen(data.journey))return expedition('Completa '+regions[routes[j.need-1]].name+' para abrir '+j.title+'.');
+    mapId=j.route;adventureId=data.journey;
+    if(j.objective)modeId='normal';
+    return expedition();
   }
   if(dialog==='expedition'&&Object.hasOwn(challenges,data.challenge)){challengeId=data.challenge;return expedition()}
   if (data.mode) { modeId=data.mode; return expedition(); }
@@ -516,6 +528,8 @@ function onMenuClick(event) {
     case 'reset': resetProgress();break;
     case 'storage': if(zone==='town')openBag('storage');break;
     case 'guide': guide(); break;
+    case 'respec':return resetTalents(false);
+    case 'resetCL':return resetTalents(true);
     case 'gacha': gachaMenu(); break;
     case 'upgrades': upgradesMenu(); break;
     case 'summon': revealDraw(); break;
@@ -527,7 +541,18 @@ function onMenuClick(event) {
     case 'defaultStats': editingStats=startingStats(hero.job); showStats(true); break;
     case 'saveStats': applyStats(); break;
     case 'roster': roster(); break;
-    case 'start': if(dialog==='end'||dialog==='expedition'&&atService('expedition'))start('field');break;
+    case 'continueField':if(dialog==='continueField'){closeDialog();advanceCycle()}break;
+    case 'retryGuild':
+      if(dialog==='end'&&run.courts&&profile.zeny>=journeys.guild.fee){
+        $('retryPrice').hidden=false;
+        const button=$('dialog').querySelector('[data-action="retryGuild"]');
+        button.textContent='Pagar '+guildPrice()+' y entrar';button.dataset.action='payGuild';
+      }
+      break;
+    case 'payGuild':
+      if(dialog==='end'&&run.courts&&adventureId==='guild'&&$('retryPrice')?.hidden===false&&profile.zeny>=journeys.guild.fee)start('field');
+      break;
+    case 'start': if(dialog==='end'&&!run.courts||dialog==='expedition'&&atService(adventureId==='tower'?'tower':'expedition'))start('field');break;
     case 'town': saveInventory(); start('town'); break;
     case 'close': back(); break;
     case 'catalog': catalogMenu();break;
@@ -537,7 +562,7 @@ function onMenuClick(event) {
     case 'joinEvent':acceptEvent();break;
     case 'fieldMap':showFieldMap();break;
     case 'retreat':
-      if(run.completedAt!=null)return finish(true);
+      if(resolved())return finish(true);
       showDialog('retreat',`<h1 id="heading">¿Volver a Prontera?</h1>
         ${riskReport()}<p>Abandonar no usa un portal ni una Butterfly Wing.</p>
         <div class="actions">${action('close','Cancelar',true)}${action('town','Terminar aventura')}</div>`);

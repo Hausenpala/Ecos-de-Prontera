@@ -4,6 +4,10 @@
 
 Todos los comandos parten del directorio **data**. Usar Node 24. Los archivos .cjs son herramientas locales de Node. El navegador solo carga los scripts indicados por [index.html](../index.html). Mantener los archivos de texto en UTF-8 y respetar la ortografía de los nombres de archivo originales.
 
+## Actualizar la guía para IA
+
+Desde `Survivors`, ejecutar `node docs/indice.cjs --actualizar` para reconstruir [GUIA_IA.md](GUIA_IA.md) y [REFERENCIA.md](REFERENCIA.md). Comprobar con `node docs/indice.cjs`. Si cambia la responsabilidad de un módulo, editar el descriptor en [guia.cjs](guia.cjs). El generador contrasta la lista con la carpeta y la carga de index.html.
+
 ## Qué ejecutar
 
 | Objetivo | Comando | Alcance |
@@ -93,6 +97,8 @@ En el navegador abrir las herramientas de desarrollo sobre index.html. Las expre
 | Bajos cuadros por segundo | `[enemies.length,run.drops.length,run.marks.length,effects.length,numbers.length,view.ratio]` | Comparar Pausa → Rendimiento y la [prueba sintética](RENDIMIENTO.md). Revisar moveEnemies, drawField, run.tintBytes y HUD con Performance. |
 
 ## Recetas de extensión
+
+Para empezar por una tarea, abrir [el índice de procedimientos vigente](FLUJOS.md). Para un escenario completo seguir [Mapas](MAPAS.md). Las notas siguientes complementan esos procedimientos.
 
 Los pasos indican dependencias y verificaciones para desarrollo futuro. Consultar primero el [índice de funciones](REFERENCIA.md#funciones) y buscar el ID de un caso similar.
 

@@ -64,6 +64,13 @@ function capabilities(job){
   return new Set(lineage(job).flatMap(id=>jobs[id].capabilities||[]));
 }
 const newModels=[
+  ['scubamask','Máscara de buceo','circlet',3,{icon:'scubamask',rare:true,job:null,place:'headMid',def:1,stats:{dex:1}},'kukre vadon hydra'],
+  ['aquarobe','Aqua Robe','robe',7,{icon:'aquarobe',def:3,mdef:7,stats:{int:2},rare:true},'marina obeaune cornutus'],
+  ['aquashoes','Aqua Shoes','boots',5,{icon:'aquashoes',def:2,stats:{agi:1}},'marse merman'],
+  ['foxmask','Máscara de zorro','circlet',8,{icon:'foxmask',job:null,place:'headMid',stats:{luck:3},rare:true},'nine_tail am_mut'],
+  ['mortsash','Diadema del difunto','circlet',3,{icon:'mortsash',rare:true,job:null,def:2,stats:{vit:1}},'skeleton skel_soldier bon_gun'],
+  ['earint','Pendiente de sabio','goldring',5,{icon:'earint',stats:{int:2}},'eggyra munak drainliar'],
+  ['matyrchain','Collar de Matyr','goldring',9,{icon:'matyrchain',stats:{agi:2},hp:12,rare:true},'skeleton_general gajomart am_mut'],
   ['crossshield','Cross Shield','buckler',6,{icon:'crossshield',job:'crusader',def:4,rare:true},'high_orc ork_hero'],
   ['shield','Escudo de torre','buckler',5,{def:4},'ork_warrior orc_archer'],
   ['stoneguard','Rodela de piedra','guard',8,{def:5,rare:true},'golem ancient_mummy phreeoni'],
@@ -142,6 +149,7 @@ const rolesByEffect={
   Summoner:'summon',TreasureHunter:'loot pickup branch affixPower'
 };
 const traitLabels={
+  aquatic:'daño contra peces',exorcist:'daño contra muertos vivientes',
   closeHit:'daño básico a 32 px o menos',edgeHit:'daño básico en el último 25 % del alcance',
   normal:'daño a normales',elite:'daño a élites y jefes',execute:'daño bajo 25 % de HP del blanco',pierce:'DEF ignorada',hunter:'daño por impacto al mismo blanco (5 cargas, 3 s)',
   controlled:'daño a enemigos controlados',recovery:'daño durante recuperación',heavy:'daño a pesados',windup:'daño durante preparación',
@@ -180,6 +188,8 @@ const intrinsic={};
 for(const [key,[n,ids]] of Object.entries(modelTraits))for(const id of ids.split(' '))intrinsic[id]={[key]:n};
 Object.assign(intrinsic,{
   pupcap:{normal:5},leafhelm:{areaGuard:8},plumecap:{haste:5},wizardhat:{efficiency:7},
+  scubamask:{aquatic:13},aquarobe:{elemental:8},aquashoes:{controlled:9},foxmask:{recovery:14},
+  mortsash:{exorcist:12},earint:{healing:6},matyrchain:{elite:8},
   snakehat:{poison:24},royalcap:{windup:10},crossshield:{physicalSkill:7,heavyGuard:8},
   flowerband:{healing:6},blackears:{dodge:3},trailgoggles:{pickup:12},ravenhat:{magic:5},cowboyhat:{shotRange:8},griffinhat:{elite:9},
   shirt:{speed:3},mirror:{magicGuard:15},earring:{magic:6},rosary:{magicGuard:8},safety:{heavyGuard:8},froghat:{regen:10,mana:10},

@@ -4,6 +4,8 @@
 
 ## Límite de persistencia
 
+[Aventuras y riesgo](AVENTURAS.md). En Fields se asegura cada ciclo completo antes de continuar. El servidor solo recibe el perfil protegido, sin enemigos ni reloj. En Tower el portal permite extraer y seguir conserva el riesgo. El registro local usa enteros bajo records. Los sufijos -floor, -cycles, -stages y -seconds distinguen métricas, además de las bajas. Las claves con endless- se separan del campo normal. No hay migración de fichas a producción en esta entrega.
+
 El perfil de invitado se guarda en localStorage con JSON.stringify. Dos pestañas del invitado pueden sobrescribirse. Una sesión de [cuenta](CUENTAS.md) separa los cambios pendientes del invitado y comprueba la revisión del servidor antes de escribir. El perfil sigue siendo editable. La clasificación futura requerirá resultados verificados aparte.
 
 | Clave | Contenido | Lectura y escritura |
@@ -176,7 +178,8 @@ Ejemplo obtenido en la VM de pruebas tras ejecutar initRoster con almacenamiento
 | loadouts | ID de profesión → diccionario de posición → UID. Las etapas superiores superponen reservas a su línea base. |
 | starters, transfers | UID de camisa inicial por familia y anotaciones de migración de piezas duplicadas {uid,from,to}. |
 | hatKills | Bajas válidas por especie de hatHunts, con el tope del mayor encargo. Inicia en cero en perfiles anteriores. Los invocados no cuentan. |
-| characters | Familia base → {xp, look, talents}. look contiene sex y hair. El nivel se deriva mediante characterLevel. |
+| characters | Familia base → {xp, look, talents}. XP histórica conservada hasta el antiguo CL 100. Nivel jugable hasta 50, aspecto y rangos antiguos reservados para conciliación. |
+| clRanks | Rangos activos por familia. Cada rango gasta un punto CL. Si se excede el presupuesto se restablece esa familia. Nunca descontar soul al asignar. |
 | unlocked, selected | Lista de IDs habilitados con ancestros y familia base elegida. Desbloquear una evolución permite ascender durante la aventura. |
 | initialStats | Familia → {str,agi,vit,int,dex,luck}. Al faltar, startingStats decide los valores. |
 | characters[family].talents | Renovar, Excluir y Recuperar de 0 a 3. Nueve atributos de soulStats de 0 a 8. [Migración desde la cuenta](#desbloqueos-permanentes). |
@@ -318,7 +321,7 @@ Las misiones de [catalog.js](../catalog.js) se registran automáticamente. Para 
 
 Job Changer de Boya usa questState para mostrar el avance y completeQuest para reclamar. Una misión base lista no cobra nada. El desbloqueo añade el ID a unlocked, prepara el equipo inicial y permite elegir la clase en Personajes (P).
 
-[town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState sin exigir acceso a una región y entrega el sello una sola vez en completeQuest. El sello de Super Novice y el ascenso con él requieren Job 10. Los demás encargos usan el récord exigido por guildQuests. Con el sello se asciende en partida en 15, 20 o 25 para oficios ordinarios y en 40 para pasar de Super Novice a Expanded. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
+[town.js](../town.js) registra jobPeak en progress, comprueba el oficio anterior, máximo de Job y existencias en questState sin exigir acceso a una región y entrega el sello una sola vez en completeQuest. El sello de Super Novice y el ascenso con él requieren Job 10. Los demás encargos usan el récord exigido por guildQuests. Con el sello se asciende en partida en 15 o 20 para oficios ordinarios y en 40 para pasar de Super Novice a Expanded. Se descuenta primero mochila, luego Kafra. Si guildQuests incluye weapon, completeQuest crea una pieza y la reserva en el conjunto del oficio desbloqueado. [Tabla de misiones](REFERENCIA.md#misiones-y-comercio).
 
 [progression.js](../progression.js) limita possibleJobs a Archer, Thief y Mage sin desbloquear ni misión lista, con cualquier pasaporte. Novice se reserva a su misión. El premio de carta entrega un OCA sin abrir. Las compras se hacen con Misty en Kafra. awardDraw cobra 65 fichas de Kafra en ciudad y da un premio por caja. draws.weights y draws.field contienen las probabilidades de [ambas tablas](REFERENCIA.md#misiones-y-comercio). Se usan 10.000 intervalos equiprobables. Si se agotan las clases disponibles, drawTable suma su peso al equipo raro. Las profesiones avanzadas quedan fuera del sorteo.
 

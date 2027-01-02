@@ -10,6 +10,27 @@ const cardPlaces={
   feet:['kobold_archer','verit','dragon_fly','eddga','muka','spore','poporing'],
   ring:['kobold_2','kobold_3','vitata','scorpion_king','choco','cat_o_nine_tail','kobold_1','smokie','yoyo','lunatic','mimic']
 };
+cardPlaces.shield.push('vadon');
+cardPlaces.weapon.push('hydra');
+cardPlaces.ring.push('kukre');
+cardPlaces.weapon.push('marina');
+cardPlaces.weapon.push('plankton');
+cardPlaces.body.push('cornutus');
+cardPlaces.ring.push('obeaune');
+cardPlaces.cloak.push('marse');
+cardPlaces.feet.push('merman');
+cardPlaces.weapon.push('farmiliar');
+cardPlaces.weapon.push('skeleton');
+cardPlaces.weapon.push('skel_archer');
+cardPlaces.weapon.push('skel_soldier');
+cardPlaces.weapon.push('drainliar');
+cardPlaces.feet.push('eggyra');
+cardPlaces.shield.push('munak');
+cardPlaces.ring.push('bon_gun');
+cardPlaces.cloak.push('nine_tail');
+cardPlaces.weapon.push('skeleton_general');
+cardPlaces.feet.push('am_mut');
+cardPlaces.feet.push('gajomart');
 function cardFits(id,place){
   return cardPlaces[place==='ring2'?'ring':headPlaces.includes(place)?'head':place]?.includes(id)===true;
 }
@@ -124,6 +145,16 @@ function cardDeskFor(id){
   const places=Object.keys(gearSlots).filter(k=>cardFits(id,k));
   cardDesk(places.find(k=>profile.gear[equipped[k]]?.slot)||places[0]);
 }
+function cardPicture(id,rank){
+  const art=typeof cardArt!=='undefined'&&cardArt[id];
+  return `<figure class="cardFlip"><figcaption>${monsters[id].name} · +${rank}</figcaption><span>${art?'<img src="assets/cartas/'+art+'.bmp" alt="'+monsters[id].name+'">':icon('card')}</span></figure>`;
+}
+function foundCard(id,rank){
+  if(typeof Image==='undefined')return;
+  const node=$('foundCard');if(!node)return;
+  node.innerHTML=cardPicture(id,rank);clearTimeout(foundCard.timer);
+  foundCard.timer=setTimeout(()=>node.replaceChildren(),3200);
+}
 function cardDesk(place,message=''){
   const family=jobs[hero.job].family,choices=profile.cardSets[family],set=activeGear(profile,hero.job);
   const open=k=>!!profile.gear[set[k]]?.slot;
@@ -143,7 +174,7 @@ function cardDesk(place,message=''){
   const options=compatible.map(id=>{
     const owner=cardOwner(profile,id),rank=cardRank(profile,id);
     const verb=id===current?'Retirar':owner?'Mover de '+(owner.family===family?gearSlots[owner.place]:jobs[owner.family].name):'Equipar';
-    return `<article><canvas data-species="${id}" width="58" height="58"></canvas>
+    return `<article>${typeof cardArt!=='undefined'&&cardArt[id]?'<img width="50" height="65" alt="" src="assets/cartas/'+cardArt[id]+'.bmp">':'<canvas data-species="'+id+'" width="58" height="58"></canvas>'}
       <div><b>${monsters[id].name} · +${rank}</b><p>${cardEffect(id)}</p>
       <small>${rank===maxCardRank?'Nivel máximo':cardGrowth(id)}</small></div>
       <button class="secondary" data-choose-card="${id===current?'':id}" ${!available&&id!==current?'disabled':''}>${verb}</button></article>`;

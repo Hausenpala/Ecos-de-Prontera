@@ -46,7 +46,7 @@ function trial(job,mapid,mode,gear=true,move=true,seed=2177) {
   const checkpoints=[],changes=[];
   for(let frame=0;frame<(gear?(run.duration+140)*20:3600);frame++) {
     if(run.portal&&!dialog)useWarp();
-    if(run.completedAt!=null&&!dialog)useWarp();
+    if(resolved()&&!dialog)useWarp();
     if(dialog==='tally'||dialog==='end'||run.time>run.duration+140)break;
     if(dialog==='promotion'){changes.push((run.time/60).toFixed(2));promote(promotionOptions(hero.job).find(s=>s.ready).to);}
     if(dialog==='draw')back();

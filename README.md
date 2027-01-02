@@ -1,12 +1,28 @@
 # Ecos de Prontera · Manual de ingeniería
 
+[Procedimientos de desarrollo](docs/FLUJOS.md) · [Guía rápida para IA](docs/GUIA_IA.md) · [Índice de funciones](docs/REFERENCIA.md) · [Banco de DPS](docs/DPS.md)
+
+## Aventuras en arenas
+
+[Informe de la entrega y pruebas](docs/AVENTURAS.md). Ur abre la cueva de Payon, Byalan y la sala de gremio según el pasaporte. En campo, R abre el resumen o viaja por el portal. Tras el MVP, el botón Continuar abre un nuevo ciclo en la misma región.
+
+Novice termina en Job 10 y los demás oficios en Job 20. Kafra asigna 2 puntos por CL desde CL 1 hasta CL 50 (100 puntos por familia). La [temporada 1](docs/CUENTAS.md#temporada-1) reinicia CL, mejoras y mapas. Las cuentas existentes reciben 2.000 fichas, 30 Oridecon y 30 Elunium.
+
+Ur abre **Teletransporte** con terrenos del cliente. El Capitán Janssen lleva a la torre y Lumi reúne álbumes y cajas en el Bazar de la Fortuna. Byalan se abre tras Geffen y usa tres pisos de campo de 6 min o 4 en Rush. [Cómo preparar y probar escenarios](docs/MAPAS.md).
+
+## Rutas de tres tramos
+
+Clásico dura 3 × 5 min y Rush 3 × 3 min, más el combate con cada jefe. Cada región alterna dos terrenos centrales por semilla y sortea dos guardianes distintos y un MVP. El Merchant puede aparecer en II y III con una Yggdrasil Berry de consumo inmediato por 5.000 Zeny. En Migración, busca la banda en el radar e intercepta a tres viajeros.
+
+Desde esta carpeta, `node docs/indice.cjs --actualizar` regenera las dos guías. `node docs/indice.cjs` detecta archivos sin clasificar e índices desactualizados. Para medir cambios de combate, `node dps.cjs --actualizar` reconstruye el informe sin abrir una partida.
+
 ## 27 · Armas compartidas y Sombrerería
 
 Las fichas muestran las familias compatibles. Compara el alcance y el ritmo del arma, mueve una pieza desde Otros conjuntos y reservas o elige una rama para después del ascenso. Boya entrega materiales de taller. [Reglas, fuentes y pruebas](docs/SPRINT_27.md) · [Catálogo](docs/REFERENCIA.md#equipo).
 
 ## 26 · Oficios y elementos
 
-Novice aprende Basic Skill automáticamente y cambia en Job 10 si tiene un sello. Super Novice reúne las seis primeras clases y puede pasar a Expanded en Job 40. Los ascensos ordinarios se ofrecen en Job 15, 20 y 25. [Cambios, pruebas y decisiones](docs/SPRINT_26.md).
+Novice aprende Basic Skill automáticamente y cambia en Job 10 si tiene un sello. Super Novice reúne las seis primeras clases y puede pasar a Expanded en Job 40. Los ascensos ordinarios se ofrecen ahora en Job 15 y 20, y también en 25 durante la segunda profesión. [Cambios, pruebas y decisiones](docs/SPRINT_26.md).
 
 ## 25 · Rendimiento
 
@@ -40,7 +56,7 @@ Arrastra las habilidades según la prioridad deseada o usa **K** para ordenarlas
 
 ## Sprint 19 · Profesiones y habilidades
 
-[Guía de las siete familias, controles y pruebas](docs/PROFESIONES.md). El Job Changer ofrece Acolyte y Merchant. En aventura, **K** permite reservar SP, administrar dos auras, elegir homúnculo y configurar las técnicas disponibles según el oficio.
+[Guía de las siete familias, controles y pruebas](docs/PROFESIONES.md). El Job Changer ofrece Acolyte y Merchant. En aventura, usa **clic derecho** sobre una automática o **K** para reservar SP. Puedes marcar hasta tres en orden de prioridad. Repite el gesto para liberar una. K también permite administrar dos auras y elegir homúnculo.
 
 ## Sprint 18.7 · Mochila y equipo
 
@@ -52,15 +68,15 @@ Cada modelo tiene un rasgo. El símbolo ◆ distingue las piezas con afijo. La f
 
 ## Sprint 18.4c · Geffen
 
-Kobold Leader y High Orc custodian los primeros pasos. Orc Hero pelea solo. Orc Lord forma dos filas con un pasillo central. Cada arquero que derrotes antes del aviso elimina un círculo de la siguiente descarga de Cold Bolt.
+Kobold Leader abre la ruta. El segundo guardián es High Orc u Orc Hero. Orc Lord forma dos filas con un pasillo central. Cada arquero que derrotes antes del aviso elimina un círculo de la siguiente descarga de Cold Bolt.
 
 ## Sprint 18.4b · Morroc
 
-Cuatro tramos con 20 especies de oleada. Desert Wolf y Maya custodian los dos primeros. El tercero sortea Ancient Mummy o Scorpion King al iniciar la aventura. En la fase final de Phreeoni, sigue atacando durante Regeneración para interrumpirla.
+Desert Wolf abre la ruta. En el segundo tramo puedes encontrar a Maya o, en la otra variante, a Ancient Mummy o Scorpion King. En la fase final de Phreeoni, sigue atacando durante Regeneración para interrumpirla.
 
 ## Sprint 18.4 · Payon
 
-Vagabond Wolf, Choco, Cat O’ Nine Tail y Eddga aparecen en ese orden. En los saltos el círculo interior toca el borde al caer. [Encuentros y pendientes](docs/PLAN_COMBATE.md#184--regiones-y-recursos).
+Vagabond Wolf abre la ruta, Choco o Cat O’ Nine Tail protegen el paso y Eddga cierra la región. En los saltos el círculo interior toca el borde al caer. [Encuentros y pendientes](docs/PLAN_COMBATE.md#184--regiones-y-recursos).
 
 ## Sprint 18.3 · Dead Branch
 
@@ -72,7 +88,7 @@ Los golpes básicos de oleada se leen en la animación. Las habilidades especial
 
 ## Sprint 18.1 · Oleadas en las cuatro regiones
 
-Los 16 tramos usan perfiles para las 28 especies comunes. Fabre rodea y ataca de frente. El salto de Lunatic es más rápido y deja una señal más tenue. Las nuevas apariciones cambian de proporción cada 30 s. [Diseño y comprobaciones](docs/PLAN_COMBATE.md#181--primer-tramo-de-prontera).
+Los 16 terrenos usan perfiles para las 28 especies comunes. Fabre rodea y ataca de frente. El salto de Lunatic es más rápido y deja una señal más tenue. Las nuevas apariciones cambian de proporción cada 30 s. [Diseño y comprobaciones](docs/PLAN_COMBATE.md#181--primer-tramo-de-prontera).
 
 ## Sprint 18 · Los caminos de Midgard en `arenas`
 
@@ -96,7 +112,7 @@ En **Opciones → Cuenta y progreso**, crea tu cuenta con usuario o correo y con
 
 ## Sprint 9 · Piloto de jefes y atributos en `arenas`
 
-Prontera tiene ocho itinerarios y Payon tiene un guardián fijo por tramo. Elige ruta con Ur y consulta el rival sorteado en el reloj de cada tramo. La segunda barra cambia la forma de atacar. El botín y el Warp se conceden al ganar el combate.
+Elige ruta con Ur. El reloj indica cuánto falta para el jefe. Su identidad se revela al aparecer. La segunda barra cambia la forma de atacar. El botín y el Warp se conceden al ganar el combate.
 
 Prontera prueba campos un 35 % más grandes por eje. Los básicos siguen el ritmo de ASPD al lanzar habilidades. Los enemigos comunes reaccionan más rápido si intentas atravesarlos.
 
@@ -106,7 +122,7 @@ Prontera prueba campos un 35 % más grandes por eje. Los básicos siguen el ritm
 
 ## Sprint 8 · Profesiones y combate en `arenas`
 
-Novice llega a Job 10, Super Novice a 40, las etapas ordinarias a 25 y las terminales a 35. Cada nivel ganado aporta un punto. Novice lo invierte automáticamente en Basic Skill. **C** muestra el intervalo del ataque básico y **K** el de cada técnica, el coste de las auras y las reglas del hielo.
+Novice llega a Job 10, Super Novice a 40, las etapas ordinarias a 20 y las terminales a 30. Cada nivel ganado aporta un punto. Novice lo invierte automáticamente en Basic Skill. **C** muestra el intervalo del ataque básico y **K** el de cada técnica, el coste de las auras y las reglas del hielo.
 
 [Pruebas del jugador](BACKLOG.md#sprint-8--profesiones-y-ramas-de-evolución) · [Cálculos de combate](docs/COMBATE.md) · [Hielo del cliente](ASSETS.md#congelación)
 
@@ -132,7 +148,7 @@ El indicador de Zeny y fichas de Kafra muestra el saldo en ciudad y las ganancia
 
 ## Sprint 3 · Exploración en `arenas`
 
-Solo tres de los 16 tramos tienen un río y un puente por aventura. **Puerta sur** alterna madera y piedra. **Sendero de sauces** usa piedra sobre el bosque de Payon. En **Bosque del héroe**, el puente de madera queda al este de los riscos de Geffen. Morroc conserva el desierto.
+Solo tres de los 16 terrenos tienen un río y un puente por aventura. **Puerta sur** alterna madera y piedra. **Sendero de sauces** usa piedra sobre el bosque de Payon. En **Bosque del héroe**, el puente de madera queda al este de los riscos de Geffen. Morroc conserva el desierto.
 
 Pulsa **Esc** en uno de esos tramos para leer la semilla. Elige la región y el tramo en el [atlas](recursos/tramos.html), escribe la semilla y pulsa **Ver**. **Ver colisiones** muestra los desniveles bloqueados en rojo. En Puerta sur, 2177 da madera y 42 da piedra. [Cómo reconstruir la versión aprobada y sus variantes](docs/RIBERAS.md) · [Pruebas del jugador](BACKLOG.md) · [Diseño](DISENO.md#mapas-y-presión).
 
@@ -146,7 +162,7 @@ Primera versión etiquetada de la rama `arenas`. Conserva los mapas clásicos am
 - El Warp de entrada, cambio de tramo y regreso usa el efecto breve de teletransporte. Al volver a la plaza se reinicia Theme of Prontera.
 - Incluye el HUD de ruta, el botín visible, los cambios de equipo en campo y las categorías de Kafra del sprint anterior.
 
-Juego local para una persona en HTML, JavaScript clásico y Canvas 2D. Este es el punto de entrada técnico del proyecto. Hay cuatro rutas de dificultad creciente, con cuatro tramos cada una. Prontera, Payon, Morroc y Geffen se eligen en la plaza. Las ideas para el próximo sprint están [separadas de las reglas vigentes](docs/MANTENIMIENTO.md#trabajo-pendiente).
+Juego local para una persona en HTML, JavaScript clásico y Canvas 2D. Este es el punto de entrada técnico del proyecto. Hay cuatro rutas de dificultad creciente, con tres tramos cada una. Prontera, Payon, Morroc y Geffen se eligen en la plaza. Las ideas para el próximo sprint están [separadas de las reglas vigentes](docs/MANTENIMIENTO.md#trabajo-pendiente).
 
 ## Arranque en cinco minutos
 
@@ -200,7 +216,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 | [journal.js](journal.js), [journal.css](journal.css) | Encargos, premios, renovación, descubrimientos y presentación del diario. |
 | [town.js](town.js), [streets.js](streets.js), [square.css](square.css) | Servicios, vecinos, recorridos, interfaz de la plaza, misiones y registro de Job. |
 | [terrain.js](terrain.js), [assets/terrain.js](assets/terrain.js) | Fondo por sector a partir de [terrenos.cjs](recursos/terrenos.cjs) y terrain.png. |
-| [landscape.js](landscape.js), [rivers.js](rivers.js), [navigation.js](navigation.js) | Trazado por semilla, dibujo, colisiones y rutas de los 16 tramos. [Verificación geométrica](geografia.cjs). |
+| [landscape.js](landscape.js), [rivers.js](rivers.js), [navigation.js](navigation.js) | Trazado por semilla, dibujo, colisiones y rutas de los 16 terrenos. [Verificación geométrica](geografia.cjs). |
 | [bosses.js](bosses.js) | Fases, patrones, movimiento, estados y geometrías de los jefes del piloto. |
 | [world.js](world.js) | itinerary, patrullas, control de densidad, crossMap, cofres, radar. |
 | [playlist.js](playlist.js), [music.js](music.js), [ambience.js](ambience.js) | Catálogo musical, reproductor, música por escena y fuentes ambientales. |
@@ -217,7 +233,7 @@ El HTML determina el orden real. Los scripts comparten identificadores globales 
 
 - **Una identidad por ámbito.** Familia base en `profile.selected`, profesión de esta aventura en `hero.job`. El aspecto se guarda en `profile.characters[family].look`. El equipo se identifica por copia (UID) y se describe por modelo (ID). Los IDs también se guardan y se usan en rutas de imagen.
 - **Tres niveles.** Base (BL) y Job (JL) pertenecen a la aventura. Character Level (CL) pertenece a la familia y persiste. El CL que habilita equipo se fija al partir. [Reglas](docs/COMBATE.md#tres-progresiones).
-- **Dos coordenadas de aventura.** `run.route` identifica la ruta de salida. `mapId` mantiene la región elegida. Cada región tiene cuatro sectores. `run.sector` es el índice dentro de la ruta. [Ver atlas](recursos/tramos.html).
+- **Dos coordenadas de aventura.** `run.route` identifica la ruta de salida. `mapId` mantiene la región elegida. Cada región tiene cuatro plantillas de terreno para tres tramos. `run.sector` es el índice dentro de la ruta. [Ver atlas](recursos/tramos.html).
 - **Un reloj de simulación.** Los tiempos de combate están en segundos de juego. Un diálogo abierto detiene la simulación. La música tiene su propio reloj.
 - **Un perfil local.** Las recompensas recogidas se guardan entre aventuras. El mundo en curso se descarta al recargar la página. No hay sincronización entre pestañas ni dispositivos.
 

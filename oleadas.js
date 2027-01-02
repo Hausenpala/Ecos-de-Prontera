@@ -29,8 +29,27 @@ const fieldWavesByRoute={
   ]
 };
 
-function fieldComposition(route,sector,cycle){
-  const fields=fieldWavesByRoute[route],local=Object.entries(fields[sector]);
+// Izlude usa especies disponibles de costa, bosque y desierto. La economía se atribuye al anfitrión.
+// Sin arrastre entre pisos. El director sigue rotando el foco dentro de cada hábitat.
+const habitatWaves={
+  izlude:[
+    {plankton:36,marina:30,kukre:13,vadon:13,hydra:8},
+    {vadon:33,kukre:27,cornutus:13,marina:10,plankton:7,hydra:10},
+    {cornutus:36,obeaune:25,marse:27,hydra:12}
+  ],
+  cave:[
+    {skeleton:40,zombie:24,farmiliar:19,poporing:17},
+    {skel_soldier:48,skel_archer:27,eggyra:16,drainliar:9},
+    {munak:35,bon_gun:27,skel_archer:16,skel_soldier:12,poporing:10}
+  ],
+  guild:[{am_mut:50,skeleton_general:25,gajomart:25}]
+};
+function habitatAt(format,sector){
+  const floors=habitatWaves[format];
+  return floors?.[format==='guild'?0:sector];
+}
+function fieldComposition(route,sector,cycle,fields=fieldWavesByRoute[route]){
+  const local=Object.entries(fields[sector]);
   const weights=new Map();
   const add=(kind,weight)=>weights.set(kind,(weights.get(kind)||0)+weight);
   // Dos ventanas consecutivas se compensan. La primera mantiene la mezcla inicial.
@@ -53,7 +72,7 @@ function waveSpecies(mix,roll){
   for(let i=0;i<mix.limits.length;i++)if(target<mix.limits[i])return mix.pool[i];
   return mix.pool.at(-1);
 }
-function fieldUnlock(route,kind){
-  const first=fieldWavesByRoute[route].findIndex(field=>kind in field);
+function fieldUnlock(route,kind,fields=fieldWavesByRoute[route]){
+  const first=fields.findIndex(field=>kind in field);
   return [1,3,4,5][first]||1;
 }

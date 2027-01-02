@@ -28,10 +28,14 @@
   <script defer src="navigation.js"></script>
   <script defer src="adventure.js"></script>
   <script defer src="equipment.js"></script>
+  <script defer src="assets/cartas.js"></script>
   <script defer src="cards.js"></script>
   <script defer src="assets/encounters.js"></script>
   <script defer src="combat.js"></script>
   <script defer src="controls.js"></script>
+  <script defer src="assets/pisos.js"></script>
+  <script defer src="orchestrator.js"></script>
+  <script defer src="director.js"></script>
   <script defer src="expedition.js"></script>
   <script defer src="professions.js"></script>
   <script defer src="disciplines.js"></script>
@@ -118,6 +122,7 @@
       </div>
       <div class="panel map"><canvas id="map" width="208" height="208" aria-label="Minimapa"></canvas><span>N</span><button class="fieldOnly" id="expandMap" title="Mapa del tramo (Tab)" aria-label="Abrir mapa del tramo (Tab)">⛶</button></div>
     </aside>
+    <button id="nextCycle" class="primary fieldOnly" hidden>Continuar</button>
     <button title="Viajar (R)" id="warp" class="primary fieldOnly" hidden>Warp listo · Viajar (R)</button>
     <button id="menuFold" type="button" aria-controls="shortcuts" aria-expanded="true" title="Mostrar u ocultar menús">Menús ▾</button>
     <nav id="shortcuts" aria-label="Menús personales">
@@ -153,5 +158,6 @@
     </div>
     <div id="loading"><span>Preparando Prontera…</span></div>
   </main>
+  <div id="foundCard" aria-live="polite"></div>
 </body>
 </html>

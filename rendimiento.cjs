@@ -7,7 +7,7 @@ async function prepare(light){
   await new Promise(raf);
   if(light)return;
   zone='field';$('game').className=zone;hudBars.layout();
-  run.route='campo';run.sector=run.stage=3;run.landSeed=2177;
+  run.route='campo';run.sector=run.stage=2;run.landSeed=2177;
   run.time=sectorLength()*.99;run.chests=[];
   loadSector();resize();updateCharacter();
   return {resolucion:scene.width+' × '+scene.height,region:currentSector().name,radar:radio.map};

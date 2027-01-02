@@ -3,6 +3,18 @@
 // Un turno puede contener una secuencia corta. Se vuelve a apuntar solo al comenzar
 // el aviso de cada golpe. La recuperación empieza después del último impacto.
 const bossStyles={
+  marina:{move:'orbit',scale:1.94,radius:33,escort:'plankton',first:['ripples','coldVolley'],second:[['splash','ripples'],'coldVolley']},
+  kukre:{move:'flank',scale:2.16,radius:30,escort:'marina',first:['zigHop','nip'],second:[['interceptHop','rebound'],'splash']},
+  farmiliar:{move:'orbit',scale:2.05,radius:31,escort:'skeleton',first:['dive','nip'],second:[['dive','gust'],'windFan']},
+  eggyra:{move:'zigzag',scale:1.65,radius:35,escort:'drainliar',first:['mirage','blink'],second:[['ambush','mirage'],'windFan']},
+  vadon:{move:'pursue',scale:1.88,radius:35,escort:'kukre',first:['shieldBash','ripples'],second:[['shieldRush','ripples'],'shieldBash']},
+  cornutus:{move:'stalk',scale:1.76,radius:39,escort:'vadon',first:['ripples','hammerArc'],second:[['shieldRush','hammerArc'],'coldVolley']},
+  merman:{move:'pursue',scale:1.55,radius:45,escort:'marse',phases:['Marea','Corriente','Abismo'],
+    first:['ripples','shieldRush'],second:[['coldVolley','shieldRush'],'splash'],third:[['coldVolley','splash'],['shieldRush','ripples']]},
+  skeleton:{move:'stalk',scale:1.64,radius:34,escort:'farmiliar',first:['shieldBash','hammerArc'],second:[['shieldRush','hammerArc'],'shieldBash']},
+  skel_soldier:{move:'pursue',scale:1.58,radius:37,escort:'skel_archer',first:['armorCut','shieldRush'],second:[['armorCut','shieldRush'],'hammerArc']},
+  nine_tail:{move:'zigzag',scale:1.44,radius:40,escort:'munak',phases:['Acecho','Espejismo','Nueve colas'],
+    first:['predator','tusk'],second:[['ambush','fanSlash'],'mirage'],third:[['mirage','predator'],['ambush','fanSlash']]},
   kobold_leader:{move:'stalk',scale:1.52,radius:38,escort:'kobold_1',formation:true,
     first:[['ranks','shieldRush'],'hammerArc'],second:[['ranks','shieldRush','hammerArc'],'hammerArc']},
   high_orc:{move:'pursue',scale:1.63,radius:39,
@@ -45,10 +57,10 @@ const bossStyles={
     first:[['tomb','graveSlam'],'curseRing'],second:[['tomb','graveSlam','tremor'],'hammer']},
   scorpion_king:{move:'flank',scale:1.91,radius:38,escort:'scorpion',
     first:[['toxicBanks','stingers'],'stingRush'],second:[['stingers','toxicBanks','stingRush'],'stingers']},
-  phreeoni:{move:'stalk',escort:'sand_man',scale:1.35,radius:55,phases:['Lengua voraz','Bajo la arena','Regeneración'],
+  phreeoni:{move:'stalk',escort:'sand_man',scale:1.35,radius:55,phases:['Lengua voraz','Bajo la arena','Pozo de gravedad'],
     first:[['longTongue','crater'],'longTongue'],
     second:[['duneBanks','burrow','longTongue'],'crater'],
-    third:[['crater','aftershock','desertHeal'],['burrow','longTongue']]},
+    third:['gravityWell',['crater','aftershock','desertHeal'],['burrow','longTongue']]},
   eddga:{move:'stalk',scale:1.18,radius:50,escort:'bigfoot',phases:['Garras','Demonstration','Furia del bosque'],
     first:[['claw','bearLeap'],'backhand'],
     second:[['fireBanks','hunt'],'bearLeap'],
@@ -96,10 +108,11 @@ const bossArts={
   duneBanks: {name:'Arenas movedizas',shape:'banks',cast:1.25,power:.74,r:56,life:4,status:'slow',element:'earth'},
   burrow:    {name:'Emerger',shape:'blink',cast:1.2,power:1.45,r:68,element:'earth'},
   desertHeal:{name:'Regeneración · ¡Ataca!',shape:'channel',cast:2.8},
+  gravityWell:{name:'Pozo de gravedad',shape:'gravity',cast:2.05,r:185,life:2.38,power:.52,magic:true,element:'earth'},
   howl:      {name:'Aullido de manada',shape:'howl',cast:1.05},
   alphaRush: {name:'Ataque alfa',shape:'rush',cast:1.18,power:1.53,length:328,width:59},
   pitcher:   {name:'Potion Pitcher',shape:'pitcher',cast:1.05},
-  sideHop:   {name:'Salto lateral',shape:'jump',cast:1.08,power:1.4,r:55,offset:48},
+  sideHop:   {name:'Salto lateral',shape:'jump',cast:.80,power:1.4,r:55,offset:48},
   guided:    {name:'Guided Attack',shape:'rush',cast:1.12,power:1.48,length:300,width:46},
   mammonite: {name:'Mammonite',shape:'arc',cast:1.23,power:1.76,r:151,degrees:102},
   bearLeap:  {name:'Salto del tigre',shape:'jump',cast:1.26,power:1.56,r:69},
@@ -139,9 +152,9 @@ const bossArts={
   sticky:    {name:'Gelatina pegajosa',shape:'trail',cast:1.25,power:.74,r:42,life:3,status:'slow',element:'water'},
   puff:      {name:'Esporas',shape:'disc',cast:1.12,power:.88,r:56,status:'poison',element:'poison',magic:true},
   sporeTrail:{name:'Micelio',shape:'trail',cast:1.28,power:.78,r:44,life:3,status:'poison',element:'poison',magic:true},
-  stone:     {name:'Pedrada',shape:'disc',cast:.91,power:1.1,r:40},
+  stone:     {name:'Pedrada',shape:'fan',cast:.58,power:1.1,count:1,speed:365},
   snare:     {name:'Trampa de lianas',shape:'disc',cast:1.1,power:.7,r:46,life:3,status:'slow'},
-  barrage:   {name:'Pedrisco',shape:'fan',cast:1.06,power:1.2,count:7,speed:221},
+  barrage:   {name:'Pedrisco',shape:'fan',cast:.88,power:1.2,count:7,speed:295},
   embers:    {name:'Brasas',shape:'disc',cast:1.24,power:.92,r:59,life:2.9,magic:true,element:'fire'},
   fireRain:  {name:'Lluvia de fuego',shape:'trail',cast:1.36,power:1.35,r:56,magic:true,element:'fire'},
   rush:      {name:'Embestida',shape:'rush',cast:1.17,power:1.48,length:348,width:72},
@@ -268,6 +281,10 @@ function steerBoss(mob,distance,ux,uy,speed,dt){
   if(move==='zigzag')angle=Math.sin(phase*5)*.92;
   if(move==='orbit'&&distance>105)angle=mob.side*(distance>185?.55:1.42);
   if(move==='flank')angle=mob.side*(distance>180?.53:1.18);
+  if(mob.kind==='choco'){
+    speed*=1.2;
+    if(mob.evadeUntil>run.time){angle=mob.side*2.68;speed*=2.6}
+  }
   if(move==='stalk'&&distance>115)angle=mob.side*.8;
   if(move==='rooted'&&distance<196)speed=0;
   if(move==='hop')speed*=1.5*Math.abs(Math.sin(phase*4));
@@ -289,7 +306,12 @@ function chooseBossSkill(mob,distance){
   const turn=mob.chain.length?mob.chain:cycle[mob.cycle%cycle.length];
   const [key,...rest]=Array.isArray(turn)?turn:[turn];
   const art=bossArts[key];
-  const range=art?.shape==='selfDisc'?art.r-5:art?.shape==='arc'?art.r-12:art?.shape==='ring'?art.r-12:
+  const stone=mob.kind==='choco'&&(key==='stone'||key==='barrage');
+  if(stone&&distance<240&&!mob.evadeUntil){
+    mob.evadeUntil=mob.nextSkill=run.time+.6;return;
+  }
+  if(stone)mob.evadeUntil=0;
+  const range=stone?560:art?.shape==='selfDisc'?art.r-5:art?.shape==='arc'?art.r-12:art?.shape==='ring'?art.r-12:
     art?.shape==='wave'?art.r-18:art?.length?art.length-14:
     mob.kind==='king'?490:mob.stage===4?305:mob.style.move==='rooted'?305:250;
   if(distance>range){
@@ -309,11 +331,6 @@ function chooseBossSkill(mob,distance){
     mob.nextSkill=run.time+.65;
     return;
   }
-  if(starting&&!mob.style.formation&&mob.cycle>1&&mob.style.escort&&mob.style.escort!=='poring'&&!['vagabond_wolf','maya','ancient_mummy'].includes(mob.kind)){
-    const need=(mob.kind==='eddga'?2:4)-escortGroup(mob).length;
-    if(need>0)mob.escortPending=Math.min(3,need);
-  }
-  if(starting&&mob.kind==='angeling'&&escortGroup(mob).length<2)mob.escortPending=2;
   mob.nextSkill=run.time+mob.cast.max+.4;
 }
 
@@ -328,8 +345,17 @@ function markBossArt(mob,key,art){
     if(power)mark.name+=' +'+power;
   }
   const disc=(x,y,r,extra)=>zones.push({x,y,r,inner:0,...extra});
-  const safe=(x,y)=>run.navigation?.safePoint(fieldX(x),fieldY(y),true)||{x:fieldX(x),y:fieldY(y)};
+  const safe=(x,y)=>{
+    const p=run.navigation?.safePoint(fieldX(x),fieldY(y),true)||{x:fieldX(x),y:fieldY(y)};
+    return insideDuel(p.x,p.y)?p:{x:hero.x,y:hero.y};
+  };
   switch(art.shape){
+    case 'gravity':{
+      const p=safe(x,y);
+      disc(p.x,p.y,art.r);
+      mark.pulses=0;
+      break;
+    }
     case 'jump':case 'blink':{
       const side=art.shape==='blink'?mob.side*32:0;
       const p=art.shape==='jump'?guardianLeap(mob,art,a,safe):
@@ -372,7 +398,7 @@ function markBossArt(mob,key,art){
       for(let i=0;i<art.count;i++){
         const dir=a+(i-(art.count-1)/2)*(art.spin?TAU/(art.count+2):.39);
         const c=Math.cos(dir),s=Math.sin(dir);
-        disc(mob.x+32*c,mob.y+32*s,13,art.spin?
+        disc(mob.x+32*c,mob.y+32*s,mob.kind==='choco'?20:13,art.spin?
           {cx:mob.x,cy:mob.y,start:dir,spin:art.spin*mob.side,speed:art.speed}:
           {vx:art.speed*c,vy:art.speed*s});
       }
@@ -411,6 +437,10 @@ function markBossArt(mob,key,art){
 
 function releaseBossArt(mark){
   const {art,mob,zones,destination}=mark;
+  if(art.shape==='gravity'){
+    mob.nextSkill=Math.max(mob.nextSkill||0,run.time+mark.linger+.4);
+    return;
+  }
   if(art.shape==='ranks')return formRanks(mob,mark.angle);
   if(art.shape==='channel'){
     const gain=Math.min(mob.maxHp-mob.hp,Math.ceil(mob.maxHp*.04));

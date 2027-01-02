@@ -35,7 +35,9 @@ const cities={
       ['hats','Alora','Sombrerería','vendor',1328,531,'poringhat','¿Buscas algo para completar tu atuendo?'],
       ['stylist','Príncipe Shammi','Estilista','stylist',329,516,'comb','¿Probamos otro peinado? Es gratis.'],
       ['guild','Boya','Job Changer','knight',921,845,'skills','Clases y encargos.'],
-      ['expedition','Ur','Aventuras','sword',744,783,'bow','Los caminos están abiertos. ¿Adónde partimos hoy?']
+      ['tower','Capitán Janssen','Torre infinita','archer',706,296,'bow','¿Listo para subir a la torre?'],
+      ['fair','Lumi','Bazar de la Fortuna','vendor',585,624,'card','Cartas y cajas de Midgard.'],
+      ['expedition','Ur','Teletransporte','sword',744,783,'bow','Los caminos están abiertos. ¿Adónde partimos hoy?']
     ],
     locals:[['child',1455,461,1,9],['cat',455,525,1,9],['vendor',253,412,.96,7]],
     // Los vecinos en movimiento ceden el paso. Los puestos fijos sí son sólidos.

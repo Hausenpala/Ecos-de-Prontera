@@ -15,9 +15,9 @@ function sample(){
     hit(mob,...args);
     damage+=Math.max(0,hp-Math.max(0,mob.hp));
   };
-  if(builds)profile.selected='thief';
+  if(builds){profile.unlocked.push('thief');profile.selected='thief';initRoster(profile)}
   for(const style of builds?['agi','active']:['control'])
-  for(modeId of ['normal','rush'])for(let sector=0;sector<4;sector++)for(const moving of [0,1]){
+  for(modeId of ['normal','rush'])for(let sector=0;sector<routeFloors.length;sector++)for(const moving of [0,1]){
     let seed=321+sector;
     Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
     fallbackLandSeed=2177;

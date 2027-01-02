@@ -17,7 +17,7 @@ function announceBranch(b,random=Math.random){
   b.announced=true;b.id=++run.eventSerial;b.offer=branchKind(random());
   b.name=b.offer==='bloody'?'Bloody Branch':b.offer==='gates'?'Invasión':'Dead Branch';
   run.quarry=b;
-  notify('★ '+b.name+' · Mantente cerca para invocar',3);
+  b.revealed=run.time;
 }
 function seedBranch(){
   run.branch=run.quarry=null;
@@ -57,7 +57,7 @@ function startBranch(b,type){
   b.limit=type==='treasure'?25:40;
   const available=pool.elite.filter(k=>k!==guard);
   if(type==='bloody'){
-    const guests=Object.keys(branchVisitors).filter(id=>id!==run.bosses[3]);
+    const guests=Object.keys(branchVisitors).filter(id=>id!==run.bosses.at(-1));
     branchSpawn(b,guests[Math.floor(Math.random()*guests.length)],0,150,'leader');
   }else if(type==='elite'){
     const id=available[Math.floor(Math.random()*available.length)];
@@ -82,7 +82,7 @@ function branchPrize(route,random=Math.random,type='elite'){
   const supply=(id,n=1)=>({kind:'supply',id,n,icon:id,name:supplies[id].name});
   if(type==='bloody'){
     // La región anfitriona determina el premio independientemente del visitante.
-    const pool=gearSources(region.sectors[3].boss).filter(id=>equipment[id].rare);
+    const pool=gearSources(region.sectors.at(-1).boss).filter(id=>equipment[id].rare);
     if(!pool.length||roll>=.65)return supply('protection');
     const id=pick(pool),piece=makePrize(id,{route,huntLeader:true},run,random);
     return {kind:'gear',id,piece,name:gearName(piece),icon:gearIcon({id}),n:1};

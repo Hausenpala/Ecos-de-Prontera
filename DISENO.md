@@ -1,8 +1,30 @@
 # Ecos de Prontera · Guía de diseño
 
+## Rutas y equilibrio vigentes
+
+[Procedimientos de desarrollo](docs/FLUJOS.md). El mapa puede ser variable o una proyección preparada desde el cliente. En ambos casos el movimiento, los enemigos y los objetivos leen una sola superficie de navegación. Byalan reemplaza al campo experimental de Izlude. Ver [reglas de acceso y avance](docs/AVENTURAS.md) y [recetas de escenarios](docs/MAPAS.md).
+
+El [informe de aventuras](docs/AVENTURAS.md) precisa las reglas de campo, continuidad, pisos, recompensas y CL. Las notas de sprints previos sirven de historial. El Director decide intensidad y EXP. El Orquestador decide objetivo, victoria, siguiente tramo y extracción.
+
+Vigente en arenas. [Ritmo, control y topes](docs/AVENTURAS.md#ritmo-y-control). Cada campo tiene dos guardianes regionales distintos y su MVP propio. El gremio ofrece tres dominios y extracción entre duelos. El director usa distancia caminable y dirección para formar [campamentos](docs/AVENTURAS.md#campamentos-y-densidad).
+
+La rama Mage castea y camina más despacio al conjurar en movimiento. Free Cast mitiga ese coste. Los atributos ofensivos altos tienen rendimiento decreciente en Media y Difícil.
+
+Migración cruza el mapa en seis carriles escalonados. Intercepta a tres antes de que escapen. El Merchant itinerante puede ofrecer una Yggdrasil Berry en los tramos II y III. La compra consume la baya al instante, restaura HP y SP y cuesta 5.000 Zeny. Primero se gasta lo ganado en la salida y después el saldo anterior.
+
+Priest y High Priest hacen un 15 % menos de daño con técnicas y curan un 10 % menos. Sanctuary gana un 10 % de daño y curación sobre sus valores anteriores. Los ataques básicos conservan su potencia.
+
 [Manual de ingeniería](README.md) · [Índice de código y contenido](docs/REFERENCIA.md)
 
 [Iniciar juego](index.html) · [Archivo de recursos](ASSETS.md) · [Evaluación del diseño propuesto](PLAN.md) · [Pruebas y próximos ajustes](BACKLOG.md)
+
+## Reservas y encuentros en prueba
+
+La barra distingue entre el orden de lanzamiento y la reserva de SP. Un clic derecho marca o libera una automática. El número y el borde discontinuo indican prioridad. El jugador puede guardar SP para una técnica de coste alto y usar el excedente en su rotación normal.
+
+Al acercarse el jefe quedan libres de avisos nuevos los últimos 30 s de Clásico o 18 s de Rush. Maldición propone cazar al portador para romper la ralentización. Warp Portal separa sus guardias en dos rondas. Phreeoni puede atraer al personaje en su fase final. El centro del remolino añade un golpe de riesgo una vez por campo.
+
+El herrero tiene su propio filtro Usable. La EXP de Job de las profesiones trascendidas se reduce un 8 % desde el ascenso. Ver [valores del piloto](docs/COMBATE.md#reservas-de-sp-y-encuentros).
 
 ## Qué se intenta conseguir
 
@@ -51,6 +73,8 @@ Visita al Príncipe Shammi en el mercado oeste. Elige Hombre o Mujer y uno de oc
 
 ### Mochila y almacén
 
+> **Propuesta posterior al sprint 18, pendiente de implementación.** [Una mochila compartida, comparación de piezas y venta en lote](docs/INVENTARIO_KAFRA.md). Incluye cinco maquetas y el análisis de calidades. Las reglas de esta sección describen la versión jugable actual.
+
 En **I** el orden inteligente pone primero tu conjunto, luego lo que puedes equipar, las reservas, las cartas y los materiales de encargos. Las piezas de otras profesiones quedan al final. Puedes ordenar también por nombre, cantidad o tipo y buscar por nombre, ranura, profesión o destino de un material. Borra el filtro para recuperar las acciones en lote.
 
 Durante la aventura puedes cambiar de equipo con **I**. El cambio se guarda en tu conjunto. En **I → Cartas** elige una posición para ver las cartas compatibles. Puedes equipar, mover o retirar gratis, también durante la aventura. La pieza necesita una ranura para equipar. Hollgrehenn puede abrirla por 6 de hierro y 2 de Oridecon.
@@ -95,9 +119,9 @@ Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una
 
 ### Niveles y equipo
 
-- **CL 1–100** pertenece a cada familia y se guarda al ganar experiencia, incluso al perder la aventura. Se obtiene por tiempo de combate activo, bajas e hitos. La curva acumulada es `redondear(100 × (CL−1)^1,8)`. El personaje rezagado recibe hasta un 50 % adicional según la diferencia con el más avanzado al salir.
+- **CL 1–50** pertenece a cada familia y se guarda al ganar experiencia, incluso al perder la aventura. Se obtiene por tiempo de combate activo, bajas e hitos. La curva acumulada hasta 18 es `redondear(100 × (CL−1)^1,8)`. Después se abona el 45 % del incremento anterior como coste. Cada CL da un punto, incluido el primero. El personaje rezagado recibe hasta un 50 % adicional según la diferencia con el más avanzado al salir.
 - **BL 1–99** corresponde a la aventura. Da puntos de atributo. El equipo se puede cambiar en Prontera y en el campo según tu CL y oficio. Al salir queda fijado el CL de acceso para esa partida. Las reservas de un oficio avanzado se activan al evolucionar.
-- **JL** corresponde al oficio actual. Novice alcanza 10, los demás oficios iniciales y la segunda etapa llegan a 20, y la tercera etapa a 30. Empieza de nuevo en 1 al evolucionar. La experiencia de Job sobrante se reinicia. Conservas las técnicas elegidas y sus rangos. Al regresar a la ciudad se reinician BL, JL, habilidades y atributos de la salida.
+- **JL** corresponde al oficio actual. Novice alcanza 10, Super Novice 40, los demás oficios iniciales y la segunda etapa llegan a 20, y la tercera etapa a 30. Empieza de nuevo en 1 al evolucionar. La experiencia de Job sobrante se reinicia. Conservas las técnicas elegidas y sus rangos. Al regresar a la ciudad se reinician BL, JL, habilidades y atributos de la salida.
 - Cada pieza equipada pertenece a una sola familia. En ciudad puedes mover el Stiletto entre Thief y Novice, y el Arco largo entre Archer y Novice, también para sus evoluciones. La mochila indica quién lo lleva. El oficio anterior recupera su arma inicial. Para las otras piezas, retíralas primero con su dueño. Si dos familias compartían una pieza en v1, tiene prioridad la seleccionada y la otra recibe equipo básico cuando lo necesita. Consulta el detalle de las reasignaciones en la mochila (I).
 
 ## Los caminos de Midgard
@@ -105,8 +129,6 @@ Abre el HTML sin servidor y conserva la misma ruta y navegador. El juego lee una
 El pasaporte avanza por perfil y sirve en Clásico y Rush. Al recibir la actualización, todos vuelven a partir desde Prontera una vez y conservan sus pertenencias, récords y profesiones. La primera victoria sobre el MVP final abre el siguiente destino. Reintentar conserva la región actual.
 
 **Personajes y sellos.** El pasaporte abre rutas. Boya acepta los ingredientes que ya tienes, incluidos los de Kafra, aunque la región donde suelen caer siga cerrada. Solo comprueba que tengas la profesión anterior, el récord de Job y los materiales pedidos. Por ejemplo, un Mage que llegó a Job 17 puede obtener Wizard con todos sus materiales aunque todavía no tenga acceso a Payon.
-
-**Destreza.** En cada uno de los tres primeros tramos, sal caminando de dos ataques anunciados antes del impacto o vence al minijefe sin recibir golpes durante el encuentro. La marca garantiza un afijo en la próxima capa, calzado o accesorio que suelte un enemigo. Un MVP ya lo garantiza y conserva la marca. Consulta la pendiente en pausa. Cada marca sobrante vale 40 Zeny al ganar o perder. Retirarse deja ese pago pendiente sin cobrar.
 
 **Equipo.** La calidad va de común a magistral. Los afijos van de T4 a T1, su mejor versión. Funciona el más potente de cada nombre en cualquier región. Prontera favorece la recogida, el SP y el movimiento. Payon aporta precisión y evasión. Morroc premia veneno, críticos y contraataques. Geffen favorece el combate sostenido y permite elegir una de dos piezas al vencer. [Tablas de botín](docs/REFERENCIA.md#los-caminos-de-midgard).
 
@@ -131,7 +153,7 @@ Cada caja contiene un premio. Cuando sale dinero, Kafra entrega 1.800, 2.500 o 4
 
 Las tiradas son independientes. Participan Archer, Thief y Mage desde el inicio. Novice requiere dos victorias en cualquier región. Se excluyen las clases disponibles y las que ya puedes reclamar en Job Changer. Al agotar las candidatas la probabilidad pasa al equipo raro. La vía segura para las clases es completar objetivos en Job Changer.
 
-La tasa de fichas de Kafra parte en 5,5 %, las cartas comunes en 0,10 % y el equipo en 0,11 % para bajas normales o 0,9 % para élites. Los cuatro tramos aplican factores de 1, 0,90, 0,79 y 0,70 para compensar el aumento de densidad. Las élites comparten la tasa de carta común. Para Mimic, líderes de cacería y minijefes la base es 0,08 %. El MVP final tiene una tirada al 0,50 % sin reducción por tramo. Botín mejora todas las tasas de carta. Con 1.500 bajas repartidas por igual, la esperanza es de unas 70 fichas de Kafra. El equipo y los minerales tienen además un factor regional. Hay 18 materiales ligados a especies concretas. Ver [probabilidades y excepciones](docs/DATOS.md#de-la-baja-a-la-mochila).
+La tasa de fichas de Kafra parte en 5,5 %, las cartas comunes en 0,10 % y el equipo en 0,11 % para bajas normales o 0,9 % para élites. Los tres tramos aplican factores de 1, 0,90 y 0,70 para compensar el aumento de densidad. Las élites comparten la tasa de carta común. Para Mimic, líderes de cacería y minijefes la base es 0,08 %. El MVP final tiene una tirada al 0,50 % sin reducción por tramo. Botín mejora todas las tasas de carta. Con 1.500 bajas repartidas por igual, la esperanza es de unas 70 fichas de Kafra. El equipo y los minerales tienen además un factor regional. Hay 18 materiales ligados a especies concretas. Ver [probabilidades y excepciones](docs/DATOS.md#de-la-baja-a-la-mochila).
 
 - En **Mochila → Todo o Equipo**, marca **Usable** para mostrar solo las piezas que puedes equipar ahora. Respeta oficio, CL, propietario y armas de dos manos. En campo cuenta el CL al salir. Desmarca el filtro para preparar reservas y mover objetos en lote. En la forja, **Ordenar** alterna entre Inteligente, Tipo, Refinado de mayor a menor y Nombre. Mantiene seleccionada la misma pieza.
 - La mochila no tiene límite de peso ni espacio. Los materiales se apilan por tipo. La forja permite +10 desde CL 1. Las mejoras antiguas se conservan. El 20 % de los fallos en armas rompe la pieza y conserva la selección de carta. Los demás fallos restan un nivel. El arma inicial se repone sin mejoras. Véanse [refinamiento clásico](https://irowiki.org/classic/Refinement_System) y [peso](https://irowiki.org/wiki/Weight_Limit).
@@ -252,7 +274,7 @@ Cada nivel ganado de Job da un punto. Empiezas en 1 y puedes ganar 9, 19 o 29 pu
 
 ### Atributos, experiencia y daño
 
-- EXP Base acumulada de nivel n igual a `redondear(10 × (n−1)^2,2)`. EXP Job acumulada igual a `redondear(40 × etapa × (n−1)^1,6)`, con factores 1, 1,25 y 1,5. Las bajas conceden EXP de forma automática. El valor por especie se ajusta según el tramo. El primer miniboss otorga 300 EXP Job extra. Rush comprime la curva con EXP doble.
+- EXP Base acumulada de nivel n igual a `redondear(10 × (n−1)^2,2)`. EXP Job acumulada igual a `redondear(40 × etapa × (n−1)^1,6)`, con factores 1, 1,25 y 1,5. Las bajas conceden EXP de forma automática. El valor por especie se ajusta según el tramo. El primer miniboss otorga 300 EXP Job extra. Los multiplicadores de EXP son 1,35 en Clásico y 2,25 en Rush.
 - Al subir de Base n a n+1 ganas `3 + piso(n/5)` puntos. El coste por atributo es `2 + piso((valor−1)/10)`. De 1 a 99 ganas 1225, más 48 de creación. Cada atributo llega a 99 antes de equipo y habilidades. Dos atributos al máximo cuestan 1256 y dejan 17 puntos si los otros cuatro están en 1. Para esa distribución conviene preparar los 48 iniciales en Prontera. En C se pueden aplicar hasta diez subidas por clic. [Tabla clásica de iRO](https://irowiki.org/classic/Stats#Leveling_Up).
 - La curación y el sonido mantienen los hitos cada cinco niveles y en Base 99. La evolución de oficio conserva el presupuesto de Base durante la misma aventura. El cambio a la tercera etapa no implica renacer desde Base 1.
 - Para calcular ATQ y MATK se usa el valor completo del atributo principal hasta 40. Sobre ese umbral se usa `40 + 0,68 × (valor − 40)`. HIT, ASPD, SP y casteo conservan el valor completo.
@@ -269,7 +291,7 @@ La [tabla elemental clásica](https://ratemyserver.net/index.php?page=misc_table
 
 La ★ violeta señala una cacería opcional de Dead Branch. Vocal, Vagabond Wolf, Desert Wolf y Kobold Leader pueden aparecer con cuatro escoltas de la región. Tras derrotar al líder puedes encontrar otro, hasta tres apariciones por expedición entre regiones abiertas, con posibles repeticiones si hay pocas disponibles. Cada líder deja dos potenciadores y tiene un 40 % de probabilidad de soltar equipo. Solo el jefe del reloj abre el Warp.
 
-Al llegar no hay cofres. El primero puede aparecer entre los segundos 33 y 57 en Clásico, y en la mitad de tiempo en Rush. Los cofres siguen donde aparecieron hasta que los abras o cambies de tramo. El contador ◆ incluye los que están fuera del alcance del radar.
+Al llegar no hay cofres. El primero puede aparecer entre los segundos 33 y 57 en Clásico, y entre 19,8 y 34,2 en Rush. Los cofres siguen donde aparecieron hasta que los abras o cambies de tramo. El contador ◆ incluye los que están fuera del alcance del radar.
 
 ## Mapas y presión
 
@@ -286,21 +308,21 @@ El trazado permanece estable durante la aventura. En **Esc** puedes consultar la
 | Morroc | Peco Peco, Sandman, Golem, [Phreeoni](https://ratemyserver.net/index.php?mob_id=1159&page=re_mob_db) |
 | Geffen | Orc Lady, High Orc, Orc Hero, [Orc Lord](https://ratemyserver.net/mapinfo.php?map=gef_fild10&re_mob=0) |
 
-En Prontera y Payon se sortean tres minijefes sin repetir al comenzar la aventura. Cada uno puede salir en cualquiera de los tres primeros tramos. El reloj anuncia el resultado de cada tramo. El MVP siempre es el de la región. La ★ violeta sigue marcando la cacería independiente.
+En Prontera se sortea uno de dos guardianes por terreno. En Payon el guardián depende del terreno elegido. El reloj anuncia el resultado de cada tramo. El MVP siempre es el de la región. La ★ violeta sigue marcando la cacería independiente.
 
 La barra dorada contiene el 55 % de la vida y la roja el resto. Al romper la primera, el jefe interrumpe su ataque y prepara otro patrón. En la segunda golpea un 12 % más fuerte. Las ondas dejan un hueco, los saltos anuncian su aterrizaje y los barridos se pueden esquivar por el flanco. El reloj muestra los segundos restantes de los estados negativos. [Detalles del piloto](docs/COMBATE.md#piloto-de-prontera-y-payon).
 
 Los itinerarios y la fuerza de las criaturas se adaptan a una partida corta. En Morroc los cactus, las rocas y las palmeras recortan las rutas de escape. En Geffen hay más árboles y más presión de las oleadas. La ★ violeta no sustituye a los jefes de tramo.
 
-Cada tramo tiene 5 minutos en Clásico y 2 min 30 s en Rush. El reloj se detiene al aparecer el jefe. Tras los tres primeros jefes hay 30 segundos de aventura para recoger botín antes de viajar. Pulsa R o Warp listo para adelantar el viaje. Los menús pausan la cuenta. Ya no aparecen refuerzos. El viaje inicia un reloj nuevo. El tiempo total incluye los jefes y la espera. Al terminar aparece un recuento de bajas por especie y luego el resumen.
+Cada tramo tiene 5 minutos en Clásico y 3 minutos en Rush. El reloj se detiene al aparecer el jefe. Tras los dos guardianes hay 30 segundos de aventura para recoger botín antes de viajar. Pulsa R o Warp listo para adelantar el viaje. Los menús pausan la cuenta. Ya no aparecen refuerzos. El viaje inicia un reloj nuevo. El tiempo total incluye los jefes y la espera. Al terminar aparece un recuento de bajas por especie y luego el resumen.
 
-Prontera prueba arenas cerradas de 4990 × 3912, un 35 % más por dimensión que las de Payon, Morroc y Geffen. Los enemigos comunes que dejas muy atrás pueden volver a entrar por delante sin recuperar vida. Las patrullas se distribuyen con separación mínima. Solo tres exploradores comunes empiezan dentro del radio de alerta. La densidad crece en cada tramo siguiendo la secuencia 1→3, 2→4, 4→5 y 5→6. El ritmo recorre la misma curva en Clásico y Rush. Ver [tabla de presión](docs/COMBATE.md#escalado-y-densidad).
+Prontera prueba arenas cerradas de 4990 × 3912, un 35 % más por dimensión que las de Payon, Morroc y Geffen. Los enemigos comunes que dejas muy atrás pueden volver a entrar por delante sin recuperar vida. Las patrullas se distribuyen con separación mínima. Solo tres exploradores comunes empiezan dentro del radio de alerta. La densidad crece en cada tramo siguiendo la secuencia 1→3, 3→5 y 5→6. El ritmo recorre la misma curva en Clásico y Rush. Ver [tabla de presión](docs/COMBATE.md#escalado-y-densidad).
 
-La dificultad interna **Fácil** usa la misma [tabla por tramo](docs/COMBATE.md#escalado-y-densidad) en todas las regiones y en los dos modos de duración. Se ajusta en `difficultyPresets.easy` de catalog.js. Los enemigos comunes se mueven un 8 % más despacio y el límite de las oleadas llega a 400. El MVP gana 15 % de vida, 12 % de velocidad base y más alcance.
+Fácil, Media y Difícil comparten la [tabla por tramo](docs/COMBATE.md#escalado-y-densidad). En catalog.js, challenges fija los factores de dificultad y pressure reúne los límites y ajustes del director.
 
-☠ señala la amenaza. Empiezas con dos especies. A los minutos 2, 5, 8, 12 y 16 se suma otra y las anteriores ganan vida, precisión y evasión. Rush reduce los tiempos a la mitad. Las escoltas, las invocaciones y los jefes tienen su propia selección.
+☠ señala la amenaza. Empiezas con dos especies. Al 10, 25, 40, 60 y 80 % del tiempo de exploración aumenta la amenaza. Las criaturas que siguen en pie ganan vida, precisión y evasión. Las escoltas, las invocaciones y los jefes tienen su propia selección.
 
-La resistencia conserva la progresión de la ruta. Con p igual a la fracción de tiempo transcurrida, la vida común antes de multiplicadores es `HP de especie + 46 × p^1,34 + 35 × t²`, donde `t = máx(0, 2p − 1)`. En Prontera el factor parte en 1 y sube 0,045 por tramo. En Payon es 1,34, en Morroc 1,51 y en Geffen 1,68. Las variantes resistentes multiplican por `1,55 + 0,45 × t` y los élites por `2,4 + 0,6 × t`. Los jefes parten de 410, 805, 1630 y 3600 HP antes de los factores del mapa.
+La resistencia conserva la progresión de la ruta. Con p igual a la fracción de tiempo transcurrida, la vida común antes de multiplicadores es `HP de especie + 46 × p^1,34 + 35 × t²`, donde `t = máx(0, 2p − 1)`. En Prontera el factor parte en 1 y sube a 1,045 y después a 1,135. En Payon es 1,34, en Morroc 1,51 y en Geffen 1,68. Las variantes resistentes multiplican por `1,55 + 0,45 × t` y los élites por `2,4 + 0,6 × t`. Los jefes parten de 410, 1220 y 4140 HP antes de los factores del mapa.
 
 Los cofres aparecen durante la exploración. Puede haber hasta cinco. El 73 % ofrece suministros, el 9 % un sorteo gratuito y el 18 % un Mimic. Los suministros dejan materiales, una miel y una poción de grado variable, con posibilidades independientes de hierba verde (20 %) y ala (4 %). También el premio del sorteo cae al suelo. Camina sobre él para recibirlo antes de dejar el tramo. El Mimic suelta su tesoro al morir.
 

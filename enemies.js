@@ -45,6 +45,8 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
   if(!run.threat)refreshThreat();
   const wave=!king&&encounter==='wave';
   const kind=forcedKind||(king?run.bosses[stage-1]:waveSpecies(run.threat,Math.random()));
+  // stage en el enemigo es rango de combate y botín. run.stage cuenta encuentros.
+  if(king&&(run.courts||stage===run.bosses.length&&bossStyles[kind]?.phases))stage=4;
   const info = monsters[kind], stats = enemyBook[kind];
   const elite = !king && !forcedKind && run.order>12 && run.order%19===0;
   const roll = !king && !elite && !branchLeaders.includes(kind) && run.order>7 ? Math.random() : 1;
@@ -53,30 +55,34 @@ function spawn(stage = 0, angle = Math.random()*TAU, radius = 520+Math.random()*
   const factor = elite ? 1.42 : variant==='sturdy' ? 1.17 : variant==='swift' ? .87 : .92+Math.random()*.16;
   // En la segunda mitad resisten más los grupos, sobre todo los de aura violeta.
   const late=Math.max(0,2*progress-1);
-  const baseHp = king ? [0,410,805,1630,4140][stage] : info.hp + 46*progress**1.34 + 35*late**2;
-  const regionalHp=region.hp+run.sector*(region.sectorHp||0);
-  const difficulty=enemyDifficulty[run.sector];
-  const hp = Math.round(baseHp*regionalHp*(king?difficulty.bossHp*rules.boss:difficulty.hp*rules.hp)*(elite ? 2.4+.6*late : variant==='sturdy' ? 1.55+.45*late : 1));
+  const baseHp = king ? [0,410,1220,1630,4140][stage]*(stage===4?pressure.mvp[kind]?.hp??1:1) : info.hp + 46*progress**1.34 + 35*late**2;
+  const regionalHp=(region.hp+combatBand()*(region.sectorHp||0))*(run.format==='field'&&run.route==='payon'&&run.sector===2&&!king?.94:1);
+  const difficulty=enemyDifficulty[combatBand()];
+  const hp = Math.round(baseHp*depthFactor(king)*regionalHp*(king?difficulty.bossHp*rules.boss:difficulty.hp*rules.hp)*(elite ? 2.4+.6*late : variant==='sturdy' ? 1.55+.45*late : 1));
   const mob = {
-    ...stats,kind,x,y,king,stage,elite,route:run.route,sector:run.sector,variant,hp,maxHp:hp,
+    ...stats,kind,x,y,king,stage,elite,route:run.route,sector:combatBand(),variant,hp,maxHp:hp,
     face:0,hit:0,step:Math.random()*10,kx:0,ky:0,slowUntil:0,stunUntil:0,frozenUntil:0,
-    speed:stats.speed*(king ? (stage===4?1.12:1) : .92*(.92+.27*progress)*(elite ? 1.09 : variant==='swift' ? 1.24 : 1)),
+    speed:stats.speed*(king ? (stage===4?1.12*(pressure.mvp[kind]?.speed??1):1) : .92*(.92+.27*progress)*(elite ? 1.09 : variant==='swift' ? 1.24 : 1)),
     scale:king ? (info.bossSize||info.size)*.83 : info.size*.77*factor,radius:king ? 34+stage*6 : info.radius*.77*factor,
     nextHit:0,procReady:0,attack:null,cast:null,cycle:0,nextSkill:run.time+(king ? 1.4 : 1+Math.random()*3)
   };
   if(!king&&Number.isFinite(hp))tuneWild(mob);
+  if(wave)mob.squad=run.order%5;
   if(wave&&fieldRoles[kind])setupRole(mob,run.time);
+  expeditionForm(mob);
   if(wave&&run.events){
     const waveProfile=rhythm();
-    if(!forcedKind&&run.order%3===1)regionalForm(mob);
+    if(!forcedKind&&!mob.model&&!habitatAt(run.format,run.sector)&&run.order%3===1)regionalForm(mob);
     mob.speed*=waveProfile.speed;
+    if(!forcedKind)siegeOrder(mob);
     if(siegeElite(run.order,waveProfile)&&!forcedKind)promoteElite(mob);
   }
   if(wave&&run.threat.active.includes(kind)){
-    mob.tier=mob.unlock=Math.min(fieldUnlock(run.route,kind),run.threat.tier);
+    mob.tier=mob.unlock=Math.min(fieldUnlock(run.route,kind,habitatWaves[run.format]),run.threat.tier);
     mob.initialHp=mob.maxHp;
     reinforceMob(mob,run.threat.tier);
   }
+  if(wave&&mob.elite)specializeElite(mob);
   mob.speed*=rules.speed;
   run.order++;
   enemies.push(mob);
@@ -97,12 +103,14 @@ function enemyFormation() {
   const angle = Math.random()*TAU, pattern = run.formation++%3;
   const count = 6+Math.floor(4*progress);
   const draw=waveSpecies(run.threat,Math.random());
-  const kind=draw==='ant_egg'?'andre':draw;
+  const kind=draw==='ant_egg'?'andre':draw==='hydra'?run.threat.local[0]:draw;
   for (let i=0;i<count;i++) {
     const offset = i-(count-1)/2;
     const bearing = [angle+offset*TAU/(count+2),angle+offset*.115,angle+offset*.064+(i%2)*Math.PI][pattern];
     const distance = [345,350+44*Math.abs(offset),423][pattern];
-    spawn(0,bearing,distance,kind);
+    const pos=run.tiles?run.navigation.frontier(hero,Math.PI/2-bearing):null;
+    const m=spawn(0,bearing,distance,kind,pos);
+    if(i===0&&pattern===1&&run.sector>0){promoteElite(m);specializeElite(m)}
   }
 }
 
@@ -117,7 +125,7 @@ function enemyDamage(mob,multiplier=1) {
   const weight=mob.king?clamp(1+.1*Math.log2(mean/[0,50,90,160,800][mob.stage]),.87,1.14):1;
   const base = mob.king ? (10+3*mob.stage)*weight*attack/mean :
     4.2+.73*Math.sqrt(attack)+2.85*mapProgress();
-  return Math.round(base*multiplier*(mob.kind==='king'?1.10:1)*regions[mob.route].attack*enemyDifficulty[mob.sector??0].damage*challenge().damage*(mob.elite?1.5:1)*(mob.phase===3?1.18:mob.phase===2?1.12:mob.enraged?1.32:1));
+  return Math.round(base*depthAttack()*multiplier*(mob.kind==='king'?1.10:1)*regions[mob.route].attack*enemyDifficulty[mob.sector??0].damage*challenge().damage*(mob.elite?1.5:1)*(mob.phase===3?1.18:mob.phase===2?1.12:mob.enraged?1.32:1));
 }
 
 // Los estados se aplican sólo si conectó el golpe. Dormir/aturdir ralentiza
@@ -339,8 +347,9 @@ function releaseSpell(mark) {
   if(mob.style){
     const more=mob.chain.length>0;
     const endPause=mob.kind==='king'?.52:mob.kind==='eddga'&&mob.phase===3?2.4:mob.stage===4?2:1.7;
-    mob.restUntil=run.time+(more?comboPause(mob,key):endPause*challenge().rest);
-    mob.nextSkill=mob.restUntil+(more||mob.kind==='king'?0:1.3*challenge().rest);
+    const rest=challenge().rest*(mob.stage===4?pressure.mvp[mob.kind]?.rest??1:1);
+    mob.restUntil=run.time+(more?comboPause(mob,key):endPause*rest);
+    mob.nextSkill=mob.restUntil+(more||mob.kind==='king'?0:1.3*rest);
     if(!more)mob.exposedUntil=mob.restUntil;
     if(more)mob.attack.duration=.38;
     if(mark.art){releaseBossArt(mark);return}
@@ -395,6 +404,19 @@ function insideThreat(zone,x=hero.x,y=hero.y) {
   return Math.abs(dx*c+dy*s)<=zone.w/2 && Math.abs(dy*c-dx*s)<=zone.h/2;
 }
 
+function tickGravity(mark,dt){
+  const z=mark.zones[0],m=mark.mob;
+  gravityPull(hero,z,58*dt);
+  const d=dist(hero,z);
+  const pulse=mark.pulses<4&&mark.age>=mark.pulses*.6;
+  if(pulse)mark.pulses++;
+  const core=d<=30&&!mark.coreHit;
+  if((core||pulse)&&d<=z.r){
+    if(core)mark.coreHit=true;
+    hurt(pulse?enemyDamage(m,mark.power):0,m,true,true,mark.art.element,'gravity',core?.08:0);
+  }
+  return true;
+}
 function updateMarks(dt) {
   if (!run.portal && !run.boss && rhythm().rate>=1&&!run.activeEvent&&run.time>=run.nextFormation) enemyFormation();
   if (!run.marks.length) return;
@@ -412,6 +434,7 @@ function updateMarks(dt) {
       if (!zones.length) return false;
     }
     if (mark.age>=mark.linger) return false;
+    if(art?.shape==='gravity')return tickGravity(mark,dt);
     if(art?.shape==='fan'||key==='fire'||key==='spray'||key==='jellyFan') {
       for(const z of zones){
         if(z.spin)Object.assign(z,spiralPoint(z,mark.age));
@@ -464,7 +487,7 @@ function pickEnemySkill(mob,distance) {
   if(mob.king||mob.huntLeader){
     const b=mob.hunt;
     if(b?.type==='double'&&b.targets.every(t=>t.hp>0)&&b.targets[b.turn]!==mob)return;
-    const list=mob.towerLeader?['bash','pierce']:mob.visitor||b?.type==='bloody'?branchVisitors[mob.kind]:b?(mob.kind==='kobold_archer'?['bowShot','bowShot','bowRain']:
+    const list=mob.visitor||b?.type==='bloody'?branchVisitors[mob.kind]:b?(mob.kind==='kobold_archer'?['bowShot','bowShot','bowRain']:
       mob.kind==='kobold_leader'?['shieldRush','hammerArc']:mob.kind==='high_orc'?['shieldBash','shieldRush','riposte']:
       mob.kind==='desert_wolf'?['charge','pierce','bash']:mob.kind==='vagabond_wolf'?['charge','pierce','bash']:branchLeaders.includes(mob.kind)?enemyCycles[mob.kind]:
       mob.kind==='orc_archer'?['arrows']:mob.kind==='golem'?['earth','bash']:['bash','pierce']):enemyCycles[mob.kind];
@@ -514,7 +537,7 @@ function shiftEnemy(mob,dx,dy){
 
 // No desplazar unidades que participan en el combate, aunque salgan de cámara.
 function distantCommon(mob){
-  return !mob.cargo&&!mob.gearVenom&&!mob.king&&!mob.elite&&!mob.hunt&&!mob.summoned&&mob.kind!=='mimic'&&
+  return !mob.event&&!mob.sentry&&!mob.branchRole&&!mob.intent&&!(mob.stoneUntil>run.time)&&!(mob.sleepUntil>run.time)&&!mob.cargo&&!mob.gearVenom&&!mob.king&&!mob.elite&&!mob.hunt&&!mob.summoned&&mob.kind!=='mimic'&&
     !mob.attack&&!mob.cast&&!(mob.combat&&mob.restUntil>run.time)&&!mob.frozenUntil&&!mob.hit&&mob.stunUntil<=run.time&&
     mob.slowUntil<=run.time&&mob.nextHit<=run.time&&!(mob.lastNumber>run.time-3)&&
     hero.attack?.target!==mob&&hero.cast?.target!==mob&&
@@ -523,22 +546,52 @@ function distantCommon(mob){
 function beyondView(x,y){
   return x<view.x-200||x>view.x+view.w+200||y<view.y-240||y>view.y+view.h+240;
 }
-// Continuar por el lado opuesto solo si hay una salida válida. No tocar HP ni botín.
-function returnToField(mob,dx,dy,distance){
-  const ux=dx/distance,uy=dy/distance;
-  for(const lateral of [0,240,-240,480,-480]){
-    const x=hero.x+ux*1030-uy*lateral,y=hero.y+uy*1030+ux*lateral;
-    if(!beyondView(x,y)||fieldX(x)!==x||fieldY(y)!==y||!clearSite(x,y,88))continue;
-    if(enemies.some(m=>m.hp>0&&(m.x-x)**2+(m.y-y)**2<96**2))continue;
-    if(run.chests.some(c=>(c.x-x)**2+(c.y-y)**2<96**2))continue;
-    if(hero.fields.some(f=>(f.x-x)**2+(f.y-y)**2<(f.r+mob.radius+48)**2))continue;
-    mob.x=x;mob.y=y;mob.patrol=false;mob.farDt=0;
-    return true;
-  }
-  return false;
+// Los grupos ambientales no abren eventos ni generan premios por pelear entre sí.
+function relocatePatrol(m,p){
+  m.x=p.x;m.y=p.y;m.detourSince=null;m.farDt=0;m.patrol=false;m.camp=null;m.sparPose=null;
 }
-
-const neighborOffsets=[-65,-64,-63,-1,0,1,63,64,65];
+function campSpot(p,hidden=true){
+  const start=Math.random()*TAU;
+  for(let i=0;i<10;i++){
+    const a=start+i*2.4,x=p.x+Math.cos(a)*96,y=p.y+Math.sin(a)*96;
+    if(hidden&&!(x<view.x-72||x>view.x+view.w+72||y<view.y-100||y>view.y+view.h+120))continue;
+    if(!clearSite(x,y,14)||!run.navigation.straight(p,{x,y},6))continue;
+    if(enemies.some(m=>(m.x-x)**2+(m.y-y)**2<65**2)||run.chests.some(c=>(c.x-x)**2+(c.y-y)**2<90**2))continue;
+    if(!hero.fields.some(f=>Math.hypot(x-f.x,y-f.y)<f.r+90))return {x,y};
+  }
+}
+function makeCamp(group,skirmish){
+  const a=group[0],b=group.find(m=>m.kind!==a.kind);
+  const fight=b&&(skirmish??Math.random()<.5);
+  const camp={awake:false,until:run.time+18+Math.random()*16};
+  for(const m of group){m.camp=camp;m.patrol=true;m.wake=camp.until}
+  if(fight){
+    camp.a=a;camp.b=b;camp.next=run.time+.8;
+  }
+}
+function atCamp(m,d){
+  const c=m.camp;
+  if(c.awake||m.hp<m.maxHp-(m.sparDamage||0)||m.hit||m.stunUntil>run.time||m.frozenUntil||
+     run.time>=c.until||d<(c.a?290:430)&&run.navigation.distanceTo(m)<510){
+    c.awake=true;m.camp=null;m.sparPose=null;m.patrol=false;
+    return false;
+  }
+  if(c.a&&(m===c.a||m===c.b)){
+    const other=m===c.a?c.b:c.a;
+    if(other.hp<=0||other.camp!==c){c.awake=true;return true}
+    m.face=direction(other.x-m.x,other.y-m.y);
+    if(m===c.a&&run.time>=c.next&&d<900){
+      c.next=run.time+1.05;
+      const n=Math.min(Math.ceil(other.maxHp*.025),Math.max(0,other.hp-Math.ceil(other.maxHp*.85)));
+      other.hp-=n;other.sparDamage=(other.sparDamage||0)+n;
+      m.sparPose={start:run.time,duration:.43,age:0};
+      c.a=other;c.b=m;
+    }
+    if(m.sparPose&&(m.sparPose.age=run.time-m.sparPose.start)>.43)m.sparPose=null;
+  }
+  return true;
+}
+const neighborOffsets=[-129,-128,-127,-1,0,1,127,128,129];
 function moveEnemies(dt) {
   hero.slow = Math.max(0,hero.slow-dt);
   hero.mildSlow = Math.max(0,(hero.mildSlow||0)-dt);
@@ -547,12 +600,12 @@ function moveEnemies(dt) {
   const travelX=hero.x-run.lastFieldX,travelY=hero.y-run.lastFieldY;
   run.lastFieldX=hero.x;run.lastFieldY=hero.y;
   const travel=Math.hypot(travelX,travelY);
-  let canReturn=run.route==='campo'&&!run.boss&&!run.portal&&run.time>=run.relayAt&&travel>dt*20&&travel<60;
-  let attempts=0;
+  fieldFront(travelX,travelY,travel);
   const drag = Math.exp(-dt*10);
   // Cada celda mantiene el orden de inserción. Vaciar solo las usadas en este paso.
   let overlap=0;
   const hidden=hero.buffs?.as_cloaking>run.time;
+  const regroup=regroupCount();
   const cells=run.collisionCells??=[],used=run.usedCells??=[],sight=patrolSight();
   for (let i=0;i<enemies.length;i++) {
     const mob = enemies[i];
@@ -560,14 +613,17 @@ function moveEnemies(dt) {
     const dx = hero.x-mob.x, dy = hero.y-mob.y;
     const distance = Math.hypot(dx,dy) || 1;
     let elapsedStep=dt;
-    if(run.route==='campo'&&distance>1150&&beyondView(mob.x,mob.y)&&distantCommon(mob)){
-      if(canReturn&&distance>1550&&travelX*dx+travelY*dy>.35*travel*distance){
-        if(returnToField(mob,dx,dy,distance)){
-          canReturn=false;run.relayAt=run.time+.25;
-          continue;
-        }
-        if(++attempts>=2){canReturn=false;run.relayAt=run.time+.1}
-      }
+    if(run.fearUntil>run.time&&distance<640&&!mob.king&&!mob.elite&&!mob.event&&!mob.hunt&&!mob.summoned&&
+       !mob.attack&&!mob.cast&&!mob.intent&&!mob.frozenUntil&&mob.stunUntil<=run.time&&mob.speed>0&&mob.combat?.movement!=='stationary'){
+      const retreat=dt*mob.speed*1.4/distance;
+      mob.face=direction(-dx,-dy);mob.step+=dt*9;
+      shiftEnemy(mob,-dx*retreat,-dy*retreat);continue;
+    }
+    if(mob.sentry){
+      if(mob.hp===mob.maxHp&&dist(hero,mob.sentry)>mob.sentry.r+130)continue;
+      mob.sentry=null;
+    }
+    if(distance>1150&&beyondView(mob.x,mob.y)&&distantCommon(mob)){
       mob.farDt=(mob.farDt||0)+dt;
       if(mob.farDt<.10+(i%7)*.007)continue;
       elapsedStep=mob.farDt;
@@ -581,6 +637,7 @@ function moveEnemies(dt) {
       unsavedLoot=true;
     }
     if(distance<mob.radius+13&&!mob.branchRole)overlap++;
+    if(mob.camp&&atCamp(mob,distance))continue;
     if(ecology(mob,distance))continue;
     if(hidden&&distance>114&&!mob.king&&!mob.hunt&&!mob.elite&&!mob.event&&!mob.intent&&!mob.attack&&!mob.cast){
       mob.nextHit=Math.max(mob.nextHit,run.time+.22);continue;
@@ -620,11 +677,16 @@ function moveEnemies(dt) {
       mob.def = enemyBook[mob.kind].def;
       mob.wallUntil = 0;
     }
+    // Solo se repliegan comunes libres. Un golpe a quemarropa o un aviso en curso tiene prioridad.
+    const regrouping=regroup&&mob.squad<regroup&&distance>reach+80&&!(mob.lastNumber>run.time-2)&&!stunned&&!resting&&!mob.elite&&
+      !mob.summoned&&!mob.hunt&&!mob.intent&&!mob.attack&&!mob.cast&&mob.speed>0&&mob.combat?.movement!=='stationary';
     if (stunned) {
       if(mob.intent)endRoleAttack(mob,true);
       mob.attack=null;
       if(mob.cast?.key!=='jellyFan')mob.cast=null;
       if(mob.style)mob.chain=[];
+    } else if(regrouping){
+      mob.face=direction(distance<350?-dx:dx,distance<350?-dy:dy);
     } else if(mob.combat){
       stepRole(mob,distance,reach,dt);
     } else if (mob.attack) {
@@ -659,7 +721,7 @@ function moveEnemies(dt) {
         mob.nextHit = run.time+mob.delay;
       }
     }
-    const walking = mob.kind!=='ant_egg' && !stunned && !resting && !mob.cast && !mob.attack &&
+    const walking = mob.combat?.movement!=='stationary' && !stunned && !resting && !mob.cast && !mob.attack &&
       (!mob.combat||mob.phaseAI==='position') && (distance>reach-5||mob.model==='skel_archer'||mob.stepUntil>run.time||mob.combat&&target!==hero);
     // El jefe recupera distancia al quedar rezagado. En contacto conserva su velocidad propia.
     const pursuit = mob.king ? clamp((distance-mob.radius-45)/100,0,1)*100 : 0;
@@ -668,8 +730,19 @@ function moveEnemies(dt) {
       if(walking)speed*=hopSpeed(mob,elapsedStep);
       else mob.hopHeight=0;
     }
-    if(walking&&mob.style&&target===hero){
+    if(regrouping&&walking){
+      // La pérdida de control es gradual. Los hostiles mantienen un cerco lento.
+      const t=clamp((beat().tick-56-mob.squad*1.4)/9,0,1);
+      const hostile=mob.combat?.movement==='intercept'||mob.flank||mob.combat?.special?.range>300;
+      const approach=hostile?.32:.6*(1-t);
+      const orbit=target===hero?(hostile?.53*t:.10*t*Math.sin(run.time*2+mob.squad))*(mob.side||1):0;
+      shiftEnemy(mob,((ux*approach-uy*orbit)*speed+mob.kx)*elapsedStep,((uy*approach+ux*orbit)*speed+mob.ky)*elapsedStep);
+    }else if(walking&&mob.style&&target===hero){
       speed=steerBoss(mob,distance,ux,uy,speed,dt);
+    }else if(walking&&target===hero&&(mob.flankSign||mob.intercept)&&distance>145&&!mob.intent){
+      const turn=mob.flankSign?.72*mob.flankSign:clamp(((hero.vy||0)*ux-(hero.vx||0)*uy)/220,-.62,.62);
+      const c=Math.cos(turn),s=Math.sin(turn);
+      shiftEnemy(mob,((ux*c-uy*s)*speed+mob.kx)*elapsedStep,((uy*c+ux*s)*speed+mob.ky)*elapsedStep);
     }else if(walking&&mob.combat&&target===hero&&mob.combat.movement!=='pursuit'&&mob.combat.movement!=='intercept'){
       steerField(mob,distance,reach,ux,uy,speed,elapsedStep);
     }else if(!mob.intent?.pattern.threatCost){
@@ -681,7 +754,7 @@ function moveEnemies(dt) {
     if(walking&&(!mob.combat||speed))mob.step+=elapsedStep*(3+speed*.115);
 
     // El diámetro máximo de colisión cabe en una celda de 128 px.
-    const cell=Math.floor(mob.x/128)+64*Math.floor(mob.y/128);
+    const cell=Math.floor(mob.x/128)+128*Math.floor(mob.y/128);
     for(const offset of neighborOffsets) {
       const neighbors=cells[cell+offset];
       if(!neighbors) continue;
@@ -693,10 +766,10 @@ function moveEnemies(dt) {
         const apart = Math.hypot(ax,ay) || .01;
         if (apart>=gap) continue;
         const push = (gap-apart)*.34/apart;
-        if (!mob.cast&&!mob.intent&&mob.kind!=='ant_egg') {
+        if (!mob.cast&&!mob.intent&&mob.combat?.movement!=='stationary') {
           shiftEnemy(mob,ax*push,ay*push);
         }
-        if (!other.cast&&!other.intent&&other.kind!=='ant_egg') {
+        if (!other.cast&&!other.intent&&other.combat?.movement!=='stationary') {
           shiftEnemy(other,-ax*push,-ay*push);
         }
       }
@@ -728,6 +801,10 @@ function drawThreats() {
     if (armed && mark.linger<.5) ctx.globalAlpha = 1-age/mark.linger;
     const shot=key==='fire'||key==='spray'||key==='jellyFan'||mark.art?.shape==='fan';
     if(shot&&!armed){shooterCue(mark.mob,progress,edge);ctx.restore();continue}
+    if(armed&&mark.mob?.kind==='choco'&&(key==='stone'||key==='barrage')){
+      for(const z of zones)spellTile(9,z.x,z.y,2*z.r,2*z.r);
+      ctx.restore();continue;
+    }
     if(key==='arrows'){
       if(!armed)shooterCue(mark.mob,progress,edge);
       for(const z of zones){
@@ -738,6 +815,10 @@ function drawThreats() {
     }
     const field=mark.art?.life||['oil','mist','venom'].includes(key);
     if(mark.art?.shape==='jump'){ctx.restore();continue}
+    if(armed&&mark.art?.shape==='gravity'){
+      drawGravity(zones[0],age,true);
+      ctx.restore();continue;
+    }
     if(field)ctx.globalAlpha*=.29+.07*Math.sin((age+mark.max)*5);
     for(const z of zones){
       if(!z.r&&(mark.destination||mark.art?.shape==='formation')){rushCue(z);continue}
@@ -937,8 +1018,16 @@ function tintedFrames(kind,atlas,hue){
       const [sx,sy,w,h,extra]=atlas.boxes[id];
       from.drawImage(atlas.sheet||spriteSource(extra),sx,sy,w,h,dx,dy,w,h);
     }
-    to.filter='hue-rotate('+hue+'deg) saturate(1.7)';
-    to.drawImage(raw,0,0);
+    if(hue==='venom'){
+      // Una composición por hoja compacta. No releer el atlas en cada fotograma.
+      to.drawImage(raw,0,0);
+      to.globalCompositeOperation='source-atop';
+      to.fillStyle='rgba(155,66,217,.43)';
+      to.fillRect(0,0,width,height);
+    }else{
+      to.filter='hue-rotate('+hue+'deg) saturate(1.7)';
+      to.drawImage(raw,0,0);
+    }
     raw.width=0;
     entry.sheets[hue]=sheet;
     run.tintBuilt=true;
@@ -954,7 +1043,10 @@ function drawMobFrame(mob,atlas,frames,tick){
   const {elite,variant,scale}=mob;
   let source=atlas.sheet||spriteSource(extra),left=sx,top=sy,filtered=false;
   const golden=mob.branchRole==='runner'&&mob.kind==='poring';
-  if(elite||variant||golden||mob.kind==='scorpion_king'){
+  if(mob.gearVenom){
+    const entry=tintedFrames(mob.model||mob.kind,atlas,'venom');
+    if(entry){source=entry.sheets.venom;[left,top]=entry.boxes.get(id)}
+  }else if(elite||variant||golden||mob.kind==='scorpion_king'){
     const hue=mob.kind==='scorpion_king'?312:golden?67:elite?52:variant==='swift'?129:263;
     const entry=tintedFrames(mob.model||mob.kind,atlas,hue);
     if(entry){
@@ -966,9 +1058,7 @@ function drawMobFrame(mob,atlas,frames,tick){
       filtered=true;
     }
   }
-  if(mob.gearVenom&&mob.hit<=0)isolatedSprite(w,h,g=>g.drawImage(source,left,top,w,h,0,0,w,h),
-    Math.round(mob.x+dx*scale),Math.round(mob.y+dy*scale),Math.round(w*scale),Math.round(h*scale));
-  else ctx.drawImage(source,left,top,w,h,Math.round(mob.x)+Math.round(dx*scale),
+  ctx.drawImage(source,left,top,w,h,Math.round(mob.x)+Math.round(dx*scale),
     Math.round(mob.y)+Math.round(dy*scale),Math.round(w*scale),Math.round(h*scale));
   if(filtered)ctx.restore();
 }
@@ -979,14 +1069,17 @@ function drawEnemy(mob) {
     label('◆ '+Math.ceil(100*mob.hp/mob.maxHp)+' %',mob.x,mob.y-66,15,'#edcdff');
     return;
   }
-  const {x,y,king,cast,attack,elite,variant} = mob;
+  const {x,y,king,cast,elite,variant} = mob,attack=mob.attack||mob.sparPose;
   shadow(x,y,mob.radius+4);
   if (cast && cast.max&&!cast.pattern) {
     const size = mob.radius+36;
     castCircle(x,y,size);
   }
   if (mob.wallUntil>run.time) ellipse(x,y,mob.radius+21,23,'#c937b5ad');
+  if(mob.event?.type==='sacrifice')label('◆',x,y-54,16,'#e3c7ff');
   if (elite) ellipse(x,y,mob.radius+4,13,'#ffd44f80');
+  if(mob.captain)label(mob.captain,x,y-87,15,'#ffe498');
+  else if(mob.specialty&&mob.hit)label(mob.specialty,x,y-64,13,'#ffe498');
   if (variant) ellipse(x,y,mob.radius+4,8,variant==='swift' ? '#89ff8785' : '#c578ff94');
   const motion=cast?.art?.shape;
   const lifting=motion==='jump'&&cast.age>-.4;
@@ -1019,6 +1112,8 @@ function drawEnemy(mob) {
     drawMobFrame(mob,atlas,clips[pose],mob.step);
   }
   if(raised)ctx.restore();
+  if(mob.crossUntil>run.time)drawMagnusHit(mob,(mob.crossUntil-run.time)/.22);
+  if(mob.lexHits>0&&mob.lexUntil>run.time)spellTile(57,x,y-44-mob.radius,30);
   if(mob.stoneUntil>run.time&&!(mob.endureUntil>run.time))spellTile(7,x,y-mob.radius,2.7*mob.radius,3.2*mob.radius);
   if(mob.sleepUntil>run.time)label('Zz',x,y-70,14,'#cfdeff');
   if(mob.frozenUntil>run.time)drawIce(mob,freezeFrames.block,.72);

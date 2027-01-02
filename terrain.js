@@ -31,7 +31,7 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={},layers=nul
   canvas.height=Math.round(height*scale);
   let g=canvas.getContext('2d');
   g.imageSmoothingEnabled=scale<1;
-  if(base)g.drawImage(base,0,0,canvas.width,canvas.height);
+  if(base||sector.entry){g.imageSmoothingEnabled=true;if(base)g.drawImage(base,0,0,canvas.width,canvas.height)}
   else {
     // A 7/6 cada fila mide 80,5 px. Compartir el borde entero evita líneas entre baldosas.
     const xs=Array.from({length:cols+1},(_,i)=>Math.round(i*canvas.width/cols));
@@ -119,6 +119,24 @@ function paintSector(canvas,atlas,sector,scale=1,base=null,sources={},layers=nul
   function plantTree(x,y,size){canopy(x,y,()=>tree(x,y,size))}
   if(sector.rivers){
     paintRivers(g,sector,sources,random,shade,canopy);
+    return canvas;
+  }
+  if(sector.entry){
+    // Mantener la decoración contra los muros. Toda la capa se compone al cambiar de piso.
+    if(!sources?.riberas)return canvas;
+    const wall=reliefTest(sector);
+    const cave=sector.code.startsWith('pay'),island=sector.code.startsWith('iz');
+    for(let i=0;i<2600;i++){
+      const x=160+random()*2848,y=135+random()*2150;
+      if(wall(x,y,1)||!wall(x,y,32))continue;
+      const size=(cave?.09:.13)+random()*.16;
+      shade(x,y,114*size,46*size,.55);
+      plant(cave&&random()<.58?3:random()<.5?2:4,x,y,size);
+      if(!cave&&random()<.10&&wall(x,y-36)&&wall(x,y-72)){
+        const height=.6+.25*random();
+        plant(island?(random()<.5?8:9):12,x,y-40,height);
+      }
+    }
     return canvas;
   }
   if(base){

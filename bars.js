@@ -49,7 +49,18 @@ const hudBars=(()=>{
     bar.style.setProperty('--bar-x',Math.round(4+w*p.x)+'px');
     bar.style.setProperty('--bar-y',Math.round(4+h*p.y)+'px');
   }
+  // Rectángulos en píxeles de pantalla. Una lectura compartida por todas las flechas.
+  let blocks=[],measuredAt=-1;
+  function eventBlocks(){
+    if(!mounted)return [];
+    if(measuredAt>=0&&run.time>=measuredAt&&run.time-measuredAt<.4)return blocks;
+    measuredAt=run.time;
+    blocks=['status','menuFold','shortcuts','clock','map','travelKeys','skillDock','loot','statCorner']
+      .map(id=>$(id).getBoundingClientRect()).filter(r=>r.width&&r.height);
+    return blocks;
+  }
   function layout(){
+    measuredAt=-1;
     if(!mounted||drag)return;
     const status=$('status').getBoundingClientRect();
     $('game').style.setProperty('--menuTop',Math.ceil(status.bottom)+3+'px');
@@ -125,5 +136,5 @@ const hudBars=(()=>{
       $('barReset').textContent='Posición restaurada';
     };
   }
-  return {label,keyIndex,shortcut,mount,layout,options};
+  return {label,keyIndex,shortcut,mount,layout,options,eventBlocks};
 })();

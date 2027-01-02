@@ -1,6 +1,13 @@
 'use strict';
 
 // Los objetos no existen en el perfil hasta que se recogen. Solo las monedas son automáticas.
+function dropFear(mob,random=Math.random){
+  if(mob.king||mob.summoned||mob.event||mob.hunt||mob.hp>0||run.boss||run.portal||resolved()||
+     run.activeEvent?.outside||run.time<(run.reliefAt??18)||!run.director?.fearChance||
+     random()>=run.director.fearChance||run.drops.some(d=>d.kind==='fear'))return;
+  run.drops.push({x:mob.x,y:mob.y,kind:'fear',id:'fear',icon:'badge',name:'Grito de guerra',color:'#f1b966',at:run.time,n:1});
+  run.reliefAt=run.time+65;
+}
 function collectLoot(mob,loot=rollLoot(mob,Math.random,run.paidKills===3,hero.stats.stats.luck)){
   for(const key of ['zeny','soul']){
     profile[key]+=loot[key];
@@ -29,7 +36,7 @@ function collectLoot(mob,loot=rollLoot(mob,Math.random,run.paidKills===3,hero.st
   for(const key of items)drop('supply',key);
   if(mob.kind==='mimic'||hero.stats.treasure&&Math.random()<hero.stats.treasure*lootFactor(mob))drop('supply',...randomMaterials());
   if(loot.gear){
-    if(mob.stage===4&&run.route==='geffen')run.prizeOptions=geffenOptions(loot.gear,mob);
+    if(mob.stage===4&&run.route==='geffen'&&mainRoute()&&run.cycle===1)run.prizeOptions=geffenOptions(loot.gear,mob);
     else{
       drop('gear',loot.gear);
       const d=run.drops.at(-1);
@@ -39,6 +46,7 @@ function collectLoot(mob,loot=rollLoot(mob,Math.random,run.paidKills===3,hero.st
   }
   if(run.receipts&&mob.king&&Math.random()<.35)butterfly(mob);
   if(loot.card)drop('card',loot.card);
+  dropFear(mob);
 }
 // El cofre sortea al abrirse. Su contenido se acredita solo al recogerlo.
 const chestOdds={flywing:.04,greenHerb:.20};
@@ -59,7 +67,7 @@ function scatterChest(chest,random=Math.random){
     add('honey');
     add('potion',1,rollGrade({sector:run.sector},'potion',random));
     if(random()<chestOdds.greenHerb)add('greenHerb');
-    if(random()<chestOdds.flywing)add('flywing');
+    if(random()<chestOdds.flywing*(objectiveMode()?.5:1))add('flywing');
   }
   if(run.receipts&&random()<.035)butterfly(chest);
   const start=Math.atan2(chest.y-hero.y,chest.x-hero.x);
@@ -101,6 +109,11 @@ function recordMaterial(id,n,stored){
 function takeDrop(d,quiet=false){
   const {id,n,kind}=d;
   if(d.taken)return;
+  if(kind==='fear'){
+    d.taken=true;
+    if(!quiet){run.fearUntil=run.time+3.5;notify('¡Los monstruos se asustan por tu sed de sangre!',3)}
+    return;
+  }
   if(kind==='butterfly'){d.taken=true;run.butterflies=(run.butterflies||0)+1;if(!quiet)notify('Butterfly Wing · Puedes extraer');return}
   if(kind==='treasure'){d.taken=true;return takeTreasure(d)}
   if(kind==='album'){
@@ -123,7 +136,7 @@ function takeDrop(d,quiet=false){
     const rank=collectCard(profile,id);
     if(hero.stats.cards.has(id))recalculate();
     run.loot.cards.push(id);
-    if(!quiet){notify('★ '+d.name+(rank?' · +'+rank:' · Nueva'),4);play('st_job_level_up',.16)}
+    if(!quiet){foundCard(id,rank);notify('★ '+d.name+(rank?' · +'+rank:' · Nueva'),4);play('st_job_level_up',.16)}
   }else{
     const stored=n-receive(profile,id,n);
     if(stored&&!run.loot.stored&&!quiet)notify('Mochila llena · Kafra guarda el excedente',4);
@@ -137,6 +150,7 @@ function updateDrops(){
   const radius=hero.stats.pickup+24*(hero.skills.tf_pickstone||0),radius2=radius*radius;
   let kept=0,important=false;
   for(const d of run.drops){
+    if(d.kind==='fear'&&run.time-d.at>12)continue;
     if(d.carrier||run.time-d.at<(d.chest ? .55 : .28)||(d.x-hero.x)**2+(d.y-hero.y)**2>radius2||takeDrop(d)===false)run.drops[kept++]=d;
     else{
       gearReward('findMana',4);

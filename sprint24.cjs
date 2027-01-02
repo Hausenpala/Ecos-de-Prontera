@@ -30,7 +30,7 @@ function verify(){
   console.log('OK · venta, recarga, armas, orden, iconos y récords');
   for(const mode of Object.keys(modes)){
     modeId=mode;start('field');
-    for(const route of routes)for(let sector=0;sector<4;sector++){
+    for(const route of routes)for(let sector=0;sector<routeFloors.length;sector++){
       run.route=route;run.sector=sector;run.sectorStart=run.time;run.landSeed=2177;loadSector();
       [hero.x,hero.y]=arrival;
       const values=Object.keys(challenges).map(id=>{

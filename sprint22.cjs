@@ -14,20 +14,36 @@ function check(){
     const e=createOffer(id,{x:hero.x,y:hero.y});
     run.nearEvent=e;run.events=[e];eventMenu();acceptEvent();return e;
   }
-  for(const seconds of [150,300]){
+  for(const seconds of [180,300]){
     let total=0,max=0;
     for(let i=0;i<10000;i++){
       const c=eventClock(seconds,Math.random);
-      for(let t=1;t<seconds;t++)if(rollEvent(c))assert.equal(c.misses,0);
+      for(let t=1;t<seconds;t++)if(rollEvent(c)){
+        assert.equal(c.misses,0);assert(t<=seconds*.90);
+      }
       total+=c.count;max=Math.max(max,c.count);
     }
-    assert(total>33000&&total<37000&&max>5);
+    assert(total>35500&&total<38000&&max>5);
     console.log('OK · '+seconds+' s · '+total/1e4+' encuentros de media');
   }
-  for(const route of routes)for(let sector=0;sector<4;sector++){
+  for(const route of routes)for(let sector=0;sector<routeFloors.length;sector++){
     run.route=route;run.sector=sector;run.landSeed=2177;loadSector();
     [hero.x,hero.y]=arrival;
-    for(const type of ['swarm','tower']){
+    for(const origin of [hero,run.navigation.safePoint(fieldX(0),fieldY(0),true),run.navigation.safePoint(arena.width-320,hero.y,true)]){
+      const lanes=migrationLanes(origin);
+      assert.equal(lanes.length,6);
+      for(const [i,l] of lanes.entries()){
+        assert(dist(origin,l.start)>325&&dist(origin,l.start)<1250,route+' distancia '+dist(origin,l.start));
+        assert(dist(l.start,l.exit)>900,route+' cruce');
+        assert(lanes.slice(0,i).every(p=>dist(p.start,l.start)>60),route+' separación');
+      }
+    }
+    clear();
+    const crossing=join('migration');
+    for(let i=0;i<780;i++){run.time+=1/30;moveEnemies(1/30)}
+    assert.equal(crossing.units.filter(m=>m.escaped).length,6);
+    tickOffer(crossing,.1);assert.equal(crossing.state,'failed');
+    for(const type of ['swarm']){
       clear();
       const e=join(type),totals=[],mobs=new Set();
       let max=0;
@@ -43,30 +59,57 @@ function check(){
               assert(run.navigation.reachable(m.x,m.y));
             }
             mobs.add(m);totals[e.wave-1]=(totals[e.wave-1]||0)+1;
-            if(m.towerLeader){m.nextSkill=0;pickEnemySkill(m,50);assert(m.cast)}
+
           }
-          if(i%(type==='tower'?9:65)===0)m.hp=0;
+          if(i%65===0)m.hp=0;
         }
         enemies=enemies.filter(m=>m.hp>0);
       }
       assert.equal(e.state,'won');
-      const n=swarmSize[route][sector];
-      assert.deepEqual(totals,type==='swarm'?[n,2*n,4*n]:[4,7,10,13,16]);
+      const n=swarmSize[route][combatBand()];
+      assert.deepEqual(totals,[n,2*n,4*n]);
       if(type==='swarm'){
         assert(n<=25&&max<=Math.min(24,n+3));
         if(sector)assert(n>swarmSize[route][sector-1]);
         assert(e.goal.includes(n+', '+2*n+' y '+4*n));
-        if(route==='geffen'&&sector===3)assert.equal(n,25);
+        if(route==='geffen'&&sector===2)assert.equal(n,25);
       }
-      if(type==='tower'){
-        assert.equal(e.leader.kind,towerGuard[route][0]);
-        assert([...mobs].filter(m=>m.kind===towerGuard[route][1]).length>=7);
-        assert.equal(run.boss,null);
-      }
+
     }
   }
-  console.log('OK · 16 tramos, nidadas, distancias, cupos, terreno y torre independiente');
+  console.log('OK · 12 tramos, nidadas, distancias, cupos, terreno');
+  for(const [w,h] of [[390,844],[844,390],[1440,900]]){
+    const radar={left:w-153,right:w,top:0,bottom:182};
+    const first=eventPosition(w-78,49,71,w,h,[radar],[]);
+    assert(first.y-29>=radar.bottom||first.x+75<=radar.left);
+    const next=eventPosition(w-78,49,71,w,h,[radar],[first]);
+    assert(Math.abs(next.y-first.y)>=42||Math.abs(next.x-first.x)>=142);
+  }
+  clear();run.route='morroc';run.sector=2;loadSector();[hero.x,hero.y]=arrival;
+  const ph=spawn(4,0,200,'phreeoni');
+  ph.phase=3;ph.cycle=0;ph.guardUntil=0;
+  markGround(ph,'gravityWell');
+  const well=ph.cast,center=well.zones[0];
+  const savedHurt=hurt,hits=[];
+  hurt=(...args)=>hits.push(args[6]);
+  for(let i=0;i<460;i++){
+    hero.x=center.x;hero.y=center.y;
+    run.time+=.01;updateMarks(.01);
+  }
+  hurt=savedHurt;
+  assert.equal(well.pulses,4);assert.equal(hits.length,4);
+  assert.equal(hits.filter(Boolean).length,1);assert.equal(hits[0],.08);
+  assert(!run.marks.includes(well));
+  const oldX=ph.x;gravityPull(ph,{x:oldX+50,y:ph.y,r:100},20);assert.equal(ph.x,oldX);
+  run.boss=null;
+  assert.equal(jobs.high.expFactor,.92);assert.equal(jobs.wizard.expFactor,1);assert.equal(jobs.ninja.expFactor,.75);
+  console.log('OK · Flechas y radar, gravedad de Phreeoni, cuatro pulsos y un núcleo, EXP trascendida');
   clear();run.route='campo';run.sector=0;loadSector();[hero.x,hero.y]=arrival;
+  run.director=attackDirector(run.route);run.paidKills=0;
+  sampleDirector(0);run.paidKills=1000;sampleDirector(10);
+  assert(directorPace()>1&&directorPace()<1+pressure.adaptation);
+  assert(waveRate()>baseWaveRate());
+  run.director=attackDirector(run.route);
   const e=join('migration');
   assert.equal(travelers().length,6);
   const origins=e.units.map(m=>({x:m.x,y:m.y}));
